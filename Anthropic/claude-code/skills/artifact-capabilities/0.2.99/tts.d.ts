@@ -67,8 +67,8 @@ declare namespace Claude {
      *    claimed the key. Speech stays off for about six seconds, and after
      *    that until a `speak()` or `add()` that comes straight from a click
      *    or key press they make after it.
-     *  - "interrupted" -- something of the viewer's took over: their
-     *    dictation, or a question the platform put to them.
+     *  - "interrupted" -- something of the viewer's took over: the
+     *    platform's microphone, or a question it put to them.
      *  - "hidden" -- the view was hidden or left.
      *  - "time_limit" -- it stayed paused longer than the platform allows
      *    (minutes, not hours).
@@ -105,8 +105,8 @@ declare namespace Claude {
      *    since it loaded; or they pressed the platform's Stop, or an Escape
      *    nothing claimed, less than about six seconds ago, or this call did
      *    not come straight from a click or key press made after it.
-     *  - "busy" -- the viewer is dictating, or the platform is asking them
-     *    something; wait for it to end.
+     *  - "busy" -- the platform is using the microphone, or is asking the
+     *    viewer something; wait for it to end.
      *  - "stopped" -- `stop()`, a newer `speak()`, the viewer's Stop or
      *    Escape, an interruption, a hidden view or the paused limit ended it;
      *    `reason` says which.

@@ -1,7 +1,7 @@
 // make-colors.js: copy this file into your mod's hooks folder, and leave it as it is.
 // Generated from the design system's theme code. Don't edit it.
-// sources-sha256: 60b9bbac46ce87b22085f1e0eda3cda8f295065f5d3a43cbc70491276fba6328
-// body-sha256: 6b014a1438a68c18eb3fa4fe0ace804c129ca89f222b7a44d811fad01288b926
+// sources-sha256: 46fe4fcde33f3d6ee91af74b3e3f5297cd04365e60e3dd10880d7d9f7c5ad89e
+// body-sha256: c057ee658c329ae2ff633c419a5cc54a86e60ed09233eb902ae1bed0a06997f5
 var THEME_GRAPH = {
   border: "alpha-2",
   "alpha-2": "@neutral-900/10",
@@ -31,7 +31,7 @@ var THEME_GRAPH = {
   "fill-danger": "role-danger-fill",
   "shadow-drop-glow": "inset 0 0 24px -2px {@fill-accent/20}",
   "shadow-drop-glow-danger": "inset 0 0 24px -2px {@fill-danger/20}",
-  "ring-color": ["border", "alpha-2"],
+  "ring-color": "border",
   "focus-shadow": ["inset 0 0 0 1px {page-bg}, 0 0 0 1px {fill-accent}, 0 0 6px 1px {bg-accent}", "inset 0 0 0 1px {page-bg}, 0 0 0 1px {fill-accent}, 0 0 6px 1px {@role-accent-600/60}"],
   "page-bg": "surface-0",
   "surface-0": ["gray-20", "gray-900"],
@@ -108,7 +108,7 @@ var THEME_GRAPH = {
   "fill-disabled": "alpha-1",
   "fill-control": "alpha-2",
   "fill-control-hover": "alpha-3",
-  "bg-accent-muted": "color-mix(in srgb, {fill-accent} 10%, transparent)",
+  "bg-accent-muted": "@fill-accent/10",
   "bg-success": ["@role-success-450/14", "@role-success-450/12"],
   "bg-warning": ["@role-warning-200/12", "@role-warning-200/8"],
   "bg-pro": "@role-pro-450/12",
@@ -362,7 +362,7 @@ var THEME_PAIRS = [
   ["switch-track-hover", "surface-3", "UI"],
   ["tooltip-fg", "tooltip-bg", "AA"]
 ], THEME_PAIR_FORMS = {
-  "tooltip-bg": ["role-tooltip-bg", "surface-3"],
+  "tooltip-bg": ["role-tooltip-bg", "surface-popover"],
   "segmented-control-track": "alpha-1",
   "segmented-control-thumb": ["surface-popover", "alpha-2"],
   "radio-group-card-selected": ["role-accent-50", "role-accent-850"],
@@ -551,10 +551,6 @@ function evalExpr(expr, literalOf, nameOf) {
       return literalOf(expr.ref);
     case "alpha":
       return `rgba(${channelsOf("atAlpha", nameOf(expr.ref), literalOf(expr.ref)).join(", ")}, ${+(expr.pct / 100).toFixed(6)})`;
-    case "unmix": {
-      let a = expr.pct / 100, c = channelsOf("unmix", nameOf(expr.ref), literalOf(expr.ref));
-      return `rgba(${RGB.map((i) => Math.round(Math.min(255, Math.max(0, (c[i] - expr.k[i]) / a)))).join(", ")}, ${a})`;
-    }
     case "over": {
       let c = channelsOf("over", nameOf(expr.ref), literalOf(expr.ref));
       return `#${RGB.map((i) => Math.round((expr.top[i] * expr.pct + c[i] * (100 - expr.pct)) / 100).toString(16).padStart(2, "0")).join("")}`;
@@ -574,10 +570,6 @@ function parseForm(text) {
     let [ref = "", a = "", b = ""] = s.slice(1).split("/");
     if (s.startsWith("@"))
       return { op: "alpha", ref, pct: Number(a) };
-    if (s.startsWith("~")) {
-      let [r = 0, g = 0, bl = 0] = a.split(",").map(Number);
-      return { op: "unmix", ref, k: [r, g, bl], pct: Number(b) };
-    }
     if (s.startsWith("^")) {
       let [r = 0, g = 0, bl = 0] = a.split(",").map(Number);
       return { op: "over", ref, top: [r, g, bl], pct: Number(b) };
@@ -586,7 +578,7 @@ function parseForm(text) {
   };
   if (text.startsWith("'"))
     return { op: "css", strings: [text.slice(1)], parts: [] };
-  if (NAME.test(text) || /^[@~^]/.test(text))
+  if (NAME.test(text) || /^[@^]/.test(text))
     return part(text);
   let pieces = text.split(/\{([^}]*)\}/);
   return {

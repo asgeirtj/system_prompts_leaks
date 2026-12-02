@@ -2,12 +2,13 @@
 """drop_block_probe.py -- replay a captured conversation against the Messages API with the
 preserved thinking controls turned on, and report what the API drops and why.
 
-Dependency-free (Python 3.8+, urllib only). Credentials come from the environment and are never
-printed: ANTHROPIC_API_KEY (sent as x-api-key) or ANTHROPIC_AUTH_TOKEN (sent as
-"Authorization: Bearer ..."; for example the short-lived token an OAuth login provides). When both
-are set only the token is sent -- with both headers the API would use the key. A bearer token
-also gets the oauth-2025-04-20 beta value, which the API requires for OAuth and workload-identity
-tokens.
+Dependency-free (Python 3.8+, urllib only). Credentials come from the environment:
+ANTHROPIC_API_KEY (sent as x-api-key) or ANTHROPIC_AUTH_TOKEN (sent as "Authorization: Bearer ...";
+for example the short-lived token an OAuth login provides). When both are set only the token is
+sent -- with both headers the API would use the key. This script does not print a credential
+itself. If a response repeats a credential of 8 or more characters as it was sent,
+"[credential not shown]" replaces it; a shorter, partial or re-encoded copy can still reach the
+terminal and the --json file.
 
     python3 drop_block_probe.py capture.jsonl --yes            # replay, mode drop_block (without --yes: plan only)
     python3 drop_block_probe.py capture.jsonl --yes --mode error   # the loud arm (expect 400s)
@@ -24,9 +25,10 @@ there and read input_transformations from its responses.
 
 Use a key from the SAME organization as the capture (a dedicated key or workspace is fine; a
 capture replayed with a different organization's key is not diagnosed). Captures hold end-user
-content: keep them out of the repository, share the --json output rather than the captures,
-and delete them when the work is done. Requests that replay no thinking block are skipped by
-default (they cannot fail the check); --include-no-thinking sends them too.
+content: keep them out of the repository, share the --json output, not the captures, after
+searching it for part of your key or token (a server can repeat a piece of one), and delete the
+captures when the work is done. Requests that replay no thinking block are skipped by default
+(they cannot fail the check); --include-no-thinking sends them too.
 
 Capture format: one request body per line, in the order the harness sent them, for ONE
 conversation (a directory holds one file per conversation). A line may also be a wrapper
@@ -103,6 +105,7 @@ import socket
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 # With stdout/stderr redirected to a pipe (as under a tool runner), CPython on Windows encodes with
@@ -121,7 +124,6 @@ except Exception:  # pragma: no cover
     prefix_diff = None
 
 BINDING_BETA = "thinking-binding-controls-2026-08-01"
-OAUTH_BETA = "oauth-2025-04-20"   # required with a bearer token (OAuth or workload identity); the API 401s without it
 # Fields of a create request that the token-counting endpoint does not accept (it rejects unknown fields).
 COUNT_TOKENS_EXCLUDED = ("max_tokens", "stream", "temperature", "top_p", "top_k", "stop_sequences", "metadata",
                          "service_tier")   # create-only fields the count endpoint rejects; everything else goes as captured
@@ -132,8 +134,14 @@ COUNT_TOKENS_EXCLUDED = ("max_tokens", "stream", "temperature", "top_p", "top_k"
 DROPPED_ENTRY = {"type": "thinking_dropped"}
 ALLOWED_ENTRY = {"type": "thinking_mismatch_allowed"}
 PREFIX_HEADER = "anthropic-thinking-prefix-mismatch"
-DEFAULT_BASE_URL = os.environ.get("ANTHROPIC_BASE_URL", "https://api.anthropic.com")
+DEFAULT_BASE_URL = os.environ.get("ANTHROPIC_BASE_URL", "").strip() or "https://api.anthropic.com"
 RETRY_STATUSES = {408, 409, 429, 529, 500, 502, 503, 504}
+NOT_SHOWN = "[credential not shown]"
+# Shorter values are skipped: a placeholder key such as "x", sent to a gateway that adds the real one, would
+# match inside the response's JSON.
+MIN_HIDDEN_LENGTH = 8
+REDIRECTS = (301, 302, 303, 307, 308)
+REDIRECT_HINT = "a redirect, which this script does not follow: set --base-url to the final address"
 # The HTTP status each documented in-band SSE error type stands for: a streamed request can
 # answer 200 and then fail with an error event before message_start (the streaming form of a
 # 429/529), and the retry loop and error handling must see that as the failure it is.
@@ -374,11 +382,27 @@ def stream_error(body, status, raw):
             ev = json.loads(line[5:].strip())
         except ValueError:
             continue
+        if not isinstance(ev, dict):
+            continue
         if ev.get("type") == "message_start":
             return None
         if ev.get("type") == "error":
-            return ev.get("error") or {}
+            err = ev.get("error")
+            return err if isinstance(err, dict) else {}
     return None
+
+
+def hide_credentials(raw, headers, sent):
+    """Replace each copy of a sent credential in raw and headers, as it was sent or as JSON escapes it.
+    Every response passes through here before any field is read."""
+    for value in sent.values():
+        secret = value.split(" ")[-1]   # a token without its "Bearer "
+        if len(secret) >= MIN_HIDDEN_LENGTH:
+            escaped = json.dumps(secret)[1:-1]
+            for form in (secret, escaped, escaped.replace("/", "\\/")):
+                raw = raw.replace(form.encode("ascii"), NOT_SHOWN.encode("ascii"))
+                headers = {k: v.replace(form, NOT_SHOWN) for k, v in headers.items()}
+    return raw, headers
 
 
 def post_with_retries(base_url, path, body, betas, api_key, timeout, retries=3, backoff=5.0):
@@ -389,9 +413,11 @@ def post_with_retries(base_url, path, body, betas, api_key, timeout, retries=3, 
     attempt = 0
     while True:
         status, headers, raw, secs = post(base_url, path, body, betas, api_key, timeout)
+        raw, headers = hide_credentials(raw, headers, api_key)
         err = stream_error(body, status, raw)
         if err is not None:
-            status = STREAM_ERROR_STATUSES.get(err.get("type"), 500)
+            kind = err.get("type")
+            status = STREAM_ERROR_STATUSES.get(kind, 500) if isinstance(kind, str) else 500
             raw = json.dumps({"type": "error", "error": err}).encode("utf-8")
         should = headers.get("x-should-retry", "").lower()
         if (status is None or status in RETRY_STATUSES) and should != "false" and attempt < retries:
@@ -401,7 +427,7 @@ def post_with_retries(base_url, path, body, betas, api_key, timeout, retries=3, 
                 wait = float(headers.get("retry-after", wait))
             except ValueError:
                 pass
-            time.sleep(wait)
+            time.sleep(wait if 0 <= wait <= 3600 else backoff * attempt)   # a server can send any Retry-After
             continue
         if attempt:
             headers = dict(headers)
@@ -409,43 +435,68 @@ def post_with_retries(base_url, path, body, betas, api_key, timeout, retries=3, 
         return status, headers, raw, secs
 
 
+def header_safe(name, value):
+    """Return value if it is printable ASCII with no spaces. Otherwise exit, naming the variable but not the value."""
+    if not re.fullmatch(r"[\x21-\x7e]+", value):
+        raise SystemExit("%s cannot be sent: it has a space, line break or other character a credential can't"
+                         " contain. Set it again without that character. Its value is not shown." % name)
+    return value
+
+
 def read_credentials():
-    """Credential headers from the environment, or None when neither variable is set. Values are
-    never printed by this script. Exactly one header is sent: with x-api-key and Authorization
-    together the API would use the key, so when both variables are set only the token is sent."""
-    key = os.environ.get("ANTHROPIC_API_KEY")
-    token = os.environ.get("ANTHROPIC_AUTH_TOKEN")
+    """Credential headers from the environment, or None when neither variable has a value. Exactly
+    one header is sent: with x-api-key and Authorization together the API would use the key, so when
+    both variables are set only the token is sent. Whitespace around a value is dropped; a value
+    still unsafe to send ends the run."""
+    # A .env file with Windows line endings leaves a CR on the value when sourced.
+    key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    token = os.environ.get("ANTHROPIC_AUTH_TOKEN", "").strip()
     if token:
         if key:
             sys.stderr.write("both ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN are set; sending only the token"
                              " (with both headers the API would use the key)\n")
-        return {"authorization": "Bearer " + token}
+        return {"authorization": "Bearer " + header_safe("ANTHROPIC_AUTH_TOKEN", token)}
     if key:
-        return {"x-api-key": key}
+        return {"x-api-key": header_safe("ANTHROPIC_API_KEY", key)}
     return None
 
 
-CREDENTIALS_HINT = "set ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN (neither is ever printed)"
+CREDENTIALS_HINT = "no credentials, nothing sent: set ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN (this script does not print them)"
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Report a 3xx as its status. urllib would send the credential to a 301, 302 or 303 target, as a
+    GET, and raises ValueError on a bad Location."""
+    http_error_301 = http_error_302 = http_error_303 = http_error_307 = http_error_308 = lambda self, *args: None
 
 
 def post(base_url, path, body, betas, api_key, timeout):
     data = json.dumps(body).encode("utf-8")
-    req = urllib.request.Request(base_url.rstrip("/") + path, data=data, method="POST")
-    req.add_header("content-type", "application/json")
-    for name, value in (api_key if isinstance(api_key, dict) else {"x-api-key": api_key}).items():
-        req.add_header(name, value)
-    # Stays on 2023-06-01: it accepts every request body 2026-10-21 accepts,
-    # plus captured bodies with fields 2026-10-21 rejects.
-    req.add_header("anthropic-version", "2023-06-01")
-    req.add_header("anthropic-beta", ",".join(betas))
     t0 = time.time()
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        req = urllib.request.Request(base_url.rstrip("/") + path, data=data, method="POST")
+        req.add_header("content-type", "application/json")
+        for name, value in api_key.items():
+            req.add_header(name, value)
+        # Stays on 2023-06-01: it accepts every request body 2026-10-21 accepts,
+        # plus captured bodies with fields 2026-10-21 rejects.
+        req.add_header("anthropic-version", "2023-06-01")
+        req.add_header("anthropic-beta", ",".join(betas))
+        with urllib.request.build_opener(NoRedirect).open(req, timeout=timeout) as resp:
             raw = resp.read()
             return resp.status, dict((k.lower(), v) for k, v in resp.headers.items()), raw, time.time() - t0
     except urllib.error.HTTPError as e:
-        raw = e.read()
+        try:
+            raw = e.read()
+        except (OSError, http.client.HTTPException):
+            raw = b""   # the body was cut short; the status still stands
         return e.code, dict((k.lower(), v) for k, v in e.headers.items()), raw, time.time() - t0
+    except (ValueError, http.client.InvalidURL) as e:
+        # Request(), http.client and the proxy handler quote the value they reject, which can be a
+        # proxy password, so only the error's type is shown. A retry would fail the same way.
+        raise SystemExit("request failed (%s): a value is malformed. Check --beta, the capture's anthropic-beta"
+                         " value, --base-url or ANTHROPIC_BASE_URL, and the proxy variables (HTTP_PROXY, HTTPS_PROXY"
+                         " or their lowercase forms). The value is not shown." % type(e).__name__) from None
     except (urllib.error.URLError, socket.timeout, OSError, http.client.HTTPException) as e:
         # HTTPException covers a body cut short mid-read (IncompleteRead, BadStatusLine): it is not
         # an OSError, and without this arm it would abort the whole run instead of counting as a
@@ -454,11 +505,39 @@ def post(base_url, path, body, betas, api_key, timeout):
         return None, {"x-probe-network-error": str(e)}, err, time.time() - t0
 
 
+def plain_url(url):
+    """The base URL to print, percent-encoded, or None if it is refused. A query or fragment would swallow the
+    API's path, an @ may be part of a password, and urllib and IDNA rewrite a % or non-ASCII character in a host,
+    so the printed host would differ from the one reached. A secret in the path is still printed."""
+    if not re.fullmatch(r"https?://(\[[0-9a-f:.]+\]|[^/?#@:%\s\[\]\x80-\U0010ffff]+)(:\d+)?(/[^?#@\s]*)?", url, re.IGNORECASE | re.ASCII):
+        return None
+    try:
+        parts = urllib.parse.urlsplit(url)
+        host, port = urllib.parse.quote(parts.hostname, safe=":"), parts.port
+        path = urllib.parse.quote(parts.path, safe="/%:;=,+")
+    except ValueError:   # urlsplit, .port or quote() rejected it
+        return None
+    return "%s://%s%s%s" % (parts.scheme, "[%s]" % host if ":" in host else host, "" if port is None else ":%d" % port, path)
+
+
+def printable(text):
+    """Server text for the terminal, with each control character replaced by a space."""
+    return "".join(c if c.isprintable() else " " for c in text)
+
+
+def error_message(msg):
+    """The error body's message, or its error when that is a plain string, as a gateway can send. Otherwise None."""
+    err = msg.get("error") if isinstance(msg, dict) else None
+    text = err.get("message") if isinstance(err, dict) else err
+    return text if isinstance(text, str) else None
+
+
 def parse_body(status, raw, streamed):
     """Return (message_json_or_error, input_transformations). The second value is a list when the
     response carried the key (empty included), and None when a 200 carried no key at all -- the
     guide's contract is that every checked response has it, so its absence means the check never
-    saw the request and the caller must not read the turn as clean."""
+    saw the request and the caller must not read the turn as clean. A body that isn't a JSON object
+    counts as unparsable."""
     text = raw.decode("utf-8", errors="replace")
     if streamed and status == 200:
         # take input_transformations from message_start, then message_delta if it carries one
@@ -470,8 +549,10 @@ def parse_body(status, raw, streamed):
                 ev = json.loads(line[5:].strip())
             except ValueError:
                 continue
+            if not isinstance(ev, dict):
+                continue
             if ev.get("type") == "message_start":
-                msg = ev.get("message", {})
+                msg = ev.get("message") if isinstance(ev.get("message"), dict) else {}
                 if "input_transformations" in msg:
                     transformations = msg.get("input_transformations") or []
             elif ev.get("type") == "message_delta" and "input_transformations" in ev:
@@ -480,7 +561,9 @@ def parse_body(status, raw, streamed):
     try:
         obj = json.loads(text)
     except ValueError:
-        return {"type": "unparsable", "raw_head": text[:300]}, []
+        obj = None
+    if not isinstance(obj, dict):
+        return {"type": "unparsable", "raw_head": text[:300]}, (None if status == 200 else [])
     if status != 200:
         return obj, []
     if "input_transformations" not in obj:
@@ -601,7 +684,7 @@ def shareable_error(status, msg, error_text, conversation_check):
     could put no capture-derived byte in the shared file. Every other error is
     reduced to its type and any leading allowlisted field path, because API
     validation messages can echo request values (which here come from the
-    captures) and the --json file is documented as safe to share. The branch
+    captures) and the --json file is meant to be shared. The branch
     re-checks the anchored fixed form itself, so no caller flag can route
     echoed text into it. The full text still prints on the terminal, which
     already shows the captures."""
@@ -615,7 +698,8 @@ def shareable_error(status, msg, error_text, conversation_check):
         tail = FIRST_CHANGE_RE.search(error_text, got.end())
         return "%s: %s%s (reconstructed; the terminal output has the server text)" % (
             got.group(1), clause, (" " + tail.group(0)) if tail else "")
-    etype = (msg.get("error") or {}).get("type") if isinstance(msg, dict) else None
+    err = msg.get("error") if isinstance(msg, dict) else None
+    etype = err.get("type") if isinstance(err, dict) else None
     m = re.match(r"([A-Za-z0-9_]+(?:\.[A-Za-z0-9_\[\]]+)*)\s*:", error_text)
     where = ""
     if m:
@@ -672,7 +756,8 @@ def run_conversation(cid, reqs, args, api_key, betas, sink=None, flush=None):
         # A 200 with no input_transformations key was never checked (the count endpoint aside,
         # which carries none by design): reading it as clean would be a false pass, so the turn
         # is not evaluated and the conversation goes inconclusive.
-        missing_transformations = transformations is None and status == 200 and not args.count_tokens
+        not_json = isinstance(msg, dict) and msg.get("type") == "unparsable"
+        missing_transformations = transformations is None and status == 200 and (not args.count_tokens or not_json)
         if transformations is None:
             transformations = []
         if not args.quiet and shaping_notes:
@@ -702,7 +787,7 @@ def run_conversation(cid, reqs, args, api_key, betas, sink=None, flush=None):
         diag = parse_header(hdr) if hdr else None
         error_text = None
         if status != 200:
-            error_text = (msg.get("error") or {}).get("message") if isinstance(msg, dict) else None
+            error_text = REDIRECT_HINT if status in REDIRECTS else error_message(msg)
         binding_m = BINDING_400_RE.match(error_text) if status == 400 and error_text else None
         rejected = bool(binding_m)
         # a thinking block whose text was changed is a different 400 ("cannot be modified"): a harness finding,
@@ -730,8 +815,8 @@ def run_conversation(cid, reqs, args, api_key, betas, sink=None, flush=None):
         if not evaluated:
             if missing_transformations:
                 unevaluated.append((turn, status, "200 without the input_transformations key: the check never saw this"
-                                    " request (a gateway stripping anthropic-beta, or a surface without the controls);"
-                                    " run --self-test through the same path"))
+                                    " request (a gateway stripping anthropic-beta, a surface without the controls, or a"
+                                    " --base-url that isn't the API); run --self-test through the same path"))
             elif binding_field_stripped:
                 unevaluated.append((turn, status, "200 with thinking_mismatch_allowed entries although the request set"
                                     " thinking.block_binding: the field was stripped before the check (a gateway or"
@@ -817,19 +902,20 @@ def print_turn(r, full_error=None):
             line += "  other=%s" % [(t.get("type"), t.get("reason")) for t in r["other_drops"]]
         if r.get("account_drops"):
             line += "  account_drops=%d paths=%s" % (r["account_drops"], r["account_dropped_paths"])
-    print(line + "  (%s, %.1fs%s)" % (r["request_id"], r["seconds"], ", %d retr." % r["retries"] if r.get("retries") else ""))
+    print(printable(line + "  (%s, %.1fs%s)" % (r["request_id"], r["seconds"], ", %d retr." % r["retries"] if r.get("retries") else "")))
     if r["diagnosis"]:
         d = r["diagnosis"]
-        print("           why: kind=%s pattern=%s sections=%s changed_validated=%s position=%s item=%s" % (
-            d.get("kind"), d.get("pattern"), d.get("sections"), d.get("changed_validated"), d.get("position"), d.get("item")))
+        print(printable("           why: kind=%s pattern=%s sections=%s changed_validated=%s position=%s item=%s" % (
+            d.get("kind"), d.get("pattern"), d.get("sections"), d.get("changed_validated"), d.get("position"), d.get("item"))))
     elif r["status"] == 200 and r["prefix_drops"]:
         print("           why: (no %s header on this response -- the header is best-effort; use the client-side diff)" % PREFIX_HEADER)
     err = full_error if full_error is not None else r["error"]
     if err:
-        print("           error: %s" % err[:400])
+        print("           error: %s" % printable(err[:400]))
     if r.get("missing_input_transformations"):
         print("           no input_transformations key on this 200: the check never saw the request (a gateway"
-              " stripping anthropic-beta, or a surface without the controls) -- not evaluated")
+              " stripping anthropic-beta, a surface without the controls, or a --base-url that isn't the API)"
+              " -- not evaluated")
     if r.get("binding_field_stripped"):
         print("           thinking_mismatch_allowed on this 200 although the request set thinking.block_binding:"
               " the field was stripped before the check (a gateway or proxy rebuilding the body), so the check ran"
@@ -844,13 +930,13 @@ def print_turn(r, full_error=None):
 def print_summary(summaries):
     print("\n== per conversation ==")
     for s in summaries:
-        print("  %-24s requests=%d%s  first_break_turn=%s  dropped_blocks=%d  max_replayed_thinking=%d  patterns=%s  statuses=%s%s%s%s" % (
+        print(printable("  %-24s requests=%d%s  first_break_turn=%s  dropped_blocks=%d  max_replayed_thinking=%d  patterns=%s  statuses=%s%s%s%s" % (
             s["conversation"][:24], s["requests_sent"], (" (+%d skipped)" % s["requests_skipped"]) if s["requests_skipped"] else "",
             s["first_break_turn"], s["distinct_dropped_blocks"],
             s["replayed_thinking_blocks_max"], ",".join(s["patterns"]) or "-", s["statuses"],
             ("  models=%s" % ",".join(s["models"])) if s.get("models") else "",
             ("  model_drop_turns=%s" % s["model_drop_turns"]) if s.get("model_drop_turns") else "",
-            "  INCONCLUSIVE" if s["inconclusive"] else ""))
+            "  INCONCLUSIVE" if s["inconclusive"] else "")))
     conclusive = [s for s in summaries if not s["inconclusive"]]
     nothing_sent = [s for s in summaries if s["inconclusive"] and not s["unevaluated"]]
     n = len(conclusive)
@@ -892,11 +978,15 @@ def self_test(args, api_key, betas):
     status, headers, raw, _ = post_with_retries(args.base_url, "/v1/messages", shaped, betas, api_key, args.timeout)
     msg, tr = parse_body(status, raw, False)
     if status != 200:
-        raise SystemExit("turn 1 failed: HTTP %d %s" % (status, (msg.get("error") or {}).get("message") if isinstance(msg, dict) else raw[:200]))
+        what = "network error" if status is None else "HTTP %d" % status
+        if status in REDIRECTS:
+            what += " (%s)" % REDIRECT_HINT
+        why = "" if status in REDIRECTS else error_message(msg) or raw[:200].decode("utf-8", "replace")
+        raise SystemExit("turn 1 failed: %s" % (what + ": " + printable(why) if why else what))
     content = msg.get("content", [])
     if not any(b.get("type") == "thinking" for b in content):
         raise SystemExit("turn 1 returned no thinking block; pick a model that returns thinking with a signature")
-    print("   ok: %d content block(s), input_transformations=%s, request %s" % (len(content), tr, headers.get("request-id")))
+    print(printable("   ok: %d content block(s), input_transformations=%s, request %s" % (len(content), tr, headers.get("request-id"))))
     follow = {"role": "user", "content": "Now add 9 to that. Just the number."}
     honest = {"model": args.model, "max_tokens": 200, "thinking": {"type": "adaptive"},
               "messages": [{"role": "user", "content": q1}, {"role": "assistant", "content": content}, follow]}
@@ -909,12 +999,15 @@ def self_test(args, api_key, betas):
         status, headers, raw, secs = post_with_retries(args.base_url, "/v1/messages", shaped, betas, api_key, args.timeout)
         msg, tr = parse_body(status, raw, args.stream)
         hdr = headers.get(PREFIX_HEADER)
-        print("   HTTP %d  input_transformations=%s" % (status, json.dumps(tr)))
-        print("   %s: %s" % (PREFIX_HEADER, hdr or "(absent)"))
-        err = ((msg.get("error") or {}).get("message") or "") if (status != 200 and isinstance(msg, dict)) else ""
+        if status is None:
+            print("   network error  (no response)")
+        else:
+            print("   HTTP %d  input_transformations=%s" % (status, json.dumps(tr)))
+        print(printable("   %s: %s" % (PREFIX_HEADER, hdr or "(absent)")))
+        err = "" if status == 200 else REDIRECT_HINT if status in REDIRECTS else error_message(msg) or ""
         if err:
-            print("   error: %s" % err[:400])
-        print("   request %s, %.1fs" % (headers.get("request-id") or headers.get("x-request-id"), secs))
+            print("   error: %s" % printable(err[:400]))
+        print(printable("   request %s, %.1fs" % (headers.get("request-id") or headers.get("x-request-id"), secs)))
         outcomes[name] = (status, tr, err)
     h_status, h_tr, _ = outcomes["honest replay"]
     e_status, e_tr, e_err = outcomes["edited first message"]
@@ -928,20 +1021,25 @@ def self_test(args, api_key, betas):
         return 0
     why = []
     if not honest_ok:
-        if h_status == 200 and h_tr is None:
+        if h_status is None or h_status in REDIRECTS:
+            why.append("the honest replay got no answer from the API (see the error above)")
+        elif h_status == 200 and h_tr is None:
             why.append("the honest replay's 200 carried no input_transformations key at all -- the beta header did not"
-                       " reach the API (a gateway or proxy stripping anthropic-beta, or a surface without the controls)")
+                       " reach the API (a gateway or proxy stripping anthropic-beta, a surface without the controls, or"
+                       " a --base-url that isn't the API)")
         else:
             why.append("the honest replay did not come back 200 with an empty input_transformations (something in the path already edits the history)")
     if not edited_ok:
-        if e_status == 200 and any(t.get("type") == ALLOWED_ENTRY["type"] for t in (e_tr or [])):
+        if e_status is None or e_status in REDIRECTS:
+            why.append("the edited replay got no answer from the API (see the error above)")
+        elif e_status == 200 and any(t.get("type") == ALLOWED_ENTRY["type"] for t in (e_tr or [])):
             why.append("the edited replay came back 200 with thinking_mismatch_allowed entries although the request set"
                        " thinking.block_binding: anthropic-beta reached the API but the field did not (a gateway or"
                        " proxy rebuilding the body and dropping thinking.block_binding), so the check records instead"
                        " of enforcing")
         else:
             why.append("the edited replay was not caught (wrong model id, the header missing, a platform without the controls, or the field misspelled)")
-    print("NOT WIRED: " + "; ".join(why))
+    print(("NOT CHECKED (fix the connection and run --self-test again): " if {h_status, e_status} & {None, *REDIRECTS} else "NOT WIRED: ") + "; ".join(why))
     return 1
 
 
@@ -969,12 +1067,16 @@ def main(argv=None):
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args(argv)
 
+    shown_url = plain_url(args.base_url)
+    if not shown_url:
+        raise SystemExit("--base-url or ANTHROPIC_BASE_URL must look like https://host or http://host:port/path, with"
+                         " no spaces, user name, password, query, fragment or @, and no % or non-ASCII character in the"
+                         " host. Its value is not shown.")
+    if not 0 < args.timeout <= 86400:
+        raise SystemExit("--timeout must be more than 0 and at most 86400 seconds.")
+    if not 0 <= args.backoff <= 3600:
+        raise SystemExit("--backoff must be from 0 to 3600 seconds.")
     betas = [BINDING_BETA] + [b for b in args.beta if b != BINDING_BETA]
-    creds = read_credentials()
-    if creds and "authorization" in creds and OAUTH_BETA not in betas:
-        # a bearer token (OAuth or workload identity) authenticates only with this beta value; without it the API
-        # 401s every request, so the token path the guide advertises would never run
-        betas.append(OAUTH_BETA)
     if args.count_tokens and args.mode != "error":
         # on the count endpoint a drop-mode 200 carries no input_transformations, so every turn would read "ok"
         # and the run would be a false clean; the loud arm is the only one the endpoint can report
@@ -985,9 +1087,10 @@ def main(argv=None):
             # every live path sits behind --yes, the self-test included: a bare invocation prints the plan and stops
             print("self-test plan: three small live requests to %s on model=%s (one mint with a real reply, two replays"
                   " of its thinking block), billed at the model's normal rates; mode=%s; betas=%s"
-                  % (args.base_url, args.model or "<--model required>", args.mode, ",".join(betas)))
+                  % (shown_url, args.model or "<--model required>", args.mode, ",".join(betas)))
             print("nothing sent: re-run with --yes to send them (they spend real money).")
             return 0
+        creds = read_credentials()
         if not creds:
             raise SystemExit(CREDENTIALS_HINT)
         return self_test(args, creds, betas)
@@ -1014,7 +1117,7 @@ def main(argv=None):
         for n in notes:
             shaping[n] = shaping.get(n, 0) + 1
     print("capture: %d conversation(s), %d request(s) of which %d replay thinking and will be sent, %d replayed thinking block(s) in total; mode=%s; betas=%s; base_url=%s"
-          % (len(convs), n_req, n_send, n_think, args.mode, ",".join(betas), args.base_url))
+          % (len(convs), n_req, n_send, n_think, args.mode, ",".join(betas), shown_url))
     capture_models = sorted({b.get("model") for v in convs.values() for _l, b, _h in v if b.get("model")})
     print("model(s) in the capture: %s%s -- a block is judged by the model that minted it, so a capture whose blocks were"
           " minted by a model without preserved thinking cannot show a prefix break (see 'Suspect the test slice' in the guide)"
@@ -1034,6 +1137,7 @@ def main(argv=None):
     if args.dry_run or not args.yes:
         print("dry run: nothing sent." if args.dry_run else "nothing sent: re-run with --yes to send the replay above (it spends real money).")
         return 0
+    creds = read_credentials()
     if not creds:
         raise SystemExit(CREDENTIALS_HINT)
     all_results, summaries = [], []

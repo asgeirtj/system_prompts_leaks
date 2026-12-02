@@ -110,16 +110,16 @@ Every SDK language above supports both the beta Tool Runner and Managed Agents (
 
 > **Start simple.** Default to the simplest tier that meets your needs. Single API calls and workflows handle most use cases - only reach for agents when the task genuinely requires open-ended, model-driven exploration, or the user asks for an agent. "Simplest" means the least code you own: for an agent, that is usually Managed Agents (no harness to host, no state files, no scheduler).
 
-| Use Case                                        | Tier            | Recommended Surface       | Why                                                          |
-| ----------------------------------------------- | --------------- | ------------------------- | ------------------------------------------------------------ |
-| Classification, summarization, extraction, Q&A  | Single LLM call | **Claude API**            | One request, one response                                    |
-| Batch processing or embeddings                  | Single LLM call | **Claude API**            | Specialized endpoints                                        |
-| Multi-step pipelines with code-controlled logic | Workflow        | **Claude API + tool use** | You orchestrate the loop                                     |
+| Use Case | Tier | Recommended Surface | Why |
+|---|---|---|---|
+| Classification, summarization, extraction, Q&A | Single LLM call | **Claude API** | One request, one response |
+| Batch processing or embeddings | Single LLM call | **Claude API** | Specialized endpoints |
+| Multi-step pipelines with code-controlled logic | Workflow | **Claude API + tool use** | You orchestrate the loop |
 | Agent whose loop and compute the user hosts | Agent | **Claude API + tool use** | Maximum flexibility |
 | Any other agent | Agent | **Managed Agents** | Anthropic runs the loop and hosts the tool-execution sandbox |
-| Persisted, versioned agent configs              | Agent           | **Managed Agents**        | Agents are stored objects; sessions pin to a version         |
-| Long-running multi-turn agent with file mounts  | Agent           | **Managed Agents**        | Per-session containers, SSE event stream, Skills + MCP       |
-| Agent that runs on a schedule (cron, "every night") | Agent       | **Managed Agents** - scheduled deployments | Deployments fire sessions autonomously; no client-side scheduler |
+| Persisted, versioned agent configs | Agent | **Managed Agents** | Agents are stored objects; sessions pin to a version |
+| Long-running multi-turn agent with file mounts | Agent | **Managed Agents** | Per-session containers, SSE event stream, Skills + MCP |
+| Agent that runs on a schedule (cron, "every night") | Agent | **Managed Agents** - scheduled deployments | Deployments fire sessions autonomously; no client-side scheduler |
 | One deliverable that must meet a quality bar ("until it's right") | Agent | **Managed Agents** - outcomes | A separate grader iterates the agent against your rubric until it passes |
 | Agent work split across several agents | Agent | **Managed Agents** - dynamic workflows | Many agents in phases |
 
@@ -132,7 +132,7 @@ Every SDK language above supports both the beta Tool Runner and Managed Agents (
 There are four ways to build an agent. Two independent questions separate them: **who supplies the harness** (the agent loop + context management) and **who supplies the deployment** (the infra the agent runs on).
 
 | # | Approach | You write | Harness & deployment | Tools available | Use when |
-|---|----------|-----------|----------------------|-----------------|----------|
+|---|---|---|---|---|---|
 | 1 | **Claude API - manual loop** | The `while stop_reason == "tool_use"` loop yourself | You build the harness; you host | Only tools you define | You want to own the *entire* loop - no beta dependency, or a control flow the Tool Runner's per-turn hooks don't fit |
 | 2 | **Claude API - Tool Runner** (`client.beta.messages.tool_runner` + `@beta_tool` / `betaZodTool`) | Just the tool functions | SDK supplies the loop (**harness only**); you host | Only tools you define | You host the agent and don't want to write the loop. Per-turn hooks still give you approval gates, error interception, result modification (e.g. `cache_control`), retries, streaming, and compaction |
 | 3 | **Managed Agents** (REST, beta) | Agent config + your tool results | Anthropic supplies the harness **and** hosts a per-session sandbox (**harness + deployment**) | Anthropic-hosted sandbox (bash, files, code exec) + Skills/MCP + your tools | Default: Anthropic runs the loop *and* hosts the per-session workspace; persisted/versioned configs; long-running sessions |
@@ -175,23 +175,23 @@ Everything goes through `POST /v1/messages`. Tools and output constraints are fe
 
 ## Current Models (cached: 2026-11-03)
 
-| Model             | Model ID            | Context        | Input $/1M | Output $/1M |
-| ----------------- | ------------------- | -------------- | ---------- | ----------- |
+| Model | Model ID | Context | Input $/1M | Output $/1M |
+|---|---|---|---|---|
 | Claude Fable 5.2 | `claude-fable-5-2` | 1M | $8.00 | $40.00 |
 | Claude Mythos 5.2 (verified organizations only) | `claude-mythos-5-2` | 1M | $8.00 | $40.00 |
-| Claude Fable 5.1    | `claude-fable-5-1`      | 1M             | $10.00     | $50.00      |
-| Claude Mythos 5.1 (verified organizations only) | `claude-mythos-5-1` | 1M | $10.00     | $50.00      |
-| Claude Fable 5 | `claude-fable-5` | 1M             | $10.00     | $50.00      |
+| Claude Fable 5.1 | `claude-fable-5-1` | 1M | $10.00 | $50.00 |
+| Claude Mythos 5.1 (verified organizations only) | `claude-mythos-5-1` | 1M | $10.00 | $50.00 |
+| Claude Fable 5 | `claude-fable-5` | 1M | $10.00 | $50.00 |
 | Claude Opus 5.5 | `claude-opus-5-5` | 1M | $4.00 | $20.00 |
 | Claude Opus 5     | `claude-opus-5`       | 1M             | $5.00      | $25.00      |
 | Claude Opus 4.8 | `claude-opus-4-8`  | 1M             | $5.00      | $25.00      |
 | Claude Opus 4.7   | `claude-opus-4-7`   | 1M             | $5.00      | $25.00      |
 | Claude Opus 4.6   | `claude-opus-4-6`   | 1M             | $5.00      | $25.00      |
 | Claude Sonnet 5.5 | `claude-sonnet-5-5` | 1M | $2.00 | $10.00 |
-| Claude Sonnet 5   | `claude-sonnet-5`   | 1M             | $2.00      | $10.00      |
-| Claude Sonnet 4.6 | `claude-sonnet-4-6` | 1M             | $3.00      | $15.00      |
+| Claude Sonnet 5 | `claude-sonnet-5` | 1M | $2.00 | $10.00 |
+| Claude Sonnet 4.6 | `claude-sonnet-4-6` | 1M | $3.00 | $15.00 |
 | Claude Haiku 5.5 | `claude-haiku-5-5` | 1M | $0.10 | $0.50 |
-| Claude Haiku 4.5  | `claude-haiku-4-5`  | 200K           | $1.00      | $5.00       |
+| Claude Haiku 4.5 | `claude-haiku-4-5` | 200K | $1.00 | $5.00 |
 
 **Partner pricing:** The prices above are Anthropic first-party API rates - they also apply to Claude on Microsoft Foundry, which is billed through the Microsoft Marketplace at standard API rates. Claude on Amazon Bedrock and Vertex AI is partner-operated with separate pricing - see [Bedrock](https://aws.amazon.com/bedrock/pricing/) or [Vertex AI](https://cloud.google.com/vertex-ai/generative-ai/pricing#claude-models). For current prices, use the Pricing row in `shared/live-sources.md`.
 
@@ -235,7 +235,7 @@ If any model strings above look unfamiliar, that just means they were released a
 **When you need to call the API and `ANTHROPIC_API_KEY` is unset, don't ask the user for a key.** First run `ant auth status` and read its `Credentials` block, not the `Active profile:` line. If the block has an `(active)` row:
 
 - **SDK code or `ant` CLI:** just run it. The zero-arg client constructor and every `ant ...` subcommand pick up that credential automatically (a platform row needs that platform's SDK client).
-- **Raw `curl` / HTTP (`Profile` row):** get a short-lived token with `ant auth print-credentials --access-token` and send it as `Authorization: Bearer <token>` **plus** the header `anthropic-beta: oauth-2025-04-20` (OAuth tokens go on `Authorization: Bearer`, not `x-api-key:` - converting a curl from an API key is a header change, not a key swap). Always pass `--access-token`; the no-flag form prints JSON, not a bare token.
+- **Raw `curl` / HTTP (`Profile` row):** get a short-lived token with `ant auth print-credentials --access-token` and send it as `Authorization: Bearer <token>` (not `x-api-key:` - converting a curl from an API key is a header change, not a key swap). Always pass `--access-token`; the no-flag form prints JSON, not a bare token.
 
 Only ask the user for a key if `ant auth status` reports no `(active)` credential (or `ant` itself isn't installed). Suggest `ant auth login` as the first option - it stores a profile under `~/.config/anthropic/` that the SDKs read automatically - and an exported `ANTHROPIC_API_KEY` as the alternative.
 
@@ -358,7 +358,7 @@ When targeting Claude on a third-party platform, use that platform's dedicated c
 
 ### Amazon Bedrock
 
-Use the **Mantle** client (Messages-API Bedrock endpoint). Bedrock model IDs take an `anthropic.` prefix (e.g. `"anthropic.claude-opus-5-5"`). Region is required.
+Use the **Mantle** client (Messages-API Bedrock endpoint). Bedrock model IDs take an `anthropic.` prefix (e.g. `"anthropic.claude-opus-5-5"`). Region is required. **Claude Fable 5.2 and Claude Mythos 5.2 are on `bedrock-runtime` only:** use the client below the table, with `global.anthropic.` or `us.anthropic.` as the prefix.
 
 | Language | Client |
 |---|---|
@@ -370,9 +370,9 @@ Use the **Mantle** client (Messages-API Bedrock endpoint). Bedrock model IDs tak
 | PHP | `use Anthropic\Bedrock\MantleClient;` -> `new MantleClient(awsRegion: '...')` |
 | Ruby | `Anthropic::BedrockMantleClient.new(aws_region: "...")` |
 
-`AnthropicBedrock` / `BedrockClient` / `BedrockBackend` (without `Mantle`) are the legacy `bedrock-runtime` InvokeModel path - prefer the Mantle client for new code.
+`bedrock-runtime` (InvokeModel) is also the only endpoint for older models Mantle doesn't serve, such as Claude Opus 4.6 (IDs: `shared/live-sources.md`); for models Mantle serves, prefer Mantle. Its Python, TypeScript, Java and Ruby clients are those above without `Mantle` (`AnthropicBedrock`, `BedrockBackend`, `Anthropic::BedrockClient`). Go: `anthropic.NewClient(bedrock.WithLoadDefaultConfig(ctx))`; C#: `new AnthropicBedrockClient((await AnthropicBedrockCredentialsHelper.FromEnv())!)`; PHP: `Anthropic\Bedrock\Client::fromEnvironment(region: '...')`. Go, Java and C# read the region from `AWS_REGION`.
 
-**Older models on Bedrock:** the SDK releases under `shared/api-version-migration.md` -> Set the version, and later ones, send API version `2026-10-21` through their Bedrock clients too, and Bedrock accepts it only for Claude 4.7 and later. For a model listed at `https://platform.claude.com/docs/en/build-with-claude/claude-on-amazon-bedrock-legacy`, keep the SDK below that release and pin it, along with its separate Bedrock package if it has one (`@anthropic-ai/bedrock-sdk` and `Anthropic.Bedrock` below 1.0.0, `anthropic-java-bedrock` below 3.0.0); in a new project, use the majors before those releases. A hand-built request keeps the version it sends today.
+**Older models on Bedrock:** the SDK releases under `shared/api-version-migration.md` -> Set the version, and later ones, send API version `2026-10-21` through their Bedrock clients too, and Bedrock accepts it only for Claude 4.7 and later. For a model numbered below 4.7 (such as Claude Opus 4.6, Claude Sonnet 4.6 or Claude Haiku 4.5), keep the SDK below that release and pin it, along with its separate Bedrock package if it has one (`@anthropic-ai/bedrock-sdk` and `Anthropic.Bedrock` below 1.0.0, `anthropic-java-bedrock` below 3.0.0); in a new project, use the majors before those releases. A hand-built request keeps the version it sends today.
 
 ### Microsoft Foundry
 

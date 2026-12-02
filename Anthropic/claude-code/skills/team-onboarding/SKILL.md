@@ -153,3 +153,5 @@ workflow" narrative. -->
    Saved to `ONBOARDING.md`. Drop it in your team docs and channels — when a new teammate pastes it into Claude Code, they get a guided onboarding tour from there.
 
    Apply any edits they come back with to the file.
+
+If a write to `ONBOARDING.md` is refused, tell the guide creator that it wasn't saved, in place of the "Saved to" line, and share nothing after it: a share would upload the older file.

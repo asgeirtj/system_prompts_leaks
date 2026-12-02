@@ -208,7 +208,7 @@ export async function resolveStorybook(ctx) {
     const idxEntries = Object.values(idx.entries ?? {}).sort((a, b) => isOwn(b) - isOwn(a));
     const byComp = new Map();
     for (const e of idxEntries) {
-      if (e.type === 'docs') continue;
+      if (e.type === 'docs' || e.subtype === 'test') continue; // a story's .test() is listed too, and has no export of its own
       // Skip stories the DS marks deprecated/hidden so v1-API stories don't
       // render the v2 export with wrong props.
       if ((e.tags ?? []).includes('!dev') || (e.tags ?? []).includes('deprecated')) continue;

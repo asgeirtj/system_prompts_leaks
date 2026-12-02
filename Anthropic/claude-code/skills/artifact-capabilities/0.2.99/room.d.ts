@@ -195,7 +195,7 @@ declare namespace Claude {
      *  own presence, then to a typed nickname and colour there -- which
      *  your page may prefer anyway. Either way it is display data,
      *  untrusted like everything else here, never authority.
-     *  One top-level field has a meaning the platform reads: `follow`. If
+     *  Two top-level fields have a meaning the platform reads. `follow`: if
      *  your page keeps its viewer's place (slide, page, viewport, selection)
      *  in step with one participant, say so in YOUR presence as `follow.of`,
      *  that participant's `peer`, and keep it current:
@@ -211,6 +211,18 @@ declare namespace Claude {
      *  says so, and to the participant named there it may show that this
      *  viewer follows them, and how many people do. Display data like all
      *  presence, never authority.
+     *  And `who`, also for display: `who.c`, the colour your page draws its
+     *  viewer in, with `who.t`, the time (`Date.now()`) at which it first
+     *  took a colour on this visit; keep that `t` if you change the colour:
+     *    const t = Date.now();            // once
+     *    let c = (await user.me()).color;
+     *    presence({ who: { c, t } })      // at first, and whenever c changes
+     *  Where both are there and `c` is a colour the platform itself gives
+     *  people (a `color` from the `user` capability, written as given), the
+     *  platform may paint that viewer's face in `c` wherever it shows who is
+     *  here, so the face matches the cursor your page draws. Of one person's
+     *  open documents the earliest `t` counts. With any other `c`, or none,
+     *  the face goes back to the person's own `color` a few seconds later.
      *  There is no ordering between your presence and your events. Rejects,
      *  never throws, like `emit` minus `not_permitted`. */
     function presence(patch: Record<string, Json | null>): Promise<void>;

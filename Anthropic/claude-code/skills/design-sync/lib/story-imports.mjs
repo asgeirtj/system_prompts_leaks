@@ -36,13 +36,14 @@
 //    stub takes the whole module down); everything else gets an inert
 //    callable proxy so the canonical CSF idiom - `args: { onClick: fn() }`,
 //    `action('click')` at module scope - evaluates instead of throwing.
+//    `definePreview` (CSF factories) is a working stand-in.
 // 5. Styles/assets -> LOADERS below (styles ship via _ds_bundle.css/styles.css;
 //    images inline as data URLs so fixtures keep working offline). Exception:
 //    `.module.css` falls through to esbuild's local-css default - class names
 //    resolve and the compiled stylesheet lands at _preview/<Name>.css, which
 //    the emitted html links when present.
 
-import { existsSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 
 // Storybook's preview-api also re-exports React-compatible hooks for use in
@@ -78,6 +79,34 @@ const INERT_STUB =
   'var def=function(p){return p&&p.children!==void 0?p.children:null};Object.assign(def,m);' +
   'module.exports=new Proxy(def,{get:function(t,k){if(k==="then")return void 0;if(k==="prototype")return t.prototype;return k in m?m[k]:k==="__esModule"?void 0:inert}});';
 
+// CSF factories: `definePreview(p).meta(m).story(s)`, with no default export.
+// Each story exposes its merged args, decorators and render as plain CSF
+// fields. The preview's own decorators stay out of a story's list, because
+// the preview decorator bundle already applies them once; `Component`, a
+// story drawn inside another, applies them itself, as Storybook does.
+const FACTORY_STUB =
+  'var list=function(a,b){return[].concat(a||[],b||[])};' +
+  'var perKey=function(a,b){var o=Object.assign({},a,b);for(var k in b)if(a&&a[k])o[k]=Object.assign({},a[k],b[k]);return o};' +
+  'var over=function(a,b){return Object.assign({},a,b,{args:Object.assign({},a.args,b.args),argTypes:perKey(a.argTypes,b.argTypes),' +
+  'parameters:Object.assign({},a.parameters,b.parameters),globals:Object.assign({},a.globals,b.globals)})};' +
+  'var story=function(input,meta){' +
+  'var all=over(over({args:meta.preview.input.args,argTypes:meta.preview.input.argTypes,parameters:meta.preview.input.parameters},meta.input),input);' +
+  'all.decorators=list(input.decorators,meta.input.decorators);' +
+  'var composed={args:all.args,argTypes:all.argTypes,parameters:all.parameters,globals:all.globals,tags:list(meta.input.tags,input.tags),name:input.name};' +
+  'var Component=function(props){var args=Object.assign({},all.args,props),ctx=Object.assign({},composed,{args:args,viewMode:"story",globals:Object.assign({},meta.preview.input.initialGlobals,all.globals)});' +
+  'return list(all.decorators,meta.preview.input.decorators).reduce(function(inner,d){return function(){var out=d(inner,ctx);return out===void 0?inner():out}},' +
+  'function(){return all.render?all.render(args,ctx):window.React.createElement(all.component,args)})()};' +
+  'var extend=function(more){return story(Object.assign(over(input,more),{decorators:list(input.decorators,more.decorators)}),meta)};' +
+  'return Object.assign(all,{input:input,meta:meta,composed:composed,Component:Component,extend:extend,play:inert,run:inert,test:inert})};' +
+  'var definePreview=function(input){var preview=Object.assign({},input,{input:input,composed:input,type:function(){return preview},' +
+  'meta:function(m){var meta={input:m||{},preview:preview,story:function(s){return story(typeof s==="function"?{render:s}:s||{},meta)}};return meta}});return preview};' +
+  'm.definePreview=m.__definePreview=def.definePreview=def.__definePreview=definePreview;';
+// Only a file that names definePreview gets that stub, so the bytes of other
+// Storybooks' previews, and their hashes, don't depend on it.
+function namesDefinePreview(file) {
+  try { return readFileSync(file, 'utf8').includes('definePreview'); } catch { return false; }
+}
+
 export const STORY_FILE_RE = /\.stor(?:y|ies)\.[cm]?[jt]sx?$/;
 
 export const STORY_LOADERS = {
@@ -112,9 +141,9 @@ export function storybookStubPlugin() {
   return {
     name: 'sb-stub',
     setup(b) {
-      b.onResolve({ filter: /^(@storybook\/|storybook(\/|$)|msw(\/|$)|@mswjs\/)/ }, (a) => ({ path: a.path, namespace: 'sb-stub' }));
+      b.onResolve({ filter: /^(@storybook\/|storybook(\/|$)|msw(\/|$)|@mswjs\/)/ }, (a) => ({ path: a.path, namespace: 'sb-stub', suffix: namesDefinePreview(a.importer) ? '?factories' : '' }));
       b.onLoad({ filter: /.*/, namespace: 'sb-stub' }, (a) => ({
-        contents: /(^|\/)(manager|preview|client)-api$/.test(a.path) ? MANAGER_API_STUB : INERT_STUB,
+        contents: /(^|\/)(manager|preview|client)-api$/.test(a.path) ? MANAGER_API_STUB : a.suffix ? INERT_STUB + FACTORY_STUB : INERT_STUB,
         loader: 'js',
       }));
     },
@@ -212,10 +241,16 @@ export function storyImportPlugins({ PKG, GLOBAL, extraEntries = [], exported, c
       b.onResolve({ filter: /.*/ }, async (a) => {
         if (a.pluginData === 'ds-resolving') return null; // our own re-entry
         if (a.kind === 'entry-point' || (a.namespace && a.namespace !== 'file')) return null;
-        const r = await b.resolve(a.path, {
+        const find = (path) => b.resolve(path, {
           kind: a.kind, resolveDir: a.resolveDir, importer: a.importer,
           pluginData: 'ds-resolving',
         });
+        let r = await find(a.path);
+        // `#.storybook/preview`: esbuild adds no extension to a package.json
+        // "imports" target, and tries only the first of a list.
+        for (const ext of a.path.startsWith('#') ? ['.tsx', '.ts', '.jsx', '.js'] : []) {
+          if (r.errors.length > 0) r = await find(a.path + ext);
+        }
         if (r.errors.length > 0 || !r.path) return null;
         if (r.namespace && r.namespace !== 'file') return r;  // claimed by another plugin
         const p = r.path.replace(/\\/g, '/');

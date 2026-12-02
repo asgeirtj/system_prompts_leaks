@@ -637,6 +637,8 @@ declare namespace Claude {
       code: SampleErrorCode;
       message: string;
       text?: string;
+      /** On `rate_limited`, when the cause is the viewer's own usage limit. */
+      reason?: "usage_limit";
     }
 
     /**
@@ -691,8 +693,8 @@ declare namespace Claude {
      * - `rate_limited` — too many calls (a flood from this page beyond the
      *   few that wait their turn; another open copy of this artifact using
      *   the viewer's slots), too often, or the viewer's own usage limit
-     *   (which can also end an answer part-way, with `e.text`). Back off;
-     *   let the VIEWER retry later.
+     *   (`e.reason` says so; it can also end an answer part-way, with
+     *   `e.text`). Back off; let the VIEWER retry later.
      * - `session_expired` — the viewer must sign in again.
      * - `image_rejected` — too many images, wrong type, undecodable, or
      *   too large. Ask the viewer for a different file.

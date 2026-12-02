@@ -3,8 +3,8 @@
  * about the people your shared state refers to. Obtain the namespace with
  * `const user = await claude.use("user")`; `null` (no viewer here, or the
  * view cannot run the capability) matches the all-absent defaults for
- * boolean and string reads -- `user?.isOwner() ?? false` gives the same
- * answer they would. Object reads need their own null branch: the
+ * boolean and string reads -- `(await user?.isOwner()) ?? false` gives the
+ * same answer they would. Object reads need their own null branch: the
  * defaults' `profiles(ids)` resolves renderable entries, while a `null`
  * namespace has nothing to call.
  *
@@ -24,13 +24,18 @@
  *
  *   (nothing)                                                // isOwner, canEdit, can; me() with id/email null, name ""
  *   capabilities: { user: {} }                               // + id (yours); profiles() resolves, names stay ""
- *   capabilities: { user: { scopes: ["profile"] } }          // + names, avatars, search()
+ *   capabilities: { user: { scopes: ["profile"] } }          // + names, avatars, search(); roles, when asked
  *   capabilities: { user: { scopes: ["profile","email"] } }  // + email (yours and theirs)
  *
- * "profile" is OIDC-profile-shaped: display identity only -- it never
- * includes email. A declared scope is a ceiling, not a guarantee: any governed
- * field may still be "" / null for a given viewer (each also needs the
- * viewer's organization to allow it).
+ * "profile" is OIDC-profile-shaped: display identity, and the roles that
+ * profiles(ids, { roles: true }) may answer -- it never includes email. A
+ * declared scope is a ceiling, not a guarantee: any governed
+ * field may still be "" / null for a given viewer (for example, when the owning
+ * organization's plan or compliance terms withhold it). Email is for artifacts
+ * kept inside the organization that owns them: a guest reads no address, their
+ * own included; no viewer reads a guest's; and every email may be null once
+ * anyone outside that organization is invited to the artifact, can open it or
+ * has added to it.
  *
  * Every viewer receives IDENTICAL HTML: these reads change what you RENDER,
  * never what a viewer can extract from source. STORE ONLY IDS -- from id(),
@@ -112,10 +117,15 @@ declare namespace Claude {
        *  when you have no identity here). Opaque and viewer-relative: render
        *  it, never parse or store it. */
       avatarUrl: string;
-      /** Stable per account across every artifact, viewer and session; shell
-       *  palette; contrast-safe in light and dark. Cursors, chips, borders. */
+      /** Your usual colour: stable for you across one organization's
+       *  artifacts and sessions, and unrelated to your colour in any other
+       *  organization (a page opened on its own, outside claude.ai's frame,
+       *  may get another); shell palette. Cursors, chips, borders.
+       *  White text is not readable on every colour of it: pick the text
+       *  colour by contrast. */
       color: string;
-      /** Needs scope "email" AND the viewer's organization allowing it. */
+      /** Your email address; needs scope "email". null for a guest or when
+       *  not available. */
       email: string | null;
       isOwner: boolean;
       canEdit: boolean;
@@ -166,10 +176,13 @@ declare namespace Claude {
        *  mark when unresolved). Opaque and viewer-relative: render it, never
        *  parse or store it. */
       avatarUrl: string;
-      /** Stable per account; every page and every viewer gets the same value. */
+      /** Stable per person within one organization. A viewer who is a guest
+       *  there, or who cannot resolve the person, gets a colour picked by the
+       *  id, which may differ from the one its members get. */
       color: string;
-      /** null unless scope "email" is declared AND the viewer's organization
-       *  allows it AND the person is resolvable. Guard before rendering. */
+      /** null unless scope "email" is declared AND viewer and person are both
+       *  members of the owning organization AND this viewer may list its
+       *  members; even then it may be null. Guard before rendering. */
       email: string | null;
       /** p.id === (await id()). Never store it. */
       isMe: boolean;
@@ -179,6 +192,29 @@ declare namespace Claude {
        *  platform said nothing. Display data, never authority, and never
        *  stored: it can change while the id does not. */
       guest: boolean;
+      /** null unless profiles(ids, { roles: true }) asked and the platform
+       *  answered; always null for your own entry, a guest's entry and an id
+       *  the platform does not recognize. Otherwise the person's role words,
+       *  in no order, or [] when the platform found none. null is not []:
+       *  `if (!p.roles?.length) offerShare(p)` would offer to share with
+       *  every person whenever roles go unanswered (for example past a limit,
+       *  or when the viewer cannot edit), because every entry is then null;
+       *  test `p.roles?.length === 0` instead. Ranks run
+       *  viewer < contributor < editor < manager < owner, and a list holds
+       *  the person's rank and every rank below it, so includes("contributor")
+       *  means contributor or above; only the account that owns the artifact
+       *  has "owner". "commenter" is off that ladder: listed when granted and
+       *  always for editor or above, yet a contributor may comment without
+       *  it. Some access is missed (for example through a project or channel,
+       *  or a group this viewer cannot list) and the platform's check can stop
+       *  early, so a list may show a lower rank than the person has and []
+       *  does not prove no access; rarely, a list shows a higher rank. Access
+       *  only through a folder of the artifact's owner shows only when that
+       *  owner is the viewer. These are not `db`'s levels (view, interact,
+       *  admin, owner). Ignore words you do not know and never show one as a
+       *  label (the share menu calls a manager "Owner"). Advice about what to
+       *  offer, never authority, and never stored. */
+      roles: readonly string[] | null;
     }
 
     /** Resolve the people your state refers to. BATCH-ONLY BY DESIGN (there
@@ -204,9 +240,24 @@ declare namespace Claude {
      *  platform names them, the artifact's guests; for a guest, whoever the
      *  platform already shows them by name here, other guests included. A
      *  guest's entry carries `guest: true` whenever the platform says so (it
-     *  needs scope "profile", like names). Never rejects. */
+     *  needs scope "profile", like names). Never rejects.
+     *  { roles: true } is the exception to calling it on every render: each
+     *  such call waits for a fresh lookup that is never cached and counts
+     *  against the limits below, so ask when you need roles (say, before
+     *  offering to share, which also needs can("people.add") to be true).
+     *  Roles are answered only while the page is on screen, under scope
+     *  "profile", for a viewer from the owning organization whose canEdit() is
+     *  true and whose organization shows colleagues by name, and not once anyone
+     *  outside that organization has written to the artifact. While the viewer
+     *  has turned off, in this browser, the platform's own offer to share the
+     *  artifact with people they mention, every entry's roles is null. At most 32
+     *  distinct ids per call, yours included; while the artifact stays open,
+     *  128 people and 100 lookups in all, at most one every 2 seconds, later
+     *  calls waiting their turn. Past a limit, or with no answer in time,
+     *  roles is null. */
     function profiles(
       ids: readonly string[] | string,
+      options?: { roles?: boolean },
     ): Promise<Record<string, Profile>>;
 
     // -- scope "profile" -------------------------------------------------------

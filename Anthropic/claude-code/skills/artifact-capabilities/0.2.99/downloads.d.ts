@@ -1,8 +1,10 @@
 /**
  * The `downloads` capability — offer a file your frame generated to the
  * viewer. `save({filename, data})` shows the viewer a confirmation
- * (final filename + size); the file is saved only if they accept. Frame
- * code never downloads directly. Obtain the namespace with
+ * (final filename + size); the file is saved only if they accept. Where
+ * the platform allows it, one small file of a common type saved during the
+ * viewer's click or key in the page may skip the confirmation; call `save`
+ * from that handler. Frame code never downloads directly. Obtain the namespace with
  * `await claude.use("downloads")` — `null` means this view cannot run
  * the capability; design for absence.
  */
@@ -37,7 +39,8 @@ declare namespace Claude {
      * - `declined` — the viewer said no (or let the prompt expire);
      *   never auto-retry.
      * - `rate_limited` — a prompt is already open, too many recent prompts
-     *   (each `mov` save that is checked counts as one, shown or not), or an
+     *   (each `mov` save that is checked counts as one, shown or not, and so
+     *   does each save that skipped the confirmation), or an
      *   earlier `mov` save still being checked; wait, then retry.
      * - `bad_request` — caller bug: bad filename (non-string or >512
      *   chars), bad/empty/detached data, a malformed `request`, or an
@@ -51,6 +54,10 @@ declare namespace Claude {
      *   built-in film export): do not retry it; offer `mp4` or `webm`. For that
      *   export, keep the file: the viewer can try again, or open the artifact in
      *   claude.ai if this view is outside it; reloading Claude may help.
+     * - `host_unavailable` — the app around the artifact cannot save files
+     *   (today, some Claude Android apps); nothing was saved, and a retry ends
+     *   the same. Stop offering the file and tell the viewer to open the
+     *   artifact in a browser or on a computer to save it.
      * - `unavailable` — saves unusable in this view; hide your save UI. For a
      *   `mov` it can also be a busy moment, and the code does not say which:
      *   keep the file and leave the viewer a way to retry.
@@ -67,6 +74,7 @@ declare namespace Claude {
       | "bad_request"
       | "request_unknown"
       | "not_signed"
+      | "host_unavailable"
       | "unavailable"
       | "not_granted"
       | "capability_disabled"

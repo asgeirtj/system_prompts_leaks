@@ -4,6 +4,8 @@ Which features work on which provider platform. **This table is the single sourc
 
 Columns: **1P** = first-party Claude API, **P-AWS** = Claude Platform on AWS (Anthropic-operated, same-day parity), **Bedrock** = Amazon Bedrock, **Vertex** = Google Cloud Vertex AI, **Foundry** = Microsoft Foundry. Yes = GA, beta = beta, No = not supported, unconfirmed = not verified either way when this was written.
 
+**Claude Fable 5.2 and Claude Mythos 5.2 on Amazon Bedrock:** Bedrock serves them on `bedrock-runtime` only, so the Bedrock column doesn't settle what they support: that endpoint's page (`shared/live-sources.md`) lists what it lacks, except that automatic caching follows the table below. The docs list neither model on Bedrock for on-demand, background or keep-tail compaction, the tool runner compaction helper, fallback credit, mid-conversation tool changes, or the SDK classes that connect browser or computer use to your own browser or desktop, so don't count on these. Token counting is unconfirmed too.
+
 **Claude Models on Google Cloud (Anthropic managed)** has no column: see the section after the table. The docs call Claude on Vertex AI "Claude Models on Google Cloud (Google managed)".
 
 | Feature | 1P | P-AWS | Bedrock | Vertex | Foundry | Notes |
@@ -14,7 +16,7 @@ Columns: **1P** = first-party Claude API, **P-AWS** = Claude Platform on AWS (An
 | Adaptive thinking / effort | Yes | Yes | Yes | Yes | Yes | |
 | Extended thinking | Yes | Yes | Yes | Yes | Yes | |
 | Prompt caching (5m, 1h) | Yes | Yes | Yes | Yes | Yes | |
-| Automatic prompt caching | Yes | Yes | Yes | Yes | Yes | The legacy Bedrock integration (Opus 4.6 and earlier) rejects top-level `cache_control` with a 400 - explicit breakpoints only there |
+| Automatic prompt caching | Yes | Yes | Yes | Yes | Yes | On Bedrock's `bedrock-runtime` endpoint, older models may reject top-level `cache_control` with a 400: Claude Opus 4.5 and Claude Sonnet 4.5 did on 2026-11-11. If you get that 400, use explicit breakpoints |
 | Token counting | Yes | Yes | Yes | Yes | Yes | |
 | Citations | Yes | Yes | Yes | Yes | Yes | |
 | Search results content blocks | Yes | Yes | Yes | Yes | Yes | |
@@ -46,7 +48,7 @@ Columns: **1P** = first-party Claude API, **P-AWS** = Claude Platform on AWS (An
 | &nbsp;&nbsp;Files API | Yes | Yes | No | No | Yes | Foundry: Hosted on Anthropic deployments only - Hosted on Azure returns a 400 |
 | &nbsp;&nbsp;Models API | Yes | Yes | No | No | No | |
 | **Other** | | | | | | |
-| &nbsp;&nbsp;Mid-conversation system messages | Yes | Yes | Yes | Yes | No | Claude Opus 5, Claude Opus 5.5, Claude Opus 4.8, Claude Fable 5, Claude Fable 5.1, Claude Fable 5.2, Claude Mythos 5, Claude Mythos 5.1, Claude Mythos 5.2, Claude Sonnet 5.5, Claude Haiku 5.5; not Claude Sonnet 5. Bedrock's InvokeModel API takes them on fewer models: no ARN-versioned models, no older Mythos models, and Claude Fable 5.2 and Claude Mythos 5.2 only where offered |
+| &nbsp;&nbsp;Mid-conversation system messages | Yes | Yes | Yes | Yes | No | Claude Opus 5, Claude Opus 5.5, Claude Opus 4.8, Claude Fable 5, Claude Fable 5.1, Claude Fable 5.2, Claude Mythos 5, Claude Mythos 5.1, Claude Mythos 5.2, Claude Sonnet 5.5, Claude Haiku 5.5; not Claude Sonnet 5. Bedrock's InvokeModel API takes them on fewer models: no ARN-versioned models and no older Mythos models |
 | &nbsp;&nbsp;Mid-conversation tool changes | beta | beta | beta | beta | No | Same models as mid-conversation system messages. By reference: beta `mid-conversation-tool-changes-2026-07-01`. By value or by reference, on the Claude API, Claude Platform on AWS and Claude Models on Google Cloud (Anthropic managed): beta `inline-tools-2026-09-15`. Bedrock: not through the InvokeModel API, per the docs |
 | &nbsp;&nbsp;Turn-scoped (`clear_at`) system messages | beta | beta | beta | beta | No | Same models as mid-conversation system messages; beta `mid-conversation-system-clear-at-2026-08-21` (on Bedrock/Vertex pass the value as a beta) |
 | &nbsp;&nbsp;Per-message `effort` (system message `output_config`) | beta | beta | beta | beta | beta | Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Opus 5, Claude Opus 5.5, Claude Sonnet 5.5 and Claude Haiku 5.5 (thinking on only - a 400 with `between_tools` on the first, `disabled` on the second); beta `mid-conversation-output-config-2026-07-01`; on the Claude API and Google Cloud (Claude Fable 5.2 and Claude Mythos 5.2 where offered), open to any organization that sends the header. Claude Platform on AWS: not the Mythos models. Claude in Amazon Bedrock: Claude Fable 5.1, Claude Mythos 5.1 and Claude Opus 5.5; through the Bedrock InvokeModel API, Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1 and Claude Opus 5.5, with the value in the request body's `anthropic_beta` array. Foundry: all the models above, with the Fable and Mythos models on Hosted on Anthropic deployments only |

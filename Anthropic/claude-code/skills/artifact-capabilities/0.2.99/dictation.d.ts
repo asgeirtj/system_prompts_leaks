@@ -48,7 +48,8 @@ declare namespace Claude {
      *    keep the control for another language, and hide it once a start with
      *    no `language` ends this way too.
      *  - "rate_limited" -- too many dictations at once for this viewer
-     *    (shared with claude.ai's own); try again shortly.
+     *    (shared with claude.ai's own), or the platform is using the
+     *    microphone; try again shortly.
      *  - "upstream_error" -- the microphone or the speech service failed.
      *  Treat an unknown reason as "upstream_error". */
     type EndReason =

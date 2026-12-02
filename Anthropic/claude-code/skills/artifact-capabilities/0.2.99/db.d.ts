@@ -8,8 +8,7 @@
  * the first write and erased when the artifact is deleted. Reads and
  * subscriptions see other viewers' writes live. Declare
  * `capabilities: {db: {}}`. Only the owner can write, plus anyone invited
- * by email as an editor (where the share menu offers that level, and only
- * while the artifact is not also shared by a public link), plus,
+ * by email as an editor (where the share menu offers that level), plus,
  * on a plan with other members (such as Team or Enterprise), the members
  * who can open the artifact, unless their sharing level is view-only
  * (`view`). A view-only member can only read shared data, never write it.
@@ -22,9 +21,8 @@
  * To change who may read or write where, declare rules keyed on the
  * viewer's sharing level — `interact` (the share menu's Contributor: uses
  * the page and changes its shared data), `admin` (the share menu's Editor
- * or Owner: also publishes versions and assets; an Editor from outside
- * the organization, invited by email, holds it only while the artifact
- * is not also shared by link), `owner` (the artifact's own owner; not a
+ * or Owner: also publishes versions and assets), `owner` (the artifact's
+ * own owner; not a
  * person granted Owner), plus `view`, the lowest level, for paths that
  * should stay readable by everyone the server admits (Viewers, Commenters
  * and outside visitors hold `view`; it only ever widens reads, never
@@ -127,7 +125,8 @@
  * which level, in the share menu's words (Owner, Editor, Contributor,
  * Commenter, Viewer): Editor and Owner hold `admin`; an Editor from
  * outside the organization, invited by email (where the menu offers
- * that), holds it unless the artifact is also shared by link. A person
+ * that), holds it too, also on an artifact shared by link unless the
+ * platform has that switched off for its owner. A person
  * granted Owner in the share menu holds `admin`, not `owner`, and so do
  * the members who can post in an added channel or project granted it:
  * `owner` is only the artifact's own owner (`isOwner()`). On an artifact
@@ -141,7 +140,7 @@
  * does a member of the organization who arrives by a public link. Viewer
  * and Commenter hold `view`, as does every signed-in visitor from
  * outside the organization, by public link or email invitation, except
- * the outside Editor above while the artifact is not shared by link. On
+ * the outside Editor above. On
  * an artifact a person owns, a member whom general access also admits
  * (organization-wide, or by a public link) holds the higher of their own
  * level and the level it gives, so being listed as Viewer or Commenter

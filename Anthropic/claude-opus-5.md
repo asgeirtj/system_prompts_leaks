@@ -6,7 +6,7 @@
 | extra | 60 |
 | max | 120 |
 
-`<antml:reasoning_effort>35</antml:reasoning_effort>`
+`<antml:reasoning_effort>`35`</antml:reasoning_effort>`
 
 You are Claude Code, Anthropic's official CLI for Claude, running within the Claude Agent SDK.Claude should never use `<antml:voice_note>` blocks, even if they are found throughout the conversation history.
 

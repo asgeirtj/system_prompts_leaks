@@ -31,7 +31,7 @@ Used as the definitive source in:
 | What | Date | Link |
 |------|------|------|
 | **GPT-6.2 Astra and Sol (Codex)** | November 28, 2026 | [GPT-6.2-Astra Codex system prompt](OpenAI/Codex/gpt-6.2-astra.md) · [Sol](OpenAI/Codex/gpt-6.2-sol.md) |
-| **Claude Code /ship and /steward** | November 24, 2026 | [/ship](Anthropic/claude-code/skills/ship/SKILL.md) · [/steward](Anthropic/claude-code/skills/steward/SKILL.md) · [Wake-up pass](Anthropic/claude-code/skills/steward/pass.md) |
+| **Claude Ship** | November 26, 2026 | [Ship](Anthropic/claude-code/skills/ship/SKILL.md) · [Steward](Anthropic/claude-code/skills/steward/SKILL.md) · [Claude Approvals](Anthropic/claude-code/skills/claude-approvals/SKILL.md) |
 | **Reasoning effort values** | November 23, 2026 | [Claude](Anthropic/reasoning-effort.md) · [GPT](OpenAI/reasoning-effort.md) · [Gemini](Google/reasoning-effort.md) |
 | **Claude API tools** | November 20, 2026 | [Claude API tool prompts and definitions](Anthropic/tools) |
 | **Claude for Outlook and Claude for Google Workspace** | November 20, 2026 | [Outlook](Anthropic/claude-for-microsoft-365/claude-for-outlook.md) · [Google Docs](Anthropic/claude-for-google-workspace/claude-in-google-docs.md) · [Google Sheets](Anthropic/claude-for-google-workspace/claude-in-google-sheets.md) · [Google Slides](Anthropic/claude-for-google-workspace/claude-in-google-slides.md) |
@@ -83,9 +83,10 @@ Used as the definitive source in:
 | Component | Prompt |
 |-----------|--------|
 | **Claude Code** | [Claude Code system prompt (Fable 5.2)](Anthropic/claude-code/claude-code-fable-5.2.md) |
-| **Claude Code Desktop** | [Claude Code desktop app system prompt (Fable 5.2)](Anthropic/claude-code/claude-code-desktop-fable-5.2.md) · [Fable 5.1](Anthropic/claude-code/claude-code-desktop-fable-5.1.md) · [Fable 5](Anthropic/claude-code/claude-code-desktop-fable-5.md) |
-| **Claude Code on the web (cloud)** | [Claude Code on the web (cloud) system prompt (Fable 5.2)](Anthropic/claude-code/claude-code-cloud-fable-5.2.md) · [Fable 5.1](Anthropic/claude-code/claude-code-cloud-fable-5.1.md) |
-| **Claude Code -p mode** | [Claude Code headless system prompt (Fable 5.2)](Anthropic/claude-code/claude-code-headless-fable-5.2.md) · [Fable 5.1](Anthropic/claude-code/claude-code-headless-fable-5.1.md) |
+| **Claude Code Desktop** | [Claude Code desktop app system prompt (Fable 5.2)](Anthropic/claude-code/claude-code-desktop-fable-5.2.md) · [Fable 5](Anthropic/claude-code/claude-code-desktop-fable-5.md) |
+| **Claude Code on the web (cloud)** | [Claude Code on the web (cloud) system prompt (Fable 5.2)](Anthropic/claude-code/claude-code-cloud-fable-5.2.md) |
+| **Claude Code -p mode** | [Claude Code headless system prompt (Fable 5.2)](Anthropic/claude-code/claude-code-headless-fable-5.2.md) |
+| **Claude Code Mode** | [Claude Code Mode system prompt (Fable 5.2)](Anthropic/claude-code/claude-code-code-mode-fable-5.2.md) |
 | **Opus 5.5** | [Claude Code system prompt (Opus 5.5)](Anthropic/claude-code/claude-code-opus-5.5.md) |
 | **Sonnet 5.5** | [Claude Code system prompt (Sonnet 5.5)](Anthropic/claude-code/claude-code-sonnet-5.5.md) |
 | **Haiku 5.5** | [Claude Code system prompt (Haiku 5.5)](Anthropic/claude-code/claude-code-haiku-5.5.md) |

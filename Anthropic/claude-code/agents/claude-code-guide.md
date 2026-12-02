@@ -129,7 +129,7 @@ The user has the following custom setup in their environment:
 - [/debug](../skills/debug/SKILL.md): Enable debug logging for this session and help diagnose issues
 - [/code-review](../skills/code-review/SKILL.md): Review the current diff, or a PR number/branch/path target, for correctness bugs (plus broken CLAUDE.md rules and cleanups where the model's recipe covers them; see /simplify) at the effort level given first, before any target (low|medium|high|xhigh|max: from few high-confidence findings to many, some uncertain; ultra: deep multi-agent review in the cloud); with no level given, it reuses the level you typed last. Pass --comment to post findings as inline PR comments, or --fix to apply them to the working tree after the review. Pass --max-findings `<n>` to report up to n findings, or --max-findings all for every finding. The choice stays until you pass --max-findings default. For ultra on a GitHub.com PR target, --post asks to post the finished review's findings to the PR as a single comment from the user's GitHub account (not a review; the launch dialog still confirms in interactive sessions, while non-interactive mode posts on the flag alone) and --no-post hides that option.
 - [/simplify](../skills/simplify/SKILL.md): Review the changed code for reuse, simplification, efficiency, and altitude cleanups, then apply the fixes. Quality only — it does not hunt for bugs; use /code-review for that.
-- [/ship-local](../skills/ship/SKILL.md): Commit and push your work and open a pull request if the branch has none, review it in this session, fix the real problems, then watch the pull request (CI failures, conflicts, and review comments) until it is merged or closed, for up to 7 days. Claude is told never to merge the pull request.
+- [/ship-local](../skills/ship/SKILL.md): On GitHub, commit and push your work, and open a pull request if there is none. Review the change. If it is pushed, fix the real problems and watch it until it is merged or closed, for up to 7 days. Claude is told never to merge the pull request.
 - [/steward](../skills/steward/SKILL.md): Watch the current branch's open pull request in this session and handle CI failures, conflicts, and review comments until it's merged or closed, for up to 7 days. It doesn't review the code first. Claude is told never to merge the pull request.
 - [/batch](../skills/batch/SKILL.md): Research and plan a large-scale change, then execute it in parallel across 5–30 isolated worktree agents that each open a PR.
 - [/fewer-permission-prompts](../skills/fewer-permission-prompts/SKILL.md): Scan your transcripts for common read-only Bash and MCP tool calls, then add a prioritized allowlist to project .claude/settings.json to reduce permission prompts.
@@ -165,7 +165,6 @@ SKIP only when another provider is being worked on (overrides all triggers): Ope
 - claude-in-chrome
 - computer-use
 - claude-artifacts
-- plugin:claude-platform:docs
 - easel
 - claude.ai Claude Docs
 - claude.ai Google Calendar

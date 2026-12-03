@@ -137,7 +137,7 @@ Fix by moving the dynamic piece after the last breakpoint, making it determinist
 | Opus 4.7, Mythos Preview, Haiku 3.5 | 2048 tokens |
 | Opus 4.6, Opus 4.5, Haiku 4.5 | 4096 tokens |
 
-**The minimum is not monotonic across generations** - 512 on the newest models, but 4096 on Opus 4.6/4.5 and Haiku 4.5. A 3K-token prompt caches on Claude Opus 5, Opus 4.8, and Sonnet 4.5, and silently won't on Opus 4.6 or Haiku 4.5. Claude Opus 5 halves the Opus 4.8 minimum (1024 -> 512), so prompts previously too short to cache now create entries with no code change.
+**The minimum is not monotonic across generations** - 512 on the newest models, but 4096 on Opus 4.6/4.5 and Haiku 4.5. A 3K-token prompt caches on Claude Opus 5, Opus 4.8, and Sonnet 4.6, and silently won't on Opus 4.6 or Haiku 4.5. Claude Opus 5 halves the Opus 4.8 minimum (1024 -> 512), so prompts previously too short to cache now create entries with no code change.
 
 These minimums apply on every platform where the model is available, but the docs also send Amazon Bedrock users to AWS's prompt caching documentation for per-model minimums, failure behavior, and usage-field names.
 

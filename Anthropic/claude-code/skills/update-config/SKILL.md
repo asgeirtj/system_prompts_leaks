@@ -1013,6 +1013,7 @@ If a hook isn't running:
           "SessionEnd",
           "Stop",
           "StopFailure",
+          "Interrupt",
           "SubagentStart",
           "SubagentStop",
           "PreCompact",
@@ -5474,7 +5475,7 @@ If a hook isn't running:
       "type": "boolean"
     },
     "idleCompaction": {
-      "description": "Set to false to stop Claude Code from compacting a long conversation while the session is idle. Defaults to true.",
+      "description": "Set to false to stop Claude Code from compacting a long conversation while the session is idle, or before your first message when you resume one whose prompt cache has expired. Defaults to true.",
       "type": "boolean"
     },
     "switchModelsOnFlag": {

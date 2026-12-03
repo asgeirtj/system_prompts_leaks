@@ -47,14 +47,14 @@ Maven:
 <dependency>
     <groupId>com.anthropic</groupId>
     <artifactId>anthropic-java</artifactId>
-    <version>3.3.0</version>
+    <version>3.8.0</version>
 </dependency>
 ```
 
 Gradle:
 
 ```groovy
-implementation("com.anthropic:anthropic-java:3.3.0")
+implementation("com.anthropic:anthropic-java:3.8.0")
 ```
 
 ## Client Initialization
@@ -223,14 +223,14 @@ response.stopDetails().ifPresent(details -> {
 
 ## Error Type
 
-`AnthropicServiceException` exposes `.errorType()` returning `Optional<ErrorType>` for programmatic error classification:
+`AnthropicServiceException` exposes `.type()` returning `Optional<ErrorType>` for programmatic error classification:
 
 ```java
 try {
     client.messages().create(params);
 } catch (AnthropicServiceException e) {
-    e.errorType().ifPresent(type ->
-        System.out.println("Error type: " + type)  // RATE_LIMIT_ERROR, OVERLOADED_ERROR, etc.
+    e.type().ifPresent(type ->
+        System.out.println("Error type: " + type)  // rate_limit_error, overloaded_error, etc.
     );
 }
 ```

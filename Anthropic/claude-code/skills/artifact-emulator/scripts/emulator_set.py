@@ -39,6 +39,8 @@ PACKED_AT = (1980, 1, 1, 0, 0, 0)
 END_RECORD, END_RECORD_BYTES = b"PK\x05\x06", 22
 MAX_ZIPS_TRIED = 3
 ASKS, ASK_PAUSE_S = 5, 2.0
+# What a question to the service is about, sent with it so that the service can count the two apart. Its answer does not depend on it.
+OF_ZIP, OF_KEPT = "zip", "kept"  # a saved zip that is not unpacked yet; a set that an earlier run unpacked
 # A zip saved, or a set unpacked, JUST_SAVED_S ago or earlier is asked about OLDER_ASKS times at most, and is not paused for.
 JUST_SAVED_S, OLDER_ASKS = 600, 3
 OLD_SET_S = 24 * 3600  # an unpacked set that is not the one in use is removed once it is this old
@@ -264,8 +266,8 @@ def tidy(sets, keep):
 def install(root, saved_zips, ask, pause=ASK_PAUSE_S):
     """The folder of a set of the emulator's files that the artifact service confirms now, and the path in it of the program's
     file to run: a set that an earlier run unpacked, else the newest of saved_zips (each a zip's bytes and its age in seconds,
-    newest first), if confirmed. ask(id) is True only on the service's yes, given only to its newest set and, for some ten
-    minutes, the one before. So no date brings an old set back: dates pick only what is tried and how often. Raises Refused."""
+    newest first), if confirmed. ask(id, OF_KEPT or OF_ZIP) is True only on the service's yes, given only to its newest set and,
+    for some ten minutes, the one before. So no date brings an old set back: dates pick only what is tried and how often. Raises Refused."""
     warnings.simplefilter("ignore")  # a warning from zipfile can carry a member's name to the terminal
     sets = sets_folder(root)
     candidates, refusal = [(name, None, None, (path, entry), time.time() - unpacked)
@@ -285,7 +287,9 @@ def install(root, saved_zips, ask, pause=ASK_PAUSE_S):
         for candidate in list(candidates):
             name, data, raw_list, unpacked, _ = candidate
             if name not in answers:
-                answers[name] = ask(name)
+                # Where an unpacked set and a zip have one id, the question is about the newer: a zip saved since is a new hand-over.
+                newest = min((c for c in candidates if c[0] == name), key=lambda c: c[-1])
+                answers[name] = ask(name, OF_ZIP if newest[3] is None else OF_KEPT)
             if not answers[name]:
                 continue
             try:

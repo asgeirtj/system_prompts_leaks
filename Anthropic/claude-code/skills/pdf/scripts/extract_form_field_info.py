@@ -35,6 +35,8 @@ def make_field_dict(field, field_id):
     elif ft == "/Ch":
         field_dict["type"] = "choice"
         states = field.get("/_States_", [])
+        states = [state.get_object() for state in states]
+        states = [[state, state] if isinstance(state, str) else state for state in states]
         field_dict["choice_options"] = [{
             "value": state[0],
             "text": state[1],

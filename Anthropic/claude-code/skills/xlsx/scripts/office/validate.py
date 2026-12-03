@@ -213,4 +213,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if hasattr(sys.stdout, "reconfigure") and sys.stdout.encoding != "utf-8":
+        sys.stdout.reconfigure(errors="replace")
     main()

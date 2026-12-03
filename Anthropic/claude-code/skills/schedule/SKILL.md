@@ -94,7 +94,7 @@ When attaching connectors to a scheduled task, use the `connector_uuid` and `nam
 Every scheduled task requires an `environment_id` in the job config. This determines where the cloud agent runs. Ask the user which environment to use.
 
 Available environments:
-- Default (id: env_016L8UBQdvz97n7GJdWKuccv, kind: anthropic_cloud)
+- id: env_016L8UBQdvz97n7GJdWKuccv, kind: anthropic_cloud, name: "Default"
 
 Use the `id` value as the `environment_id` in `job_config.ccr.environment_id`.
 
@@ -138,7 +138,7 @@ Minimum interval is 1 hour. `*/30 * * * *` will be rejected.
 
 ### Current Time (for one-off runs)
 
-When /schedule was invoked it was **Tue, Nov 24, 2026 at 10:24 PM** (Atlantic/Reykjavik) / **2026-11-24T22:24:26.314Z** UTC. Treat this as an approximate anchor only — the conversation may have been running for a while since then.
+When /schedule was invoked it was **Wed, Dec 2, 2026 at 10:20 PM** (Atlantic/Reykjavik) / **2026-12-02T22:20:51.559Z** UTC. Treat this as an approximate anchor only — the conversation may have been running for a while since then.
 
 **Before computing any `run_once_at` value, you MUST re-check the current time** by running `date -u +%Y-%m-%dT%H:%M:%SZ` via the Bash tool. Do not guess or infer today's date from conversation context. Resolve relative requests ("tomorrow at 9am", "in 3 hours", "next Monday") against the freshly fetched time, then echo the resolved local time AND the UTC timestamp back to the user for confirmation before creating the scheduled task. If the resolved time is already in the past, ask the user to clarify rather than silently rolling forward.
 

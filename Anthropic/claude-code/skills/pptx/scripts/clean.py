@@ -237,10 +237,11 @@ def update_content_types(unpacked_dir: Path, removed_files: list[str]) -> None:
 
     dom = defusedxml.minidom.parse(str(ct_path))
     changed = False
+    removed_parts = {Path(f).as_posix() for f in removed_files}
 
     for override in list(dom.getElementsByTagName("Override")):
         part_name = override.getAttribute("PartName").lstrip("/")
-        if part_name in removed_files:
+        if part_name in removed_parts:
             if override.parentNode:
                 override.parentNode.removeChild(override)
                 changed = True

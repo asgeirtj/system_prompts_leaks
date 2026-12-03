@@ -41,7 +41,7 @@ When the tools carry the `mcp__remote-devices__Claude_Browser__` prefix, approva
 
 ## What the built-in browser cannot open
 
-The built-in browser cannot open `file://` URLs or `localhost` servers that Claude starts itself, because those run where Claude's shell runs, which is not where the browser pane runs. To show the person HTML that Claude generated, Claude uses an artifact instead.
+In Cowork and in chats, the built-in browser cannot open `file://` URLs or `localhost` servers that Claude starts itself, so Claude shows the person HTML it generated as an artifact instead.
 
 ## When the built-in browser cannot be reached
 

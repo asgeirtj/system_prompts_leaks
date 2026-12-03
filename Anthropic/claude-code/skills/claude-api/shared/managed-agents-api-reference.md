@@ -44,7 +44,7 @@ All resources are under the `beta` namespace. Python and TypeScript share identi
 
 **Agent shorthand:** `agent` on session create accepts three forms - a bare string (`agent="agent_abc123"`, latest version), a pinned reference `{type: "agent", id, version}`, or `{type: "agent_with_overrides", id, version?, model?, system?, tools?, mcp_servers?, skills?}` to override those fields for this session only (see `shared/managed-agents-core.md` -> Override agent configuration for a session).
 
-**Model shorthand:** `model` on agent create accepts either a bare string (`model="claude-opus-5-5"` - uses `standard` speed) or the full config object, which takes `speed`, `effort`, and `inference_geo` alongside `id`: `{id: "claude-opus-5-5", speed: "fast"}`, `{id: "claude-opus-5-5", effort: "high"}`, `{id: "claude-opus-5-5", inference_geo: "us"}`. `effort` accepts a level string (`low`/`medium`/`high`/`xhigh`/`max`) or `{type: "<level>"}`, and in a per-session `model` override it sets the session's effort level (the agent's own `effort` isn't carried over, and a `model` override without `effort` runs at that model's default effort level). `inference_geo` (`"us"` | `"global"`) pins the geography serving the agent's model requests, and is also applied in a per-session `model` override. See `shared/managed-agents-core.md` -> Effort on the agent model / Pinning inference geography. Note: in Managed Agents, `speed: "fast"` works only on the Claude API, on Claude Opus 5.5, Claude Opus 5, and Opus 4.8; for Messages API requests and other platforms, see SKILL.md -> Fast Mode. Opus 4.7 fast mode has been removed; `speed: "fast"` on Opus 4.7 returns an error.
+**Model shorthand:** `model` on agent create accepts either a bare string (`model="claude-opus-5-5"` - uses `standard` speed) or the full config object, which takes `speed`, `effort`, and `inference_geo` alongside `id`: `{id: "claude-opus-5-5", speed: "fast"}`, `{id: "claude-opus-5-5", effort: "high"}`, `{id: "claude-opus-5-5", inference_geo: "us"}`. `effort` accepts a level string (`low`/`medium`/`high`/`xhigh`/`max`) or `{type: "<level>"}`, and in a per-session `model` override it sets the session's effort level (the agent's own `effort` isn't carried over, and a `model` override without `effort` runs at that model's default effort level). `inference_geo` (`"us"` | `"global"`) pins the geography serving the agent's model requests, and is also applied in a per-session `model` override. See `shared/managed-agents-core.md` -> Effort on the agent model / Pinning inference geography. Note: in Managed Agents, `speed: "fast"` works on Claude Opus 5.5 (Claude API and Claude Models on Google Cloud (Anthropic managed)) and Claude Opus 5 (Claude API only); for Messages API requests and other platforms, see SKILL.md -> Fast Mode. Opus 4.7 and Opus 4.8 fast mode have been removed; `speed: "fast"` on either returns an error.
 
 ---
 
@@ -181,12 +181,12 @@ Workspace-scoped persistent memory that survives across sessions. Attach to a se
 
 ## Memories
 
-Individual text documents inside a store (<= 100KB each). `create` creates at a `path` and returns `409` (`memory_path_conflict_error`, with `conflicting_memory_id`) if the path is occupied; `update` mutates by `mem_...` ID (rename and/or content). Only `update` accepts a `precondition` (`{"type": "content_sha256", "content_sha256": ...}`) - on mismatch returns `409` (`memory_precondition_failed_error`). List endpoints accept `view: "basic"|"full"` (controls whether `content` is populated; `retrieve` defaults to `full`).
+Individual text documents inside a store (<= 100KB each). `create` creates at a `path` and returns `409` (with `conflicting_memory_id`) if the path is occupied; `update` mutates by `mem_...` ID (rename and/or content). Only `update` accepts a `precondition` (`{"type": "content_sha256", "content_sha256": ...}`) - on mismatch returns `409`. List endpoints accept `view: "basic"|"full"` (controls whether `content` is populated; `retrieve` defaults to `full`).
 
 | Method   | Path                                                              | Operation      | Description                              |
 | -------- | ----------------------------------------------------------------- | -------------- | ---------------------------------------- |
 | `GET`    | `/v1/memory_stores/{memory_store_id}/memories`                    | ListMemories   | Returns `Memory \| MemoryPrefix`; filter by `path_prefix`, `depth` |
-| `POST`   | `/v1/memory_stores/{memory_store_id}/memories`                    | CreateMemory   | Create at `path` (SDK: `memories.create`); `409 memory_path_conflict_error` if occupied |
+| `POST`   | `/v1/memory_stores/{memory_store_id}/memories`                    | CreateMemory   | Create at `path` (SDK: `memories.create`); `409` if occupied |
 | `GET`    | `/v1/memory_stores/{memory_store_id}/memories/{memory_id}`        | GetMemory      | Read one memory (defaults to `view="full"`) |
 | `PATCH`  | `/v1/memory_stores/{memory_store_id}/memories/{memory_id}`        | UpdateMemory   | Change `content`, `path`, or both by ID; optional `precondition` |
 | `DELETE` | `/v1/memory_stores/{memory_store_id}/memories/{memory_id}`        | DeleteMemory   | Delete (optional `expected_content_sha256`) |
@@ -415,21 +415,21 @@ Managed Agents endpoints use the standard Anthropic API error format. Errors are
 }
 ```
 
-Include the `request_id` when reporting issues to Anthropic - it lets us trace the request end-to-end. The inner `error.type` is one of the following:
+Include the `request_id` when reporting issues to Anthropic - it lets us trace the request end-to-end. The inner `error.type` is usually one of the following:
 
 | Status | Error type | Description |
 |---|---|---|
-| 400 | `invalid_request_error` | The request was malformed or missing required parameters |
+| 400 | `invalid_request_error` | The request was malformed, missing required parameters, or not allowed in the resource's current state (e.g., sending events to an archived session) |
 | 401 | `authentication_error` | Invalid or missing API key |
 | 403 | `permission_error` | The API key doesn't have permission for this operation |
 | 404 | `not_found_error` | The requested resource doesn't exist |
-| 409 | `invalid_request_error` | The request conflicts with the resource's current state (e.g., sending to an archived session) |
+| 409 | `conflict_error` | The request conflicts with the resource's current state (e.g., updating an agent with a stale `version`) |
 | 413 | `request_too_large` | The request body exceeds the maximum allowed size |
-| 429 | `rate_limit_error` | Too many requests - check rate limit headers for retry timing |
+| 429 | `rate_limit_error` | Too many requests - the SDKs retry automatically |
 | 500 | `api_error` | An internal server error occurred |
-| 529 | `overloaded_error` | The service is temporarily overloaded - retry with backoff |
+| 529 | `overloaded_error` | The service is temporarily overloaded - the SDKs retry automatically |
 
-Note that `409 Conflict` carries `error.type: "invalid_request_error"` (there is no separate `conflict_error` type); inspect both the HTTP status and the `message` to distinguish conflicts from other invalid requests.
+Detect a conflict by HTTP status 409, never by `message`, whose text can change.
 
 ---
 
@@ -463,4 +463,4 @@ Managed Agents endpoints have per-organization request-per-minute (RPM) limits, 
 
 Files and Skills endpoints use the standard tier-based [rate limits](https://platform.claude.com/docs/en/api/rate-limits).
 
-When a limit is exceeded the API returns `429` with a `rate_limit_error` (see [Error Handling](#error-handling) for the response envelope) and a `retry-after` header indicating how many seconds to wait before retrying. The Anthropic SDK reads this header and retries automatically.
+When a limit is exceeded the API returns `429` with a `rate_limit_error` (see [Error Handling](#error-handling) for the response envelope). The Anthropic SDK retries automatically.

@@ -1,22 +1,28 @@
-# HTTP Error Codes Reference
+# API Errors Reference
 
-This file documents HTTP error codes returned by the Claude API, their common causes, and how to handle them. For language-specific error handling examples, see the `python/` or `typescript/` folders.
+This file documents the HTTP status codes, error types (`error.type`) and error codes (`error.details.error_code`) returned by the Claude API, their common causes, and how to handle them. For language-specific error handling examples, see the `python/` or `typescript/` folders.
 
-## Error Code Summary
+## Status Code and Error Type Summary
 
-| Code | Error Type              | Retryable | Common Cause                         |
-| ---- | ----------------------- | --------- | ------------------------------------ |
-| 400  | `invalid_request_error` | No        | Invalid request format or parameters |
-| 401  | `authentication_error`  | No        | Invalid or missing API key           |
-| 402  | `billing_error`         | No        | Billing or payment problem           |
-| 403  | `permission_error`      | No        | Not allowed for this credential      |
-| 404  | `not_found_error`       | No        | Unknown endpoint, or model not found or not available to your org |
-| 413  | `request_too_large`     | No        | Request exceeds size limits          |
-| 429  | `rate_limit_error`      | Yes, except a spend-cap 429 | Too many requests, or a monthly spend cap |
-| 500  | `api_error`             | Yes       | Anthropic service issue              |
-| 529  | `overloaded_error`      | Yes       | API is temporarily overloaded        |
+| Status | Error Type              | Common Cause                         |
+| ------ | ----------------------- | ------------------------------------ |
+| 400  | `invalid_request_error` | Invalid request format or parameters |
+| 401  | `authentication_error`  | Invalid or missing API key           |
+| 402  | `billing_error`         | Billing or payment problem           |
+| 403  | `permission_error`      | Not allowed for this credential      |
+| 404  | `not_found_error`       | Unknown endpoint, or model not found or not available to your org |
+| 409  | `conflict_error` | Conflicts with a resource's current state |
+| 413  | `request_too_large`     | Request exceeds size limits          |
+| 429  | `rate_limit_error`      | Too many requests, or a monthly spend cap |
+| 500  | `api_error`             | Anthropic service issue              |
+| 504  | `timeout_error`         | Request timed out while processing   |
+| 529  | `overloaded_error`      | API is temporarily overloaded        |
+
+The SDKs retry errors when retrying can help, so your code doesn't need a retry loop. An error that reaches your code is one the SDK didn't retry or gave up on.
 
 ## Detailed Error Information
+
+The messages this skill quotes are for a person to read. They can change, so never match or parse them in code: branch on the status, `error.type` or `error.details.error_code`.
 
 ### 400 Bad Request
 
@@ -87,7 +93,7 @@ A model your organization cannot use is normally a 404, not a 403 (see below). A
 - A model ID that exists but is not available to your organization
 - Invalid API endpoint
 
-A model that does not exist and a model your organization cannot use return the same response, `not_found_error` with a message that starts with `model: <id>`. The API does not reveal whether a model exists to callers who cannot use it.
+A model that does not exist and a model your organization cannot use return the same response, `not_found_error` with a message that names the model. The API does not reveal whether a model exists to callers who cannot use it.
 
 **Fix:** Use exact model IDs from the models documentation. You can use aliases (e.g., `claude-opus-5-5`). To see which models your organization can use, call `GET /v1/models`.
 
@@ -102,7 +108,7 @@ A model that does not exist and a model your organization cannot use return the 
 
 **Fix:** Reduce input size - truncate conversation history, compress/resize images, or split large documents into chunks.
 
-Input over the model's context window is a different error: 400 `invalid_request_error` (`prompt is too long`).
+Input over the model's context window is a different error: a 400 `invalid_request_error` whose message says `prompt is too long`. Don't match that message or parse its token counts: call `count_tokens` before sending.
 
 ---
 
@@ -147,15 +153,13 @@ thinking: budget_tokens=10000, max_tokens=16000
 
 - Exceeded requests per minute (RPM)
 - Exceeded input tokens per minute (ITPM) or output tokens per minute (OTPM)
-- Reached the usage tier's monthly spend cap (no `retry-after` header, and retries fail until access resumes; on the Messages API, `error.details.error_code` is `enforced_spend_limit_reached`)
+- Reached the usage tier's monthly spend cap (requests fail until access resumes; on the Messages API, `error.details.error_code` is `enforced_spend_limit_reached`)
 
-**Headers to check:**
+**Rate limit headers:**
 
-- `retry-after`: Seconds to wait before retrying
-- `x-ratelimit-limit-*`: Your limits
-- `x-ratelimit-remaining-*`: Remaining quota
+- `anthropic-ratelimit-requests-limit`, `-remaining`, `-reset`: Your request limit, what is left of it, and when it refills (RFC 3339). The same three exist for `tokens`, `input-tokens` and `output-tokens`
 
-**Fix:** The Anthropic SDKs automatically retry 429 and 5xx errors with exponential backoff (default: `max_retries=2`). For custom retry behavior, see the language-specific error handling examples.
+**Fix:** The SDKs already retry. If 429s still reach your code, send fewer requests or tokens per minute, or raise your limits. For the tier's spend cap, move to a higher tier or wait until access resumes.
 
 ---
 
@@ -166,7 +170,7 @@ thinking: budget_tokens=10000, max_tokens=16000
 - Temporary Anthropic service issue
 - Bug in API processing
 
-**Fix:** Retry with exponential backoff. If persistent, check [status.anthropic.com](https://status.anthropic.com).
+**Fix:** If persistent, check [status.anthropic.com](https://status.anthropic.com).
 
 ---
 
@@ -177,7 +181,7 @@ thinking: budget_tokens=10000, max_tokens=16000
 - High API demand
 - Service capacity reached
 
-**Fix:** Retry with exponential backoff. Consider using a different model (Haiku is often less loaded), spreading requests over time, or implementing request queuing.
+**Fix:** The SDKs already retry. If it persists, consider using a different model (Haiku is often less loaded), spreading requests over time, or implementing request queuing.
 
 ---
 
@@ -203,7 +207,7 @@ thinking: budget_tokens=10000, max_tokens=16000
 | First message is `assistant`    | 400              | First message must be `user`                            |
 | Consecutive same-role messages  | 400              | Alternate `user` and `assistant`                        |
 | API key in code                 | 401 (leaked key) | Use environment variable                                |
-| Custom retry needs              | 429/5xx          | SDK retries automatically; customize with `max_retries` |
+| Custom retry loop around the SDK | Many more requests than intended | Remove the loop; the SDK already retries. Change the count with `max_retries` |
 
 ## Typed Exceptions in SDKs
 
@@ -217,24 +221,28 @@ thinking: budget_tokens=10000, max_tokens=16000
 | 401 | `AuthenticationError` | `AuthenticationError` | `UnauthorizedException` | `AnthropicUnauthorizedException` | `AuthenticationException` |
 | 403 | `PermissionDeniedError` | `PermissionDeniedError` | `PermissionDeniedException` | `AnthropicForbiddenException` | `PermissionDeniedException` |
 | 404 | `NotFoundError` | `NotFoundError` | `NotFoundException` | `AnthropicNotFoundException` | `NotFoundException` |
+| 409 | `ConflictError` | `ConflictError` | `ConflictException` | `AnthropicConflictException` | `ConflictException` |
+| 413 | `ContentTooLargeError` | `ContentTooLargeError` | `ContentTooLargeException` | `AnthropicContentTooLargeException` | `ContentTooLargeException` |
 | 422 | `UnprocessableEntityError` | `UnprocessableEntityError` | `UnprocessableEntityException` | `AnthropicUnprocessableEntityException` | `UnprocessableEntityException` |
 | 429 | `RateLimitError` | `RateLimitError` | `RateLimitException` | `AnthropicRateLimitException` | `RateLimitException` |
+| 504 | `GatewayTimeoutError` | `GatewayTimeoutError` | `GatewayTimeoutException` | `AnthropicGatewayTimeoutException` | `GatewayTimeoutException` |
+| 529 | `OverloadedError` | `OverloadedError` | `OverloadedException` | `AnthropicOverloadedException` | `OverloadedException` |
 | >=500 | `InternalServerError` | `InternalServerError` | `InternalServerException` | `Anthropic5xxException` | `InternalServerException` |
-| net | `APIConnectionError` | `APIConnectionError` | `AnthropicIoException` | `AnthropicIOException` | `APIConnectionException` |
-| base | `APIError` (both); `APIStatusError` (Python only) | `APIStatusError` / `APIError` | `AnthropicServiceException` | `AnthropicApiException` | `APIStatusException` / `APIException` |
+| net | `APIConnectionError` | `APIConnectionError` | `AnthropicIoException` | `AnthropicIOException`; a timeout is .NET's `TaskCanceledException` | `APIConnectionException` |
+| base | `APIError` (both); `APIStatusError` (Python only) | `APIStatusError` / `APIError` | `AnthropicServiceException` | `AnthropicServiceException`; `StatusCode` is on `AnthropicApiException`, which misses stream errors | `APIStatusException` / `APIException` |
 
-The Ruby and PHP classes live in a dedicated errors namespace - write `Anthropic::Errors::RateLimitError` and `Anthropic\Core\Exceptions\RateLimitException` (not bare `Anthropic::RateLimitError`). All 4xx C# exceptions also inherit from `Anthropic4xxException`.
+The Ruby and PHP classes live in a dedicated errors namespace - write `Anthropic::Errors::RateLimitError` and `Anthropic\Core\Exceptions\RateLimitException` (not bare `Anthropic::RateLimitError`). All 4xx C# exceptions also inherit from `Anthropic4xxException`. All of these classes exist from the SDK versions in the table under Error codes, below. The >=500 class also catches a 504 or 529, so catch those first.
 
 ### Catch most-specific first, in a chain
 
-Order `catch`/`except`/`rescue` clauses from the most specific subclass to the base class, with a separate clause for each category you handle differently - retryable (429, >=500, network) vs. non-retryable (4xx). The SDK defines a distinct class per status for exactly this reason; a single broad catch-all discards that information.
+Order `catch`/`except`/`rescue` clauses from the most specific subclass to the base class, with a separate clause for each category you handle differently. The SDK defines a distinct class per status for exactly this reason; a single broad catch-all discards that information.
 
 ```python
 try:
     msg = client.messages.create(...)
 except anthropic.NotFoundError as e:          # 404 - e.g. bad model ID
     ...
-except anthropic.RateLimitError as e:         # 429 - back off and retry
+except anthropic.RateLimitError as e:         # 429 - still rate limited after the SDK's retries
     ...
 except anthropic.APIStatusError as e:         # any other non-2xx HTTP response
     print(e.status_code, e.message)
@@ -242,11 +250,11 @@ except anthropic.APIConnectionError as e:     # network failure before a respons
     ...
 ```
 
-The same chain shape applies in every SDK: TypeScript `instanceof Anthropic.NotFoundError` -> `RateLimitError` -> `APIConnectionError` -> `APIError` (check `APIConnectionError` before `APIError` - in the TypeScript SDK it's a subclass of `APIError`, unlike Python where it's a sibling); Ruby `rescue Anthropic::Errors::NotFoundError` -> `...::RateLimitError` -> `...::APIStatusError`; Java `catch (NotFoundException) ... catch (RateLimitException) ... catch (AnthropicServiceException)`; C# `catch (AnthropicNotFoundException) ... catch (AnthropicRateLimitException) ... catch (AnthropicApiException)`; PHP `catch (NotFoundException) ... catch (RateLimitException) ... catch (APIStatusException)`.
+The same chain shape applies in every SDK: TypeScript `instanceof Anthropic.NotFoundError` -> `RateLimitError` -> `APIConnectionError` -> `APIError` (check `APIConnectionError` before `APIError` - it's a subclass of `APIError`, and in Python a sibling of `APIStatusError`); Ruby `rescue Anthropic::Errors::NotFoundError` -> `...::RateLimitError` -> `...::APIStatusError`; Java `catch (NotFoundException) ... catch (RateLimitException) ... catch (AnthropicServiceException)`; C# `catch (AnthropicNotFoundException) ... catch (AnthropicRateLimitException) ... catch (AnthropicServiceException)`; PHP `catch (NotFoundException) ... catch (RateLimitException) ... catch (APIStatusException)`.
 
 ### Go - `errors.As` then branch on status
 
-The Go SDK returns a single `*anthropic.Error` for all non-2xx responses. Unwrap it with `errors.As`, then branch on `StatusCode`:
+The Go SDK returns a single `*anthropic.Error` for all non-2xx responses. Unwrap it with `errors.As`, then branch on `StatusCode`, or on `ErrorCode()` for one error code:
 
 ```go
 _, err := client.Messages.New(ctx, params)
@@ -257,7 +265,7 @@ if err != nil {
         case 404:
             // bad model ID / resource
         case 429:
-            // back off and retry
+            // still rate limited after the SDK's retries
         default:
             // other API error - apierr.StatusCode, apierr.RequestID
         }
@@ -269,7 +277,7 @@ if err != nil {
 
 ### Error `.type` Field
 
-All `APIStatusError` subclasses now expose a `.type` property (Python: `.type`, TypeScript: `.type`, Java: `.errorType()`, Go: `.Type()`, Ruby: `.type`, PHP: `.type`) that returns the API error type string (e.g., `"invalid_request_error"`, `"authentication_error"`, `"rate_limit_error"`, `"overloaded_error"`). Use this to classify errors by type name instead of by status code. `"billing_error"` is a 402 and `"permission_error"` is a 403.
+All `APIStatusError` subclasses expose the type (Python: `.type`, TypeScript: `.type`, Java 3.5.0+: `.type()`, Go: `.Type()`, Ruby: `.type` (a Symbol), PHP 1.5.0+: `getType()`, C# 13.5.0+: `.Type?.Raw()`): the API error type string (e.g., `"invalid_request_error"`, `"authentication_error"`, `"rate_limit_error"`, `"overloaded_error"`). Java's `.errorType()`, PHP's `->type` and C#'s `.ErrorType` are deprecated. Classify errors by this type or the status code. `"billing_error"` is a 402 and `"permission_error"` is a 403.
 
 ```python
 except anthropic.APIStatusError as e:
@@ -278,3 +286,26 @@ except anthropic.APIStatusError as e:
     elif e.type == "overloaded_error":
         # handle overload
 ```
+
+### Error codes
+
+Some errors also carry `error.details.error_code`, a stable string naming one cause inside an `error.type`. On the Messages API, a 429 `rate_limit_error` with `enforced_spend_limit_reached` is the monthly spend cap, not a rate limit, so requests fail until access resumes. Not every error has a code and the set grows, so fall back to `type` on a missing or unknown code. `https://platform.claude.com/docs/en/api/$shared.md` lists the public codes under `ErrorDetails`. This isn't the `error_code` in a server tool's result block.
+
+| SDK (first version) | Example class (Go: constant) | Read the code | `error.details` |
+|---|---|---|---|
+| Python (2.5.0) | `anthropic.EnforcedSpendLimitReachedError` | `e.error_code` | `e.details` |
+| TypeScript (1.5.0) | `Anthropic.EnforcedSpendLimitReachedError` | `err.errorCode` | `err.details` |
+| Go (2.6.0) | `anthropic.ErrorCodeEnforcedSpendLimitReached` | `apierr.ErrorCode()` | `apierr.Details` |
+| Java (3.5.0) | `com.anthropic.models.EnforcedSpendLimitReachedException` | `e.errorCode()` | `e.errorDetails()` |
+| C# (13.5.0) | `Anthropic.Models.AnthropicEnforcedSpendLimitReachedException` | `e.ErrorCode` | `e.Details` |
+| Ruby (2.5.0) | `Anthropic::EnforcedSpendLimitReachedError` | `e.error_code` (a Symbol) | `e.details` |
+| PHP (1.5.0) | `Anthropic\EnforcedSpendLimitReachedException` | `$e->getErrorCode()` | `$e->getDetails()` |
+
+- A code's class subclasses its status class, so catch it first. The import path differs by code (in Python, from the package root to modules under `anthropic.types`). A method's doc comment lists the code classes it declares.
+- An unknown code gets the status class with the code still set. Branch on the code or the class, never on the type of `details`.
+- A beta-only code's class has a `Beta` prefix (in PHP, often only a `Beta` namespace). The plan is to rename it at GA, which will break code that names it.
+- With no code, fall back to the type or status, never to the message.
+
+### Errors in a stream
+
+An error during a stream isn't retried, so handle it yourself. It raises a general class, even for a rate limit: Python and Ruby `APIStatusError`, PHP `APIStatusException`, Java `SseException`, TypeScript `APIError`, C# `AnthropicSseException`, and Go returns `*anthropic.Error` from `stream.Err()`. Its status is 200 or unset, so branch on its type or code.

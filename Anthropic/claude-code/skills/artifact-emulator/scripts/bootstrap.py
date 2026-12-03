@@ -67,10 +67,17 @@ PAUSE_S = 2.0
 PROGRAM_DEADLINE_S = 240
 # Total seconds for all runs until one works. Under SKILL.md's ten-minute timeout, so a first run stops before it is cut off.
 TOTAL_BUDGET_S = 570
+# The most seconds for one run where there is no session token file. Such a run downloads nothing: it waits only on its questions
+# to the artifact service, which end within PROGRAM_DEADLINE_S and one last question. Kept short on purpose: the service sizes a
+# limit of its own on this figure plus saved_answers.py's ANSWERS_MAX_AGE_S. Raise either only together with that limit.
+SAVED_FILES_RUN_S = 300
 SECONDS_FILE = "set-up-seconds"  # in ROOT: one byte for each second counted
 FORGET_AFTER_S = 86400  # after this long with nothing added to the file, its seconds no longer count
 OUT_OF_TIME = ("set-up has taken too long, counting any earlier tries here. Do not run this again in the next 24 hours; "
                "carry on without the emulator")
+# Neither this stop nor service_holds' asks for a wait: a Claude that waits holds its session's machine meanwhile.
+RUN_TOO_LONG = ("this run of set-up has taken too long. Run this script once more, and if this happens again say that you could "
+                "not check how the artifact looks, and carry on")
 # curl exit codes worth another try: could not resolve or connect, TLS handshake failed, empty reply, connection reset.
 RETRY_EXITS = (5, 6, 7, 35, 52, 56)
 NOT_HERE = "what this skill needs is not in this session, so it cannot run here. Carry on without it"
@@ -337,16 +344,18 @@ def fetch(url, dest, ctx, max_bytes, tries=4):
     return code
 
 
-def service_holds(set_id, ctx):
+def service_holds(set_id, of, ctx):
     """Whether the artifact service says yes to the set of the emulator's files with this id. A server of the service says
     yes only to the newest set that it has made itself and, for up to ten minutes after it made that one, to the one before:
     so an old set gets a no, though the service made it once. True for the answer 204 and for no other, be it a 200, a redirect, an error or
-    none at all. Sends no credential, and keeps no body."""
+    none at all. Sends no credential, and keeps no body. of, emulator_set's OF_ZIP or OF_KEPT, goes along for the service to count by."""
     if time.monotonic() > ctx["deadline"]:
-        raise Stop("asking the artifact service about the emulator's files took too long; try again in a minute")
+        raise Stop("asking the artifact service about the emulator's files took too long. Run this script once more, and if this "
+                   "happens again say that you could not check how the artifact looks, and carry on")
     cmd = [ctx["curl"], "-q", "-sS", "--globoff", "--proto", "=https", "--max-redirs", "0", "--connect-timeout", "10",
            "--max-time", "20", "-H", "X-Frame-CP: go",  # without it the request never reaches the artifact service
-           "--cacert", ctx["ca"], "--max-filesize", "4096", "-o", os.devnull, "-w", "%{http_code}", ctx["base"] + "/" + set_id]
+           "--cacert", ctx["ca"], "--max-filesize", "4096", "-o", os.devnull, "-w", "%{http_code}",
+           ctx["base"] + "/" + set_id + "?of=" + of]
     env = {k: v for k, v in os.environ.items() if k.lower() in PROXY_VARS}  # a proxy may carry it, never choose whom to trust
     p = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, env=env)
     if p.returncode == 0 and p.stdout.strip() == "204":
@@ -363,7 +372,7 @@ def unpack_saved_set(ctx, root):
     zips = [(data, time.time() - written)
             for _, data, written in saved.saved_files(".zip", emulator_set.MAX_ZIP_BYTES, emulator_set.MAX_ZIPS_TRIED)]
     try:
-        return emulator_set.install(os.path.realpath(root), zips, lambda set_id: service_holds(set_id, ctx), ctx["pause"])
+        return emulator_set.install(os.path.realpath(root), zips, lambda set_id, of: service_holds(set_id, of, ctx), ctx["pause"])
     except emulator_set.Refused as e:
         raise (Ask if e.code in emulator_set.ORDINARY else Stop)(str(e))
 
@@ -552,22 +561,28 @@ def write_wrapper(path, bun, python, program_dir, entry, root, ca, chromium):
     return os.path.realpath(path)
 
 
-def count_seconds(root):
+def count_seconds(root, run_limit=None):
     """Adds a byte to root's SECONDS_FILE now and then once a second, from a SIGALRM handler, and exits the script when the
-    file holds TOTAL_BUDGET_S bytes or cannot be written. All runs share the file, which is emptied first if nothing was
-    added for FORGET_AFTER_S. The caller ends the counting with signal.setitimer(signal.ITIMER_REAL, 0)."""
+    file holds TOTAL_BUDGET_S bytes or cannot be written, or when run_limit seconds have passed since this call. All runs share
+    the file, which is emptied first if nothing was added for FORGET_AFTER_S. The caller ends the counting with
+    signal.setitimer(signal.ITIMER_REAL, 0)."""
     safe_root(root)
     owner_only(root, "what is installed there")
     fd = os.open(os.path.join(root, SECONDS_FILE), os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW, 0o600)
     if abs(time.time() - os.fstat(fd).st_mtime) > FORGET_AFTER_S:  # abs: the clock may have been set back
         os.ftruncate(fd, 0)
 
+    began = time.monotonic()  # the run's own limit goes by the clock: ticks are lost while the process is stopped
+
     def tick(*_):
         try:
-            if os.fstat(fd).st_size < TOTAL_BUDGET_S:
+            if os.fstat(fd).st_size >= TOTAL_BUDGET_S:
+                reason = OUT_OF_TIME
+            elif run_limit is not None and time.monotonic() - began >= run_limit:
+                reason = RUN_TOO_LONG
+            else:
                 os.write(fd, b".")
                 return
-            reason = OUT_OF_TIME
         except OSError as e:
             reason = f"could not keep count of set-up time ({e.strerror}). Carry on without the emulator"
         # No "except" here or in what neighbours() loads swallows a SystemExit, and subprocess.run kills the program it is waiting for.
@@ -632,7 +647,7 @@ def main():
                                  "two tools saved. Prints one JSON line: command, shellDir, runtimeDir, workDir, "
                                  "and node and playwright where SKILL.md's step 3 is to use Node Playwright. "
                                  "Safe to run again; until one run works, all runs share about ten minutes, after which it "
-                                 "refuses for 24 hours. "
+                                 "refuses for 24 hours. Where there is no session token file, one run ends after five minutes. "
                                  "Takes no options other than -h.")
     ap.parse_args()  # -h prints the description; anything else is refused before a file is read or a request sent
     os.umask(0o022)
@@ -646,7 +661,7 @@ def main():
         if from_tools and answers is None:
             raise Ask(saved.no_answers(code))
         base, token_file, tools = preflight(from_tools)
-        count_seconds(ROOT)
+        count_seconds(ROOT, SAVED_FILES_RUN_S if from_tools else None)
         ctx = {"base": base, "token_file": token_file, "pause": PAUSE_S, "curl": tools["curl"], "ca": tools["ca"],
                "deadline": time.monotonic() + PROGRAM_DEADLINE_S}
         program_dir, entry = unpack_saved_set(ctx, ROOT) if from_tools else install_program(ctx, ROOT)

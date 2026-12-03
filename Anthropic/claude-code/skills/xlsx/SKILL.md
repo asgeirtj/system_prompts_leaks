@@ -81,6 +81,7 @@ until Excel opens the file.
 - **Every new formula needs its own `number_format`** (date, %, currency): nothing infers it, so a date shows as `45337` and 30% as `0.3`.
 - **On every new chart set `chart.roundedCorners = False`, `.overlay = False` on its legend and on each title you gave it (`chart.legend`, `chart.title`, `chart.x_axis.title`…), and, if it has axes (not pie or doughnut), `chart.x_axis.delete = False` and `chart.y_axis.delete = False`**, or Excel may draw the title or legend over the plot, round the frame, or draw no axes.
 - **With a `DateAxis`, set `chart.y_axis.crossAx = 500`**, or Excel may offer to repair the file.
+- **Saving an upload also drops EMF and WMF pictures and reduces threaded and formatted comments to plain notes**; `rich_text=True` covers cells only. First look for `.emf` or `.wmf` under `xl/media/`, an `xl/threadedComments/` part, or `<b/>` or `<i/>` in `xl/comments*.xml`; if found, tell the user or edit the XML directly.
 
 ## Financial models
 

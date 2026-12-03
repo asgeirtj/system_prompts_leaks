@@ -12,7 +12,7 @@ A plugin is a folder with a `.claude-plugin/plugin.json` manifest. Its
 function hooks live in one hooks module: a TypeScript or JavaScript file
 that `hooks/hooks.json` names under `modules` (one path, relative to that
 file), exporting `register(on, options)`; the module, and every file it imports from the plugin, is named `.ts`, `.tsx`, `.jsx`, `.js`, `.mjs`, `.cjs`, `.mts` or `.cts` (a file named otherwise is not loaded) and is an ES module whatever its suffix. A file of the plugin is imported with an `import` declaration. A module holding `import()` does not load. `on(event, matcher?, hook)` adds a
-hook; `options` holds the values of the fields the manifest's `userConfig`
+hook, in `register` or inside the mod's own `session.start` hook while it runs (one that must hear everything from the start belongs in `register`); `options` holds the values of the fields the manifest's `userConfig`
 declares. Every hook has the shape `($, e, next)`: `$` is the engine
 interface (display, model, session, prompt, tools, filesystem, store,
 clock, network, host commands, settings, environment, the config menu's rows and the rest), `e` is the event's input as a plain value,

@@ -91,25 +91,20 @@ curl https://api.anthropic.com/v1/models/claude-opus-4-8 \
 - **Claude Haiku 5.5** - The current Haiku and the default when the user asks for Haiku: the fast, low-cost model for high-volume, latency-sensitive work such as classification, routing, extraction, and sub-agent tasks. Successor to Claude Haiku 4.5 with a 1M context window and 128K max output, at $0.10 / $0.50 per MTok when the prompt is 100K tokens or fewer and $0.50 / $2.50 above that. Adaptive thinking only, on by default (`{type: "disabled"}` is accepted at effort `high` or below); `effort` from `low` through `max`, default `medium`. Breaking for code written for Claude Haiku 4.5: `budget_tokens`, non-default sampling parameters (on API version `2026-10-21`, any value is rejected), and assistant prefill return a 400, on the Claude API and Google Cloud computer use needs the `computer_toolset_20260801` toolset, and editing earlier turns invalidates replayed thinking blocks (preserved thinking). Thinking text is omitted by default (`display: "summarized"` to see summaries). A newer tokenizer counts the same text as about 30% more tokens. Safety classifiers can return `stop_reason: "refusal"`, and there is no server-side fallback for this model. See `shared/model-migration.md` -> Migrating to Claude Haiku 5.5.
 - **Claude Haiku 4.5** - Previous-generation Haiku, still served. 200K context window, 64K max output, manual extended thinking with `budget_tokens`, no `effort` parameter.
 
-## Legacy Models (still active)
+## Deprecated Models (retiring soon)
 
 Statuses and dates in this table and the ones below are for the Claude API, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed) and Microsoft Foundry; Amazon Bedrock and Claude Models on Google Cloud (Google managed) set their own schedules.
 
-| Friendly Name     | Alias (use this)    | Full ID                       | Status |
-|-------------------|---------------------|-------------------------------|--------|
-| Claude Opus 4.5   | `claude-opus-4-5`   | `claude-opus-4-5-20251101`    | Active |
-
-## Deprecated Models (retiring soon)
-
 | Friendly Name     | Alias (use this)    | Full ID                       | Status     | Retires      |
 |-------------------|---------------------|-------------------------------|------------|--------------|
-| Claude Sonnet 4.5 | `claude-sonnet-4-5` | `claude-sonnet-4-5-20250929`  | Deprecated | Nov 30, 2026 |
+| Claude Opus 4.5   | `claude-opus-4-5`   | `claude-opus-4-5-20251101`    | Deprecated | Jan 22, 2027 |
 | Claude Mythos Preview | -               | `claude-mythos-preview`       | Deprecated | TBA          |
 
 ## Retired Models (no longer available)
 
 | Friendly Name     | Full ID                       | Retired     |
 |-------------------|-------------------------------|-------------|
+| Claude Sonnet 4.5 | `claude-sonnet-4-5-20250929`  | Nov 30, 2026 (Amazon Bedrock's `bedrock-runtime` still serves it) |
 | Claude Opus 4.1   | `claude-opus-4-1-20250805`    | Aug 5, 2026 |
 | Claude Sonnet 4   | `claude-sonnet-4-20250514`    | Jun 15, 2026 |
 | Claude Opus 4     | `claude-opus-4-20250514`      | Jun 15, 2026 |
@@ -141,7 +136,7 @@ When a user asks for a model by name, use this table to find the correct model I
 | "opus 4.8"                                | `claude-opus-4-8`              |
 | "opus 4.7"                                | `claude-opus-4-7`              |
 | "opus 4.6"                                | `claude-opus-4-6`              |
-| "opus 4.5"                                | `claude-opus-4-5`              |
+| "opus 4.5"                                | `claude-opus-4-5` (deprecated, retires 2027-01-22 - suggest `claude-opus-5-5`) |
 | "opus 4.1"                                | Retired - suggest `claude-opus-5-5` |
 | "opus 4", "opus 4.0"                      | Retired - suggest `claude-opus-5-5` |
 | "sonnet", "balanced"                      | `claude-sonnet-5-5`           |
@@ -149,7 +144,7 @@ When a user asks for a model by name, use this table to find the correct model I
 | "sonnet 5.5"                              | `claude-sonnet-5-5` |
 | "cheapest sonnet", "newest sonnet", "latest sonnet" (any attribute phrasing) | `claude-sonnet-5-5` |
 | "sonnet 4.6"                              | `claude-sonnet-4-6`            |
-| "sonnet 4.5"                              | `claude-sonnet-4-5` (deprecated, retires 2026-11-30 - suggest `claude-sonnet-5-5`) |
+| "sonnet 4.5"                              | Retired on Anthropic-operated platforms - suggest `claude-sonnet-5-5` |
 | "sonnet 4", "sonnet 4.0"                  | Retired - suggest `claude-sonnet-5-5` |
 | "sonnet 3.7"                              | Retired - suggest `claude-sonnet-5-5` |
 | "sonnet 3.5"                              | Retired - suggest `claude-sonnet-5-5` |

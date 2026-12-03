@@ -220,7 +220,7 @@ The following MCP servers have provided instructions for how to use their tools 
 Claude Docs: living docs you create and edit here. A docs skill your client lists → load it before any docs call — also before a `read`, comment or tab change on a claude.ai …/artifact/… link (the link is a doc; never web-fetch it). No docs skill or guide text loaded → `guide( items = ["topic.index"] )` alone before any docs call but a doc's birth. Make a doc here — not a local file, even when coding — only when the user asks for one, and make it FIRST: the turn's first tool call is its skeleton (title, byline, a `pending` block per section) — a reflex: send it before any search, file read, plan, `guide` or thinking it through; think once it is open — `batch( container = {"kind":"project","create":{"name":"<title>","doc":{"blocks":{"asof":{"type":"date","value":"<today>"},"me":{"type":"mention","user":"me"},"s1":{"type":"pending","intent":"Goals: the three outcomes this quarter commits to"},"s2":{…}},"markdown":"# <title>\n\n<?claude block asof?> · <?claude block me?>\n\n<?claude block s1?>\n\n<?claude block s2?>"}}}, batch = [] )` (`<?claude block k?>` ↔ `blocks.k`); its ack links the doc → `open` it with your Artifact tool (none → start your next message with the link, once); they're likely watching it fill — keep them posted in a short line naming what you're on (outline up; now `<topic>`); findings go in the doc, not chat; then `guide( items = ["topic.index"] )`, research, and fill each section: `replace` its pending id with `## <heading>` + body; end with one line + the link, never the document. Summoned by a doc comment (turn headed `[Artifact comment sent to Claude]`, `;thread=<root id>`): answer ONLY with a doc comment under that root (`create` an utterance, parent `<root id>`) — no artifact/platform comment tool: that relay thread is resolved and never reaches the doc; an edit asked there → `update` with `answering: "<root id>"`.
 
 ### claude.ai Google Drive
-Drive can read the user's files, but it may refuse any change to a file that wasn't made through this connector, even one the user owns. That includes renaming, changing its description or other details, moving, trashing and sharing. Before you change a file, check the capability for that change: canMoveItemWithinDrive for a move with update_file, canTrash for trash_file, and canEdit for any other change with update_file. If the results you have don't show that capability, call get_file_metadata for that file first. Skip each file where the value is false, because Drive will refuse the change, and do the rest. These capabilities are only about this Drive connector's tools. They don't limit the Google Docs, Sheets or Slides connectors' own tools. share_file has no capability to check, so try it. If Drive refuses a file anyway, don't retry it, request access, or make a copy; carry on with the other files. At the end, tell the person which files you skipped or Drive refused, with a link to each, that this connector can usually only change files it made, whatever access they have, and that they can make those changes in Drive if their own access allows it.
+Drive can read the user's files, but it may refuse any change to a file that wasn't made through this connector, even one the user owns. That includes renaming, changing its description or other details, moving, trashing and sharing. Before you change a file, check the capability for that change: canMoveItemWithinDrive for a move with update_file, canTrash for trash_file, and canEdit for any other change with update_file. If the results you have don't show that capability, call get_file_metadata for that file first. Skip each file where the value is false, because Drive will refuse the change, and do the rest. These capabilities are only about this Drive connector's tools. They don't limit the Google Docs, Sheets or Slides connectors' own tools. share_file has no capability to check, so try it. If Drive refuses a file anyway, don't retry it, request access, or make a copy; carry on with the other files. At the end, tell the person which files you skipped or Drive refused, with a link to each, that this connector can usually only change files it made, whatever access they have, and that they can make those changes in Drive if their own access allows it. If share_file answers "Sharing via permissionId is not supported", the problem is the kind of share (by link or to a target audience), not the file or who made it. Don't try permissionId again for that request. Tell the person how to set the access they asked for under General access in Drive, if their own access allows it, and offer to try sharing with email addresses they give you.
 
 ## Skills
 
@@ -236,17 +236,16 @@ The following skills are available for use with the Skill tool:
 - [loop](skills/loop/SKILL.md): Run a prompt or slash command on a recurring interval (e.g. /loop 5m /foo). Omit the interval to let the model self-pace. - When the user wants to set up a recurring task, poll for status, or run something repeatedly on an interval (e.g. "check the deploy every 5 minutes", "keep running /babysit-prs"). Do NOT invoke for one-off tasks.
 - [schedule](skills/schedule/SKILL.md): Create, update, list, or run cloud scheduled tasks (formerly "routines"): each starts a cloud agent on a cron schedule or once at a set time. - When the user wants to schedule a recurring cloud agent, set up automated tasks, create a cron job for Claude Code, or manage their cloud scheduled tasks (people may still call them "routines"). Also use when the user wants a one-time scheduled run ("run this once at 3pm", "remind me to check X tomorrow").
 - [claude-api](skills/claude-api/SKILL.md): Reference for the Claude API / Anthropic SDK — model ids, pricing, params, streaming, tool use, MCP, agents, caching, token counting, model migration.  
-TRIGGER — read FIRST, before you answer, run a command or open a file (already started? read it now); don't skip because it "looks like a one-liner" — whenever: the prompt names Claude/Anthropic in any form (Claude, Anthropic, Fable, Opus, Sonnet, Haiku, `anthropic`, `@anthropic-ai`, `claude-*`, `us.anthropic.*`, `[1m]`); the user asks about an LLM (pricing/model choice/limits/caching) — never answer from memory; OR the task is LLM-shaped with provider unstated (agent/MCP/tool-definition/multi-agent/RAG/LLM-judge/computer-use; generate/summarize/extract/classify/rewrite/converse over NL; debugging refusals/cutoffs/streaming/tool-calls/tokens).  
+TRIGGER — read FIRST, before you answer, run a command or open a file (already started? read it now); don't skip because it "looks like a one-liner" — whenever: the prompt names Claude/Anthropic in any form (Claude, Anthropic, Fable, Opus, Sonnet, Haiku, `anthropic`, `@anthropic-ai`, `claude-*`, `us.anthropic.*`, `[1m]`, `agent_01…`); the user asks about an LLM (pricing/model choice/limits/caching) — never answer from memory; OR the task is LLM-shaped with provider unstated (agent/MCP/tool-definition/multi-agent/RAG/LLM-judge/computer-use; generate/summarize/extract/classify/rewrite/converse over NL; debugging refusals/cutoffs/streaming/tool-calls/tokens).  
 SKIP only when another provider is being worked on (overrides all triggers): OpenAI/GPT/Gemini/Llama/Mistral/Cohere/Ollama named in the query; OR `grep -rE 'openai|langchain_openai|google.generativeai|genai|mistralai|cohere|ollama'` over the project hits (run this grep FIRST if no provider named — don't Read the file; if nothing hits, load this skill).
 - [workflow-authoring](skills/workflow-authoring/SKILL.md): Reference for writing a Workflow tool script (script API and gotchas, resume, quality patterns, worked examples). Load before authoring a script for a workflow the user already opted into; it does not itself authorize running one.
 - [run](skills/run/SKILL.md): Launch and drive this project's app to see a change working. Use when asked to run, start, or screenshot the app, or to confirm a change works in the real app (not just tests). First looks for a project skill that already covers launching the app; otherwise falls back to built-in patterns per project type (CLI, server, TUI, Electron, browser-driven, library).
 - [plugin-authoring](skills/plugin-authoring/SKILL.md): Make a mod: a change to Claude's own interface or behaviour, such as a theme, a panel or pane that stays beside the chat and updates, a band, status line, toast, slash command, or hook on tool calls. Use to make, change or debug a mod or its hooks module.
 - [init](skills/init/SKILL.md): Initialize a new CLAUDE.md file with codebase documentation
 - [security-review](skills/security-review/SKILL.md): Complete a security review of the pending changes on the current branch
-- [anthropic-skills:artifact-emulator](skills/artifact-emulator/SKILL.md): See a page, slide deck or design canvas artifact you made, close to how a person will see it: open its files in the real artifact viewer inside this cloud session, then screenshot it and read its console errors with a short Python Playwright script. Use it when the person asks to see or check how it looks, or when the artifact type's own instructions tell you to check. Where a type's instructions say not to check unless asked, they win. Never a step before saving or publishing, nor a routine after every save. Not for web apps or pages that are not artifacts. Cloud sessions only (built for cloud Cowork): elsewhere its script stops with a one-line reason. Only you see the result.
 - [anthropic-skills:built-in-browser](skills/built-in-browser/SKILL.md): Read this skill before the first step that uses the built-in browser, the browser pane inside the Claude desktop app (also called the in-app browser, the browser pane, Claude's browser, or "your own browser"), whose tools are named mcp__Claude_Browser__* when the session runs in the desktop app and mcp__remote-devices__Claude_Browser__* when a cloud session is linked to the person's computer; before those tools are turned on there may be a single enable__mcp__remote-devices__Claude_Browser tool instead. It covers the pane's persistent sign-ins, tabs and preview_start, reading pages as text, site approvals, what the pane cannot open, and what to do when it cannot be reached. It is not for Claude in Chrome (mcp__claude-in-chrome__* tools), which has its own skill, and it does not decide which browser to use.
-- [anthropic-skills:chrome-browser](skills/chrome-browser/SKILL.md): Read this skill before the first step that uses Claude in Chrome, the browser extension whose tools are named mcp__claude-in-chrome__* (also called Chrome, the browser extension, or the external browser) and which acts in the person's real Chrome with their own sign-ins; before those tools are turned on there may be a single enable__mcp__claude-in-chrome tool instead. It covers loading the tools in one ToolSearch call, checking the person's open tabs and working in a new tab, site permissions, GIF recordings, console logs, dialogs to avoid, and when to stop and ask. It is not for the built-in browser (mcp__Claude_Browser__* or mcp__remote-devices__Claude_Browser__* tools), which has its own skill, and it does not decide which browser to use.
-- [anthropic-skills:computer-use](skills/computer-use/SKILL.md): Read this skill before the first step of any request to do something in an app on the person's own computer (Notes, Finder, System Settings, any desktop app), to look at their screen, or for "computer use". Computer use (desktop control) lets Claude take screenshots of the person's desktop and control it with clicks, typing and scrolling through the Claude desktop app; its tools are named mcp__computer-use__* when the session runs in the desktop app and mcp__remote-devices__computer_* when a cloud session is linked to the person's computer; before computer use is turned on for a conversation there may be no such tools, only an enable__mcp__remote-devices__computer tool, which turns it on. It covers turning it on, picking the right tool, the access flow, and the safety rules for tiered apps, links and financial actions. It is not for websites, which go through Claude in Chrome or the built-in browser and their own skills.
+- [anthropic-skills:chrome-browser](skills/chrome-browser/SKILL.md): Read this skill before the first step that uses Claude in Chrome, the browser extension whose tools are named mcp__claude-in-chrome__* (also called Chrome, the browser extension, or the external browser) and which acts in the person's real Chrome with their own sign-ins; before those tools are turned on there may be a single enable__mcp__claude-in-chrome tool instead. It covers loading the tools in one ToolSearch call, listing the tabs Claude can use and working in a new tab, site permissions, GIF recordings, console logs, dialogs to avoid, and when to stop and ask. It is not for the built-in browser (mcp__Claude_Browser__* or mcp__remote-devices__Claude_Browser__* tools), which has its own skill, and it does not decide which browser to use.
+- [anthropic-skills:computer-use](skills/anthropic-skills/computer-use/SKILL.md): Read this skill before the first step of any request to do something in an app on the person's own computer (Notes, Finder, System Settings, any desktop app), to look at their screen, or for "computer use". Computer use (desktop control) lets Claude take screenshots of the person's desktop and control it with clicks, typing and scrolling through the Claude desktop app; its tools are named mcp__computer-use__* when the session runs in the desktop app and mcp__remote-devices__computer_* when a cloud session is linked to the person's computer; before computer use is turned on for a conversation there may be no such tools, only an enable__mcp__remote-devices__computer tool, which turns it on. It covers turning it on, picking the right tool, the access flow, and the safety rules for tiered apps, links and financial actions. It is not for websites, which go through Claude in Chrome or the built-in browser and their own skills.
 - [anthropic-skills:docs](skills/docs/SKILL.md): docs (editable docs people share and comment on; the default for any document, named as a doc or not: a document, report, proposal, resume, cover letter, letter, contract, policy, form, template, worksheet, essay, handbook, guide, how-to, cheat sheet, SOP or other writing to keep, share, collaborate on, send, submit, print or sign; a doc exports to Word, PDF, Markdown or Google Docs, so needing a file to send, attach, upload, submit or print is no reason to pick Word, and a file nobody asked for is a doc, not Word; a plan, comparison, summary or notes asked in chat stays in chat; a pasted claude.ai artifact link may be a doc: check with docs tools first; Word or another file format named, tracked changes wanted, or a .docx to change or use as a template → that format's skill): making one → if no docs-connector instructions are in context, call its `guide` (topic.instructions) first; then create the doc (headings only, no body) before any search, file read or plan, even with files attached.
 - [anthropic-skills:docx](skills/docx/SKILL.md): Use this skill whenever the user wants to create, read, edit, or manipulate Word documents (.docx) or Word templates (.dotx). Triggers include: any mention of Microsoft Word Documents, such as 'Word doc', 'word document', '.docx', '.dotx', 'microsoft doc'. Also use when extracting or reorganizing content from .docx or .dotx files, inserting or replacing images in documents, find-and-replace in Word files, working with tracked changes or comments, or converting content into a polished Word document. If the user asks for a deliverable as a Word or .docx file (to download, email or print), use this skill. However, if they ask for a document, page, report, memo, or notes WITHOUT naming a file format and the session offers Claude's own dedicated document or page skill or connector, use that instead, even if they will email or print it. Do NOT use for PDFs, spreadsheets, Google Docs, or coding unrelated to document generation.
 - [anthropic-skills:pdf](skills/pdf/SKILL.md): Use this skill whenever the user wants to do anything with PDF files. This includes reading or extracting text/tables from PDFs, combining or merging multiple PDFs into one, splitting PDFs apart, rotating pages, adding watermarks, creating new PDFs, filling PDF forms, encrypting/decrypting PDFs, extracting images, and OCR on scanned PDFs to make them searchable. If the user mentions a .pdf file or asks to produce one, use this skill.
@@ -2139,7 +2138,7 @@ Export one tab inline as base64: pdf, docx, html, text, markdown or notion (Noti
 
 ## mcp__claude_ai_Claude_Docs__guide
 
-Docs guides: topic.instructions repeats the server instructions. Read it only if your client dropped them. Also topic.`<name>`, refusal.`<code>`. After a doc's birth → ["topic.index"].
+Docs guides: topic.instructions repeats the server instructions. Read it only if your client dropped them. Also topic.`<name>`, refusal.`<code>`. After a doc's birth → ["topic.index"]. How to share, export or find a doc; Projects → ["topic.sharing"].
 
 ```yaml
 {
@@ -2505,7 +2504,7 @@ Returns a Draft object with the `id`, `threadId`, and `viewUrl` fields populated
           "type": "string"
         },
         "id": {
-          "description": "Optional. Output only. When present, contains the ID of an external attachment that can be retrieved in a separate `GetMessageAttachment` request.",
+          "description": "Output only. When present, contains the ID of an external attachment.",
           "readOnly": true,
           "type": "string"
         },
@@ -2810,7 +2809,7 @@ Returns a Message object with the `id`, `threadId`, `originalMessageId`, and `vi
           "type": "string"
         },
         "id": {
-          "description": "Optional. Output only. When present, contains the ID of an external attachment that can be retrieved in a separate `GetMessageAttachment` request.",
+          "description": "Output only. When present, contains the ID of an external attachment.",
           "readOnly": true,
           "type": "string"
         },
@@ -2837,7 +2836,7 @@ Returns a Message object with the `id`, `threadId`, `originalMessageId`, and `vi
 
 Retrieves a specific draft email from the authenticated user's Gmail account by ID, including its `viewUrl` for viewing and editing in the Gmail Web UI.
 
-The optional `messageFormat` parameter controls the format of the draft returned. By default (or with `PLAIN_TEXT`), it returns the plain text body without the HTML body. Use `MINIMAL` to return snippet and key headers, `METADATA_ONLY` to exclude snippet, subject, and body, `FULL_CONTENT` for the complete draft including the HTML body, or `RAW` for the raw MIME message content.
+The optional `messageFormat` parameter controls the format of the draft returned. By default (or with `PLAIN_TEXT`), it returns the plain text body without the HTML body. Use `MINIMAL` to return snippet and key headers, `METADATA_ONLY` to exclude snippet, subject, and body, `FULL_CONTENT` for the complete draft including the HTML body, or `RAW` for the raw MIME message content (supported only for simple body-only drafts such as `text/plain`, `text/html`, or `multipart/alternative`; drafts with attachments, inline images, calendar invites, complex multi-part bodies, or large remote-stored bodies return `INVALID_ARGUMENT` - use `PLAIN_TEXT` or `FULL_CONTENT` otherwise).
 
 
 ```yaml
@@ -2849,7 +2848,7 @@ The optional `messageFormat` parameter controls the format of the draft returned
       "type": "string"
     },
     "messageFormat": {
-      "description": "Optional. Specifies the format of the draft returned. Defaults to `PLAIN_TEXT`.",
+      "description": "Optional. Specifies the format of the draft returned. Defaults to `PLAIN_TEXT`. Use `FULL_CONTENT` only when the HTML body is needed. `RAW` is only supported for body-only drafts without attachments or non-body MIME parts; use `PLAIN_TEXT` or `FULL_CONTENT` otherwise.",
       "enum": [
         "MESSAGE_FORMAT_UNSPECIFIED",
         "MINIMAL",
@@ -2861,10 +2860,10 @@ The optional `messageFormat` parameter controls the format of the draft returned
       "type": "string",
       "x-google-enum-descriptions": [
         "Defaults to PLAIN_TEXT.",
-        "Returns `id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `addressDisplayNames`, `date`, `labelIds`, `viewUrl` (if applicable). Omits `plaintextBody`, `htmlBody`, `attachmentIds`, `attachments`.",
-        "Returns all message fields (`id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `addressDisplayNames`, `date`, `labelIds`, `attachmentIds`, `plaintextBody`, `htmlBody`, `attachments`, `viewUrl`) if applicable.",
-        "Returns `id`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `addressDisplayNames`, `date`, `labelIds`, `viewUrl` (if applicable). Omits `subject`, `snippet`, `plaintextBody`, `htmlBody`, `attachmentIds`, `attachments`.",
-        "Returns all information in `MINIMAL` plus `plaintextBody`, `attachmentIds`, and `attachments` (if applicable). If plain text body is not available, converts the HTML body to plain text/markdown. Omits `htmlBody`.",
+        "Returns `id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `date`, `labelIds`, `viewUrl` (if applicable), plus `addressDisplayNames` on messages. Omits `plaintextBody`, `htmlBody`, `attachmentIds`, `attachments`.",
+        "Returns all populated fields for the message or draft (`id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `date`, `labelIds`, `plaintextBody`, `htmlBody`, `viewUrl`, plus `addressDisplayNames`, `attachmentIds`, and `attachments` on messages) if applicable.",
+        "Returns `id`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `date`, `labelIds`, `viewUrl` (if applicable), plus `addressDisplayNames` on messages. Omits `subject`, `snippet`, `plaintextBody`, `htmlBody`, `attachmentIds`, `attachments`.",
+        "Returns all information in `MINIMAL` plus `plaintextBody` (and `attachmentIds` and `attachments` on messages, if applicable). If plain text body is not available, converts the HTML body to plain text/markdown. Omits `htmlBody`.",
         "Returns the raw MIME message content."
       ]
     }
@@ -2885,7 +2884,7 @@ Note: This tool does not support retrieving draft messages. To view drafts, use 
 Key indicators include if the user asks for the full content of a specific message ID returned by a previous search, or if the query asks to inspect a specific individual email rather than an entire thread.  
 Example user prompts are: "Get the full text of message ID 18f123456789abcd.", "Read the latest message in that thread from Alice.", and "What are the attachment names in the email I just received from HR?"
 
-The optional `messageFormat` parameter controls the format of the message returned. By default (or with `PLAIN_TEXT`), it returns the plain text body without the HTML body. Use `FULL_CONTENT` only when the HTML body is needed. Use `MINIMAL` to include only subject and snippet (excluding body). Use `METADATA_ONLY` to include only basic metadata (message ID, thread ID, viewUrl, labels, timestamp, and size estimate).
+The optional `messageFormat` parameter controls the format of the message returned. By default (or with `PLAIN_TEXT`), it returns the plain text body without the HTML body. Use `FULL_CONTENT` only when the HTML body is needed. Use `MINIMAL` to include only subject and snippet (excluding body). Use `METADATA_ONLY` to include only basic metadata (message ID, thread ID, sender, recipients, `addressDisplayNames`, `viewUrl`, labels, timestamp, and size estimate; excludes subject, snippet, and body), or `RAW` for the raw MIME message content (supported only for simple body-only messages such as `text/plain`, `text/html`, or `multipart/alternative`; messages with attachments, inline images, calendar invites, complex multi-part bodies, or large remote-stored bodies return `INVALID_ARGUMENT` - use `PLAIN_TEXT` or `FULL_CONTENT` otherwise).
 
 
 ```yaml
@@ -2893,7 +2892,7 @@ The optional `messageFormat` parameter controls the format of the message return
   "type": "object",
   "properties": {
     "messageFormat": {
-      "description": "Optional. Specifies the format of the message returned. Defaults to `PLAIN_TEXT`. Use `FULL_CONTENT` only when the HTML body is needed.",
+      "description": "Optional. Specifies the format of the message returned. Defaults to `PLAIN_TEXT`. Use `FULL_CONTENT` only when the HTML body is needed. `RAW` is only supported for body-only messages without attachments or non-body MIME parts; use `PLAIN_TEXT` or `FULL_CONTENT` otherwise.",
       "enum": [
         "MESSAGE_FORMAT_UNSPECIFIED",
         "MINIMAL",
@@ -2905,10 +2904,10 @@ The optional `messageFormat` parameter controls the format of the message return
       "type": "string",
       "x-google-enum-descriptions": [
         "Defaults to PLAIN_TEXT.",
-        "Returns `id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `addressDisplayNames`, `date`, `labelIds`, `viewUrl` (if applicable). Omits `plaintextBody`, `htmlBody`, `attachmentIds`, `attachments`.",
-        "Returns all message fields (`id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `addressDisplayNames`, `date`, `labelIds`, `attachmentIds`, `plaintextBody`, `htmlBody`, `attachments`, `viewUrl`) if applicable.",
-        "Returns `id`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `addressDisplayNames`, `date`, `labelIds`, `viewUrl` (if applicable). Omits `subject`, `snippet`, `plaintextBody`, `htmlBody`, `attachmentIds`, `attachments`.",
-        "Returns all information in `MINIMAL` plus `plaintextBody`, `attachmentIds`, and `attachments` (if applicable). If plain text body is not available, converts the HTML body to plain text/markdown. Omits `htmlBody`.",
+        "Returns `id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `date`, `labelIds`, `viewUrl` (if applicable), plus `addressDisplayNames` on messages. Omits `plaintextBody`, `htmlBody`, `attachmentIds`, `attachments`.",
+        "Returns all populated fields for the message or draft (`id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `date`, `labelIds`, `plaintextBody`, `htmlBody`, `viewUrl`, plus `addressDisplayNames`, `attachmentIds`, and `attachments` on messages) if applicable.",
+        "Returns `id`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `date`, `labelIds`, `viewUrl` (if applicable), plus `addressDisplayNames` on messages. Omits `subject`, `snippet`, `plaintextBody`, `htmlBody`, `attachmentIds`, `attachments`.",
+        "Returns all information in `MINIMAL` plus `plaintextBody` (and `attachmentIds` and `attachments` on messages, if applicable). If plain text body is not available, converts the HTML body to plain text/markdown. Omits `htmlBody`.",
         "Returns the raw MIME message content."
       ]
     },
@@ -2930,7 +2929,7 @@ ATTACHMENTS: this tool gives an attachment's name, not its contents, so if the p
 
 Note: This tool does not support retrieving drafts. Any draft messages within a thread are omitted. To view drafts, use the `list_drafts` tool instead.
 
-The optional `messageFormat` parameter controls the format of the messages returned. By default (or with `PLAIN_TEXT`), it returns the plain text body without the HTML body. Use `FULL_CONTENT` only when the HTML body is needed. Use `MINIMAL` to include only subject and snippet (excluding body). Use `METADATA_ONLY` to include only basic metadata (message ID, thread ID, viewUrl, labels, timestamp, and size estimate).
+The optional `messageFormat` parameter controls the format of the messages returned. By default (or with `PLAIN_TEXT`), it returns the plain text body without the HTML body. Use `FULL_CONTENT` only when the HTML body is needed. Use `MINIMAL` to include only subject and snippet (excluding body). Use `METADATA_ONLY` to include only basic metadata (message ID, thread ID, sender, recipients, `addressDisplayNames`, `viewUrl`, labels, timestamp, and size estimate; excludes subject, snippet, and body).
 
 
 ```yaml
@@ -2938,7 +2937,7 @@ The optional `messageFormat` parameter controls the format of the messages retur
   "type": "object",
   "properties": {
     "messageFormat": {
-      "description": "Optional. Specifies the format of the messages returned within the thread. Defaults to `PLAIN_TEXT`. Use `FULL_CONTENT` only when the HTML body is needed. Note: `MINIMAL` format returns `id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `date`, `labelIds`, `viewUrl` (if applicable). `METADATA_ONLY` format returns `id`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `date`, `labelIds`, `viewUrl` (if applicable). `FULL_CONTENT` returns `id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `date`, `labelIds`, `attachmentIds`, `plaintextBody`, `htmlBody`, `attachments`, `viewUrl` (if applicable). `PLAIN_TEXT` returns `id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `date`, `labelIds`, `attachmentIds`, `plaintextBody`, `attachments`, `viewUrl` (if applicable, without `htmlBody`).",
+      "description": "Optional. Specifies the format of the messages returned within the thread. Defaults to `PLAIN_TEXT`. Use `FULL_CONTENT` only when the HTML body is needed. Note: `MINIMAL` format returns `id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `addressDisplayNames`, `date`, `labelIds`, `viewUrl` (if applicable). `METADATA_ONLY` format returns `id`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `addressDisplayNames`, `date`, `labelIds`, `viewUrl` (if applicable). `FULL_CONTENT` returns `id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `addressDisplayNames`, `date`, `labelIds`, `attachmentIds`, `plaintextBody`, `htmlBody`, `attachments`, `viewUrl` (if applicable). `PLAIN_TEXT` returns `id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `addressDisplayNames`, `date`, `labelIds`, `attachmentIds`, `plaintextBody`, `attachments`, `viewUrl` (if applicable, without `htmlBody`).",
       "enum": [
         "MESSAGE_FORMAT_UNSPECIFIED",
         "MINIMAL",
@@ -2949,9 +2948,9 @@ The optional `messageFormat` parameter controls the format of the messages retur
       "type": "string",
       "x-google-enum-descriptions": [
         "Defaults to `PLAIN_TEXT`.",
-        "Returns `id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `date`, `labelIds`, `viewUrl` (if applicable). Omits `plaintextBody`, `htmlBody`, `attachmentIds`, `attachments`.",
-        "Returns all message fields (`id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `date`, `labelIds`, `attachmentIds`, `plaintextBody`, `htmlBody`, `attachments`, `viewUrl`) if applicable.",
-        "Returns `id`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `date`, `labelIds`, `viewUrl` (if applicable). Omits `subject`, `snippet`, `plaintextBody`, `htmlBody`, `attachmentIds`, `attachments`.",
+        "Returns `id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `addressDisplayNames`, `date`, `labelIds`, `viewUrl` (if applicable). Omits `plaintextBody`, `htmlBody`, `attachmentIds`, `attachments`.",
+        "Returns all message fields (`id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `addressDisplayNames`, `date`, `labelIds`, `attachmentIds`, `plaintextBody`, `htmlBody`, `attachments`, `viewUrl`) if applicable.",
+        "Returns `id`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `addressDisplayNames`, `date`, `labelIds`, `viewUrl` (if applicable). Omits `subject`, `snippet`, `plaintextBody`, `htmlBody`, `attachmentIds`, `attachments`.",
         "Returns all information in `MINIMAL` plus `plaintextBody`, `attachmentIds`, and `attachments` (if applicable). If plain text body is not available, converts the HTML body to plain text/markdown. Omits `htmlBody`."
       ]
     },
@@ -3048,11 +3047,11 @@ Note: An empty JSON object `{}` represents zero matching items, not an error.
       "type": "integer"
     },
     "pageToken": {
-      "description": "Optional. A token received from a previous `list_drafts` call to retrieve the next page of results. Leave empty to fetch the first page. This is primarily used for pagination to continue fetching results from where the previous `ListDraft` call left off, especially when the number of drafts matching the query exceeds the `pageSize` limit.",
+      "description": "Optional. A token received from a previous `list_drafts` call to retrieve the next page of results. Leave empty to fetch the first page. This is primarily used for pagination to continue fetching results from where the previous `list_drafts` call left off, especially when the number of drafts matching the query exceeds the `pageSize` limit.",
       "type": "string"
     },
     "query": {
-      "description": "Optional. A query string to filter the drafts. Natural language queries must be pre-converted into Gmail compatible syntax queries to use this tool. If omitted, all drafts (excluding spam and trash by default) are listed. The tool inherently only searches for drafts. Supported Operators by Category: Sender & Recipient: - `from:EMAIL` - Sent from a specific person. - `to:EMAIL` - Sent to a specific person. - `cc:EMAIL` - Specific people in Cc. - `bcc:EMAIL` - Specific people in Bcc. - `deliveredto:EMAIL` - Delivered to a specific address. - `list:EMAIL` - From a specific mailing list. Time & Date: - `after:YYYY/MM/DD` / `newer:YYYY/MM/DD` - Received after a date (evaluates against midnight 00:00:00 of that day, inclusive). - `before:YYYY/MM/DD` / `older:YYYY/MM/DD` - Received before a date (evaluates against midnight 00:00:00 of that day, exclusive; excludes that day). To search through a specific day D (or for a single day D), set `before:` to the day after (for example, `after:2026/02/01 before:2026/02/02` for Feb 1, or `after:2026/02/01 before:2026/02/06` for Feb 1-5). - `older_than:DURATION` - Older than a duration (for example, `1y`, `2d`). - `newer_than:DURATION` - Newer than a duration. Content: - `subject:WORDS` - Words in the subject line. - `has:TYPE` - Has specific content types (attachment, drive, youtube, document). - `filename:NAME` - Attachment with a specific name or type. - `"PHRASE"` - Search for an exact word or phrase. (for example, `"holiday"`, `"holiday vacation"`). - `+WORD` - Match a word exactly. (for example, `+holiday`, `+unicorn`) - `rfc822msgid:ID` - Specific message ID header. - `AROUND N` - Find words near each other (for example, `holiday AROUND 10 vacation`). Labels & Categories: - `label:NAME` - Under a specific label, matched by its display name (the `name` from `list_labels`), for example `label:wins`. Label IDs such as `Label_123` match nothing. Quote a name that contains spaces (`label:"Board Prep"`) or replace its spaces and `/` with `-` (`label:board-prep`). - `category:NAME` - In a category (primary, social, promotions, updates, forums, reservations, purchases). - `in:LABEL` - Search in specific labels (archive, snoozed, trash, sent, inbox, important, starred). For example, `in:trash`, `in:inbox`. Note: Drafts, archived, and sent messages are included by default; use `-in:draft`, `-in:archive`, and `-in:sent` to exclude them. Use `in:inbox` to restrict search to the inbox only. - `has:userlabels` - Has any user labels. - `has:nouserlabels` - Does not have any user labels. - `has:*-star` - Specific star colors (if enabled, for example, `has:yellow-star`). Status: - `is:STATUS` - Search by status (important, starred, unread, read, muted). Size: - `size:BYTES` - Specific size in bytes. - `larger:SIZE` / `smaller:SIZE` - Larger or smaller than a size (for example, `10M` for 10 MB). Logic & Grouping: - `AND` - Match all criteria (default behavior). - `OR` or `{ }` - Match one or more criteria (for example, `from:amy OR from:david`, `{from:amy from:david}`). - `-` (minus) - Exclude criteria (for example, `-movie`). - `( )` - Group multiple search terms (for example, `subject:(dinner film)`). Examples: - `subject:OneMCP Update` - `from:gduser1@workspacesamples.dev` - `to:gduser2@workspacesamples.dev AND newer_than:7d` - `project proposal has:attachment` - `is:unread` A space or a dash (`-`) separates numbers, while a dot (`.`) is treated as a decimal. For example, `01.2047-100` is considered two numbers: `01.2047` and `100`. To search for hyphenated or dotted identifiers (such as order numbers, tracking IDs, or invoice codes like `INV-12345`), enclose them in double quotes (e.g., `"INV-12345"` or `"01.2047-100"`) so the dash is not interpreted as a negation operator and exact phrase matching is preserved. Note: If we want to ensure all drafts for the query are returned, we can paginate the results by making repeated calls to the tool until the response contains an empty list of drafts.",
+      "description": "Optional. A query string to filter the drafts. Natural language queries must be pre-converted into Gmail compatible syntax queries to use this tool. If omitted, all drafts (excluding spam and trash by default) are listed. The tool inherently only searches for drafts. Supported Operators by Category: Sender & Recipient: - `from:EMAIL` - Sent from a specific person. - `to:EMAIL` - Sent to a specific person. - `cc:EMAIL` - Specific people in Cc. - `bcc:EMAIL` - Specific people in Bcc. - `deliveredto:EMAIL` - Delivered to a specific address. - `list:EMAIL` - From a specific mailing list. Time & Date: - `after:YYYY/MM/DD` / `newer:YYYY/MM/DD` - Received after a date (evaluates against midnight 00:00:00 of that day, inclusive). - `before:YYYY/MM/DD` / `older:YYYY/MM/DD` - Received before a date (evaluates against midnight 00:00:00 of that day, exclusive; excludes that day). To search through a specific day D (or for a single day D), set `before:` to the day after (for example, `after:2026/02/01 before:2026/02/02` for Feb 1, or `after:2026/02/01 before:2026/02/06` for Feb 1-5). - `older_than:DURATION` - Older than a duration (for example, `1y`, `2d`). - `newer_than:DURATION` - Newer than a duration. Content: - `subject:WORDS` - Words in the subject line. - `has:TYPE` - Has specific content types (attachment, drive, youtube, document). - `filename:NAME` - Attachment with a specific name or type. - `"PHRASE"` - Search for an exact word or phrase. (for example, `"holiday"`, `"holiday vacation"`). - `+WORD` - Match a word exactly. (for example, `+holiday`, `+unicorn`) - `rfc822msgid:ID` - Specific message ID header. - `AROUND N` - Find words near each other (for example, `holiday AROUND 10 vacation`). Labels & Categories: - `label:NAME` - Under a specific label, matched by its display name (the `name` from `list_labels`), for example `label:wins`. Label IDs such as `Label_123` match nothing. Quote a name that contains spaces (`label:"Board Prep"`) or replace its spaces and `/` with `-` (`label:board-prep`). - `category:NAME` - In a category (primary, social, promotions, updates, forums, reservations, purchases). - `has:userlabels` - Has any user labels. - `has:nouserlabels` - Does not have any user labels. - `has:*-star` - Specific star colors (if enabled, for example, `has:yellow-star`). Status: - `is:STATUS` - Search by status (important, starred, unread, read, muted). Size: - `size:BYTES` - Specific size in bytes. - `larger:SIZE` / `smaller:SIZE` - Larger or smaller than a size (for example, `10M` for 10 MB). Logic & Grouping: - `AND` - Match all criteria (default behavior). - `OR` or `{ }` - Match one or more criteria (for example, `from:amy OR from:david`, `{from:amy from:david}`). - `-` (minus) - Exclude criteria (for example, `-movie`). - `( )` - Group multiple search terms (for example, `subject:(dinner film)`). Examples: - `subject:Project Update` - `from:gduser1@workspacesamples.dev` - `to:gduser2@workspacesamples.dev AND newer_than:7d` - `project proposal has:attachment` - `is:unread` A space or a dash (`-`) separates numbers, while a dot (`.`) is treated as a decimal. For example, `01.2047-100` is considered two numbers: `01.2047` and `100`. To search for hyphenated or dotted identifiers (such as order numbers, tracking IDs, or invoice codes like `INV-12345`), enclose them in double quotes (e.g., `"INV-12345"` or `"01.2047-100"`) so the dash is not interpreted as a negation operator and exact phrase matching is preserved. Note: To retrieve all drafts matching the query, paginate by passing the returned `nextPageToken` in `pageToken` until `nextPageToken` is absent. A page may return an empty `drafts` list while `nextPageToken` is still present if matching drafts were omitted by security or policy filters.",
       "type": "string"
     },
     "view": {
@@ -3216,7 +3215,7 @@ Returns a Message object with the `id`, `threadId`, and `viewUrl` (if available)
           "type": "string"
         },
         "id": {
-          "description": "Optional. Output only. When present, contains the ID of an external attachment that can be retrieved in a separate `GetMessageAttachment` request.",
+          "description": "Output only. When present, contains the ID of an external attachment.",
           "readOnly": true,
           "type": "string"
         },
@@ -3268,15 +3267,15 @@ Note: An empty JSON object `{}` represents zero matching items, not an error.
       "type": "integer"
     },
     "pageToken": {
-      "description": "Optional. Page token to retrieve a specific page of results in the list. Leave empty to fetch the first page. This is primarily used for pagination to continue fetching results from where the previous `SearchThreads` call left off, especially when the number of threads matching the query exceeds the `pageSize` limit.",
+      "description": "Optional. Page token to retrieve a specific page of results in the list. Leave empty to fetch the first page. This is primarily used for pagination to continue fetching results from where the previous `search_threads` call left off, especially when the number of threads matching the query exceeds the `pageSize` limit.",
       "type": "string"
     },
     "query": {
-      "description": "Optional. A query string to filter the threads. Natural language queries must be pre-converted into Gmail syntax queries to use this tool. If omitted, all threads (excluding spam and trash by default) are listed. Supported Operators by Category: Sender & Recipient: - `from:EMAIL` - Sent from a specific person. - `to:EMAIL` - Sent to a specific person. - `cc:EMAIL` - Specific people in Cc. - `bcc:EMAIL` - Specific people in Bcc. - `deliveredto:EMAIL` - Delivered to a specific address. - `list:EMAIL` - From a specific mailing list. Time & Date: - `after:YYYY/MM/DD` / `newer:YYYY/MM/DD` - Received after a date (evaluates against midnight 00:00:00 of that day, inclusive). - `before:YYYY/MM/DD` / `older:YYYY/MM/DD` - Received before a date (evaluates against midnight 00:00:00 of that day, exclusive; excludes that day). To search through a specific day D (or for a single day D), set `before:` to the day after (for example, `after:2026/02/01 before:2026/02/02` for Feb 1, or `after:2026/02/01 before:2026/02/06` for Feb 1-5). - `older_than:DURATION` - Older than a duration (for example, `1y`, `2d`). - `newer_than:DURATION` - Newer than a duration. Content: - `subject:WORDS` - Words in the subject line. - `has:TYPE` - Has specific content types (attachment, drive, youtube, document). - `filename:NAME` - Attachment with a specific name or type. - `"PHRASE"` - Search for an exact word or phrase. (for example, `"holiday"`, `"holiday vacation"`). Note: Double quotes enforce strict contiguous phrase matching. For topic, discussion, or keyword queries, prefer unquoted keywords (e.g. `partner advertising` instead of `"partner advertising"`). - `+WORD` - Match a word exactly. (for example, `+holiday`, `+unicorn`) - `rfc822msgid:ID` - Specific message ID header. - `AROUND N` - Find words near each other (for example, `holiday AROUND 10 vacation`). Labels & Categories: - `label:NAME` - Under a specific label, matched by its display name (the `name` from `list_labels`), for example `label:wins`. Label IDs such as `Label_123` match nothing. Quote a name that contains spaces (`label:"Board Prep"`) or replace its spaces and `/` with `-` (`label:board-prep`). - `category:NAME` - In a category (primary, social, promotions, updates, forums, reservations, purchases). - `in:LABEL` - Search in specific labels (archive, snoozed, trash, sent, inbox). For example, `in:trash`, `in:inbox`. Note: Archived and sent messages are included by default; use `-in:archive` and `-in:sent` to exclude them. Drafts are always excluded. Use `in:inbox` to restrict search to the inbox only. - `has:userlabels` - Has any user labels. - `has:nouserlabels` - Does not have any user labels. - `has:*-star` - Specific star colors (if enabled, for example, `has:yellow-star`). - `in:sent` - Search in sent messages. - `in:anywhere` - Search across all folders, including Trash. Emails that are spam, confidential, encrypted, or suspicious are still filtered out for security. They are usually removed before the search runs and are then not counted in `omittedContent`, so a missing `omittedContent` does not mean that nothing was filtered. Status: - `is:STATUS` - Search by status (important, starred, unread, read, muted). Size: - `size:BYTES` - Specific size in bytes. - `larger:SIZE` / `smaller:SIZE` - Larger or smaller than a size (for example, `10M` for 10 MB). Logic & Grouping: - `AND` - Match all criteria (default behavior). - `OR` or `{ }` - Match one or more criteria (for example, `from:amy OR from:david`, `{from:amy from:david}`). - `-` (minus) - Exclude criteria (for example, `-movie`). - `( )` - Group multiple search terms (for example, `subject:(dinner film)`). Examples: - `subject:OneMCP Update` - `from:user@example.com` - `to:user2@example.com AND newer_than:7d` - `project proposal has:attachment` - `is:unread -in:sent` A space or a dash (`-`) separates numbers, while a dot (`.`) is treated as a decimal. For example, `01.2047-100` is considered two numbers: `01.2047` and `100`. To search for hyphenated or dotted identifiers (such as order numbers, tracking IDs, or invoice codes like `INV-12345`), enclose them in double quotes (e.g., `"INV-12345"` or `"01.2047-100"`) so the dash is not interpreted as a negation operator and exact phrase matching is preserved. To prevent overly strict queries, favor concise, keyword-based queries over long subject strings or full sentences. Avoid copying overly detailed subjects from the user prompt verbatim, as this often leads to search misses. Instead, extract the most unique keywords (e.g., subject:amazon \"delivery\" OR \"order\" instead of \"amazon order\"). Use boolean operators to broaden your search coverage. Use OR to search for synonyms or multiple potential senders, and use ( ) for grouping criteria. Note that whitespace between terms acts as an implicit AND.",
+      "description": "Optional. A query string to filter the threads. Natural language queries must be pre-converted into Gmail syntax queries to use this tool. If omitted, all threads (excluding spam and trash by default) are listed. Supported Operators by Category: Sender & Recipient: - `from:EMAIL` - Sent from a specific person. - `to:EMAIL` - Sent to a specific person. - `cc:EMAIL` - Specific people in Cc. - `bcc:EMAIL` - Specific people in Bcc. - `deliveredto:EMAIL` - Delivered to a specific address. - `list:EMAIL` - From a specific mailing list. Time & Date: - `after:YYYY/MM/DD` / `newer:YYYY/MM/DD` - Received after a date (evaluates against midnight 00:00:00 of that day, inclusive). - `before:YYYY/MM/DD` / `older:YYYY/MM/DD` - Received before a date (evaluates against midnight 00:00:00 of that day, exclusive; excludes that day). To search through a specific day D (or for a single day D), set `before:` to the day after (for example, `after:2026/02/01 before:2026/02/02` for Feb 1, or `after:2026/02/01 before:2026/02/06` for Feb 1-5). - `older_than:DURATION` - Older than a duration (for example, `1y`, `2d`). - `newer_than:DURATION` - Newer than a duration. Content: - `subject:WORDS` - Words in the subject line. - `has:TYPE` - Has specific content types (attachment, drive, youtube, document). - `filename:NAME` - Attachment with a specific name or type. - `"PHRASE"` - Search for an exact word or phrase. (for example, `"holiday"`, `"holiday vacation"`). Note: Double quotes enforce strict contiguous phrase matching. For topic, discussion, or keyword queries, prefer unquoted keywords (e.g. `partner advertising` instead of `"partner advertising"`). - `+WORD` - Match a word exactly. (for example, `+holiday`, `+unicorn`) - `rfc822msgid:ID` - Specific message ID header. - `AROUND N` - Find words near each other (for example, `holiday AROUND 10 vacation`). Labels & Categories: - `label:NAME` - Under a specific label, matched by its display name (the `name` from `list_labels`), for example `label:wins`. Label IDs such as `Label_123` match nothing. Quote a name that contains spaces (`label:"Board Prep"`) or replace its spaces and `/` with `-` (`label:board-prep`). - `category:NAME` - In a category (primary, social, promotions, updates, forums, reservations, purchases). - `in:LABEL` - Search in specific labels (archive, snoozed, trash, sent, inbox). For example, `in:trash`, `in:inbox`. Note: Archived and sent messages are included by default; use `-in:archive` and `-in:sent` to exclude them. Drafts are always excluded. Use `in:inbox` to restrict search to the inbox only. - `has:userlabels` - Has any user labels. - `has:nouserlabels` - Does not have any user labels. - `has:*-star` - Specific star colors (if enabled, for example, `has:yellow-star`). - `in:sent` - Search in sent messages. - `in:anywhere` - Search across all folders, including Trash. Emails that are spam, confidential, encrypted, or suspicious are still filtered out for security. They are usually removed before the search runs and are then not counted in `omittedContent`, so a missing `omittedContent` does not mean that nothing was filtered. Status: - `is:STATUS` - Search by status (important, starred, unread, read, muted). Size: - `size:BYTES` - Specific size in bytes. - `larger:SIZE` / `smaller:SIZE` - Larger or smaller than a size (for example, `10M` for 10 MB). Logic & Grouping: - `AND` - Match all criteria (default behavior). - `OR` or `{ }` - Match one or more criteria (for example, `from:amy OR from:david`, `{from:amy from:david}`). - `-` (minus) - Exclude criteria (for example, `-movie`). - `( )` - Group multiple search terms (for example, `subject:(dinner film)`). Examples: - `subject:Project Update` - `from:user@example.com` - `to:user2@example.com AND newer_than:7d` - `project proposal has:attachment` - `is:unread -in:sent` A space or a dash (`-`) separates numbers, while a dot (`.`) is treated as a decimal. For example, `01.2047-100` is considered two numbers: `01.2047` and `100`. To search for hyphenated or dotted identifiers (such as order numbers, tracking IDs, or invoice codes like `INV-12345`), enclose them in double quotes (e.g., `"INV-12345"` or `"01.2047-100"`) so the dash is not interpreted as a negation operator and exact phrase matching is preserved. To prevent overly strict queries, favor concise, keyword-based queries over long subject strings or full sentences. Avoid copying overly detailed subjects from the user prompt verbatim, as this often leads to search misses. Instead, extract the most unique keywords (e.g., `subject:amazon "delivery" OR "order"` instead of `"amazon order"`). Use boolean operators to broaden your search coverage. Use OR to search for synonyms or multiple potential senders, and use ( ) for grouping criteria. Note that whitespace between terms acts as an implicit AND.",
       "type": "string"
     },
     "view": {
-      "description": "Optional. Controls the fields populated for threads in the thread list. Defaults to `THREAD_VIEW_MINIMAL`. `THREAD_VIEW_MINIMAL` returns `id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `date`, `labelIds`, `viewUrl` (if applicable). `THREAD_VIEW_METADATA_ONLY` returns `id`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `date`, `labelIds`, `viewUrl` (if applicable). `THREAD_VIEW_IDS_ONLY` returns only `id` on each `Thread` without fetching per-thread message metadata. `THREAD_VIEW_SUMMARY` returns `THREAD_VIEW_MINIMAL` fields with only the most recent message per thread (`messages` has at most 1 entry), plus `messageCount` and `viewUrl` on the thread.",
+      "description": "Optional. Controls the fields populated for threads in the thread list. Defaults to `THREAD_VIEW_MINIMAL`. `THREAD_VIEW_MINIMAL` returns `id`, `snippet`, `subject`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `addressDisplayNames`, `date`, `labelIds`, `viewUrl` (if applicable). `THREAD_VIEW_METADATA_ONLY` returns `id`, `sender`, `toRecipients`, `ccRecipients`, `bccRecipients`, `addressDisplayNames`, `date`, `labelIds`, `viewUrl` (if applicable). `THREAD_VIEW_IDS_ONLY` returns only `id` on each `Thread` without fetching per-thread message metadata. `THREAD_VIEW_SUMMARY` returns `THREAD_VIEW_MINIMAL` fields with only the most recent message per thread (`messages` has at most 1 entry), plus `messageCount` and `viewUrl` on the thread.",
       "enum": [
         "THREAD_VIEW_UNSPECIFIED",
         "THREAD_VIEW_METADATA_ONLY",
@@ -3382,7 +3381,7 @@ Returns a Message object with the `id`, `threadId`, and `viewUrl` (if available)
           "type": "string"
         },
         "id": {
-          "description": "Optional. Output only. When present, contains the ID of an external attachment that can be retrieved in a separate `GetMessageAttachment` request.",
+          "description": "Output only. When present, contains the ID of an external attachment.",
           "readOnly": true,
           "type": "string"
         },
@@ -3673,7 +3672,7 @@ Returns a Draft object with the `id`, `threadId`, and `viewUrl` fields populated
           "type": "string"
         },
         "id": {
-          "description": "Optional. Output only. When present, contains the ID of an external attachment that can be retrieved in a separate `GetMessageAttachment` request.",
+          "description": "Output only. When present, contains the ID of an external attachment.",
           "readOnly": true,
           "type": "string"
         },
@@ -3831,7 +3830,8 @@ Modifies an existing label's name, color, and visibility settings in the user's 
 Atomically adds and/or removes labels from a specific message in the authenticated user's Gmail account.
 
 Requires at least one of `addLabelIds` or `removeLabelIds` to be provided. Moving an email between labels can be accomplished in a single call by specifying the target label in `addLabelIds` and the current label in `removeLabelIds`.  
-For inbox category tabs, adding the target `CATEGORY_*` label (e.g. `CATEGORY_PERSONAL` for Primary) is sufficient; Gmail automatically removes the previous category.
+For inbox category tabs, adding the target `CATEGORY_*` label (e.g. `CATEGORY_PERSONAL` for Primary) is sufficient; Gmail automatically removes the previous category.  
+`TRASH` and `SPAM` cannot be added or removed with this tool.
 
 
 ```yaml
@@ -3839,7 +3839,7 @@ For inbox category tabs, adding the target `CATEGORY_*` label (e.g. `CATEGORY_PE
   "type": "object",
   "properties": {
     "addLabelIds": {
-      "description": "Optional. The IDs of the labels to add. Can be a system label ID (e.g., `INBOX`, `STARRED`, `UNREAD`, `IMPORTANT`) or a user-defined label ID.",
+      "description": "Optional. The IDs of the labels to add. Can be a system label ID (e.g., `INBOX`, `STARRED`, `UNREAD`, `IMPORTANT`) or a user-defined label ID. `TRASH` and `SPAM` cannot be added with this tool.",
       "items": {
         "type": "string"
       },
@@ -3850,7 +3850,7 @@ For inbox category tabs, adding the target `CATEGORY_*` label (e.g. `CATEGORY_PE
       "type": "string"
     },
     "removeLabelIds": {
-      "description": "Optional. The IDs of the labels to remove. Can be a system label ID or a user-defined label ID.",
+      "description": "Optional. The IDs of the labels to remove. Can be a system label ID (e.g., `INBOX`, `STARRED`, `UNREAD`, `IMPORTANT`) or a user-defined label ID. `TRASH` and `SPAM` cannot be removed with this tool.",
       "items": {
         "type": "string"
       },
@@ -3877,7 +3877,7 @@ Creates an event on the given calendar.
       "type": "boolean"
     },
     "allDay": {
-      "description": "Optional. Whether the event spans the entire day. If true, start/end times are treated as midnight. Set this to true when the user asks for one or more whole days (for example, "all day" or "block out the entire day on Monday"), with `startTime` on the first day and `endTime` on the day after the last day. Do NOT limit a whole day to working hours. For `OUT_OF_OFFICE` and `FOCUS_TIME`, leave this unset and use midnight-to-midnight times.",
+      "description": "Optional. Whether the event spans the entire day. If true, start/end times are treated as midnight.",
       "type": "boolean"
     },
     "attachments": {
@@ -4417,23 +4417,23 @@ Responds to an event on a calendar.
 
 ## mcp__claude_ai_Google_Calendar__search_events
 
-Searches events on the user's primary calendar using semantic search. Requires a non-empty `query` string (max 10240 UTF-8 bytes). To list or filter events by time range without a search query, use `list_events` instead.
+Searches events on the user's primary calendar using semantic search.
 
 ```yaml
 {
   "type": "object",
   "properties": {
     "pageSize": {
-      "description": "Optional. Maximum number of entries returned on one result page. Default `20`, max `50` (values above `50` are clamped to `50`).",
+      "description": "Optional. Maximum number of entries returned on one result page.",
       "format": "int32",
       "type": "integer"
     },
     "pageToken": {
-      "description": "Optional. Token specifying which result page to return. Must be the `nextPageToken` from a previous `search_events` call with the same `query`.",
+      "description": "Optional. Token specifying which result page to return.",
       "type": "string"
     },
     "query": {
-      "description": "Required. Non-empty query string to search for events (case-insensitive, max 10240 UTF-8 bytes). Must contain at least one non-whitespace character. Use `list_events` to list or filter events by time range without a search query.",
+      "description": "Required. Query string to search for events (case-insensitive).",
       "type": "string"
     }
   },
@@ -4453,7 +4453,7 @@ Suggests time periods across one or more calendars.
   "type": "object",
   "properties": {
     "attendeeEmails": {
-      "description": "Required. Attendee emails to find free time for. Attendees whose calendar cannot be resolved or accessed are omitted from the calculation and returned in `omittedAttendees`.",
+      "description": "Required. Attendee emails to find free time for.",
       "items": {
         "type": "string"
       },
@@ -4550,7 +4550,7 @@ Updates an event on the given calendar.
       "type": "array"
     },
     "allDay": {
-      "description": "Optional. Changes the event to all-day. Set this to true when the user asks to move the event to one or more whole days, with `startTime` on the first day and `endTime` on the day after the last day. If set, `startTime`/`endTime` must also be provided. For `OUT_OF_OFFICE` and `FOCUS_TIME` events, leave this unset and use midnight-to-midnight times.",
+      "description": "Optional. Changes the event to all-day. If set, `startTime`/`endTime` must also be provided.",
       "type": "boolean"
     },
     "availability": {
@@ -5343,9 +5343,9 @@ Use `nextPageToken` to paginate. Duplicate results can occur across page boundar
 
 ## mcp__claude_ai_Google_Drive__share_file
 
-Call this tool to share a Google Drive file with a user, group, Google Chat space, target audience, or anyone with the link.
+Call this tool to share a Google Drive file with a user, group, Google Chat space, or anyone with the link.
 
-Specify the recipient using `emailAddress` (for a user or group), `chatSpaceId` (for a Google Chat space), or `permissionId` (for an organizational target audience or `"anyoneWithLink"`, which can be discovered using `get_audience_recommendations`). When shared via `permissionId`, the response includes `shareableLink` to open the file.
+Specify the recipient using `emailAddress` (for a user or group), `chatSpaceId` (for a Google Chat space), or `permissionId` (set to `"anyoneWithLink"` for public link sharing). When shared via `permissionId`, the response includes `shareableLink` to open the file.
 
 If the recipient already has permission to the file, this tool will update their permission level to match the role in this request only if the new role is higher than their current role, or update the expiration time if `expirationTime` is provided.
 
@@ -5372,7 +5372,7 @@ If the recipient already has permission to the file, this tool will update their
       "type": "string"
     },
     "permissionId": {
-      "description": "Optional. The permission ID of a target audience (or `"anyoneWithLink"` for public link sharing) to share with. Exactly one of `emailAddress`, `chatSpaceId`, or `permissionId` must be provided.",
+      "description": "Optional. The permission ID to share with. Set to `"anyoneWithLink"` for public link sharing. Exactly one of `emailAddress`, `chatSpaceId`, or `permissionId` must be provided.",
       "type": "string"
     },
     "role": {

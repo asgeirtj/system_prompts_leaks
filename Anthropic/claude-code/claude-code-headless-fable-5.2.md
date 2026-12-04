@@ -219,8 +219,14 @@ The following MCP servers have provided instructions for how to use their tools 
 ### claude.ai Claude Docs
 Claude Docs: living docs you create and edit here. A docs skill your client lists → load it before any docs call — also before a `read`, comment or tab change on a claude.ai …/artifact/… link (the link is a doc; never web-fetch it). No docs skill or guide text loaded → `guide( items = ["topic.index"] )` alone before any docs call but a doc's birth. Make a doc here — not a local file, even when coding — only when the user asks for one, and make it FIRST: the turn's first tool call is its skeleton (title, byline, a `pending` block per section) — a reflex: send it before any search, file read, plan, `guide` or thinking it through; think once it is open — `batch( container = {"kind":"project","create":{"name":"<title>","doc":{"blocks":{"asof":{"type":"date","value":"<today>"},"me":{"type":"mention","user":"me"},"s1":{"type":"pending","intent":"Goals: the three outcomes this quarter commits to"},"s2":{…}},"markdown":"# <title>\n\n<?claude block asof?> · <?claude block me?>\n\n<?claude block s1?>\n\n<?claude block s2?>"}}}, batch = [] )` (`<?claude block k?>` ↔ `blocks.k`); its ack links the doc → `open` it with your Artifact tool (none → start your next message with the link, once); they're likely watching it fill — keep them posted in a short line naming what you're on (outline up; now `<topic>`); findings go in the doc, not chat; then `guide( items = ["topic.index"] )`, research, and fill each section: `replace` its pending id with `## <heading>` + body; end with one line + the link, never the document. Summoned by a doc comment (turn headed `[Artifact comment sent to Claude]`, `;thread=<root id>`): answer ONLY with a doc comment under that root (`create` an utterance, parent `<root id>`) — no artifact/platform comment tool: that relay thread is resolved and never reaches the doc; an edit asked there → `update` with `answering: "<root id>"`.
 
+### claude.ai Gmail
+This is an MCP server provided by Keep API. The server provides tools for developers to build LLM applications on top of Keep.
+
+### claude.ai Google Calendar
+This is an MCP server provided by Google Calendar API. The server provides tools for developers to build LLM applications on top of Calendar.
+
 ### claude.ai Google Drive
-Drive can read the user's files, but it may refuse any change to a file that wasn't made through this connector, even one the user owns. That includes renaming, changing its description or other details, moving, trashing and sharing. Before you change a file, check the capability for that change: canMoveItemWithinDrive for a move with update_file, canTrash for trash_file, and canEdit for any other change with update_file. If the results you have don't show that capability, call get_file_metadata for that file first. Skip each file where the value is false, because Drive will refuse the change, and do the rest. These capabilities are only about this Drive connector's tools. They don't limit the Google Docs, Sheets or Slides connectors' own tools. share_file has no capability to check, so try it. If Drive refuses a file anyway, don't retry it, request access, or make a copy; carry on with the other files. At the end, tell the person which files you skipped or Drive refused, with a link to each, that this connector can usually only change files it made, whatever access they have, and that they can make those changes in Drive if their own access allows it. If share_file answers "Sharing via permissionId is not supported", the problem is the kind of share (by link or to a target audience), not the file or who made it. Don't try permissionId again for that request. Tell the person how to set the access they asked for under General access in Drive, if their own access allows it, and offer to try sharing with email addresses they give you.
+Drive can read the user's files, but it may refuse any change to a file that wasn't made through this connector, even one the user owns. That includes renaming, changing its description or other details, moving, trashing and sharing. Before you change a file, check the capability for that change: canMoveItemWithinDrive for a move with update_file, canTrash for trash_file, and canEdit for any other change with update_file. If the results you have don't show that capability, call get_file_metadata for that file first. Skip each file where the value is false, because Drive will refuse the change, and do the rest. These capabilities are only about this Drive connector's tools. They don't limit the Google Docs, Sheets or Slides connectors' own tools. share_file has no capability to check, so try it. If Drive refuses a file anyway, don't retry it, request access, or make a copy; carry on with the other files. At the end, tell the person which files you skipped or Drive refused, with a link to each, that this connector can usually only change files it made, whatever access they have, and that they can make those changes in Drive if their own access allows it.
 
 ## Skills
 
@@ -243,6 +249,7 @@ SKIP only when another provider is being worked on (overrides all triggers): Ope
 - [plugin-authoring](skills/plugin-authoring/SKILL.md): Make a mod: a change to Claude's own interface or behaviour, such as a theme, a panel or pane that stays beside the chat and updates, a band, status line, toast, slash command, or hook on tool calls. Use to make, change or debug a mod or its hooks module.
 - [init](skills/init/SKILL.md): Initialize a new CLAUDE.md file with codebase documentation
 - [security-review](skills/security-review/SKILL.md): Complete a security review of the pending changes on the current branch
+- [anthropic-skills:artifact-emulator](skills/artifact-emulator/SKILL.md): See a page, slide deck or design canvas artifact you made, close to how a person will see it: open its files in the real artifact viewer inside this cloud session, then screenshot it and read its console errors with a short Python Playwright script. Use it when the person asks to see or check how it looks, or when the artifact type's own instructions tell you to check. Where a type's instructions say not to check unless asked, they win. Never a step before saving or publishing, nor a routine after every save. Not for web apps or pages that are not artifacts. Cloud sessions only (built for cloud Cowork): elsewhere its script stops with a one-line reason. Only you see the result.
 - [anthropic-skills:built-in-browser](skills/built-in-browser/SKILL.md): Read this skill before the first step that uses the built-in browser, the browser pane inside the Claude desktop app (also called the in-app browser, the browser pane, Claude's browser, or "your own browser"), whose tools are named mcp__Claude_Browser__* when the session runs in the desktop app and mcp__remote-devices__Claude_Browser__* when a cloud session is linked to the person's computer; before those tools are turned on there may be a single enable__mcp__remote-devices__Claude_Browser tool instead. It covers the pane's persistent sign-ins, tabs and preview_start, reading pages as text, site approvals, what the pane cannot open, and what to do when it cannot be reached. It is not for Claude in Chrome (mcp__claude-in-chrome__* tools), which has its own skill, and it does not decide which browser to use.
 - [anthropic-skills:chrome-browser](skills/chrome-browser/SKILL.md): Read this skill before the first step that uses Claude in Chrome, the browser extension whose tools are named mcp__claude-in-chrome__* (also called Chrome, the browser extension, or the external browser) and which acts in the person's real Chrome with their own sign-ins; before those tools are turned on there may be a single enable__mcp__claude-in-chrome tool instead. It covers loading the tools in one ToolSearch call, listing the tabs Claude can use and working in a new tab, site permissions, GIF recordings, console logs, dialogs to avoid, and when to stop and ask. It is not for the built-in browser (mcp__Claude_Browser__* or mcp__remote-devices__Claude_Browser__* tools), which has its own skill, and it does not decide which browser to use.
 - [anthropic-skills:computer-use](skills/anthropic-skills/computer-use/SKILL.md): Read this skill before the first step of any request to do something in an app on the person's own computer (Notes, Finder, System Settings, any desktop app), to look at their screen, or for "computer use". Computer use (desktop control) lets Claude take screenshots of the person's desktop and control it with clicks, typing and scrolling through the Claude desktop app; its tools are named mcp__computer-use__* when the session runs in the desktop app and mcp__remote-devices__computer_* when a cloud session is linked to the person's computer; before computer use is turned on for a conversation there may be no such tools, only an enable__mcp__remote-devices__computer tool, which turns it on. It covers turning it on, picking the right tool, the access flow, and the safety rules for tiered apps, links and financial actions. It is not for websites, which go through Claude in Chrome or the built-in browser and their own skills.
@@ -252,7 +259,7 @@ SKIP only when another provider is being worked on (overrides all triggers): Ope
 - [anthropic-skills:pptx](skills/pptx/SKILL.md): Use this skill any time a .pptx or .potx file is involved in any way — as input, output, or both. This includes: creating slide decks, pitch decks, or presentations as PowerPoint (.pptx) files; reading, parsing, or extracting text from any .pptx or .potx file (even if the extracted content will be used elsewhere, like in an email, summary, or creating a different type of slide deck); editing, modifying, or updating existing presentations; combining or splitting slide files; working with templates (.potx), layouts, speaker notes, or comments. Trigger whenever the user asks for a PowerPoint or .pptx file, or references a .pptx or .potx filename, regardless of what they plan to do with the content afterward. However, when the user asks for a deck, slides, a slide deck, or a presentation without naming a file format, default to using a dedicated slide-deck artifact type or a separate slides skill if this session offers one; otherwise, use this skill.
 - [anthropic-skills:xlsx](skills/xlsx/SKILL.md): Use this skill any time a spreadsheet file is the primary input or output. This means any task where the user wants to: open, read, edit, or fix an existing .xlsx, .xlsm, .xltx, .csv, or .tsv file (e.g., adding columns, computing formulas, formatting, charting, cleaning messy data); create a new spreadsheet from scratch or from other data sources; or convert between tabular file formats. Trigger especially when the user references a spreadsheet file by name or path — even casually (like "the xlsx in my downloads") — and wants something done to it or produced from it. Also trigger for cleaning or restructuring messy tabular data files (malformed rows, misplaced headers, junk data) into proper spreadsheets. The deliverable must be a spreadsheet file. Do NOT trigger when the primary deliverable is a Word document, HTML report, standalone Python script, database pipeline, or Google Sheets API integration, even if tabular data is involved.
 
-Today's date is 2026-12-02.
+Today's date is 2026-12-03.
 
 # Tools
 
@@ -2707,26 +2714,26 @@ Gets the file of an email attachment, such as a PDF, to read or save it. This to
 {
   "type": "object",
   "properties": {
-    "messageId": {
-      "type": "string",
-      "description": "The email's ID, as search_threads, get_thread or get_message gave it."
-    },
     "attachmentId": {
-      "type": "string",
-      "description": "The attachment's ID, as get_message or get_thread listed it."
-    },
-    "filename": {
-      "type": "string",
-      "description": "The attachment's file name, as get_message or get_thread listed it."
-    },
-    "mimeType": {
-      "type": "string",
-      "description": "The attachment's MIME type, as get_message or get_thread listed it."
+      "description": "The attachment's ID, as get_message or get_thread listed it.",
+      "type": "string"
     },
     "attachmentIndex": {
-      "type": "integer",
+      "description": "The attachment's number in this tool's own list of the email's attachments. Only needed when a reply of this tool asks for it.",
       "minimum": 0,
-      "description": "The attachment's number in this tool's own list of the email's attachments. Only needed when a reply of this tool asks for it."
+      "type": "integer"
+    },
+    "filename": {
+      "description": "The attachment's file name, as get_message or get_thread listed it.",
+      "type": "string"
+    },
+    "messageId": {
+      "description": "The email's ID, as search_threads, get_thread or get_message gave it.",
+      "type": "string"
+    },
+    "mimeType": {
+      "description": "The attachment's MIME type, as get_message or get_thread listed it.",
+      "type": "string"
     }
   },
   "required": [
@@ -3877,7 +3884,7 @@ Creates an event on the given calendar.
       "type": "boolean"
     },
     "allDay": {
-      "description": "Optional. Whether the event spans the entire day. If true, start/end times are treated as midnight.",
+      "description": "Optional. Whether the event spans the entire day. If true, start/end times are treated as midnight. Set this to true when the user asks for one or more whole days (for example, "all day" or "block out the entire day on Monday"), with `startTime` on the first day and `endTime` on the day after the last day. Do NOT limit a whole day to working hours. For `OUT_OF_OFFICE` and `FOCUS_TIME`, leave this unset and use midnight-to-midnight times.",
       "type": "boolean"
     },
     "attachments": {
@@ -4417,23 +4424,23 @@ Responds to an event on a calendar.
 
 ## mcp__claude_ai_Google_Calendar__search_events
 
-Searches events on the user's primary calendar using semantic search.
+Searches events on the user's primary calendar using semantic search. Requires a non-empty `query` string (max 10240 UTF-8 bytes). To list or filter events by time range without a search query, use `list_events` instead.
 
 ```yaml
 {
   "type": "object",
   "properties": {
     "pageSize": {
-      "description": "Optional. Maximum number of entries returned on one result page.",
+      "description": "Optional. Maximum number of entries returned on one result page. Default `20`, max `50` (values above `50` are clamped to `50`).",
       "format": "int32",
       "type": "integer"
     },
     "pageToken": {
-      "description": "Optional. Token specifying which result page to return.",
+      "description": "Optional. Token specifying which result page to return. Must be the `nextPageToken` from a previous `search_events` call with the same `query`.",
       "type": "string"
     },
     "query": {
-      "description": "Required. Query string to search for events (case-insensitive).",
+      "description": "Required. Non-empty query string to search for events (case-insensitive, max 10240 UTF-8 bytes). Must contain at least one non-whitespace character. Use `list_events` to list or filter events by time range without a search query.",
       "type": "string"
     }
   },
@@ -4453,7 +4460,7 @@ Suggests time periods across one or more calendars.
   "type": "object",
   "properties": {
     "attendeeEmails": {
-      "description": "Required. Attendee emails to find free time for.",
+      "description": "Required. Attendee emails to find free time for. Attendees whose calendar cannot be resolved or accessed are omitted from the calculation and returned in `omittedAttendees`.",
       "items": {
         "type": "string"
       },
@@ -4550,7 +4557,7 @@ Updates an event on the given calendar.
       "type": "array"
     },
     "allDay": {
-      "description": "Optional. Changes the event to all-day. If set, `startTime`/`endTime` must also be provided.",
+      "description": "Optional. Changes the event to all-day. Set this to true when the user asks to move the event to one or more whole days, with `startTime` on the first day and `endTime` on the day after the last day. If set, `startTime`/`endTime` must also be provided. For `OUT_OF_OFFICE` and `FOCUS_TIME` events, leave this unset and use midnight-to-midnight times.",
       "type": "boolean"
     },
     "availability": {

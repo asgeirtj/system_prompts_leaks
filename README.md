@@ -30,6 +30,7 @@ Used as the definitive source in:
 
 | What | Date | Link |
 |------|------|------|
+| **OpenAI Decisions API** | December 4, 2026 | [Decisions API system prompt](OpenAI/decisions-api.md) |
 | **Kagi Quick Answer** | December 4, 2026 | [Kagi Quick Answer system prompt](Misc/kagi-quick-answer.md) |
 | **GPT-6.2 Astra and Sol (Codex)** | November 28, 2026 | [GPT-6.2-Astra Codex system prompt](OpenAI/Codex/gpt-6.2-astra.md) · [Sol](OpenAI/Codex/gpt-6.2-sol.md) |
 | **Claude Ship** | November 26, 2026 | [Ship](Anthropic/claude-code/skills/ship/SKILL.md) · [Steward](Anthropic/claude-code/skills/steward/SKILL.md) · [Claude Approvals](Anthropic/claude-code/skills/claude-approvals/SKILL.md) |
@@ -41,7 +42,6 @@ Used as the definitive source in:
 | **Claude Docs connector** | November 14, 2026 | [Claude Docs connector guide and tools](Anthropic/claude-docs) |
 | **Claude Sheets** | November 14, 2026 | [Sheets type skill](Anthropic/artifact-types/sheets/SKILL.md) |
 | **Claude Whiteboard** | November 14, 2026 | [Whiteboard type skill](Anthropic/artifact-types/whiteboard/SKILL.md) · [References](Anthropic/artifact-types/whiteboard/artifact-type/reference) |
-| **Claude Fable 5.2** | November 9, 2026 | [Claude Fable 5.2 system prompt](Anthropic/claude-fable-5.2.md) · [Claude Code (Fable 5.2)](Anthropic/claude-code/claude-code-fable-5.2.md) |
 
 ---
 ## Anthropic — Claude
@@ -182,6 +182,7 @@ Used as the definitive source in:
 
 | Model | Prompt |
 |-------|--------|
+| **Decisions API** | [Decisions API system prompt](OpenAI/decisions-api.md) |
 | GPT-5.5 | [GPT-5.5 API system prompt](OpenAI/gpt-5.5-api.md) · [Pro](OpenAI/gpt-5.5-pro-api.md) |
 | GPT-5.4 / 5.3 | [GPT-5.4 API](OpenAI/gpt-5.4-api.md) · [5.3 Chat](OpenAI/gpt-5.3-chat-api.md) · [5.3 Codex](OpenAI/gpt-5.3-codex-api.md) |
 | o-series & older | [o3 / o4-mini reasoning-effort variants](OpenAI/API/) |

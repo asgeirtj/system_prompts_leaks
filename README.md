@@ -30,6 +30,7 @@ Used as the definitive source in:
 
 | What | Date | Link |
 |------|------|------|
+| **Kagi Quick Answer** | December 4, 2026 | [Kagi Quick Answer system prompt](Misc/kagi-quick-answer.md) |
 | **GPT-6.2 Astra and Sol (Codex)** | November 28, 2026 | [GPT-6.2-Astra Codex system prompt](OpenAI/Codex/gpt-6.2-astra.md) · [Sol](OpenAI/Codex/gpt-6.2-sol.md) |
 | **Claude Ship** | November 26, 2026 | [Ship](Anthropic/claude-code/skills/ship/SKILL.md) · [Steward](Anthropic/claude-code/skills/steward/SKILL.md) · [Claude Approvals](Anthropic/claude-code/skills/claude-approvals/SKILL.md) |
 | **Reasoning effort values** | November 23, 2026 | [Claude](Anthropic/reasoning-effort.md) · [GPT](OpenAI/reasoning-effort.md) · [Gemini](Google/reasoning-effort.md) |
@@ -41,7 +42,6 @@ Used as the definitive source in:
 | **Claude Sheets** | November 14, 2026 | [Sheets type skill](Anthropic/artifact-types/sheets/SKILL.md) |
 | **Claude Whiteboard** | November 14, 2026 | [Whiteboard type skill](Anthropic/artifact-types/whiteboard/SKILL.md) · [References](Anthropic/artifact-types/whiteboard/artifact-type/reference) |
 | **Claude Fable 5.2** | November 9, 2026 | [Claude Fable 5.2 system prompt](Anthropic/claude-fable-5.2.md) · [Claude Code (Fable 5.2)](Anthropic/claude-code/claude-code-fable-5.2.md) |
-| **Claude Tag (Slack)** | November 6, 2026 | [Claude Tag channel-session system prompt](Anthropic/claude-tag.md) |
 
 ---
 ## Anthropic — Claude
@@ -381,6 +381,7 @@ Used as the definitive source in:
 | Hermes | [Hermes system prompt](Misc/hermes.md) |
 | Indus AI | [Indus AI system prompt](Misc/indus-ai.md) |
 | Kagi Assistant | [Kagi assistant system prompt](Misc/kagi-assistant.md) · [July 2025](Misc/old/kagi-assistant.md) |
+| Kagi Quick Answer | [Kagi Quick Answer system prompt](Misc/kagi-quick-answer.md) |
 | Pi (Inflection) | [Pi system prompt](Pi/instructions.md) |
 | Proton Lumo AI | [Proton Lumo AI system prompt](Misc/proton-lumo-ai.md) |
 | Raycast AI | [Raycast AI system prompt](Misc/raycast-ai.md) |

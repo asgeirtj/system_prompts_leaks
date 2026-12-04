@@ -1,7 +1,7 @@
 // make-colors.js: copy this file into your mod's hooks folder, and leave it as it is.
 // Generated from the design system's theme code. Don't edit it.
-// sources-sha256: 4ff5a9d2a4a06c99f25845878d1b13fbaf61d51c9d3a7ed2e18797237b04f103
-// body-sha256: a2c4f89c268edff7f13dae627a04340f39a3db8233e47d417504b0adbb4d34f4
+// sources-sha256: e3d77cf60fae5d81e900a2ee8f29a3d43c96d772d45de3e57a9c5b82c065b20b
+// body-sha256: 1dcb4414489a6b42d988bd109889b8a68c650d0d6bf58f3c25a49c7fa0c3c3d9
 var THEME_GRAPH = {
   border: "alpha-2",
   "alpha-2": "@neutral-900/10",
@@ -99,8 +99,8 @@ var THEME_GRAPH = {
   "fill-primary-hover": ["neutral-750", "gray-100"],
   "fill-secondary": ["alpha-1", "alpha-2"],
   "fill-secondary-hover": ["@neutral-900/7.4", "@neutral-900/14"],
-  "fill-secondary-ring": ["border", "'transparent"],
-  "fill-secondary-pressed-ring": "border",
+  "fill-secondary-ring": ["alpha-2", "'transparent"],
+  "fill-secondary-pressed-ring": "alpha-2",
   "fill-field": "alpha-1",
   "fill-field-ring": "alpha-0",
   "fill-ghost-hover": ["alpha-1", "@neutral-900/7.5"],

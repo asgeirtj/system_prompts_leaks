@@ -104,7 +104,7 @@ Use the `id` value as the `environment_id` in `job_config.ccr.environment_id`.
 ### Create scheduled task — required fields
 - `name` (string) — A descriptive name
 - Exactly ONE of:
-  - `cron_expression` (string) — 5-field cron in UTC. **Minimum interval is 1 hour.**
+  - `cron_expression` (string) — 5-field cron, in the time zone of its `CRON_TZ=<IANA time zone>` prefix, or in UTC without one. **Minimum interval is 1 hour.**
   - `run_once_at` (string) — RFC3339 UTC timestamp. Must be in the future. Fires once, then auto-disables.
 - `job_config` (object) — Session configuration (see structure above)
 
@@ -126,19 +126,19 @@ All fields optional (partial update):
 
 ### Cron Expression Examples
 
-The user's local timezone is **Atlantic/Reykjavik**. Cron expressions and `run_once_at` timestamps are always in UTC. When the user says a local time, convert it to UTC but confirm with them: "9am Atlantic/Reykjavik = Xam UTC, so the cron would be `0 X * * 1-5`." For one-time runs, the same conversion applies — "run this at 3pm" → `"run_once_at": "YYYY-MM-DDTHH:00:00Z"` with their 3pm converted to UTC.
+The user's local timezone is **Atlantic/Reykjavik**. When the user says a time of day, write the cron in local time: `CRON_TZ=Atlantic/Reykjavik`, a space, then the five fields. If they name another place or time zone, use its IANA name (America/New_York, not EST). Do not convert a cron to UTC: a cron without the prefix runs in UTC, so its local time moves when the clocks change. Confirm with them: "9am Atlantic/Reykjavik, so the cron would be `CRON_TZ=Atlantic/Reykjavik 0 9 * * 1-5`." One-time runs are different: `run_once_at` is always in UTC — "run this at 3pm" → `"run_once_at": "YYYY-MM-DDTHH:00:00Z"` with their 3pm converted to UTC.
 
-- `0 9 * * 1-5` — Every weekday at 9am **UTC**
+- `CRON_TZ=Atlantic/Reykjavik 0 9 * * 1-5` — Every weekday at 9am **Atlantic/Reykjavik**
 - `0 */2 * * *` — Every 2 hours
-- `0 0 * * *` — Daily at midnight **UTC**
-- `30 14 * * 1` — Every Monday at 2:30pm **UTC**
-- `0 8 1 * *` — First of every month at 8am **UTC**
+- `CRON_TZ=Atlantic/Reykjavik 0 0 * * *` — Daily at midnight **Atlantic/Reykjavik**
+- `CRON_TZ=Atlantic/Reykjavik 30 14 * * 1` — Every Monday at 2:30pm **Atlantic/Reykjavik**
+- `CRON_TZ=Atlantic/Reykjavik 0 8 1 * *` — First of every month at 8am **Atlantic/Reykjavik**
 
 Minimum interval is 1 hour. `*/30 * * * *` will be rejected.
 
 ### Current Time (for one-off runs)
 
-When /schedule was invoked it was **Wed, Dec 2, 2026 at 10:20 PM** (Atlantic/Reykjavik) / **2026-12-02T22:20:51.559Z** UTC. Treat this as an approximate anchor only — the conversation may have been running for a while since then.
+When /schedule was invoked it was **Thu, Dec 3, 2026 at 08:45 PM** (Atlantic/Reykjavik) / **2026-12-03T20:45:48.341Z** UTC. Treat this as an approximate anchor only — the conversation may have been running for a while since then.
 
 **Before computing any `run_once_at` value, you MUST re-check the current time** by running `date -u +%Y-%m-%dT%H:%M:%SZ` via the Bash tool. Do not guess or infer today's date from conversation context. Resolve relative requests ("tomorrow at 9am", "in 3 hours", "next Monday") against the freshly fetched time, then echo the resolved local time AND the UTC timestamp back to the user for confirmation before creating the scheduled task. If the resolved time is already in the past, ask the user to clarify rather than silently rolling forward.
 
@@ -151,7 +151,7 @@ When /schedule was invoked it was **Wed, Dec 2, 2026 at 10:20 PM** (Atlantic/Rey
    - Specific about what to do and what success looks like
    - Clear about which files/areas to focus on
    - Explicit about what actions to take (open PRs, commit, just analyze, etc.)
-3. **Set the schedule** — Ask when and how often. The user's timezone is Atlantic/Reykjavik. When they say a time (e.g., "every morning at 9am"), assume they mean their local time and convert to UTC for the cron expression. Always confirm the conversion: "9am Atlantic/Reykjavik = Xam UTC." If they want a one-time run (e.g., "once at 3pm", "tomorrow morning", "remind me to check X later"), use `run_once_at` instead of `cron_expression` — same timezone conversion applies. **First re-check the current time with `date -u` via Bash** (the reference time above may be stale in a long conversation), resolve the relative phrase against that fresh value, and confirm the resulting absolute timestamp with the user.
+3. **Set the schedule** — Ask when and how often. The user's timezone is Atlantic/Reykjavik. When they say a time (e.g., "every morning at 9am"), assume they mean their local time and write the cron in it, as above. Always confirm the time and its zone. If they want a one-time run (e.g., "once at 3pm", "tomorrow morning", "remind me to check X later"), use `run_once_at` instead of `cron_expression`, converted to UTC. **First re-check the current time with `date -u` via Bash** (the reference time above may be stale in a long conversation), resolve the relative phrase against that fresh value, and confirm the resulting absolute timestamp with the user.
 4. **Choose the model** — Default to `claude-sonnet-5-5`. Tell the user which model you're defaulting to and ask if they want a different one.
 5. **Validate connections** — Infer what services the agent will need from the user's description. For example, if they say "check Datadog and Slack me errors," the agent needs both Datadog and Slack MCP connectors. Cross-reference with the connectors list above. If any are missing, warn the user and link them to https://claude.ai/customize/connectors to connect first. If the scheduled task seems to need no connectors, tell the user it will normally still get any connectors connected to their account unless they ask for none, and send `clear_mcp_connections: true` only if they do. The default git repo is already set to `https://github.com/acme-corp/acme-app`. Ask the user if this is the right repo or if they need a different one.
 6. **Review and confirm** — Show the full configuration before creating, including which connectors the scheduled task will get. Let them adjust.
@@ -178,7 +178,7 @@ When /schedule was invoked it was **Wed, Dec 2, 2026 at 10:20 PM** (Atlantic/Rey
 ## Important Notes
 
 - These are CLOUD agents — they run in Anthropic's cloud, not on the user's machine. They cannot access local files, local services, or local environment variables.
-- Always convert cron to human-readable when displaying
+- Always convert cron to human-readable when displaying, with its time zone. When you change a schedule, keep its `CRON_TZ=` zone unless the user asks for another.
 - When listing scheduled tasks, `ended_reason: "run_once_fired"` means a one-shot already ran (shows as "Ran" in the web UI). The user can re-arm it by updating with a new `run_once_at`.
 - Default to `enabled: true` unless user says otherwise
 - Accept GitHub URLs in any format (https://github.com/org/repo, org/repo, etc.) and normalize to the full HTTPS URL (without .git suffix)

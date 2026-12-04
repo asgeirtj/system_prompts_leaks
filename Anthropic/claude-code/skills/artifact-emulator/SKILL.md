@@ -17,14 +17,15 @@ says WebGL is off: see Limits.
 ## 1. Get the emulator (once per session; safe to run again)
 
 If your tools include `mcp__claude-artifacts__emulator_caller_answers` (search for
-it if some tools load only on a search), call it with no arguments right before
-every run of the command below, including a run again after a stop or a cut-off.
-It saves a small file of settings. Only if the command then tells you to, call
-`mcp__claude-artifacts__emulator_files` (search for it too) with no arguments,
-which saves a zip of the emulator's own files. The command finds both files by
-itself: do not open, unpack, edit or copy either, and never write one yourself.
-If a tool refuses, do as its description says. With no tool of exactly the first
-name, run the command all the same.
+it if some tools load only on a search), call it once with no arguments each time
+you start this step, then run the command below. The tool saves a small file of
+settings that serves every run of the command in this set-up: call it again only
+if the command tells you to, and never for step 3. Only if the command tells you
+to, call `mcp__claude-artifacts__emulator_files` (search for it too) with no
+arguments, which saves a zip of the emulator's own files. The command finds both
+files by itself: do not open, unpack, edit or copy either, and never write one
+yourself. If a tool refuses, do as its description says. With no tool of exactly
+the first name, run the command all the same.
 
 ```bash
 /usr/bin/python3 -I /mnt/skills/examples/artifact-emulator/scripts/bootstrap.py

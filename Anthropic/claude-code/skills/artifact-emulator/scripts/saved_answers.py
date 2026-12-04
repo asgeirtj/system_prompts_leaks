@@ -46,8 +46,8 @@ OUT_OF_DATE = "R6"  # an answers file of this session, too old or dated too far 
 def no_answers(code):
     """What to stop with when take_answers gives None."""
     return (f"no fresh answer of the {ANSWERS_TOOL} tool was found in this session [{code}]. Call that tool, then run this "
-            "script once more. If the tool refuses, do as its description says. If it is not listed, or if this happens again, "
-            "say that you could not check how the artifact looks, and carry on")
+            "script once more. If the tool refuses, do as its description says. If it is not listed, or if this happens again "
+            "on the run straight after that call, say that you could not check how the artifact looks, and carry on")
 
 
 def open_folder(name, dir_fd=None):

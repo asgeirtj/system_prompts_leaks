@@ -19,6 +19,8 @@ client = anthropic.Anthropic()
 # Explicit API key (only when you must inject a specific key)
 client = anthropic.Anthropic(api_key="your-api-key")
 
+client = anthropic.Anthropic(default_headers={"anthropic-workspace-id": "wrkspc_..."})  # key not scoped to one workspace
+
 # Async client
 async_client = anthropic.AsyncAnthropic()
 ```
@@ -466,7 +468,7 @@ if fallback_ran and response.stop_reason != "refusal":
     print(f"Served by {response.model}")
 ```
 
-A `stop_reason: "refusal"` on the final response means the whole chain refused. This array form takes `server-side-fallback-2026-06-01` or `-2026-07-01`; the `fallbacks: "default"` scalar form needs `-2026-07-01` (see `shared/model-migration.md` -> Migrating to Claude Opus 5 -> New API features). Any other `server-side-fallback-*` value returns a 400. The parameter is rejected on the Batches API and unavailable on Amazon Bedrock, Vertex AI, and Microsoft Foundry - register the client-side `BetaRefusalFallbackMiddleware` on the client there instead. Full semantics (sticky routing, billing, streaming, echoing fallback turns back): `shared/model-migration.md` -> Migrating to Claude Fable 5.1 -> `refusal` stop reason.
+A `stop_reason: "refusal"` on the final response means the whole chain refused. This array form takes `server-side-fallback-2026-06-01` or `-2026-07-01`; the `fallbacks: "default"` scalar form needs `-2026-07-01` (see `shared/model-migration.md` -> Migrating to Claude Opus 5 -> New API features). Any other `server-side-fallback-*` value returns a 400. The Batches API rejects the parameter. It is unavailable on Amazon Bedrock, Vertex AI and Microsoft Foundry, and the docs don't list it for Claude Platform on AWS - register the client-side `BetaRefusalFallbackMiddleware` on the client there instead. Full semantics (sticky routing, billing, streaming, echoing fallback turns back): `shared/model-migration.md` -> Migrating to Claude Fable 5.1 -> `refusal` stop reason.
 
 ---
 

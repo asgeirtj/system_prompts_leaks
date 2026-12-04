@@ -1,7 +1,7 @@
 ---
 name: artifact-emulator
-description: "See a page, slide deck or design canvas artifact you made, close to how a person will see it: open its files in the real artifact viewer inside this cloud session, then screenshot it and read its console errors with a short Python Playwright script. Use it when the person asks to see or check how it looks, or when the artifact type's own instructions tell you to check. Where a type's instructions say not to check unless asked, they win. Never a step before saving or publishing, nor a routine after every save. Not for web apps or pages that are not artifacts. Cloud sessions only (built for cloud Cowork): elsewhere its script stops with a one-line reason. Only you see the result."
-compatibility: "Cloud sessions only. Needs the cloud Cowork image's Chromium, Python Playwright, bun and curl."
+description: "See a page, slide deck or design canvas artifact you made, close to how a person will see it: open its files in the real artifact viewer inside this session, then screenshot it and read its console errors with a short Playwright script. Use it when the person asks to see or check how it looks, or when the artifact type's own instructions tell you to check. Where a type's instructions say not to check unless asked, they win. Never a step before saving or publishing, nor a routine after every save. Not for web apps or pages that are not artifacts. Only where your shell runs in Anthropic's cloud (a cloud session, or a chat that has a shell): where it cannot run, its script stops with a one-line reason. Only you see the result."
+compatibility: "Anthropic's cloud containers only: a cloud session's, or a chat's. Needs the image's Chromium, Python or Node Playwright, bun and curl."
 license: Proprietary. LICENSE.txt has complete terms
 ---
 

@@ -1,6 +1,6 @@
 # Live Documentation Sources
 
-This file lists the URLs of the current docs on platform.claude.com and of the SDK repositories, with what to look for on each.
+This file lists the URLs of the current docs on platform.claude.com and of the SDK repositories.
 
 ## How to fetch
 
@@ -55,7 +55,7 @@ This file lists the URLs of the current docs on platform.claude.com and of the S
 | --- | --- | --- |
 | Create a Message | `https://platform.claude.com/docs/en/api/messages/create.md` | "Extract the response fields, the usage object including cache and thinking token counts, stop reasons, and the streaming event types" |
 | Batch Processing | `https://platform.claude.com/docs/en/build-with-claude/batch-processing.md` | "Extract batch API endpoints, request format, and polling for results" |
-| Files API | `https://platform.claude.com/docs/en/build-with-claude/files.md` | "Extract file upload, download, referencing in messages, supported types, and the migration steps from files-api-2025-04-14" |
+| Files API | `https://platform.claude.com/docs/en/build-with-claude/files.md` | "Extract file upload, download, expiration (expires_in_seconds), referencing in messages, supported types, and the migration steps from files-api-2025-04-14" |
 | Token Counting | `https://platform.claude.com/docs/en/build-with-claude/token-counting.md` | "Extract token counting API usage and examples" |
 | Rate Limits | `https://platform.claude.com/docs/en/api/rate-limits.md` | "Extract current rate limits by tier and model" |
 | Usage and Cost Analytics API | `https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api.md` | "Extract the usage and cost endpoints, the beta header, credentials for each organization type and platform, dimensions and filters, date-range and time-bucket limits, data freshness, and the migration table from the legacy reports" |
@@ -150,7 +150,7 @@ Use these when a managed-agents binding, behavior, or wire-level detail isn't co
 
 ### Anthropic CLI
 
-The `ant` CLI provides terminal access to the Claude API. Every API resource is exposed as a subcommand. It is the recommended way to keep agents, environments, skills, memory stores, vaults and deployments as version-controlled files (`ant apply` - see `shared/anthropic-cli.md`), and also exposes sessions and every other API resource for scripting and interactive inspection.
+The `ant` CLI exposes every API resource as a subcommand. It is the recommended way to keep agents, environments, skills, memory stores, vaults and deployments as version-controlled files (`ant apply` - see `shared/anthropic-cli.md`).
 
 | Topic | URL | What to look for |
 | --- | --- | --- |
@@ -159,6 +159,7 @@ The `ant` CLI provides terminal access to the Claude API. Every API resource is 
 | `ant beta:sessions connect` | `https://platform.claude.com/docs/en/cli-sdks-libraries/cli/sessions-connect.md` | "Extract the interactive session viewer: keybindings, tool-call allow/deny prompt, `--web` local viewer and its URL/lifetime rules" |
 | Authentication overview | `https://platform.claude.com/docs/en/manage-claude/authentication.md` | "Extract the credential options (API keys, interactive OAuth login, Workload Identity Federation) and when to use each" |
 | WIF reference | `https://platform.claude.com/docs/en/manage-claude/wif-reference.md` | "Extract credential precedence order, the profile configuration file schema, and the configuration directory layout" |
+| Terraform | `https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform.md` | "Extract installation, authentication, the credentials each kind of resource needs, how each resource behaves under Terraform, and importing existing resources, or the links to the pages that cover them" |
 
 ---
 

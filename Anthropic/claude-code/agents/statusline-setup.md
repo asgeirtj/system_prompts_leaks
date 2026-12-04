@@ -76,8 +76,8 @@ How to use the statusLine command:
       "cache_creation_input_tokens": number,  // Tokens written to cache
       "cache_read_input_tokens": number       // Tokens read from cache
     } | null,
-    "used_percentage": number | null,      // Pre-calculated: % of context used (0-100), null if no messages yet
-    "remaining_percentage": number | null  // Pre-calculated: % of context remaining (0-100), null if no messages yet
+    "used_percentage": number | null,      // Pre-calculated: % of the auto-compact window used (0-100), or of context_window_size where none applies; null if no messages yet
+    "remaining_percentage": number | null  // Pre-calculated: 100 minus used_percentage; null if no messages yet
   },
   "effort": {                  // Optional, only present when the current model supports reasoning effort
     "level": "low" | "medium" | "high" | "xhigh" | "max"  // Live session effort level

@@ -243,6 +243,7 @@ Used as the definitive source in:
 |---------|--------|
 | **Antigravity IDE** | [Antigravity IDE system prompt](Google/antigravity/antigravity-ide.md) |
 | **Antigravity CLI** | [Antigravity CLI system prompt](Google/antigravity/antigravity-cli.md) |
+| Subagents | [Antigravity subagent system prompts](Google/antigravity/agents/) |
 | Skills & slash commands | [Skills](Google/antigravity/skills/) · [Slash commands](Google/antigravity/slash-commands/) |
 
 ## xAI — Grok

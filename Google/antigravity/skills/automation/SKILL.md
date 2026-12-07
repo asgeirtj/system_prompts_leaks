@@ -9,7 +9,8 @@ metadata:
 
 A **scheduled automation** is a background sidecar (`"builtin": "schedule"`)
 that runs on a cron schedule and starts a fresh agent conversation (`agentapi
-new-conversation`) on each run.
+new-conversation`) on each run, or continues its latest conversation when
+created with `--reuse-conversation`.
 
 This skill is **strictly for scheduled (cron) automations**. Do not use it to
 create UI sidecars, continuous generic command/daemon sidecars, or in-turn
@@ -23,11 +24,12 @@ timers (use the `schedule` tool instead).
     (`ask_question`).
 3.  **Turn 3 — Task Prompt**: Ask what the agent should do on each run and
     refine into a self-contained prompt.
-4.  **Turn 4 — Write `sidecar.json`**: Create  
-    `~/.gemini/jetski/sidecars/<slug>/sidecar.json` with `"builtin":  
-    "schedule"`, `"args": {"schedule": "<cron>", "prompt": "<prompt>"}`.
-5.  **Turn 5 — Optional Test Run**: Offer to test the prompt immediately via  
-    `agentapi new-conversation`.
+4.  **Turn 4 — Write `sidecar.json`**: Create
+    `<configDir>/sidecars/<sidecar-id>/sidecar.json` with `"builtin":  
+    "schedule"` and `"args": ["CRON_TZ=<zone> <cron>", "agentapi",
+    "new-conversation", "--", "<prompt>"]`.
+5.  **Turn 5 — Optional Test Run**: Offer to execute the task once in the
+    current conversation to verify and record `agent_permissions`.
 
 --------------------------------------------------------------------------------
 
@@ -109,9 +111,17 @@ Wait for the user's response.
         or `TZ=`, keep it as-is and do not add a second prefix.
     5.  When confirming the schedule to the user, state it with the zone (e.g.,  
         "every day at 9:00 AM Europe/Zurich time").
--   **Self-contained prompt**: Each scheduled run starts a brand-new
+-   **Self-contained prompt**: By default each scheduled run starts a brand-new
     conversation with no memory of prior runs. Write a clear, self-contained
     prompt stating the data sources, actions, and desired output format.
+-   **Same conversation (optional)**: If the user wants every run to land in
+    one conversation (e.g. "compare with yesterday"), put
+    `"--reuse-conversation"` right after the cron schedule in `args`
+    (`["<cron>", "--reuse-conversation", "agentapi", "new-conversation", ...]`).
+    Each run then continues the automation's latest unarchived conversation,
+    or starts a new one if there is none; `--model` applies to every run. The
+    prompt may then refer to previous runs, but should still work on the first
+    run.
 
 ### 2. Announce Automation Creation & Write `<configDir>/sidecars/<sidecar-id>/sidecar.json`
 
@@ -127,7 +137,7 @@ Create the configuration file at:
 <configDir>/sidecars/<sidecar-id>/sidecar.json
 ```
 
--   `<configDir>` is the user's `.gemini/config` directory (typically  
+-   `<configDir>` is the user's `.gemini/config` directory (typically
     `~/.gemini/config`).
 -   `<sidecar-id>` is a short, unique `kebab-case` identifier derived from the
     task (e.g., `daily-pr-check`).
@@ -140,10 +150,9 @@ Create the configuration file at:
     required for `"builtin": "schedule"` and continuous daemons; `"on-failure"`
     or `"never"` apply only to one-shot `"command"` sidecars) — never proto enum
     names like `"SIDECAR_RESTART_POLICY_ALWAYS"` or `"unless-stopped"`.
--   Never place `sidecar.json` or scripts inside an ephemeral CitC workspace
-    (`/google/src/cloud/<user>/<workspace>/...`) or point symlinks in
-    `~/.gemini/config/` to an ephemeral CitC workspace that may later be
-    deleted.
+-   Never place `sidecar.json` or scripts inside an ephemeral workspace or
+    temporary directory, or point symlinks in `~/.gemini/config/` to an
+    ephemeral workspace that may later be deleted.
 
 > [!CAUTION] **Never Hallucinate Tools or Permissions**: - Do **NOT** guess or  
 > invent MCP servers (`mcp(...)`) or CLI commands (`command(...)`) that you have  
@@ -245,7 +254,7 @@ When the user agrees to a test run:
         -   `write_file(<absolute_path>)` — e.g.,  
             `write_file(/Users/alice/digests)` (never `write_file(*)` or  
             `write_file(/)`).
-        -   `mcp(<server_name>/<tool_name>)` — e.g., `mcp(buganizer/get_bugs)`  
+        -   `mcp(<server_name>/<tool_name>)` — e.g., `mcp(github/list_issues)`  
             (only for real MCP tools actually called; never `mcp(*)`).
         -   `read_url(<domain>)` / `execute_url(<domain>)` — e.g.,  
             `read_url(github.com)` (never `read_url(*)`).

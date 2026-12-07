@@ -7,7 +7,7 @@ The `gemini-api` CLI exposes every Gemini API resource as a shell subcommand. Co
 
 ## CLI vs SDK
 
-**CLI for shell work, SDK for application code.** Use `gemini-api` from terminals, scripts, and CI jobs to generate media files, analyze local PDFs or recordings, run Deep Research, and manage agent sandboxes (`gemini-api` is a stateless Gemini API client, distinct from the interactive `@google/gemini-cli` coding agent). Use the Google GenAI SDKs (`gemini-api-dev`, `gemini-live-api-dev`) when calls live inside application source or need bidirectional Live API WebSockets.
+**CLI for shell work, SDK for application code.** Use `gemini-api` from terminals, scripts, and CI jobs to generate media files, analyze local PDFs or recordings, run Deep Research, and manage agent sandboxes (`gemini-api` is a stateless Gemini API client, distinct from the interactive `@google/gemini-cli` coding agent). Use the Google GenAI SDKs (`gemini-api-dev`, `gemini-live-api-dev`, `genie-4-live-world`) when calls live inside application source or need bidirectional Live API / Live Interactions WebSockets or WebRTC.
 
 ## Install and auth
 
@@ -47,7 +47,7 @@ Run `gemini-api --help` to list commands, or `<subcommand> --help` for flags and
 | `models` | (bare), `list [--all]`, `get <id>` | Bare `models` prints an offline catalog; `list` and `get` query the live API |
 | `environments` | `create`, `list`, `get`, `delete`, `files` (`list`, `upload`, `download`), `connect`, `poll`, `serve` | Remote sandboxes and workspace snapshots (`credentials`, `webhooks`, `triggers` for agent infra) |
 
-**Model selection:** use `gemini-4-hydrogen` (default), `gemini-4-neon` (frontier-level intelligence with fast end-to-end task completion), `gemini-4-carbon` or `gemini-4-argon` (hardest reasoning and coding), or `gemini-3.5-flash-lite` (high throughput); for images, `gemini-nano-banana-2.1`, `gemini-3.1-flash-lite-image`, or `gemini-3-pro-image`; for video, `gemini-omni-1.2-flash`. Avoid deprecated `gemini-2.5-*`, `gemini-2.0-*`, and `gemini-1.5-*` models.
+**Model selection:** use `gemini-4-hydrogen` (default), `gemini-4-neon` (frontier-level intelligence with fast end-to-end task completion), `gemini-4-carbon` or `gemini-4-argon` (hardest reasoning and coding), or `gemini-3.5-flash-lite` (high throughput); for images, `gemini-nano-banana-2.1`, `gemini-3.1-flash-lite-image`, or `gemini-3-pro-image`; for video clips, `gemini-omni-1.2-flash` (interactive real-time `models/genie-4` sessions require the SDK via `genie-4-live-world`). Avoid deprecated `gemini-2.5-*`, `gemini-2.0-*`, and `gemini-1.5-*` models.
 
 ## Global flags
 

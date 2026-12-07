@@ -17,9 +17,9 @@ Use `gemini-3.8-live` as the default option for low-latency conversational voice
 
 | Legacy Model | Replacement | Notes |
 | :--- | :--- | :--- |
-| `gemini-3.1-flash-live-preview` | `gemini-3.8-live` (or `gemini-3.8-live-extended-thinking`) | Upgrades to default async tool calling & full-session client content |
-| `gemini-2.5-flash-native-audio-preview-12-2025` | `gemini-3.8-live` | Upgrades to 3.8 native audio dialogue |
-| `gemini-live-2.5-flash-preview` / `gemini-2.0-flash-live-001` | `gemini-3.8-live` | Deprecated preview models |
+| `gemini-3.1-flash-live-preview` | `gemini-3.8-live` (or `gemini-3.8-live-extended-thinking`) | Deprecated (shutdown November 17, 2026); upgrades to default async tool calling & full-session client content |
+| `gemini-2.5-flash-native-audio-preview-12-2025` | `gemini-3.8-live` | Deprecated (shutdown November 17, 2026); upgrades to 3.8 native audio dialogue |
+| `gemini-live-2.5-flash-preview` / `gemini-2.0-flash-live-001` | `gemini-3.8-live` | Shut down / deprecated preview models |
 
 ### Migration Checklist (`gemini-3.1-flash-live-preview` → `gemini-3.8-live`)
 

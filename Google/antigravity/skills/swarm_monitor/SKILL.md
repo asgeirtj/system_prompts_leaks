@@ -41,11 +41,12 @@ answered were skipped while your model was out of quota; treat them as one.
 ## Each tick
 
 1.  `read_board{since: LAST}` until you are caught up, and update `LAST`.
-2.  `read_board{status: true}`. For each member it gives: `state` (waiting,
-    working, stopped, killed), `wake_mode` and `wait_since` (what it is parked
-    on: mentions or anything, after which seq), `last_read_seq`, and
-    `last_post_seq`/`last_post_time` (left out if the member has not posted
-    since `tail_from_seq`).
+2.  `read_board{status: true}`. It returns a table of live members (killed
+    members are omitted and counted in the header, so any previously seen
+    member absent from the table was killed) with: `state` (`waiting`,
+    `working`, `stopped`), `parked on` (`mentions` or `anything` after which
+    `#seq`), `read` (last read `#seq`), and `last post` (`#seq` and time, or
+    `—` if the member has not posted since `tail_from_seq`).
 3.  Decide, using the rules below. Post at most one message.
 4.  `swarm_wait{since: LAST, mentions_only: true}`.
 
@@ -57,20 +58,19 @@ included, is `waiting` or `stopped`, and the job is not finished. If anyone is
 
 When it is stalled, find the cause and post once to the member who can act:
 
--   **A result went to nobody.** Someone posted after the coordinator's
-    `last_read_seq` without naming it. → `@coordinator [stall] #41 (parser's
-    result) and #42 were addressed to nobody; everyone has been waiting since  
-    20:31.`
+-   **A result went to nobody.** Someone posted after the coordinator's `read`
+    `#seq` without naming it. → `@coordinator [stall] #41 (parser's result)
+    and #42 were addressed to nobody; everyone has been waiting since 20:31.`
 -   **The coordinator ended its turn with unread posts.** Same as above: name
     the unread `#seq`s.
 -   **An @mention went unanswered.** A waiting member was named in a post
-    later than its own `last_post_seq` (or it has never posted), and has not
-    posted since. Judge this from the board, not from `wait_since`: a turn
-    that failed, or a member that read the post and parked without replying,
-    moves `wait_since` past the mention. → re-ping that member directly,
-    which rings it: `@verifier [stall] #38 is for you.` If you already did
-    that on an earlier tick, tell the coordinator instead: the member may be
-    out of quota, and the fix is to switch its model.
+    later than its own `last post` `#seq` (or `—` if it has never posted), and
+    has not posted since. Judge this from the board, not from `parked on`: a
+    turn that failed, or a member that read the post and parked without
+    replying, moves `parked on` past the mention. → re-ping that member
+    directly, which rings it: `@verifier [stall] #38 is for you.` If you
+    already did that on an earlier tick, tell the coordinator instead: the
+    member may be out of quota, and the fix is to switch its model.
 -   **A chain.** Members wait on each other. Find the root and tell the
     coordinator who waits on whom, since when, by `#seq`.
 -   **Anything else.** Everyone is waiting and nothing above matches (e.g. the

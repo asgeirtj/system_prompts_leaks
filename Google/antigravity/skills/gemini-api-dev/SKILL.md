@@ -1,6 +1,6 @@
 ---
 name: gemini-api-dev
-description: Use this skill when writing code that calls the Gemini API for text generation, multi-turn chat, multimodal understanding, image generation, video generation, speech generation (TTS), voice design, voice replication, streaming responses, background research tasks, function calling, structured output, calibrated decisions (yes/no, choice, rubric scoring), or migrating from the old generateContent API. Covers SDK usage and best practices for Gemini models and agents in Python and TypeScript.
+description: Use this skill when writing code that calls the Gemini API for text generation, multi-turn chat, multimodal understanding, image generation, video generation, interactive world simulation (Genie 4), speech generation (TTS), voice design, voice replication, voice remixing, music generation, streaming responses, background research tasks, function calling, structured output, calibrated decisions (yes/no, choice, rubric scoring), or migrating from the old generateContent API. Covers SDK usage and best practices for Gemini models and agents in Python and TypeScript.
 ---
 
 # Gemini API Development Skill
@@ -22,9 +22,11 @@ description: Use this skill when writing code that calls the Gemini API for text
 - `gemini-nano-banana-2.1` (Nano Banana 2.1): 131k / 32k tokens, default high-efficiency image generation and conversational editing
 - `gemini-3-pro-image` (Nano Banana Pro): 65k / 32k tokens, high-quality image generation and editing
 - `gemini-3.1-flash-lite-image` (Nano Banana 2 Lite): 65k / 32k tokens, ultra-fast image generation and editing
-- `gemini-3.8-flash-tts`: expressive text-to-speech, multi-speaker dialogue, Voice Design, and Voice Replication
+- `gemini-3.8-flash-tts`: expressive text-to-speech, multi-speaker dialogue, Voice Design, Voice Replication, and Voice Remixing
 - `gemini-3.8-flash-lite-tts`: fast, cost-efficient text-to-speech for voice agents and high-volume generation
+- `lyria-3.5`: high-fidelity music generation (instrumental and vocal tracks)
 - `gemini-omni-1.2-flash`: video generation (3s–15s, 10s default), first-frame-to-video, first-and-last-frame transitions (3s–10s), video extensions (3s–10s per turn, up to 30s total), video editing, and reference-guided generation
+- `models/genie-4` (Genie 4): real-time interactive 16:9 world generation and simulation (24 fps + 48 kHz stereo audio) with keyboard controls and mid-session prompt steering over `interactions.connect()` (`v1beta`, Paid tier only; use `genie-4-live-world` skill)
 - `gemma-4-31b-it`: Gemma 4 dense model, 31B parameters
 - `gemma-4-26b-a4b-it`: Gemma 4 MoE model, 26B total / 4B active parameters
 - `gemini-decision-1`: 262k input / 0 output tokens, calibrated yes/no (`noul`), `choice`, and `score` decisions over text, images, video, audio, and PDFs, uses `client.decisions.create` / `ai.decisions.create` (`v1beta`)
@@ -44,11 +46,11 @@ description: Use this skill when writing code that calls the Gemini API for text
 
 ### Current SDKs
 
-- **Python**: `google-genai` >= 3.2.0 → `pip install -U google-genai`
-- **JavaScript/TypeScript**: `@google/genai` >= 3.2.0 → `npm install @google/genai`
+- **Python**: `google-genai` >= 3.5.0 → `pip install -U google-genai`
+- **JavaScript/TypeScript**: `@google/genai` >= 3.5.0 → `npm install @google/genai`
 
 > [!NOTE]  
-> SDK versions >= 3.0.0 default to the stable `v1` API (`Interactions API` is GA on `v1`). For `v1beta`-only surfaces such as Managed Agents (`agent=...` / `client.agents`) and the Decisions API (`POST /v1beta/decisions`, supported in >= 3.2.0), opt in with `genai.Client(http_options={"api_version": "v1beta"})` in Python, `new GoogleGenAI({ apiVersion: "v1beta" })` in JS/TS, per-call `api_version="v1beta"`, or `GOOGLE_GENAI_API_VERSION=beta`.  
+> SDK versions >= 3.0.0 default to the stable `v1` API (`Interactions API` is GA on `v1`). For `v1beta`-only surfaces such as Managed Agents (`agent=...` / `client.agents`), the Decisions API (`POST /v1beta/decisions`, supported in >= 3.2.0), and Live Interactions (`interactions.connect()` / `auth_tokens` / `authTokens` for `models/genie-4`, supported in >= 3.5.0), opt in with `genai.Client(http_options={"api_version": "v1beta"})` in Python, `new GoogleGenAI({ apiVersion: "v1beta" })` in JS/TS, per-call `api_version="v1beta"`, or `GOOGLE_GENAI_API_VERSION=beta`.  
 > SDK versions >= 2.0.0 automatically use the new steps schema and do not support the legacy schema.  
 > Legacy SDKs `google-generativeai` (Python) and `@google/generative-ai` (JS) are **deprecated**. Never use them.
 
@@ -60,12 +62,14 @@ description: Use this skill when writing code that calls the Gemini API for text
 - `tools`, `system_instruction`, and `generation_config` are **interaction-scoped**, re-specify them each turn.
 - **Managed agents** require `v1beta` and `environment="remote"` (or an environment ID / config object) to provision a sandbox.
 - **Decisions API** (`gemini-decision-1`) requires `v1beta` (`client.decisions.create` / `ai.decisions.create`); use it for closed-ended yes/no, choice, and rubric scoring instead of `response_format`.
+- **Interactive world simulation (`models/genie-4`)**: Requires `v1beta`, a Paid tier API key, and SDKs >= 3.5.0 (`interactions.connect()` over WebRTC in browsers or WebSocket in Python/Node.js; always call `complete()` to end billing). Use the **`google-gemini/genie-4-live-world`** skill.
 - **Migrating from `generateContent`**: Read `references/migration.md` for the scoping, checklist, and before/after code examples. Always confirm scope with the user before editing.
-- **Model upgrades**: Drop-in, swap the model string. Deprecated models (`gemini-2.0-*`, `gemini-1.5-*`) must be replaced, see `references/migration.md`.
+- **Model upgrades**: Drop-in, swap the model string. Deprecated models (`gemini-2.5-*`, `gemini-2.0-*`, `gemini-1.5-*`) must be replaced, see `references/migration.md`.
 - **Migrating to Gemini 4 Hydrogen, Gemini 4 Neon, Gemini 4 Carbon, Gemini 4 Argon, or Gemini 3.5 Flash-Lite**: Read `references/migration.md` for the scoping and checklist.
 - **Migrating to Gemini 3.8 TTS (`gemini-3.8-flash-tts` / `gemini-3.8-flash-lite-tts`)**: Read `references/migration.md` for breaking changes from `gemini-3.1-flash-tts-preview` (`speech_metadata` annotations, inline vocal tags, default WAV `audio/wav` unary output vs `audio/l16` streaming output, and Voice Design personas).
-- **Migrating to Gemini Nano Banana 2.1 (`gemini-nano-banana-2.1`)**: Read `references/migration.md` for upgrading from `gemini-3.1-flash-image` (deprecated) and using multi-image reference fusion with up to 14 reference images.
+- **Migrating to Gemini Nano Banana 2.1 (`gemini-nano-banana-2.1`)**: Read `references/migration.md` for upgrading from `gemini-3.1-flash-image` (legacy) and using multi-image reference fusion with up to 14 reference images.
 - **Migrating to Gemini Omni 1.2 Flash (`gemini-omni-1.2-flash`)**: Read `references/migration.md` for upgrading from `gemini-omni-1.1-flash` (`3s`–`15s` durations, `3s`–`10s` two-frame keyframe and per-turn extension cap up to `30s` total, natural-language media binding without deprecated `<FIRST_FRAME>` / `<IMAGE_REF_*>` tags, and reference media rules: up to 6 reference images across generation, editing, and extension including `15s` clips, while only reference videos are restricted to new video generation with max 1 reference video on `11s`–`15s` clips and up to 3 on `3s`–`10s` clips).
+- **Migrating to Genie 4 (`models/genie-4`)**: Read `references/migration.md` and the `genie-4-live-world` skill for upgrading raw WebRTC/WebSocket world-model prototypes to `interactions.create` + `auth_tokens` / `authTokens` + `interactions.connect()`.
 
 ## Quick Start
 
@@ -426,9 +430,11 @@ For Gemini API documentation, refer to `https://aistudio.google.com/llms.txt` fo
 - [Image Generation](https://aistudio.google.com/docs/image-generation.md)
 - [Image Understanding](https://aistudio.google.com/docs/image-understanding.md)
 - [Video Generation & Editing (Omni Flash)](https://aistudio.google.com/docs/omni.md)
+- [Genie 4 Interactive World Model](https://aistudio.google.com/docs/models/genie-4.md)
 - [Speech Generation (TTS)](https://aistudio.google.com/docs/speech-generation.md)
 - [Voice Design](https://aistudio.google.com/docs/voice-design.md)
 - [Voice Replication](https://aistudio.google.com/docs/voice-replication.md)
+- [Voice Remixing](https://aistudio.google.com/docs/voice-remixing.md)
 - [Music Generation](https://aistudio.google.com/docs/music-generation.md)
 - [Embeddings](https://aistudio.google.com/docs/embeddings.md)
 
@@ -513,10 +519,15 @@ An `Interaction` response contains `steps`, an array of typed step objects repre
 | `text` | `model_output` | Incremental text token. |
 | `audio` | `model_output` | audio chunk (base64). |
 | `image` | `model_output` | image chunk (base64). |
+| `video` | `model_output` | video frame chunk (base64 JPEG on live world streams). |
 | `thought_summary` | `thought` | thinking summary text. |
 | `thought_signature` | `thought` | Opaque signature for thought verification. |
 
 **Status values:** `completed`, `in_progress`, `queued`, `requires_action`, `incomplete`, `failed`, `cancelled`
+
+## Interactive World Simulation (Genie 4)
+
+For real-time interactive 3D/video world generation and simulation with **Genie 4 (`models/genie-4`)** (`16:9` at `24 fps` + `48 kHz` stereo audio, `world_setup`, WASD/arrow `user_action` controls, mid-session text steering, ephemeral auth tokens, and `interactions.connect()` over WebRTC or WebSocket), install and use the **`google-gemini/genie-4-live-world`** skill.
 
 ## Gemini Live API
 

@@ -153,7 +153,7 @@ absent there. Hide the buttons that need them.
 
 | SDK call | Capability | Antigravity behavior |
 | --- | --- | --- |
-| `app.callServerTool()` | `serverTools` | Calls a tool on the app's **own** server only. The tool must be enabled and visible to apps. At most 4 calls in flight per app. Calls are aborted when the view closes or reloads. |
+| `app.callServerTool()` | `serverTools` | Calls a tool on the app's **own** server only. The tool must be enabled and visible to apps. At most 24 calls in flight per app. Calls are aborted when the view closes or reloads. |
 | `app.sendMessage()` | `message` | Text content only. Sends a user message to the owning conversation. With `_meta: {"com.google.antigravity/message": {"target": "new"}}` it starts a background conversation in the same project instead, and returns its ID in the same `_meta` key as `conversationId`. |
 | `app.updateModelContext()` | `updateModelContext` | Replaces the app's pending context with `text` and `resource_link` blocks. Empty `content` clears it. The context appears as a pill on the user's next message, and resource links become resources of the app's server that the model can read. Only attach in response to a user action. |
 | `app.openLink()` | `openLinks` | `http`/`https` only. Opens outside the app. |
@@ -273,7 +273,7 @@ In `mcp_config.json`, `${PLUGIN_ROOT}` expands to the plugin directory and
 | Error instead of the app | The resource returns MIME `text/html;profile=mcp-app` and non-empty text under 10 MiB, and the server declares the `resources` capability. |
 | Blank frame | `app.connect()` never ran or threw, or a script was blocked by CSP. Bundle everything into the HTML file or add `resourceDomains`. |
 | App shows input but no data | The result is over 1 MiB, or `ontoolresult` was set after `connect()`. Register handlers first, and fetch large data with an app-only tool. |
-| `tools/call` fails | The tool is disabled, lacks `"app"` in `visibility`, belongs to another server, or 4 calls are already in flight. |
+| `tools/call` fails | The tool is disabled, lacks `"app"` in `visibility`, belongs to another server, or 24 calls are already in flight. |
 | Message/context buttons do nothing | No `message`/`updateModelContext` capability on this surface (global view). Gate the UI on `app.getHostCapabilities()`. |
 | Not in the "+" menu or sidebar | `com.google.antigravity/ui.entrypoints` is missing, or is on a tool without `resourceUri`. |
 | `toggle-aux-pane` returns `isError` | `uri` is not a valid `file://` URI, or the current surface has no side pane (such as a global view). |

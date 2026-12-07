@@ -16,8 +16,10 @@ locations:
 
 ## Rule Format
 
-Rules are written in Markdown. Standalone `GEMINI.md` / `AGENTS.md` files do not
-support frontmatter and are always active for their directory scope.
+Rules are written in Markdown. Standalone `GEMINI.md` / `AGENTS.md` files are
+always active for their directory scope; frontmatter is optional (only a leading
+YAML `description` or `summary` is extracted, without modifying the file
+content).
 
 ## Rule Merging and Deduplication
 

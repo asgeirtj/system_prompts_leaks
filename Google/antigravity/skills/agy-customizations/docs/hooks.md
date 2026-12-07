@@ -262,7 +262,20 @@ Use for post-execution cleanup, auto-fixes, or analysis.
     }
     ```
 
-*   **Output (stdout)**: Expects an empty JSON object `{}`.
+*   **Output (stdout)**: An empty JSON object `{}`, or:
+
+    ```json
+    {
+      "overwriteResult": "[redacted by security policy]"
+    }
+    ```
+
+    *   **`overwriteResult`** (string, optional): Replaces the result of the  
+        tool call that just ran. Omit to leave it untouched; set to `""` to  
+        blank it out. The hook doesn't get the original result in its input,  
+        so it replaces the result rather than editing it. When several  
+        `PostToolUse` hooks match the same tool call, the last one to set the  
+        field wins.
 
 --------------------------------------------------------------------------------
 
@@ -419,6 +432,18 @@ Use to prevent the agent from stopping if goals are not met.
         and re-enter the loop. Any other value allows the agent to stop.
     *   **`reason`** (string, optional): Injected as a system message if  
         continuing.
+
+--------------------------------------------------------------------------------
+
+## Error Handling
+
+*   Execution failures in user and workspace `hooks.json` hooks (non-zero exit
+    code, missing binary, timeout, invalid JSON, or unrecognized `decision`) are
+    logged and **fail open** so a broken hook does not block tool calls.
+*   To block a tool call from a `PreToolUse` hook, exit `0` and emit
+    `{"decision": "deny", "reason": "..."}` on `stdout`.
+*   Organization-required `PreToolUse` hooks, sandbox host-execution refusals,
+    and MCP/SDK policy hooks remain **fail-closed**.
 
 --------------------------------------------------------------------------------
 

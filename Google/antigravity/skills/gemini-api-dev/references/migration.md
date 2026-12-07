@@ -18,7 +18,7 @@ Even imperative requests like "migrate my code", "upgrade to gemini 3", "migrate
 **Sizing the scope (large repos).** Before asking, get a per-directory count:
 
 ```sh
-rg -l "generate_content|generateContent|gemini-1\.5|gemini-2\.0|gemini-2\.5|gemini-3\.1-pro|gemini-3\.1-flash-lite|gemini-3\.1-flash-tts|gemini-3\.5|gemini-3\.6|gemini-3\.7|gemini-3\.8-flash([\"'\s]|$)|gemini-3-flash|gemini-omni-1\.1|gemini-omni-flash-preview|thinking_budget|temperature" --type-not md | cut -d/ -f1 | sort | uniq -c | sort -rn
+rg -l "generate_content|generateContent|world_setup|gemini-1\.5|gemini-2\.0|gemini-2\.5|gemini-3\.1-pro|gemini-3\.1-flash-lite|gemini-3\.1-flash-tts|gemini-3\.1-flash-image|gemini-3\.1-flash-live|gemini-3\.5|gemini-3\.6|gemini-3\.7|gemini-3\.8-flash([\"'\s]|$)|gemini-3-flash|gemini-omni-1\.1|gemini-omni-flash-preview|gemini-embedding-2-preview|text-embedding-004|veo-|imagen-|lyria-3-pro-preview|thinking_budget|temperature" --type-not md | cut -d/ -f1 | sort | uniq -c | sort -rn
 ```
 
 Present the breakdown in your question (e.g. *"Found 42 references across 3 directories: src/ (28), tests/ (10), scripts/ (4). Which to migrate?"*).
@@ -40,7 +40,7 @@ The core changes when migrating from `generateContent` to the Interactions API:
 | **Search grounding** | `groundingMetadata` on candidates | `google_search_call`/`google_search_result` steps + inline `annotations` |
 | **Config/types** | `types.GenerateContentConfig(...)`, `types.Tool(...)`, `types.Content(...)`, `types.Part.*` | Not used. Interactions API uses plain Python dicts and direct params. Check the feature docs for exact format. |
 | **REST endpoint** | `POST /v1beta/models/{model}:generateContent` | `POST /v1/interactions` (or `/v1beta/interactions` for beta features) |
-| **SDK package** | `google-genai` >= 1.x or legacy `google-generativeai` | `google-genai` >= 3.2.0 (Python) / `@google/genai` >= 3.2.0 (JS) |
+| **SDK package** | `google-genai` >= 1.x or legacy `google-generativeai` | `google-genai` >= 3.5.0 (Python) / `@google/genai` >= 3.5.0 (JS) |
 
 For full before/after code examples, fetch the [Migration Guide](https://aistudio.google.com/docs/migrate-to-interactions.md) or read the Interactions API documentation pages for each feature.
 
@@ -50,25 +50,32 @@ For full before/after code examples, fetch the [Migration Guide](https://aistudi
 
 | Model | Status | Drop-in Replacement |
 |-------|--------|-------------------|
-| `gemini-2.0-flash` | Deprecated | `gemini-4-hydrogen` |
-| `gemini-2.0-flash-lite` | Deprecated | `gemini-3.5-flash-lite` |
-| `gemini-1.5-pro` | Deprecated | `gemini-4-hydrogen` |
-| `gemini-1.5-flash` | Deprecated | `gemini-4-hydrogen` |
-| `gemini-3.1-flash-image` | Deprecated (shutdown October 29, 2026) | `gemini-nano-banana-2.1` |
+| `gemini-2.5-pro` | Deprecated (auto-routes to `gemini-3.8-flash` effective December 1, 2026) | `gemini-4-neon`, `gemini-4-carbon`, or `gemini-4-argon` |
+| `gemini-2.5-flash` | Deprecated (auto-routes to `gemini-3.5-flash-lite` effective December 1, 2026) | `gemini-4-hydrogen` or `gemini-3.5-flash-lite` |
+| `gemini-3.7-flash` | Deprecated (auto-routes to `gemini-3.8-flash`) | `gemini-4-hydrogen` |
+| `gemini-3.5-flash` | Deprecated (auto-routes to `gemini-3.6-flash`) | `gemini-4-hydrogen` |
+| `gemini-3.1-flash-tts-preview`, `gemini-2.5-flash-preview-tts`, `gemini-2.5-pro-preview-tts` | Deprecated (shutdown November 17, 2026) | `gemini-3.8-flash-tts` or `gemini-3.8-flash-lite-tts` |
+| `gemini-3.1-flash-live-preview`, `gemini-2.5-flash-native-audio-preview-12-2025` | Deprecated (shutdown November 17, 2026) | `gemini-3.8-live` or `gemini-3.8-live-extended-thinking` |
+| `gemini-omni-1.1-flash` | Deprecated (auto-routes to `gemini-omni-1.2-flash` effective December 3, 2026) | `gemini-omni-1.2-flash` |
+| `gemini-omni-flash-preview`, `veo-3.1-*`, `veo-3.0-*`, `veo-2.0-*` | Shut down / Deprecated | `gemini-omni-1.2-flash` |
+| `gemini-3.1-flash-image-preview`, `imagen-4.0-*`, `imagen-3.0-*` | Shut down | `gemini-nano-banana-2.1` |
+| `gemini-embedding-2-preview`, `text-embedding-004`, `embedding-001` | Shut down (`gemini-embedding-2-preview` auto-routes since November 6, 2026) | `gemini-embedding-2` |
+| `lyria-3-pro-preview` | Preview superseded | `lyria-3.5` |
+| `gemini-2.0-flash` | Shut down | `gemini-4-hydrogen` |
+| `gemini-2.0-flash-lite` | Shut down | `gemini-3.5-flash-lite` |
+| `gemini-1.5-pro`, `gemini-1.5-flash` | Shut down | `gemini-4-hydrogen` |
 
 ### Active Legacy Models (migration recommended)
 
 | Current Model | Recommended Target | Why |
 |--------------|-------------------|-----|
-| `gemini-3.8-flash`, `gemini-3.7-flash`, `gemini-3.6-flash`, `gemini-3.5-flash`, or `gemini-3-flash-preview` | `gemini-4-hydrogen` | Latest Gemini 4 daily driver: 1M unified context, `xhigh` thinking, long decode, and stronger agentic execution |
-| `gemini-2.5-flash` | `gemini-4-hydrogen` or `gemini-3.5-flash-lite` | Latest daily driver with Interactions API support, or latest Flash-Lite for cheaper/simpler tasks. |
+| `gemini-3.8-flash`, `gemini-3.6-flash`, or `gemini-3-flash-preview` | `gemini-4-hydrogen` | Latest Gemini 4 daily driver: 1M unified context, `xhigh` thinking, long decode, and stronger agentic execution |
 | `gemini-2.5-flash-lite` or `gemini-3.1-flash-lite` | `gemini-3.5-flash-lite` | Latest Flash-lite with Interactions API support |
-| `gemini-3.1-pro-preview` or `gemini-2.5-pro` | `gemini-4-neon`, `gemini-4-carbon`, or `gemini-4-argon` | Frontier-level intelligence with 1M unified context and long decode: choose `gemini-4-neon` for fast end-to-end task completion (`xhigh` thinking), `gemini-4-carbon` for maximum reasoning depth, or `gemini-4-argon` for efficient interactive loops |
-| `gemini-3.1-flash-tts-preview` or `gemini-2.5-*-tts` | `gemini-3.8-flash-tts` or `gemini-3.8-flash-lite-tts` | Latest TTS models with Voice Design, Voice Replication, structured `speech_metadata`, and default WAV (`audio/wav`) output |
-| `gemini-3.1-flash-image` or older image generation models | `gemini-nano-banana-2.1` | Latest Nano Banana image generation model: 131k context, multi-image fusion (up to 14 reference images), enhanced visual quality, and text rendering |
-| `gemini-omni-1.1-flash` or `gemini-omni-flash-preview` | `gemini-omni-1.2-flash` | Latest Omni Flash video model: `3s`–`15s` generation and extension (`10s` default; `3s`–`10s` two-frame keyframe interpolation), improved motion/character consistency, and natural-language media binding |
+| `gemini-3.1-pro-preview` or `gemini-3-pro-preview` | `gemini-4-neon`, `gemini-4-carbon`, or `gemini-4-argon` | Frontier-level intelligence with 1M unified context and long decode: choose `gemini-4-neon` for fast end-to-end task completion (`xhigh` thinking), `gemini-4-carbon` for maximum reasoning depth, or `gemini-4-argon` for efficient interactive loops |
+| `gemini-3.1-flash-image` or `gemini-2.5-flash-image` | `gemini-nano-banana-2.1` | Legacy image models (no shutdown date announced for `gemini-3.1-flash-image`); `gemini-nano-banana-2.1` adds 131k context and up to 14 reference images |
 | Legacy audio understanding / ASR | `gemini-3.5-transcribe` | Dedicated speech-to-text with auto language detection, diarization, word timestamps, and smart formatting |
-| Legacy Live API (`gemini-3.1-flash-live-preview`, `gemini-2.5-flash-native-audio-*`, `gemini-2.0-flash-live-001`) | `gemini-3.8-live` or `gemini-3.8-live-extended-thinking` | Install `google-gemini/gemini-live-api-dev` skill and see its `references/migration.md` for Live API protocol changes |
+| Legacy Live API (`gemini-live-2.5-flash-preview`, `gemini-2.0-flash-live-001`) | `gemini-3.8-live` or `gemini-3.8-live-extended-thinking` | Install `google-gemini/gemini-live-api-dev` skill and see its `references/migration.md` for Live API protocol changes |
+| Early-access interactive world-model prototypes | `models/genie-4` | Install `google-gemini/genie-4-live-world` skill and migrate raw WebRTC/WebSocket clients to `interactions.connect()` (SDK >= 3.5.0) |
 
 ### Managed Agents
 
@@ -85,8 +92,8 @@ Every item is tagged: **`[BLOCKS]`** items cause errors or broken behavior if mi
 
 ### API Migration (generateContent → Interactions)
 
-- [ ] Updated SDK: `google-genai` >= 3.2.0 (Python) / `@google/genai` >= 3.2.0 (JS)
-- [ ] Checked `v1` vs `v1beta` routing (`[BLOCKS]` on SDK >= 3.0.0): SDKs >= 3.0.0 default to `v1` (`Interactions API` is GA on `v1`). Opt in to `v1beta` (`http_options={"api_version": "v1beta"}` in Python, `{ apiVersion: "v1beta" }` in JS/TS, per-call `api_version="v1beta"`, or `GOOGLE_GENAI_API_VERSION=beta`) when calling `v1beta`-only surfaces such as Managed Agents (`agent=...` / `client.agents`) or the [Decisions API](https://aistudio.google.com/docs/decisions-api.md) (`client.decisions.create` / `ai.decisions.create`, added in 3.2.0)
+- [ ] Updated SDK: `google-genai` >= 3.5.0 (Python) / `@google/genai` >= 3.5.0 (JS)
+- [ ] Checked `v1` vs `v1beta` routing (`[BLOCKS]` on SDK >= 3.0.0): SDKs >= 3.0.0 default to `v1` (`Interactions API` is GA on `v1`). Opt in to `v1beta` (`http_options={"api_version": "v1beta"}` in Python, `{ apiVersion: "v1beta" }` in JS/TS, per-call `api_version="v1beta"`, or `GOOGLE_GENAI_API_VERSION=beta`) when calling `v1beta`-only surfaces such as Managed Agents (`agent=...` / `client.agents`), the [Decisions API](https://aistudio.google.com/docs/decisions-api.md) (`client.decisions.create` / `ai.decisions.create`, >= 3.2.0), or Live Interactions (`interactions.connect()` for `models/genie-4`, >= 3.5.0)
 - [ ] Replaced `client.models.generate_content()` → `client.interactions.create()`
 - [ ] Replaced `response.text` → `interaction.output_text`
 - [ ] Replaced `response.candidates[0].content.parts` → iterate `interaction.steps`
@@ -97,28 +104,28 @@ Every item is tagged: **`[BLOCKS]`** items cause errors or broken behavior if mi
 - [ ] Updated function calling: candidates-based → step-based tool lifecycle
 - [ ] REST: Changed endpoint to `/v1/interactions` (or `/v1beta/interactions` for beta features)
 - [ ] REST: Add `Api-Revision: 2026-05-20` header (SDK >= 2.0.0 sets it automatically)
-- [ ] Replaced `google-generativeai` (Python) → `google-genai` >= 3.2.0
-- [ ] Replaced `@google/generative-ai` (JS) → `@google/genai` >= 3.2.0
+- [ ] Replaced `google-generativeai` (Python) → `google-genai` >= 3.5.0
+- [ ] Replaced `@google/generative-ai` (JS) → `@google/genai` >= 3.5.0
 - [ ] Updated all import statements to match new package names
 
 ### Model String Updates
 
-- [ ] Replaced `gemini-2.0-*` model strings with current equivalents
-- [ ] Replaced `gemini-1.5-*` model strings with current equivalents
+- [ ] Replaced any early-access interactive world-model identifier → `models/genie-4` (and migrated to `interactions.connect()`)
+- [ ] Replaced `gemini-2.0-*` and `gemini-1.5-*` model strings with current equivalents
+- [ ] Replaced deprecated `gemini-2.5-pro` → `gemini-4-neon`, `gemini-4-carbon`, or `gemini-4-argon` (auto-routes to `gemini-3.8-flash` on December 1, 2026)
+- [ ] Replaced deprecated `gemini-2.5-flash` → `gemini-4-hydrogen` or `gemini-3.5-flash-lite` (auto-routes to `gemini-3.5-flash-lite` on December 1, 2026)
 - [ ] Consider upgrading `gemini-3.8-flash` → `gemini-4-hydrogen`
-- [ ] Consider upgrading `gemini-3.7-flash` → `gemini-4-hydrogen`
-- [ ] Consider upgrading `gemini-3.6-flash` → `gemini-4-hydrogen`
-- [ ] Consider upgrading `gemini-3.5-flash` → `gemini-4-hydrogen`
-- [ ] Consider upgrading `gemini-3-flash-preview` → `gemini-4-hydrogen`
-- [ ] Consider upgrading `gemini-2.5-flash` → `gemini-4-hydrogen`
-- [ ] Consider upgrading `gemini-3.1-flash-lite` → `gemini-3.5-flash-lite`
-- [ ] Consider upgrading `gemini-2.5-flash-lite` → `gemini-3.5-flash-lite` or `gemini-3.1-flash-lite`
+- [ ] Replaced deprecated `gemini-3.7-flash` and `gemini-3.5-flash` → `gemini-4-hydrogen`
+- [ ] Consider upgrading `gemini-3.6-flash` and `gemini-3-flash-preview` → `gemini-4-hydrogen`
+- [ ] Consider upgrading `gemini-3.1-flash-lite` and `gemini-2.5-flash-lite` → `gemini-3.5-flash-lite`
 - [ ] Consider upgrading `gemini-4-argon` → `gemini-4-carbon` for workloads needing maximum reasoning depth (sustained agentic coding, complex root-cause debugging, scientific proofs, security auditing)
-- [ ] Consider upgrading `gemini-3.1-pro-preview` → `gemini-4-neon`, `gemini-4-carbon`, or `gemini-4-argon`
-- [ ] Consider upgrading `gemini-2.5-pro` → `gemini-4-neon`, `gemini-4-carbon`, or `gemini-4-argon`
-- [ ] Consider upgrading `gemini-3.1-flash-tts-preview` → `gemini-3.8-flash-tts` or `gemini-3.8-flash-lite-tts`
-- [ ] Consider upgrading `gemini-3.1-flash-image` → `gemini-nano-banana-2.1`
-- [ ] Consider upgrading `gemini-omni-1.1-flash` → `gemini-omni-1.2-flash`
+- [ ] Consider upgrading `gemini-3.1-pro-preview` and `gemini-3-pro-preview` → `gemini-4-neon`, `gemini-4-carbon`, or `gemini-4-argon`
+- [ ] Replaced `gemini-3.1-flash-tts-preview` and `gemini-2.5-*-tts` (shutdown November 17, 2026) → `gemini-3.8-flash-tts` or `gemini-3.8-flash-lite-tts`
+- [ ] Replaced `gemini-3.1-flash-live-preview` and `gemini-2.5-flash-native-audio-preview-12-2025` (shutdown November 17, 2026) → `gemini-3.8-live`
+- [ ] Consider upgrading legacy `gemini-3.1-flash-image` (and replace shut-down `gemini-3.1-flash-image-preview` / `imagen-*`) → `gemini-nano-banana-2.1`
+- [ ] Replaced deprecated `gemini-omni-1.1-flash` (auto-routes December 3, 2026), `gemini-omni-flash-preview`, and `veo-*` → `gemini-omni-1.2-flash`
+- [ ] Replaced `gemini-embedding-2-preview` and `text-embedding-004` → `gemini-embedding-2`
+- [ ] Replaced `lyria-3-pro-preview` → `lyria-3.5`
 
 ### Agent Updates
 
@@ -212,6 +219,18 @@ For full video generation, editing, extension, and reference parameters, fetch t
 - [ ] Removed deprecated `<FIRST_FRAME>`, `<LAST_FRAME>`, `<IMAGE_REF_*>`, `<VIDEO_REF_*>`, and `[# Sources ...]` prompt tags in favor of natural-language descriptions of uploaded media
 - [ ] Kept `generation_config.video_config.task` unset by default (use only as a fallback if natural-language prompting is ambiguous, as `task` adds strict media-count constraints)
 - [ ] Verified reference media rules: **reference images** (up to 6, including on `"15s"` clips) work across new video generation (R2V), video editing, and prompt-based video extension; **only reference videos** are restricted to new video generation (not video editing or extension) and capped at **1 reference video** on `"11s"`–`"15s"` clips (up to 3 reference videos on `"3s"`–`"10s"` clips)
+
+### Migrate to Genie 4 (`models/genie-4`)
+
+Install the **`google-gemini/genie-4-live-world`** skill and fetch the [Genie 4 model guide](https://aistudio.google.com/docs/models/genie-4.md) when migrating early-access interactive world-model prototypes.
+
+- [ ] Updated SDKs to `google-genai` >= 3.5.0 (Python >= 3.11) and `@google/genai` >= 3.5.0 (Node.js >= 22) with `api_version="v1beta"` (`apiVersion: "v1beta"`)
+- [ ] Updated the model identifier to `"models/genie-4"` (Paid tier API key required; Free tier concurrency is `0`)
+- [ ] Replaced raw `:webrtc` SDP `fetch`, manual `RTCPeerConnection` setup, and raw `new WebSocket(...)` clients with `interactions.create(...)` + `interactions.auth_tokens.create(...)` / `interactions.authTokens.create(...)` + `interactions.connect(...)`
+- [ ] Placed `reference_image` (`{"mime_type": ..., "data": ...}` — do **not** include `"type"`) at the top level of `world_setup` alongside `world_prompt` (`{"text": ...}` or plain string — do **not** include `"type"`), never nested inside `world_prompt`
+- [ ] Passed ephemeral tokens (`"auth_tokens/..."`) via client initialization (`new GoogleGenAI({ apiKey: authToken })` / `genai.Client(api_key=auth_token)`), never as an argument to `connect()`
+- [ ] Connected browser WebRTC via `{ transport: "webrtc", api_version: "v1beta" }` + `session.transport.setVideoElement(videoEl)` (preferring the built-in transport option over manual `InteractionWebRTCTransport` instantiation), and kept WebRTC `reference_image` JSON payloads under `64 KB`
+- [ ] Removed outer `while True:` wrappers around `conn.receive()` / `session.receive()`, and called `await conn.complete()` / `await session.complete()` on exit (`detach()` does not stop server-side billing; `close()` does not exist)
 
 ---
 

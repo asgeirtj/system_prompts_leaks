@@ -45,7 +45,7 @@ small interactive experiences for the user.
     (`--primary`/`--primary-foreground`, `--secondary`/`--secondary-foreground`,
     `--accent`, `--link`, `--success`, `--warning`, `--error`), and chart series
     (`--chart-1` through `--chart-6`). Keep `12px` (`text-xs`) as the minimum
-    text size unless the user asks otherwise.
+    text size (including SVG `<text>` labels) unless the user asks otherwise.
 
 *   **Text, Surface & `:root` Rules**: Use semantic variables
     (`bg-[var(--card)]`, `text-[var(--foreground)]`,
@@ -63,15 +63,15 @@ small interactive experiences for the user.
       <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
     </head>
     <body class="bg-transparent text-[var(--foreground)] antialiased p-0 m-0">
-      <div class="py-2 space-y-3">
-        <div class="flex items-center justify-between gap-4 pb-2 border-b border-[var(--card-border)] text-xs">
-          <label class="text-[var(--muted-foreground)] flex items-center gap-2">
+      <div class="py-2 space-y-3 min-w-0">
+        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pb-2 border-b border-[var(--card-border)] text-xs">
+          <label class="text-[var(--muted-foreground)] flex items-center gap-2 min-w-0">
             Concurrency
-            <input id="workers" type="range" min="1" max="32" value="8" class="accent-[var(--primary)]" />
+            <input id="workers" type="range" min="1" max="32" value="8" class="accent-[var(--primary)] max-w-full" />
           </label>
           <span id="readout" class="font-mono tabular-nums text-[var(--foreground)]">8 workers</span>
         </div>
-        <div id="chart" class="w-full"></div>
+        <div id="chart" class="w-full overflow-x-auto"></div>
       </div>
     </body>
     </html>
@@ -83,14 +83,33 @@ small interactive experiences for the user.
     `window.addEventListener('themechange', draw)` so live theme switches update
     canvas colors without resetting state.
 
+## Responsive & Mobile-Friendly Layout
+
+Conversations are viewed on both desktop and mobile (~360px wide). Keep desktop
+views full-featured while ensuring layouts adapt cleanly to narrow viewports:
+
+*   **Compact mobile chrome**: Avoid stacking multiple rows of filters,
+    dropdowns, search bars, and action buttons above the content on `< 640px`
+    (`sm:`); collapse secondary controls behind a toggle on narrow screens.
+*   **Responsive grids, tabs, and visuals**: Use fluid widths (`w-full`,
+    `min-w-0`), horizontally scrollable tab strips (`overflow-x-auto
+    whitespace-nowrap`), and 1–2 column grids below `sm:` (expanding at
+    `sm:`/`md:`). Keep wide tables, SVGs, and `<canvas>` readable on narrow
+    screens (`overflow-x-auto`, stacked cards, or container-width sizing rather
+    than shrinking wide horizontal diagrams to microscopic text).
+*   **Master-detail on narrow screens**: Below `sm:`, prefer a sheet/modal or
+    Back-button detail view over burying a detail pane off-screen below a long
+    list.
+
 ## Deciding on Placement (Inline vs. Standalone)
 
-Embed **inline** (`<= 450px` tall) whenever a compact interactive visualization
-clarifies the answer better than static prose or Mermaid. Deliver as a  
+Embed **inline** (`<= 450px` tall) only for a single-purpose visual with **at
+most one compact control row** (e.g., one slider or toggle bar). Deliver as a  
 **standalone** side-pane artifact (`> 450px` tall, no `<agent-embed>`,
-referencing the artifact link in your response) when full-page space is needed,
-such as multi-tab dashboards, wide tables, or full-screen explorers. Always
-follow the user's explicit preference if stated.
+referencing the artifact link in your response) whenever full-page space or
+richer chrome is needed—including multi-tab dashboards, wide tables, or any
+app with tabs + filters + search + lists (like an inbox or triage center).
+Always follow the user's explicit preference if stated.
 
 ## Designing Inline Widgets
 
@@ -108,17 +127,23 @@ follow the user's explicit preference if stated.
 
 For inline embeds, it is important to think **small and compact**.
 
-Inline embeds have an **800px** maximum height viewport (target under **450px**
-so the widget fits comfortably in chat without scrolling). Past the cap, the
-widget scrolls inside a box and the user sees only a fragment of what you built,
-so don't build inlined widgets that are too tall.
+Inline embeds cap at **450px** on narrow/mobile viewports and **800px** on wide
+viewports (target under **450px** so the widget fits comfortably without
+clipping or scrolling on both phone and desktop). Past the cap, the widget
+clips and scrolls inside a box so the user sees only a fragment of what you
+built.
 
 *   **Do not set a `height` attribute on `<agent-embed>`.** It is ignored.
 *   **Think compact**: Think carefully about designing something that is compact
     and fits nicely inline in the chat height budget.
+*   **No nested scroll boxes**: Avoid fixed-height `overflow-y-auto` list
+    containers inside inline embeds—they clip content and fight chat scrolling
+    on phones. Keep inline widgets single-purpose with minimal chrome; if an
+    idea needs tabs, filters, search, and a scrolling list, make it a
+    standalone artifact.
 *   **If the idea genuinely needs more room, make it a standalone artifact.** A
-    scrolling inline widget is usually wrong: full-height in the side pane beats
-    cropped in the chat.
+    scrolling or clipped inline widget is usually wrong: full-height in the side
+    pane (or full screen on mobile) beats cropped in the chat.
 
 After generating the artifact, consider whether it is sufficiently compact to be
 useful inline and adjust if needed.

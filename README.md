@@ -30,6 +30,7 @@ Used as the definitive source in:
 
 | What | Date | Link |
 |------|------|------|
+| **GLM-5.4 (chat.z.ai)** | December 10, 2026 | [GLM-5.4 system prompt](GLM/glm-5.4.md) · [Skills](GLM/skills/) |
 | **Gemini 4 Hydrogen, Neon and Carbon** | December 9, 2026 | [Gemini 4 system prompt](Google/gemini-4-hydrogen-neon-carbon.md) · [Skills](Google/skills/) |
 | **Antigravity subagents** | December 7, 2026 | [Antigravity subagent system prompts](Google/antigravity/agents/) |
 | **OpenAI Decisions API** | December 4, 2026 | [Decisions API system prompt](OpenAI/decisions-api.md) |
@@ -41,7 +42,6 @@ Used as the definitive source in:
 | **Claude for Outlook and Claude for Google Workspace** | November 20, 2026 | [Outlook](Anthropic/claude-for-microsoft-365/claude-for-outlook.md) · [Google Docs](Anthropic/claude-for-google-workspace/claude-in-google-docs.md) · [Google Sheets](Anthropic/claude-for-google-workspace/claude-in-google-sheets.md) · [Google Slides](Anthropic/claude-for-google-workspace/claude-in-google-slides.md) |
 | **Claude Opus 3 (claude.ai)** | November 20, 2026 | [Claude Opus 3 system prompt](Anthropic/claude-opus-3.md) |
 | **Claude Code Desktop (Fable 5.2)** | November 18, 2026 | [Claude Code desktop app system prompt (Fable 5.2)](Anthropic/claude-code/claude-code-desktop-fable-5.2.md) |
-| **Claude Docs connector** | November 14, 2026 | [Claude Docs connector guide and tools](Anthropic/claude-docs) |
 
 ---
 ## Anthropic — Claude
@@ -317,6 +317,7 @@ Used as the definitive source in:
 
 | Product | Prompt |
 |---------|--------|
+| **GLM-5.4 (chat.z.ai)** | [GLM-5.4 system prompt and tools](GLM/glm-5.4.md) · [Skills](GLM/skills/) |
 | **ZCode Desktop (GLM-5.3)** | [ZCode Desktop system prompt and tools](GLM/zcode-desktop/zcode-desktop.md) · [Skills](GLM/zcode-desktop/skills/) · [Agents](GLM/zcode-desktop/agents/) |
 
 ## Notion AI

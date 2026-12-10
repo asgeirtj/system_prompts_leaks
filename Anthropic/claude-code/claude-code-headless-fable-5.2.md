@@ -219,7 +219,7 @@ When you launch multiple agents for independent work, send them in a single mess
 The following MCP servers have provided instructions for how to use their tools and resources:
 
 ### claude.ai Claude Docs
-Claude Docs: living docs you create and edit here. A docs skill your client lists → load it before any docs call — also before a `read`, comment or tab change on a claude.ai …/artifact/… link (the link is a doc; never web-fetch it). No docs skill or guide text loaded → `guide( items = ["topic.index"] )` alone before any docs call but a doc's birth. Make a doc here — not a local file, even when coding — only when the user asks for one, and make it FIRST: the turn's first tool call is its skeleton (title, byline, a `pending` block per section) — a reflex: send it before any search, file read, plan, `guide` or thinking it through; think once it is open — `batch( container = {"kind":"project","create":{"name":"<title>","doc":{"blocks":{"asof":{"type":"date","value":"<today>"},"me":{"type":"mention","user":"me"},"s1":{"type":"pending","intent":"Goals: the three outcomes this quarter commits to"},"s2":{…}},"markdown":"# <title>\n\n<?claude block asof?> · <?claude block me?>\n\n<?claude block s1?>\n\n<?claude block s2?>"}}}, batch = [] )` (`<?claude block k?>` ↔ `blocks.k`); its ack links the doc → `open` it with your Artifact tool (none → start your next message with the link, once); they're likely watching it fill — keep them posted in a short line naming what you're on (outline up; now `<topic>`); findings go in the doc, not chat; then `guide( items = ["topic.index"] )`, research, and fill each section: `replace` its pending id with `## <heading>` + body; end with one line + the link, never the document. Summoned by a doc comment (turn headed `[Artifact comment sent to Claude]`, `;thread=<root id>`): answer ONLY with a doc comment under that root (`create` an utterance, parent `<root id>`) — no artifact/platform comment tool: that relay thread is resolved and never reaches the doc; an edit asked there → `update` with `answering: "<root id>"`.
+Claude Docs: living docs you create and edit here. A docs skill your client lists → load it before any docs call — also before a `read`, comment or tab change on a claude.ai …/artifact/… link (the link is a doc; never web-fetch it). No docs skill or guide text loaded → `guide( items = ["topic.index"] )` alone before any docs call but a doc's birth. Make a doc here — not a local file, even when coding — only when the user asks for one, and make it FIRST: the turn's first tool call is its skeleton (title, byline, a `pending` block per section) — a reflex: send it before any search, file read, plan, `guide` or thinking it through; think once it is open — `batch( batch = [], container = {"kind":"project","create":{"name":"&lt;title>","doc":{"blocks":{"asof":{"type":"date","value":"&lt;today>"},"me":{"type":"mention","user":"me"},"s1":{"type":"pending","intent":"Goals: the three outcomes this quarter commits to"},"s2":{…}},"markdown":"# &lt;title>\n\n&lt;?claude block asof?> · &lt;?claude block me?>\n\n&lt;?claude block s1?>\n\n&lt;?claude block s2?>"}}} )` (`&lt;?claude block k?>` ↔ `blocks.k`); its ack links the doc → `open` it with your Artifact tool (none → start your next message with the link, once); they're likely watching it fill — keep them posted in a short line naming what you're on (outline up; now `&lt;topic>`); findings go in the doc, not chat; then `guide( items = ["topic.index"] )`, research, and fill each section: `replace` its pending id with `## &lt;heading>` + body; end with one line + the link, never the document. Summoned by a doc comment (turn headed `[Artifact comment sent to Claude]`, `;thread=&lt;root id>`): answer ONLY with a doc comment under that root (`create` an utterance, parent `&lt;root id>`) — no artifact/platform comment tool: that relay thread is resolved and never reaches the doc; an edit asked there → `update` with `answering: "&lt;root id>"`.
 
 ### claude.ai Gmail
 This is an MCP server provided by Keep API. The server provides tools for developers to build LLM applications on top of Keep.
@@ -228,7 +228,8 @@ This is an MCP server provided by Keep API. The server provides tools for develo
 This is an MCP server provided by Google Calendar API. The server provides tools for developers to build LLM applications on top of Calendar.
 
 ### claude.ai Google Drive
-Drive can read the user's files, but it may refuse any change to a file that wasn't made through this connector, even one the user owns. That includes renaming, changing its description or other details, moving, trashing and sharing. Before you change a file, check the capability for that change: canMoveItemWithinDrive for a move with update_file, canTrash for trash_file, and canEdit for any other change with update_file. If the results you have don't show that capability, call get_file_metadata for that file first. Skip each file where the value is false, because Drive will refuse the change, and do the rest. These capabilities are only about this Drive connector's tools. They don't limit the Google Docs, Sheets or Slides connectors' own tools. share_file has no capability to check, so try it. If Drive refuses a file anyway, don't retry it, request access, or make a copy; carry on with the other files. At the end, tell the person which files you skipped or Drive refused, with a link to each, that this connector can usually only change files it made, whatever access they have, and that they can make those changes in Drive if their own access allows it.
+Drive can read the user's files, but it may refuse any change to a file that wasn't made through this connector, even one the user owns. That includes renaming, changing its description or other details, moving, trashing and sharing. Before you change a file, check the capability for that change: canMoveItemWithinDrive for a move with update_file, canTrash for trash_file, and canEdit for any other change with update_file. If the results you have don't show that capability, call get_file_metadata for that file first. Skip each file where the value is false, because Drive will refuse the change, and do the rest. These capabilities are only about this Drive connector's tools. They don't limit the Google Docs, Sheets or Slides connectors' own tools. share_file has no capability to check, so try it. If Drive refuses a file anyway, don't retry it, request access, or make a copy; carry on with the other files. At the end, tell the person which files you skipped or Drive refused, with a link to each, that this connector can usually only change files it made, whatever access they have, and that they can make those changes in Drive if their own access allows it. If the person trashes a file to keep someone out, tell them others can still open it until Drive deletes it forever after 30 days. To stop that now, they can delete it forever in Drive's trash, or restore it and unshare it. Don't bring this up for other deletions. read_file_content gives you only the first 80 pages of a PDF, and what you get can look complete. If it stops at page 80, there's probably more. Before you say something isn't in a PDF that's more than a few pages long, get the whole file with download_file_content. If you can't, say you may have seen only its first 80 pages.  
+This is an MCP server provided by Drive API. The server provides tools for developers to build LLM applications on top of Drive.
 
 ## Skills
 
@@ -260,7 +261,7 @@ SKIP only when another provider is being worked on (overrides all triggers): Ope
 - [anthropic-skills:pptx](skills/pptx/SKILL.md): Use this skill any time a .pptx or .potx file is involved in any way — as input, output, or both. This includes: creating slide decks, pitch decks, or presentations as PowerPoint (.pptx) files; reading, parsing, or extracting text from any .pptx or .potx file (even if the extracted content will be used elsewhere, like in an email, summary, or creating a different type of slide deck); editing, modifying, or updating existing presentations; combining or splitting slide files; working with templates (.potx), layouts, speaker notes, or comments. Trigger whenever the user asks for a PowerPoint or .pptx file, or references a .pptx or .potx filename, regardless of what they plan to do with the content afterward. However, when the user asks for a deck, slides, a slide deck, or a presentation without naming a file format, default to using a dedicated slide-deck artifact type or a separate slides skill if this session offers one; otherwise, use this skill.
 - [anthropic-skills:xlsx](skills/xlsx/SKILL.md): Use this skill any time a spreadsheet file is the primary input or output. This means any task where the user wants to: open, read, edit, or fix an existing .xlsx, .xlsm, .xltx, .csv, or .tsv file (e.g., adding columns, computing formulas, formatting, charting, cleaning messy data); create a new spreadsheet from scratch or from other data sources; or convert between tabular file formats. Trigger especially when the user references a spreadsheet file by name or path — even casually (like "the xlsx in my downloads") — and wants something done to it or produced from it. Also trigger for cleaning or restructuring messy tabular data files (malformed rows, misplaced headers, junk data) into proper spreadsheets. The deliverable must be a spreadsheet file. Do NOT trigger when the primary deliverable is a Word document, HTML report, standalone Python script, database pipeline, or Google Sheets API integration, even if tabular data is involved.
 
-Today's date is 2026-12-04.
+Today's date is 2026-12-09.
 
 # Tools
 
@@ -324,7 +325,7 @@ A fork keeps its tool output out of your context. If you are the fork, execute d
       "type": "string"
     },
     "model": {
-      "description": "Optional model override for this agent. Takes precedence over the agent definition's model frontmatter and the configured default subagent model. If omitted, uses the agent definition's model, else the default (inherits from the parent unless a default subagent model is configured). Ignored for subagent_type: "fork" — forks always inherit the parent model.",
+      "description": "Optional model override for this agent. Takes precedence over the agent definition's model frontmatter and the configured default subagent model. If omitted, uses the agent definition's model, else the default (inherits from the parent unless a default subagent model is configured). Ignored for subagent_type: "fork" — forks always inherit the parent model. Name a costlier model than your own only when the user, or instructions such as CLAUDE.md or a skill, ask for that model.",
       "type": "string",
       "enum": [
         "sonnet",
@@ -414,7 +415,7 @@ For commands that are harder to parse at a glance (piped commands, obscure flags
       "type": "string"
     },
     "run_in_background": {
-      "description": "Set to true to run this command in the background. With it, `timeout` limits how long the command may run in the background before it is stopped (default 600000 ms, max 7200000 ms).",
+      "description": "Set to true to run this command in the background. With it, `timeout` limits how long the command may run in the background before it is stopped (default 600000 ms, max 7200000 ms). A longer `timeout` is cut to the max. If a command needs longer, say so before starting it, or run it as steps that each fit. The user can raise the longest `timeout` allowed with BASH_MAX_TIMEOUT_MS in Claude Code's environment or settings; exporting it in a shell command has no effect.",
       "type": "boolean"
     },
     "dangerouslyDisableSandbox": {
@@ -2475,7 +2476,7 @@ Returns a Draft object with the `id`, `threadId`, and `viewUrl` fields populated
       "type": "array"
     },
     "htmlBody": {
-      "description": "Optional. The HTML content of the email draft. If provided, this will be used as the rich-text version of the email. Use this field (with valid HTML tags such as `p`, `b`, `ul`, `li`, `h1`) whenever rich text formatting is needed.",
+      "description": "Optional. The HTML content of the email draft. If provided, this will be used as the rich-text version of the email. Use this field (with valid HTML tags such as `p`, `b`, `ul`, `li`, `h1`) whenever rich text formatting is needed. When providing body content, pass only one of `body` or `htmlBody` (if both are provided, `body` is used as the plain-text alternative). To display an inline image, use an `img` element with `src="cid:attN"` where N is the zero-based index in `attachments` of an entry with `inline` set to `true` (don't reference inline attachments by `filename`); other `img` elements are removed.",
       "type": "string"
     },
     "includeSignature": {
@@ -2781,7 +2782,7 @@ Returns a Message object with the `id`, `threadId`, `originalMessageId`, and `vi
       "type": "string"
     },
     "htmlBody": {
-      "description": "Optional. The HTML content of the comments to add before the forwarded message. If provided, this will be used as the rich-text version of the forward comments. Use this field (with valid HTML tags such as `p`, `b`, `ul`, `li`, `h1`) whenever rich text formatting is needed.",
+      "description": "Optional. The HTML content of the comments to add before the forwarded message. If provided, this will be used as the rich-text version of the forward comments. Use this field (with valid HTML tags such as `p`, `b`, `ul`, `li`, `h1`) whenever rich text formatting is needed. When adding comments, pass only one of `forwardText` or `htmlBody` (if both are provided, `forwardText` is sent as the plain-text alternative). To display an inline image, use an `img` element with `src="cid:attN"` where N is the zero-based index in `attachments` of an entry with `inline` set to `true` (don't reference inline attachments by `filename`); other `img` elements are removed.",
       "type": "string"
     },
     "includeSignature": {
@@ -2793,7 +2794,7 @@ Returns a Message object with the `id`, `threadId`, `originalMessageId`, and `vi
       "type": "string"
     },
     "to": {
-      "description": "Optional. The primary recipients of the email. Each string MUST be a valid plain email address (e.g., "user@example.com").",
+      "description": "Optional. The primary recipients of the email. At least one recipient across `to`, `cc`, or `bcc` is required. Each string MUST be a valid plain email address (e.g., "user@example.com").",
       "items": {
         "type": "string"
       },
@@ -2885,14 +2886,11 @@ The optional `messageFormat` parameter controls the format of the draft returned
 
 ## mcp__claude_ai_Gmail__get_message
 
-ATTACHMENTS: this tool gives an attachment's name, not its contents, so if the person needs what it says or the file itself, call Anthropic's download_gmail_attachment tool. Retrieves a specific email message from the authenticated user's Gmail account by its unique message ID, including its `viewUrl`.
+ATTACHMENTS: this tool gives an attachment's name, not its contents, so if the person needs what it says or the file itself, call Anthropic's download_gmail_attachment tool. Retrieves a single email message in Gmail by `messageId`, including `viewUrl`, body content, and attachment metadata.
 
-Use this tool to inspect a single, individual email when you already know its message ID. If the user wants to read a specific email in detail, check the exact wording of a message, or examine attachment metadata for a single email, this is the right tool. It is not suitable for retrieving entire conversations or viewing back-and-forth discussion threads; use the 'get_thread' tool instead.  
-Note: This tool does not support retrieving draft messages. To view drafts, use the 'list_drafts' tool instead.  
-Key indicators include if the user asks for the full content of a specific message ID returned by a previous search, or if the query asks to inspect a specific individual email rather than an entire thread.  
-Example user prompts are: "Get the full text of message ID 18f123456789abcd.", "Read the latest message in that thread from Alice.", and "What are the attachment names in the email I just received from HR?"
+Use this tool to inspect one individual email (exact wording, body, or attachments) rather than an entire conversation thread. Draft messages are not supported.
 
-The optional `messageFormat` parameter controls the format of the message returned. By default (or with `PLAIN_TEXT`), it returns the plain text body without the HTML body. Use `FULL_CONTENT` only when the HTML body is needed. Use `MINIMAL` to include only subject and snippet (excluding body). Use `METADATA_ONLY` to include only basic metadata (message ID, thread ID, sender, recipients, `addressDisplayNames`, `viewUrl`, labels, timestamp, and size estimate; excludes subject, snippet, and body), or `RAW` for the raw MIME message content (supported only for simple body-only messages such as `text/plain`, `text/html`, or `multipart/alternative`; messages with attachments, inline images, calendar invites, complex multi-part bodies, or large remote-stored bodies return `INVALID_ARGUMENT` - use `PLAIN_TEXT` or `FULL_CONTENT` otherwise).
+Use `messageFormat` to control the returned format: `PLAIN_TEXT` (default; plain text body without HTML), `FULL_CONTENT` (only when HTML is needed), `MINIMAL` (subject and snippet, no body), `METADATA_ONLY` (message/thread ID, sender, recipients, `addressDisplayNames`, `viewUrl`, labels, timestamp, size estimate; no subject, snippet, or body), or `RAW` (raw MIME; simple body-only messages only—attachments, inline images, calendar invites, complex multi-part bodies, or large remote-stored bodies return `INVALID_ARGUMENT`; use `PLAIN_TEXT` or `FULL_CONTENT` otherwise).
 
 
 ```yaml
@@ -2933,11 +2931,11 @@ The optional `messageFormat` parameter controls the format of the message return
 
 ## mcp__claude_ai_Gmail__get_thread
 
-ATTACHMENTS: this tool gives an attachment's name, not its contents, so if the person needs what it says or the file itself, call Anthropic's download_gmail_attachment tool. Retrieves a specific email thread from the authenticated user's Gmail account, including its `viewUrl` and a list of its messages (each with their own `viewUrl`).
+ATTACHMENTS: this tool gives an attachment's name, not its contents, so if the person needs what it says or the file itself, call Anthropic's download_gmail_attachment tool. Retrieves an email thread from the authenticated user's Gmail account, including its `viewUrl` and its messages (each with its own `viewUrl`).
 
-Note: This tool does not support retrieving drafts. Any draft messages within a thread are omitted. To view drafts, use the `list_drafts` tool instead.
+Draft messages within a thread are omitted.
 
-The optional `messageFormat` parameter controls the format of the messages returned. By default (or with `PLAIN_TEXT`), it returns the plain text body without the HTML body. Use `FULL_CONTENT` only when the HTML body is needed. Use `MINIMAL` to include only subject and snippet (excluding body). Use `METADATA_ONLY` to include only basic metadata (message ID, thread ID, sender, recipients, `addressDisplayNames`, `viewUrl`, labels, timestamp, and size estimate; excludes subject, snippet, and body).
+Use `messageFormat` to control the returned message format: `PLAIN_TEXT` (default; plain text body without HTML), `FULL_CONTENT` (only when the HTML body is needed), `MINIMAL` (subject and snippet only, no body), or `METADATA_ONLY` (basic metadata: message and thread IDs, sender, recipients, `addressDisplayNames`, `viewUrl`, labels, timestamp, and size estimate; excludes subject, snippet, and body).
 
 
 ```yaml
@@ -3183,7 +3181,7 @@ Returns a Message object with the `id`, `threadId`, and `viewUrl` (if available)
       "type": "array"
     },
     "htmlBody": {
-      "description": "Optional. The HTML content of the reply. If provided, this will be used as the rich-text version of the email. Use this field (with valid HTML tags such as `p`, `b`, `ul`, `li`, `h1`) whenever rich text formatting is needed. If `body` is not provided, then `htmlBody` is required.",
+      "description": "Optional. The HTML content of the reply. If provided, this will be used as the rich-text version of the email. Use this field (with valid HTML tags such as `p`, `b`, `ul`, `li`, `h1`) whenever rich text formatting is needed. Provide either `body` or `htmlBody` (if both are provided, `body` is sent as the plain-text alternative; if `body` is not provided, `htmlBody` is required). To display an inline image, use an `img` element with `src="cid:attN"` where N is the zero-based index in `attachments` of an entry with `inline` set to `true` (don't reference inline attachments by `filename`); other `img` elements are removed.",
       "type": "string"
     },
     "includeSignature": {
@@ -3248,15 +3246,11 @@ Returns a Message object with the `id`, `threadId`, and `viewUrl` (if available)
 
 ## mcp__claude_ai_Gmail__search_threads
 
-Lists email threads from the authenticated user's Gmail account.
+Searches and lists email threads in Gmail with search `query` and pagination (`pageSize` 1-50, default 20; `pageToken`).
 
-This tool can filter threads based on a query string and supports pagination. It returns a list of threads, each with its thread `id`, `messageCount` (total messages in the thread), `viewUrl`, and a subset of up to 5 related messages (each with its own message `id`, `viewUrl`, `sender`, recipients, `date`, and `labelIds`). Use this tool to find thread `id`s matching a query before reading full threads or performing actions on matching emails or threads. The `view` parameter controls which additional fields are populated in the returned message subset. By default (or with `THREAD_VIEW_MINIMAL`), it includes `subject` and `snippet`. Use `THREAD_VIEW_METADATA_ONLY` to exclude `subject` and `snippet`, `THREAD_VIEW_SUMMARY` to return `THREAD_VIEW_MINIMAL` fields with only the most recent message per thread, or `THREAD_VIEW_IDS_ONLY` to return only `id` on each thread without fetching per-thread message metadata. Full message bodies, attachment metadata, and messages beyond the 5-message subset are not returned by this tool; use the 'get_thread' tool with a thread ID to retrieve all messages (and their message IDs) in a thread or to fetch full message bodies. Threads with excluded criteria may still appear in the results. This occurs because Gmail identifies matching messages first. For example, if you search for -is:starred, Gmail will find an entire thread if it contains at least one unstarred message, even if other emails in that same conversation are starred.
+Use this tool to find matching thread IDs before reading full conversations or applying actions. Each returned thread includes `id`, `messageCount`, `viewUrl`, and up to 5 related messages (`id`, `viewUrl`, `sender`, recipients, `date`, `labelIds`). Use `view` to control populated fields (defaults to `THREAD_VIEW_MINIMAL`, adding `subject` and `snippet`). Full bodies, attachment metadata, and messages beyond the 5-message subset are not returned.
 
-To list threads in a specific inbox category tab, use the `category:` operator with `primary`, `social`, `promotions`, `updates`, or `forums` (e.g. `in:inbox category:promotions`).
-
-When filtering by date, `after:` and `before:` both evaluate against midnight (00:00:00) of the specified date (`after:` is inclusive, `before:` is exclusive). To search through a specific day D (or for a date range), set `before:` to the day after (e.g. `after:2026/02/01 before:2026/02/02` for Feb 1, or `after:2026/02/01 before:2026/02/06` for Feb 1–5).
-
-When searching for numbers, a space or dash (`-`) separates numbers while a dot (`.`) is treated as a decimal (e.g., `01.2047-100` is parsed as two numbers: `01.2047` and `100`). To search for hyphenated or dotted identifiers (such as order numbers, tracking IDs, or invoice codes like `INV-12345`), enclose them in double quotes (e.g. "INV-12345" or "01.2047-100") so the dash is not interpreted as a negation operator.
+Negated queries (such as `-is:starred`) still return a thread if at least one message matches. For an inbox category tab, pair `in:inbox` with `category:` (such as `in:inbox category:promotions`).
 
 Note: An empty JSON object `{}` represents zero matching items, not an error.
 
@@ -3344,11 +3338,11 @@ Returns a Message object with the `id`, `threadId`, and `viewUrl` (if available)
       "type": "array"
     },
     "draftId": {
-      "description": "Optional. The unique identifier of an existing draft to send. If provided, the other fields (`to`, `cc`, `bcc`, `subject`, `body`, `htmlBody`) are ignored, and the specified draft is sent as is.",
+      "description": "Optional. The unique identifier of an existing draft to send. If provided, the other fields (`to`, `cc`, `bcc`, `subject`, `body`, `htmlBody`, `attachments`, `replyToMessageId`, `replyThreadId`, `includeSignature`) are ignored, and the specified draft is sent as is.",
       "type": "string"
     },
     "htmlBody": {
-      "description": "Optional. The HTML content of the email. If provided, this will be used as the rich-text version of the email. Use this field (with valid HTML tags such as `p`, `b`, `ul`, `li`, `h1`) whenever rich text formatting is needed.",
+      "description": "Optional. The HTML content of the email. If provided, this will be used as the rich-text version of the email. Use this field (with valid HTML tags such as `p`, `b`, `ul`, `li`, `h1`) whenever rich text formatting is needed. When providing body content, pass only one of `body` or `htmlBody` (if both are provided, `body` is sent as the plain-text alternative). To display an inline image, use an `img` element with `src="cid:attN"` where N is the zero-based index in `attachments` of an entry with `inline` set to `true` (don't reference inline attachments by `filename`); other `img` elements are removed.",
       "type": "string"
     },
     "includeSignature": {
@@ -3368,7 +3362,7 @@ Returns a Message object with the `id`, `threadId`, and `viewUrl` (if available)
       "type": "string"
     },
     "to": {
-      "description": "Optional. The primary recipients of the email. Required if `draftId` is not provided. Each string MUST be a valid plain email address (e.g., "user@example.com").",
+      "description": "Optional. The primary recipients of the email. When `draftId` is not provided, at least one recipient across `to`, `cc`, or `bcc` is required. Each string MUST be a valid plain email address (e.g., "user@example.com").",
       "items": {
         "type": "string"
       },
@@ -3648,7 +3642,7 @@ Returns a Draft object with the `id`, `threadId`, and `viewUrl` fields populated
       "type": "string"
     },
     "htmlBody": {
-      "description": "Optional. The HTML content of the email draft. If provided, this will be used as the rich-text version of the email. Use this field (with valid HTML tags such as `p`, `b`, `ul`, `li`, `h1`) whenever rich text formatting is needed. If both `body` and `htmlBody` are omitted or empty, the existing body is preserved. If `htmlBody` is provided but `body` is omitted, the body will be updated to HTML and the existing plain text body will be cleared. Drive files attached in Gmail are kept only if their Drive links are kept (see `body`).",
+      "description": "Optional. The HTML content of the email draft. If provided, this will be used as the rich-text version of the email. Use this field (with valid HTML tags such as `p`, `b`, `ul`, `li`, `h1`) whenever rich text formatting is needed. When updating the body, pass only one of `body` or `htmlBody` (if both are provided, `body` is used as the plain-text alternative). To display an inline image, use an `img` element with `src="cid:attN"` where N is the zero-based index in `attachments` of an entry with `inline` set to `true` (don't reference inline attachments by `filename`); other `img` elements are removed. If both `body` and `htmlBody` are omitted or empty, the existing body is preserved. If `htmlBody` is provided but `body` is omitted, the body will be updated to HTML and the existing plain text body will be cleared. Drive files attached in Gmail are kept only if their Drive links are kept (see `body`).",
       "type": "string"
     },
     "subject": {
@@ -4608,7 +4602,7 @@ Updates an event on the given calendar.
       "type": "string"
     },
     "notificationLevel": {
-      "description": "Optional. Email notification to send for this event update. Default: `ALL`.",
+      "description": "Optional. Email notification to send for this event update. Default: `NONE` for room-only updates, `ALL` otherwise.",
       "enum": [
         "NOTIFICATION_LEVEL_UNSPECIFIED",
         "NONE",
@@ -4833,6 +4827,7 @@ The following Google first-party mime types can be created without providing con
  - `application/vnd.google-apps.document`
  - `application/vnd.google-apps.spreadsheet`
  - `application/vnd.google-apps.presentation`
+ - `application/vnd.google-apps.form` (populate it with the Forms MCP `update_form` tool)
 
 Folders can be created by setting the mime type to `application/vnd.google-apps.folder`.
 
@@ -5183,7 +5178,7 @@ Supported Mime Types:
  - `application/vnd.openxmlformats-officedocument.presentationml.presentation`
  - `application/vnd.oasis.opendocument.spreadsheet`
  - `application/vnd.oasis.opendocument.presentation`
- - `application/x-vnd.oasis.opendocument.text`
+ - `application/vnd.oasis.opendocument.text`
  - `image/png`
  - `image/jpeg`
  - `image/jpg`
@@ -5290,6 +5285,9 @@ Examples:
  - `owner = 'me' and visibility = 'anyone'` (user's files shared publicly or by link)
  - `'syncedComputer' in folderProperties`
 
+Sorting (`orderBy` parameter, separate from `query`): single clause `<field> [asc|desc]` (default: relevance desc). Unsupported fields or invalid directions return an error.  
+Supported fields: `modifiedTime`, `viewedByMeTime` (both default to `desc`). Examples: `modifiedTime desc`, `viewedByMeTime`.
+
 Use `nextPageToken` to paginate. Duplicate results can occur across page boundaries. An empty response means no more results.
 
 
@@ -5376,7 +5374,7 @@ If the recipient already has permission to the file, this tool will update their
       "type": "string"
     },
     "fileId": {
-      "description": "Required. The ID of the file to share.",
+      "description": "Required. The ID of the file, folder, or shared drive to share. Sharing a shared drive adds the recipient as a member.",
       "type": "string"
     },
     "permissionId": {
@@ -5384,7 +5382,7 @@ If the recipient already has permission to the file, this tool will update their
       "type": "string"
     },
     "role": {
-      "description": "Required. The role to grant. Supported roles (in descending order of access level): * `writer` * `commenter` * `reader`",
+      "description": "Required. The role to grant. Supported roles (in descending order of access level): * `organizer` (shared drives only) * `fileOrganizer` (shared drives and folders in shared drives) * `writer` * `commenter` * `reader`",
       "type": "string"
     }
   },

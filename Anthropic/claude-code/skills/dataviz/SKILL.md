@@ -65,9 +65,9 @@ Color comes LAST. Most bad charts pick colors first.
    a crosshair+tooltip on line/area and a per-mark hover tooltip on bar/dot/cell.
    The only form that skips it is a bare stat tile with no plot. Hit targets bigger
    than the mark; filters in one row above the charts. -> `references/interaction.md`
-6. **Final accessibility pass.** For >= 2 series a legend is always present and <= 4
-   are also direct-labeled (a single series needs no legend box - the title names
-   it), so identity is never color-alone; a table view exists; dark mode is **selected** - its own
+6. **Final accessibility pass.** For >= 2 series a legend is present and <= 4
+   are also direct-labeled (no legend for one series, or for lines or areas all named
+   at ends that sit well apart), so identity is never color-alone; a table view exists; dark mode is **selected** - its own
    steps from the same ramps, validated against the dark surface, not an automatic
    flip; texture is available for the CVD/print/forced-colors case.
    One exception to direct name labels: the tall segmented bar (*Figures* in `references/marks-and-anatomy.md`).
@@ -95,8 +95,9 @@ of what goes wrong. If your chart matches an entry, it's wrong.
   pair apart; re-step it on the adjacent pairlist (secondary encoding does not excuse
   this one); under `--pairs all` cut series or facet instead - see check 4. A contrast WARN
   obligates visible labels or a table view - it is not dismissable.
-- **Thin marks; a legend always present for >= 2 series (none for one), with
-  selective direct labels (never a number on every point); recessive grid/axes.**
+- **Thin marks; a legend for >= 2 series (none for one, or for lines or areas all named
+  at well-apart ends), with selective direct labels (never a number on every point);
+  recessive grid/axes.**  
   One exception, legend kept: the tall segmented bar (*Figures* in `references/marks-and-anatomy.md`).
 - **Text wears text tokens, never the series color** - values, labels, and legends
   stay in the system's text inks; a colored mark beside them carries identity.

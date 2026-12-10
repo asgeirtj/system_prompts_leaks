@@ -93,9 +93,9 @@ def main():
         help="The name you are redlining under. Passing it turns on the "
         "tracked-change check: any text differing from --original without a "
         "<w:ins>/<w:del> recording it is reported. Untracked edits carry no "
-        "author, so the check covers them whoever made them — the name marks "
-        "the run as redlining work and is not used to filter. Requires "
-        "--original; docx only.",
+        "author, so the check covers them whoever made them. The name also lets "
+        "you add inside your own earlier changes when you reuse their date. "
+        "Requires --original; docx only.",
     )
     args = parser.parse_args()
 
@@ -144,7 +144,7 @@ def main():
             ]
             if args.author is not None:
                 validators.append(
-                    RedliningValidator(unpacked_dir, original_file, verbose=args.verbose)  
+                    RedliningValidator(unpacked_dir, original_file, args.verbose, args.author)  
                 )
             elif original_file and _has_tracked_changes(unpacked_dir):
                 print(

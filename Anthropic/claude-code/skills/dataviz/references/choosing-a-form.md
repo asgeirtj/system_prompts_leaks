@@ -64,7 +64,7 @@ Specs for the two segmented bars -> *Figures* in `marks-and-anatomy.md`.
 |---|---|
 | 1-3 | color alone is comfortable for everyone; direct-label |
 | 4 | adjacent forms (stacks, bars, lines) stay gate-safe, but direct labels become mandatory - yellow and orange now share the screen; all-pairs forms (scatter, bubble, choropleth, small multiples) cap at **three** - fold to "Other" or facet rather than seat a 4th |
-| 5-6 | soft cap; legend or small multiples |
+| 5-6 | soft cap; names at line ends that sit well apart, else legend or small multiples |
 | 7-8 | token ceiling; past it, fold the tail into "Other," facet into small multiples, or use composite encoding (hue × shape) |
 
 **Exception to direct labels:** the tall segmented bar takes no name labels; its legend names the parts (*Figures* in `marks-and-anatomy.md`).

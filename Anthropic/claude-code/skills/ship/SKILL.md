@@ -1,7 +1,7 @@
 ---
 name: ship-local
 description: |-
-  On GitHub, commit and push your work, and open a pull request if there is none. Review the change. If it is pushed, fix the real problems and watch it until it is merged or closed, for up to 7 days. Claude is told never to merge the pull request.
+  On GitHub, commit and push your work, and open a pull request if there is none. Review the change. If it is pushed, on any git host, fix the real problems and watch it until it is merged or closed, for up to 7 days. Claude is told never to merge it.
 when_to_use: |-
   Never call it yourself: only a line that the user types starts it. If they ask for it in other words, tell them to type /ship.
 ---

@@ -427,15 +427,25 @@ Take `best_description` from the JSON output and update the skill's SKILL.md fro
 
 ---
 
+### Save tools and proposal cards (only if the session has one)
+
+A save tool (`save_skill`) or a skill proposal card (`propose_skills`) carries `SKILL.md` alone: saving through it adds, changes or removes none of the skill's other files (references, scripts, assets). Each time you deliver the skill, use one way, never both:
+
+- **Only `SKILL.md` is new or changed:** use the save tool or proposal card, and send no package unless the user asks for the file.
+- **Any other file is new, changed or removed:** send the packaged `.skill` file, and don't use the save tool or proposal card. `evals/` doesn't count, because packaging leaves it out.
+- **You can't package or send a file here:** use the save tool or proposal card for any change to `SKILL.md`, and say plainly that only `SKILL.md` can be saved from here and that the other files can be added where they manage their skills.
+
+Never say or imply that a save tool or proposal card saves any other file, and don't make a plugin to carry a skill's files.
+
 ### Package and Present (only if a file-delivery tool is available)
 
-Check whether you have access to a tool that presents files to the user — `present_files`, or `SendUserFile` in Cowork remote. If you have neither, skip this step. If you do, package the skill and send the user the resulting `.skill` file with that tool:
+Check whether you have access to a tool that presents files to the user — `present_files` or `SendUserFile`. If you have neither, or the section above calls for no package, skip this step. Otherwise, package the skill and send the user the resulting `.skill` file with that tool:
 
 ```bash
 python -m scripts.package_skill <path/to/skill-folder>
 ```
 
-The presented `.skill` (or bare `SKILL.md`) file card shows a **Save skill** button when the user's org allows skill creation; clicking it installs the skill into their profile.
+The presented `.skill` (or bare `SKILL.md`) file card shows a save button, whose words vary, when the user's org and app allow it; clicking it installs the skill into their profile. You can't see that button or whether they press it, so say that they can download the file or, if their org allows, save it as a skill from its card or by uploading it where they manage their skills, and report it as sent, never as saved.
 
 ---
 
@@ -459,9 +469,9 @@ In Claude.ai, the core workflow is the same (draft → test → review → impro
 
 **Updating an existing skill**: The user might be asking you to update an existing skill, not create a new one. In this case:
 - **Preserve the original name.** Note the skill's directory name and `name` frontmatter field -- use them unchanged. E.g., if the installed skill is `research-helper`, output `research-helper.skill` (not `research-helper-v2`).
-- **Copy to a writeable location before editing.** The installed skill path may be read-only. Copy to `/tmp/skill-name/`, edit there, and package from the copy.
+- **Copy to a writeable location before editing.** The installed skill path may be read-only. Copy the whole installed folder to `/tmp/skill-name/` once, keep working in that copy, and package from it.
 - **If packaging manually, stage in `/tmp/` first**, then copy to the output directory -- direct writes may fail due to permissions.
-- **The copy is not the user's skill.** Save it the way this session's own instructions say (a save tool, a proposal card, or a sent file), and until the user saves, say that the change is not saved.
+- **The copy is not the user's skill.** If only `SKILL.md` changed, save it the way this session's own instructions say (a save tool, a proposal card, or a sent file). If any other file is new, changed or removed, package the whole copy and send the `.skill` file: if the user saves it, it replaces their skill entirely, so a file left out is removed (but a package that holds `SKILL.md` alone keeps the other files, so it can't remove the last one). If you can't read every current file, send no package and say so. List in your reply the files you added, changed or removed. Until the user saves, say that the change is not saved.
 
 ---
 
@@ -501,7 +511,7 @@ Repeating one more time the core loop here for emphasis:
   - Create benchmark.json and run `eval-viewer/generate_review.py` to help the user review them
   - Run quantitative evals
 - Repeat until you and the user are satisfied
-- Package the final skill and return it to the user.
+- Package the final skill and return it to the user, unless "Save tools and proposal cards" says otherwise.
 
 Please add steps to your TodoList, if you have such a thing, to make sure you don't forget. If you're in Cowork, please specifically put "Create test cases and run `eval-viewer/generate_review.py` so human can review them" in your TodoList to make sure it happens.
 

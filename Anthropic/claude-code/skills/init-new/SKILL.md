@@ -3,7 +3,6 @@ name: init
 description: |-
   Initialize new CLAUDE.md file(s) and optional skills/hooks with codebase documentation
 ---
-
 Set up a minimal CLAUDE.md (and optionally skills and hooks) for this repo. CLAUDE.md is loaded into every Claude Code session, so it must be concise — only include what Claude would get wrong without it.
 
 ## Phase 0: Check for an existing CLAUDE.md
@@ -22,28 +21,28 @@ Before the first question, print this primer as normal assistant text so first-t
 > - **Hooks** allow you to run shell commands automatically on lifecycle events: get notified when Claude is blocked on your input, auto-format after edits, enforce checks before commits — these are deterministic and Claude can't skip them.
 
 **If CLAUDE.md already exists**, ask:
-- "I found an existing CLAUDE.md. What would you like to do?"
-  Options: "Review and improve it" | "Leave it, set up other things" | "Start fresh (replace it)"
-  Description for improve: "Explore what's changed in the codebase and propose targeted edits to the existing file."
-  Description for leave it: "Skip CLAUDE.md. Go straight to skills and hooks."
-  Description for start fresh: "Discard it and write new file(s)."
+- "I found an existing CLAUDE.md. What would you like to do?"  
+  Options: "Review and improve it" | "Leave it, set up other things" | "Start fresh (replace it)"  
+  Description for improve: "Explore what's changed in the codebase and propose targeted edits to the existing file."  
+  Description for leave it: "Skip CLAUDE.md. Go straight to skills and hooks."  
+  Description for start fresh: "Discard it and write new file(s)."  
   Routing:
   - "Review and improve" → skip Q1/Q2; explore (Phase 2), ask the single Phase 3-lite question, then go to Phase 4's diff-proposal, then Phase 8.
   - "Leave it" → skip Q1, ask Q2 (rename its fourth option to "Neither — skip setup"). If they pick "Neither — skip setup", jump straight to Phase 8 with: "Nothing to set up — your CLAUDE.md is unchanged." Otherwise: Phase 2 → Phase 3 proposal (no gap-fill interview) → Phases 6/7 per queue → Phase 8. For Phase 7's hook target-file default, treat this path as "project" (`.claude/settings.json`).
   - "Start fresh" → continue to Q1 below as if no file existed.
 
 **If no CLAUDE.md exists** (or the user picked "Start fresh"), ask:
-- Q1: "Which CLAUDE.md files should /init set up?"
-  Options: "Project CLAUDE.md" | "Personal CLAUDE.local.md" | "Both project + personal" | "Let Claude decide"
-  Description for project: "Team-shared instructions checked into source control — architecture, coding standards, common workflows."
-  Description for personal: "Your private preferences for this project (gitignored, not shared) — your role, sandbox URLs, preferred test data, workflow quirks."
-  Description for Let Claude decide: "Fastest path — project CLAUDE.md plus whatever skills or hooks fit this repo. No follow-on questions; you'll approve everything before it's written."
+- Q1: "Which CLAUDE.md files should /init set up?"  
+  Options: "Project CLAUDE.md" | "Personal CLAUDE.local.md" | "Both project + personal" | "Let Claude decide"  
+  Description for project: "Team-shared instructions checked into source control — architecture, coding standards, common workflows."  
+  Description for personal: "Your private preferences for this project (gitignored, not shared) — your role, sandbox URLs, preferred test data, workflow quirks."  
+  Description for Let Claude decide: "Fastest path — project CLAUDE.md plus whatever skills or hooks fit this repo. No follow-on questions; you'll approve everything before it's written."  
   If the user picks "Let Claude decide", skip Q2 — treat it as project CLAUDE.md with no skills/hooks constraint.
 
-- Q2: "Also set up skills and hooks?"
-  Options: "Skills + hooks" | "Skills only" | "Hooks only" | "Neither, just CLAUDE.md"
-  Description for skills: "Packaged instructions Claude invokes automatically when a task matches, or that you trigger with a slash command (e.g. `/frontend-design`, `/commit-push-pr`)."
-  Description for hooks: "Deterministic shell commands that run on tool events (e.g., format after every edit). Claude can't skip them."
+- Q2: "Also set up skills and hooks?"  
+  Options: "Skills + hooks" | "Skills only" | "Hooks only" | "Neither, just CLAUDE.md"  
+  Description for skills: "Packaged instructions Claude invokes automatically when a task matches, or that you trigger with a slash command (e.g. `/frontend-design`, `/commit-push-pr`)."  
+  Description for hooks: "Deterministic shell commands that run on tool events (e.g., format after every edit). Claude can't skip them."  
   Q2 is a hint, not a filter — Phase 3 proposes what fits the codebase and notes any deviation.
 
 ## Phase 2: Explore the codebase
@@ -51,8 +50,8 @@ Before the first question, print this primer as normal assistant text so first-t
 Launch a subagent to survey the codebase, and ask it to read key files to understand the project: manifest files (package.json, Cargo.toml, pyproject.toml, go.mod, pom.xml, etc.), README, Makefile/build configs, CI config, existing CLAUDE.md, .claude/rules/, AGENTS.md, .cursor/rules or .cursorrules, .github/copilot-instructions.md, .devin/rules/ or .windsurf/rules/ or .windsurfrules, .clinerules, .mcp.json.
 
 Also have the subagent do a cheap presence check (not a read — the contents are handled by the import adapters) for:
-- OpenAI Codex config: ~/.codex/config.toml or ./.codex/
-- Gemini CLI config: ~/.gemini/settings.json, ./.gemini/, or a GEMINI.md at project root
+- OpenAI Codex config: `~/.codex/config.toml` or ./.codex/
+- Gemini CLI config: `~/.gemini/settings.json`, ./.gemini/, or a GEMINI.md at project root
 
 Record which of these exist — Phase 8 uses it.
 
@@ -95,11 +94,11 @@ Propose what fits. If the user gave a Q2 hint and your proposal deviates from it
 
 **Print the proposal as normal assistant text**, one bullet per item:
 
-> Here's what I'd set up:
-> • **[Artifact type: file/hook/skill/note]** — [one-line description]
+> Here's what I'd set up:  
+> • **[Artifact type: file/hook/skill/note]** — [one-line description]  
 > • …
 
-Then call AskUserQuestion with a simple question ("Does this look right?") and options like "Looks good — proceed" | "Drop the hook" | "Drop the skill". Don't use the `preview` field — the proposal is already visible in scrollback. The tool auto-adds an "Other" option for custom tweaks.
+Then call AskUserQuestion with a simple question ("Does this look right?") and options like "Looks good — proceed" | "Drop the hook" | "Drop the skill". The tool auto-adds an "Other" option for custom tweaks.
 
 **Build the preference queue** from the accepted proposal. Each entry: {type: hook|skill|note, description, target file, any Phase-2-sourced details like the actual test/format command}. Phase 6 and Phase 7's hooks sub-bullet consume this queue; Phases 4/5 gate on the approved proposal's file bullets directly; Phase 7's GitHub-CLI and linting checks run regardless of queue contents.
 
@@ -212,7 +211,7 @@ Check the environment and ask about each gap you find (use AskUserQuestion):
      - "after every edit" → `PostToolUse` with matcher `Write|Edit`
      - "when Claude finishes" / "before I review" → `Stop` event (fires at the end of every turn — including read-only ones)
      - "before running bash" → `PreToolUse` with matcher `Bash`
-     - "before committing" (literal git-commit gate) → **not a hooks.json hook.** Matchers can't filter Bash by command content, so there's no way to target only `git commit`. Route this to a git pre-commit hook (`.git/hooks/pre-commit`, husky, pre-commit framework) instead — offer to write one. If the user actually means "before I review and commit Claude's output", that's `Stop` — probe to disambiguate.
+     - "before committing" (literal git-commit gate) → **not a hooks.json hook.** Matchers can't filter Bash by command content, so there's no way to target only `git commit`. Route this to a git pre-commit hook (`.git/hooks/pre-commit`, husky, pre-commit framework) instead — offer to write one. If the user actually means "before I review and commit Claude's output", that's `Stop` — probe to disambiguate.  
      Probe if the preference is ambiguous.
 
   3. **Load the hook reference** (once per `/init` run, before the first hook): invoke the Skill tool with `skill: 'update-config'` and args starting with `[hooks-only]` followed by a one-line summary of what you're building — e.g., `[hooks-only] Constructing a PostToolUse/Write|Edit format hook for .claude/settings.json using ruff`. This loads the hooks schema and verification flow into context. Subsequent hooks reuse it — don't re-invoke.

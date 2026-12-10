@@ -1,7 +1,7 @@
 // make-colors.js: copy this file into your mod's hooks folder, and leave it as it is.
 // Generated from the design system's theme code. Don't edit it.
-// sources-sha256: e3d77cf60fae5d81e900a2ee8f29a3d43c96d772d45de3e57a9c5b82c065b20b
-// body-sha256: 1dcb4414489a6b42d988bd109889b8a68c650d0d6bf58f3c25a49c7fa0c3c3d9
+// sources-sha256: e559575ab5a3479b384feda46bb1443b7ebc02a0b32575eb494497667b668b84
+// body-sha256: fc2b7f2d7ce1f601fe6b3788eca821190b2cee9714cc3950f69b1358ccdbba0b
 var THEME_GRAPH = {
   border: "alpha-2",
   "alpha-2": "@neutral-900/10",
@@ -32,11 +32,13 @@ var THEME_GRAPH = {
   "shadow-drop-glow": "inset 0 0 24px -2px {@fill-accent/20}",
   "shadow-drop-glow-danger": "inset 0 0 24px -2px {@fill-danger/20}",
   "ring-color": "border",
-  "focus-shadow": ["inset 0 0 0 1px {page-bg}, 0 0 0 1px {fill-accent}, 0 0 6px 1px {bg-accent}", "inset 0 0 0 1px {page-bg}, 0 0 0 1px {fill-accent}, 0 0 6px 1px {@role-accent-600/60}"],
+  "focus-shadow": "inset 0 0 0 1px {page-bg}, 0 0 0 1px {fill-accent}, 0 0 6px 1px {bg-accent-halo}",
   "page-bg": "surface-0",
   "surface-0": ["gray-20", "gray-900"],
+  "bg-accent-halo": ["bg-accent", "@role-accent-600/60"],
   "bg-accent": "@role-accent-450/12",
-  "focus-shadow-danger": ["inset 0 0 0 1px {page-bg}, 0 0 0 1px {fill-danger}, 0 0 6px 1px {bg-danger}", "inset 0 0 0 1px {page-bg}, 0 0 0 1px {fill-danger}, 0 0 6px 1px {@role-danger-600/60}"],
+  "focus-shadow-danger": "inset 0 0 0 1px {page-bg}, 0 0 0 1px {fill-danger}, 0 0 6px 1px {bg-danger-halo}",
+  "bg-danger-halo": ["bg-danger", "@role-danger-600/60"],
   "bg-danger": ["@role-danger-450/12", "@role-danger-450/20"],
   "pictogram-highlight-default": ["gray-80", "gray-650"],
   "neutral-0": ["gray-0", "gray-900"],

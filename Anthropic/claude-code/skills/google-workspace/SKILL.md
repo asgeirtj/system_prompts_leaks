@@ -21,7 +21,7 @@ Read the reference for every app the task touches before the first edit. Embeddi
 
 | Connector | What it can do |
 |---|---|
-| Google Drive | Create files, upload and convert content, rename, read a file as text, export (PDF and other formats), search, trash |
+| Google Drive | Create files, upload and convert content, read a file as text, export (PDF and other formats), search, and rename or trash files it can change |
 | Google Docs | Read a doc's full structure and edit it in place, directly or as suggestions |
 | Google Sheets | Read values and structure, write values and formulas, format, add tabs and charts |
 | Google Slides | Read a deck, add and edit slides, shapes, text, tables, and linked charts |
@@ -44,8 +44,10 @@ Example: "I can create the sheet now. If you want changes later, turn on the Goo
 - **Put everything for one step in one batch.** Batch requests run in order and atomically: if one is invalid, none apply. One call per logical step is faster and leaves no half-finished state.
 - **Sheets field masks.** Write each path in full, with no parentheses: one path per item in `get_spreadsheet`'s `fields` list (`["spreadsheetId", "sheets.properties"]`), and comma-separated in a batch update request's `fields` string (`"userEnteredFormat.numberFormat,userEnteredFormat.textFormat.bold"`).
 - **Verify the result.** Read the file again after each edit and check the result before you report it. A tool accepting the call does not mean the content is correct. Each reference has a Verify section.
-- **Rename with Drive `update_file`.** A rename keeps the same link.
-- **Drive can read the user's files, but it may refuse to move or trash a file that wasn't made through the connector, even one the user owns.** If so, don't retry, request access, or make a copy. Tell the user to make the change in Drive, and link the file. If you were working through several files, stop and list the ones left.
+- **Rename with Drive `update_file`.** A rename keeps the same link, but Drive may refuse it, as the next points say.
+- **Drive can read the user's files, but it may refuse any change to a file that wasn't made through the Drive connector, even one the user owns.** That includes renaming, changing its description or other details, moving, trashing and sharing.
+- **Check before you change a file with Drive.** Use the capability for that change: `canMoveItemWithinDrive` for a move with `update_file`, `canTrash` for `trash_file`, and `canEdit` for any other change with `update_file`. If the results you have don't show that capability, call `get_file_metadata` for that file first. Skip each file where the value is false, because Drive will refuse the change, and do the rest. These capabilities are only about the Drive connector's tools. They don't limit the Docs, Sheets or Slides connectors' own tools. `share_file` has no capability to check, so try it.
+- **If Drive refuses a file anyway, don't retry it, request access, or make a copy.** Carry on with the other files. At the end, tell the user which files you skipped or Drive refused, with a link to each, that the Drive connector can usually only change files it made, whatever access they have, and that they can make those changes in Drive if their own access allows it.
 - **Link every file you name.** When you name a Google file you created, copied, found, or edited, make its title a link, inside the sentence that says what you did: "I added the row to `[Team roster](its link)`." Don't set the file apart after a colon or on a line of its own ("I've created a file for you: Team roster"). If a Drive result says the user can already see or open a file from the chat, leave that file's link out unless they ask. Always give the link when the user asks for it, wants to send it to someone, or says they can't see or open the file, even if a result said they could. Don't tell the user to use a card or preview unless a result said one is shown. After an edit, say that the link stays the same.
 
 ## 3. Drive, for all three apps
@@ -76,7 +78,7 @@ Every script prints `--help` with its full usage. Each reference shows the comma
 |---|---|---|
 | "No such tool available" | The tool is deferred, or the name is different on this surface | Search for and load the tool. Use the exact name your surface lists. |
 | Permission denied on a file you created | The file is in the trash | Ask the user to restore it from Drive's trash. You can't restore it with the connectors. |
-| 403 or permission denied from Drive `update_file` or `trash_file` on a file that isn't in the trash | Drive may be limiting moves and trashes to files made through the connector, even ones the user owns | Don't retry, request access, or make a copy. Ask the user to make the change in Drive, and link the file. |
+| 403, permission denied or "OAuth scopes do not allow" from Drive `update_file`, `trash_file` or `share_file` on a file that isn't in the trash | Drive may be limiting changes to files made through the Drive connector, even ones the user owns | Don't retry, request access, or make a copy. Carry on with the other files. At the end, link each refused file, say the Drive connector can usually only change files it made, and tell the user they can make the change in Drive if their own access allows it. |
 | 400: required revision ID does not match | The file changed after your read: your own previous write, or someone else editing | Read again, rebuild the requests from the new read, and send them with the new revision. For Sheets, send them without `writeControl`. |
 | A whole batch failed on one bad request | Batches are atomic | Fix the named request and resend the full batch. Nothing from the failed call was applied. |
 | A read is too large or cut off | Unmasked editor reads include everything | Use Drive `read_file_content` (not for a Sheet), a field mask, a range, or a single tab. Run the helper on a saved result. |

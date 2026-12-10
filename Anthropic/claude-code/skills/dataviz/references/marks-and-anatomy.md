@@ -29,11 +29,11 @@ mechanism; a stroke adds data-weight ink that isn't data.
 
 ## Labels & legend
 
-A **legend is always present for two or more series** - the dependable identity
+A **legend is present for two or more series** - the dependable identity
 channel; never make the reader rely on color-matching alone. Direct labels then ride
-the marks to *supplement* it. **A single series needs no legend box**: there is only
-one color, so the chart's title or subtitle already says what is plotted. A box with
-one swatch restates the title and costs space.
+the marks to *supplement* it. **Skip the legend when every line or area is named at
+its end and the ends sit well apart.** **A single series needs no legend box**: there is only
+one color, so the chart's title or subtitle already says what is plotted.
 
 - **Label selectively - never a number on every point.** A value beside every dot or
   segment is chaos and goes unread. Label the endpoint, the extreme, or the one series

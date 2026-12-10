@@ -59,6 +59,7 @@ This file lists the URLs of the current docs on platform.claude.com and of the S
 | Token Counting | `https://platform.claude.com/docs/en/build-with-claude/token-counting.md` | "Extract token counting API usage and examples" |
 | Rate Limits | `https://platform.claude.com/docs/en/api/rate-limits.md` | "Extract current rate limits by tier and model" |
 | Usage and Cost Analytics API | `https://platform.claude.com/docs/en/manage-claude/usage-cost-analytics-api.md` | "Extract the usage and cost endpoints, the beta header, credentials for each organization type and platform, dimensions and filters, date-range and time-bucket limits, data freshness, and the migration table from the legacy reports" |
+| User Profiles | `https://platform.claude.com/docs/en/manage-claude/user-profiles.md` | "List the pages it links to, so the right one can be fetched next: `how-user-profiles-work` says who needs them, `attribute-requests` has each SDK's create and attribution code, `manage-profiles` the update and delete code, `platforms` the rules for each cloud platform" |
 | API versions | `https://platform.claude.com/docs/en/api/versioning.md` | "Extract each version's migration guide URL" |
 | Errors | `https://platform.claude.com/docs/en/api/errors.md` | "Extract HTTP status codes, error types, error codes, and retry guidance" |
 | Amazon Bedrock | `https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock.md` | "Extract the AnthropicBedrockMantle client per language, `anthropic.`-prefixed model IDs, auth paths, feature availability, and regions" |

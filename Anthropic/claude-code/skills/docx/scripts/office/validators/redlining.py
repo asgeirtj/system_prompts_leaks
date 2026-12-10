@@ -18,7 +18,9 @@ document rewrites.
 import re
 import tempfile
 import zipfile
+from collections import Counter
 from difflib import SequenceMatcher
+from itertools import accumulate
 from pathlib import Path
 
 import defusedxml.ElementTree as ET
@@ -49,12 +51,35 @@ class _Matcher(SequenceMatcher):
         return super().find_longest_match(alo, ahi, blo, bhi)
 
 
+def _added(was, now):
+    target, at, added = "".join(was.values()), 0, set()
+    for elem, text in now.items():
+        if target.startswith(text, at):
+            at += len(text)
+        else:
+            added.add(elem)
+    return added if at == len(target) else None
+
+
+def _some_accepted(was, now):
+    pieces = list(filter(None, now.values()))
+    piece_ending_at = dict(zip(accumulate(map(len, pieces)), pieces))
+    target, at, last = "".join(pieces), 0, None
+    for text in filter(None, was.values()):
+        if target.startswith(text, at) and at + len(text) in piece_ending_at:
+            at, last = at + len(text), text
+        elif text == piece_ending_at.get(at) and text != last:
+            return False
+    return at == len(target)
+
+
 class RedliningValidator:
 
-    def __init__(self, unpacked_dir, original_docx, verbose=False):
+    def __init__(self, unpacked_dir, original_docx, verbose=False, author=None):
         self.unpacked_dir = Path(unpacked_dir)
         self.original_docx = Path(original_docx)
         self.verbose = verbose
+        self.author = author  
         self._work_left = [self.WORK_ALLOWED]
         self.namespaces = {
             "w": "http://schemas.openxmlformats.org/wordprocessingml/2006/main"
@@ -180,43 +205,38 @@ class RedliningValidator:
         return (elem.tag, elem.get(f"{{{w}}}author"), elem.get(f"{{{w}}}date"), text)
 
     def _new_tracked_changes(self, original_root, modified_root):
-        original = self._tracked_change_elements(original_root)
-        modified = self._tracked_change_elements(modified_root)
-
-        pool = {}
-        for elem in original:
-            pool.setdefault(self._tracked_change_key(elem), []).append(elem)
-
-        matched, leftover = set(), []
-        for elem in modified:
-            bucket = pool.get(self._tracked_change_key(elem))
-            if bucket:
-                matched.add(bucket.pop())
-            else:
-                leftover.append(elem)
-
-        def group(elem):
-            return self._tracked_change_key(elem)[:3]
-
-        def text_of(elems):
-            return "".join(self._tracked_change_key(e)[3] for e in elems)
-
-        unmatched_original = {}
-        for elem in original:
-            if elem not in matched:
-                unmatched_original.setdefault(group(elem), []).append(elem)
-
-        by_group = {}
-        for elem in leftover:
-            by_group.setdefault(group(elem), []).append(elem)
-
+        original = self._changes_by_signature(original_root)
         new = set()
-        for key, elems in by_group.items():
-            rebuilt = text_of(elems)
-            if rebuilt and rebuilt == text_of(unmatched_original.get(key, [])):
-                continue  
-            new.update(elems)
+        for signature, now in self._changes_by_signature(modified_root).items():
+            was = original.get(signature, {})
+
+            pool, leftover = Counter(was.values()), set()
+            for elem, text in now.items():
+                if pool[text]:
+                    pool[text] -= 1
+                else:
+                    leftover.add(elem)
+
+            if any(pool.values()) and any(now[e] for e in leftover):
+                ours = self.author is not None and signature[1] == self.author
+                added = _added(was, now)
+                if added is not None and all(
+                    ours and now[e] not in pool for e in added
+                ):
+                    leftover = added
+                elif _some_accepted(was, now):
+                    leftover = set()
+            new |= leftover
         return new
+
+    def _changes_by_signature(self, root):
+        marks = set(root.iterfind(".//w:pPr/w:rPr/*", self.namespaces))
+        groups = {}
+        for elem in self._tracked_change_elements(root):
+            key = self._tracked_change_key(elem)
+            signature = (*key[:3], elem in marks, len(elem) == 0)
+            groups.setdefault(signature, {})[elem] = key[3]
+        return groups
 
     def _generate_detailed_diff(self, differences):
         self._work_left = [self.WORK_ALLOWED]
@@ -229,14 +249,14 @@ class RedliningValidator:
             "  3. Didn't nest <w:del> inside <w:ins> when deleting another's insertion",
             "  4. Rewrote another author's <w:ins>/<w:del> and changed its text on",
             "     the way. A tracked change from the original is recognised by its",
-            "     author, date and text; anything that doesn't reproduce one exactly",
-            "     reads as new, and the text it carried is reported missing.",
+            "     author, date and text, whole or in pieces. Anything else reads as",
+            "     new, and its text is reported missing.",
             "",
             "For pre-redlined documents, use correct patterns:",
             "  - To reject another's INSERTION: Nest <w:del> inside their <w:ins>",
             "  - To reject PART of one: nest <w:del> around only the runs you reject.",
             "    Their <w:ins> may be split around it, so long as the pieces keep",
-            "    their author and date and still spell out the same text.",
+            "    their author and date and still spell out the same text in order.",
             "  - To restore another's DELETION: Add new <w:ins> AFTER their <w:del>",
             "",
         ]

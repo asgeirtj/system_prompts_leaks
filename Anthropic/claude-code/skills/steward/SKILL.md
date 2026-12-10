@@ -1,7 +1,7 @@
 ---
 name: steward
 description: |-
-  Watch the current branch's open pull request in this session and handle CI failures, conflicts, and review comments until it's merged or closed, for up to 7 days. It doesn't review the code first. Claude is told never to merge the pull request.
+  Watch this branch's open pull request, or off GitHub the pushed branch, in this session. Handle conflicts, plus CI failures and review comments it can read, until it's merged or closed, for up to 7 days. No code review first. Claude is told never to merge it.
 when_to_use: |-
   Never call it yourself: only a line that the user types starts it. If they ask for it in other words, tell them to type /steward.
 ---

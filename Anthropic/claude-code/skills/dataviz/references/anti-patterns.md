@@ -74,7 +74,7 @@ for small marks and accents, never large blocks.
 Good: Gridlines and axes are solid hairlines, one shade off the surface.
 
 **Bad: A number on every data point.** A value beside every dot or segment is chaos and goes unread.
-Good: A legend is always present for >= 2 series; direct-label *selectively* (the endpoint, the extreme, the one series that matters) and let the axis + tooltip carry the rest.  
+Good: Direct-label *selectively* (the endpoint, the extreme, the one series that matters) and let the axis + tooltip carry the rest.  
 **Exception:** the tall segmented bar (*Figures* in `marks-and-anatomy.md`).
 
 **Bad: A border drawn around marks to separate them.**

@@ -1,4 +1,4 @@
-// Written by Claude Code 2.1.337.
+// Written by Claude Code 2.1.340.
 // Claude Code function hooks: the plugin API's TypeScript declarations.
 //
 // The engine writes this file each time it loads a mod from a folder the
@@ -3601,8 +3601,8 @@ declare module 'claude-code' {
            * Runs one text completion through the session's own API client and
            * resolves a result: the reply's text and cost, or why there is no text.
            *
-           * No tools, no history, no system prompt beyond the CLI's identity block
-           * and `request.system`; ModelCompleteRequest says the rest. Only a request
+           * Without `from`, no tools or history but its own, no system prompt but the
+           * CLI's identity and `request.system` (ModelCompleteRequest). Only a request
            * the engine refuses to send (a blocked model, a bad cap) rejects.
            *
            * An answered request counts toward the session's cost total, `/cost` and
@@ -3629,7 +3629,8 @@ declare module 'claude-code' {
            * }
            * const cancel = () => stop.abort()
            */
-          complete: (request: ModelCompleteRequest, options?: ModelCompleteOptions) => Promise<ModelCompleteResult>;
+          complete(request: ModelCompleteRequest | ModelPrefixRequest, options?: ModelCompleteOptions): Promise<ModelCompleteResult>;
+          complete(request: ModelCompleteRequest, options?: ModelCompleteOptions): Promise<ModelCompleteResult>;
           /**
            * Runs `complete`'s completion as a stream: the reply's text piece by
            * piece as the model writes it, then the result `complete` resolves to.
@@ -3642,7 +3643,7 @@ declare module 'claude-code' {
            *
            * The call is heard as a `model.complete`: the hooks there (`*` and
            * `model.*` too) refuse, rewrite or answer it. Where any such hook hears
-           * the call the text arrives as one piece.
+           * the call (with `from`, on `model.fork` too) the text arrives as one piece.
            *
            * @param request what `complete` takes
            * @param options `signal`, as `complete`'s: the stream returns `aborted`
@@ -3653,7 +3654,8 @@ declare module 'claude-code' {
            * for await (const { text } of reply) $.ui.status((shown += text))
            * const r = await reply.result
            */
-          stream: (request: ModelCompleteRequest, options?: ModelCompleteOptions) => HookStream<ModelStreamChunk, ModelCompleteResult>;
+          stream(request: ModelCompleteRequest | ModelPrefixRequest, options?: ModelCompleteOptions): HookStream<ModelStreamChunk, ModelCompleteResult>;
+          stream(request: ModelCompleteRequest, options?: ModelCompleteOptions): HookStream<ModelStreamChunk, ModelCompleteResult>;
           /**
            * Runs one tool-less completion over the session's OWN transcript as the
            * main thread last sent it, so the API serves that prefix from its cache.
@@ -5218,6 +5220,11 @@ declare module 'claude-code' {
            * In a background session whose folder is not trusted yet, the merge
            * and every other read leave out the folder's files, and the engine
            * raises none of its own.
+           *
+           * With several managed tiers, the `policy` read also holds `managedTiers`,
+           * highest first (`{ source, settings, personWritable? }`), and
+           * `administratorPolicy`, composed of administrators' and the host's tiers
+           * alone. A hook that rewrites the answer covers these keys too.
            *
            * Raised by a plugin's call, and by the engine for its own merge once
            * the loaded plugins or the settings have changed, `next.origin` then
@@ -7868,8 +7875,10 @@ declare module 'claude-code' {
        *
        * Past it the hook is absent as if it had no handler; `next.error.budget`
        * and `next.budget.ms` both read it there. `engine.create` has no budget.
+       *
+       * 15 seconds in a build with no JIT; otherwise 1.
        */
-      readonly catchMs: 1_000;
+      readonly catchMs: 1_000 | 15_000;
       /**
        * How long a hook may keep running after `next.signal` aborted (the person
        * interrupted, a hook above settled first, its own budget ran out).
@@ -9037,7 +9046,8 @@ declare module 'claude-code' {
    */
   export type ModelCompleteInput = {
       /**
-       * Which model answers, as the request named it (ModelCompleteRequest).
+       * Which model answers, as the request named it (ModelCompleteRequest);
+       * where `from` left it out, the id that conversation runs on.
        */
       model: string;
       /**
@@ -9046,13 +9056,14 @@ declare module 'claude-code' {
        *
        * It is what the model is sent: a hook that passes another string down
        * has rewritten the prompt, whatever `promptBlocks` still says.
+       * With `tools` or messages it spells all their text, the tools first.
        */
       prompt: string;
       /**
        * What precedes the completion as its system prompt, as text joined as
        * `prompt` is; absent when the caller gave none.
        *
-       * Passing `null` or `false` down sends none.
+       * Passing `null` or `false` down sends none; with `from`, the conversation's.
        */
       system?: string;
       /**
@@ -9069,6 +9080,26 @@ declare module 'claude-code' {
        * next({ ...e, prompt: e.prompt + NOTE }) // the marks ahead of NOTE hold
        */
       promptBlocks?: readonly ModelTextBlock[];
+      /**
+       * The caller's messages; beside `tools` or `from`, its text as one. Those
+       * that still open or close `prompt` go on down, what lies between as user
+       * text, less media. A change inside one tool result stays in it.
+       */
+      promptMessages?: readonly ApiMessage[];
+      /**
+       * Sent while `prompt` opens with their text and no reply, result or document
+       * reads as user text. A hook may swap them, and adds none to a call without.
+       */
+      tools?: readonly ModelTool[];
+      /**
+       * The conversation continued, as the request named it; no part of `prompt`.
+       * A call that a hook passes down with it added or dropped is refused. Where
+       * no tools would be sent, `tools` is empty and the model can call none.
+       */
+      from?: {
+          agentId?: string;
+          upTo?: string;
+      };
       /**
        * The caller's blocks of `system`, read against `system` exactly as
        * `promptBlocks` is against `prompt`. Absent for a string or none.
@@ -9123,7 +9154,7 @@ declare module 'claude-code' {
   export type ModelCompleteRequest = {
       /**
        * An alias (`haiku`) or a full model id; resolved and allowlist-checked like
-       * a `--model` value.
+       * a `--model` value. With `from` it can be left out (ModelPrefixRequest).
        */
       model: string;
       /**
@@ -9134,12 +9165,52 @@ declare module 'claude-code' {
        * the model answered, else a `reason` (an API error with its status, a
        * reply with no text, or the call cut short).
        *
+       * Or messages, the first and the last a user's: known blocks go with the
+       * fields the model reads (`cache_control` is a mark), any other as its JSON.
+       * Refused: media by URL or file id, and messages or `tools` over 3.5 MiB, in
+       * a cloud session, with no session, or while it ends or moves.
+       *
        * @remarks Marks go uncounted: one too many is the API's own `api-error`
        *   (status 400). A hook reads the text joined (ModelCompleteInput).
        * @example
        * await $.model.complete({ model, prompt: [{ text: RULES, cache: true }] })
        */
-      prompt: string | readonly ModelTextBlock[];
+      prompt: string | readonly ModelTextBlock[] | readonly ApiMessage[];
+      /**
+       * Tools the model may call, plain data bounded together as `schema` is.
+       * None runs: send the reply's `content` and your results back to go on.
+       */
+      tools?: readonly ModelTool[];
+      /**
+       * Sends `prompt` after a conversation's last request, in one request that
+       * runs no tool. Hooks on `model.fork` hear the call too.
+       *
+       * `model` or `system` replaces the conversation's and misses its cache;
+       * `effort` is held as a fork's; `maxTokens` defaults to the conversation's;
+       * marks are dropped; `tools`, `schema` and `thinking` are refused. With
+       * nothing to read (no request yet, no such agent or row), or where messages
+       * are refused, it is refused.
+       *
+       * A hook on `model.complete`, which hears a stream too, can change such a
+       * call: `claude plugin validate` shows it as that hook, and the hooks on
+       * `model.fork` still fire.
+       *
+       * @example
+       * await $.model.complete({ from: { agentId: e.agentId }, prompt: "Risks?" })
+       */
+      from?: {
+          /**
+           * Absent, the main conversation as `$.model.fork` reads it. Refused for an
+           * agent past the 16 that answered last, silent since a compaction, or
+           * last heard while no mod that makes these calls was loaded.
+           */
+          agentId?: string;
+          /**
+           * The `uuid` of the last row sent, as `$.session.messages({ last })` lists
+           * it; absent, all. A tool call answered past it is left out too.
+           */
+          upTo?: string;
+      };
       /**
        * Precedes the completion as its system prompt, after the CLI's identity
        * block: a string, or blocks of text as `prompt` takes. Default none.
@@ -9188,7 +9259,7 @@ declare module 'claude-code' {
       schema?: Record<string, unknown>;
       /**
        * True lets the model think before it answers, in the form that model
-       * takes; the thinking is not returned. Default false.
+       * takes; the thinking is returned only with `content`. Default false.
        *
        * It spends from `maxTokens`: at most half where the model takes a budget,
        * by `effort` where it paces itself. The request goes as without it where
@@ -9238,6 +9309,14 @@ declare module 'claude-code' {
        * non-error replies' text joined by newlines.
        */
       text: string;
+      /**
+       * With messages, `tools` or `from`, the reply's blocks, less a `tool_use`
+       * that `maxTokens` cut short. A call alone answers with `text` "".
+       *
+       * A hook reads all of it in `text`, on a call of its own too. Where one
+       * changes either (trimming apart), this is one block holding `text`.
+       */
+      content?: ApiContentBlock[];
       /**
        * What the call cost (ModelUsage); on a fork its completions summed.
        *
@@ -9462,6 +9541,14 @@ declare module 'claude-code' {
   };
 
   /**
+   * A request with `from`: with no `model`, the conversation's own answers.
+   */
+  type ModelPrefixRequest = Omit<ModelCompleteRequest, 'model'> & {
+      model?: string;
+      from: object;
+  };
+
+  /**
    * One piece of a reply's text as `$.model.stream` streams it.
    *
    * The pieces come in order and end wherever the text had come to, so a word
@@ -9502,6 +9589,18 @@ declare module 'claude-code' {
        *   again only while `prompt` opens the same way: put the fixed text first.
        */
       cache?: true;
+  };
+
+  /**
+   * One tool offered to the model; a call comes back in the result's `content`.
+   */
+  type ModelTool = {
+      /** Letters, digits, `_` and `-`. */
+      name: string;
+      /** What it does and when to call it. */
+      description: string;
+      /** The JSON schema of its input, an object. */
+      inputSchema: Record<string, unknown>;
   };
 
   /**
@@ -10082,7 +10181,8 @@ declare module 'claude-code' {
           options?: ClassifyOptions;
       };
       /**
-       * The argument of `$.model.fork(request)`.
+       * The argument of `$.model.fork(request)`. Also raised for a
+       * `model.complete` that names `from`, beneath each tier's hooks on that.
        */
       'model.fork': ModelForkRequest;
       /**
@@ -11089,7 +11189,8 @@ declare module 'claude-code' {
 
   /**
    * A `classic.PermissionRequest` answer's `decision`, as the classic hook's
-   * `hookSpecificOutput.decision`: allow (with a rewrite or rules) or deny.
+   * `hookSpecificOutput.decision`: allow (with a rewrite or rules) or deny. Where a
+   * `tool.check` hook can only tighten the call, a mod's allow counts as no answer.
    *
    * Off the person's machine a mod's update stands unless it is `setMode`, loosens
    * a device tool, or lifts a deny or ask or removes an exception on a shell, Read,
@@ -12542,7 +12643,8 @@ declare module 'claude-code' {
   export type PreToolUseDecision = {
       /**
        * Lets the call run without a permission prompt (the managed-settings
-       * hooks ran first; a deny from them ended the chain above).
+       * hooks ran first; a deny from them ended the chain above). Where a
+       * `tool.check` hook can only tighten the call, it counts as no answer.
        */
       allow: true;
       ask?: undefined;
@@ -25758,7 +25860,7 @@ declare module 'claude-code' {
       prompt: string
       /** The type of specialized agent to use for this task */
       subagent_type?: string
-      /** Optional model override for this agent. Takes precedence over the agent definition's model frontmatter and the configured default subagent model. If omitted, uses the agent definition's model, else the default (inherits from the parent unless a default subagent model is configured). Ignored for subagent_type: "fork" — forks always inherit the parent model. */
+      /** Optional model override for this agent. Takes precedence over the agent definition's model frontmatter and the configured default subagent model. If omitted, uses the agent definition's model, else the default (inherits from the parent unless a default subagent model is configured). Ignored for subagent_type: "fork" — forks always inherit the parent model. Name a costlier model than your own only when the user, or instructions such as CLAUDE.md or a skill, ask for that model. */
       model?: "sonnet" | "opus" | "haiku" | "fable"
       /** Reasoning effort for this agent. Set this ONLY when the user, or instructions such as CLAUDE.md or a skill, explicitly ask that this agent or delegated work run at a specific effort level, never on your own judgment; otherwise omit it and the agent runs at its usual effort. Ignored for subagent_type: "fork": a fork runs at your own effort. */
       effort?: "low" | "medium" | "high" | "xhigh" | "max"
@@ -25770,14 +25872,6 @@ declare module 'claude-code' {
       mode?: "acceptEdits" | "auto" | "bypassPermissions" | "default" | "dontAsk" | "plan"
       /** Isolation mode. "worktree" creates a temporary git worktree so the agent works on an isolated copy of the repo. "remote" launches the agent in a remote cloud environment (always runs in background; availability is gated). */
       isolation?: "worktree" | "remote"
-    }
-    AppifactRepl: {
-      /** Leave it out: the built-in SDK runs the code. Only to run a loaded appifact skill's own scripts/appifact_sdk.js instead: that skill's name. */
-      skill?: string
-      /** The existing artifact the code works on (its URL or id), bound for claude.use("db"). Omit it only when a named skill's code creates a new artifact. */
-      artifact?: string
-      /** Plain JavaScript for the SDK REPL: top-level statements, each on its own line or lines, run in order in one shared scope. The code is approved by reading, so it carries no invisible character raw: use emoji without joiners or variation selectors (single code points: 👩 🍳 ❤ rather than 👩‍🍳 ❤️), or write such a sequence as escapes inside a string ("\u{1F469}\u200D\u{1F373}", "\u2764\uFE0F"); a zero-width space or other format character goes in as a \u escape too. */
-      code: string
     }
     Artifact: {
       /** One of 'publish', 'list', 'read', 'delete', 'open', 'pin', 'unpin', 'quickstart'. Omitting it means 'publish'. **Calls** in the description says what each one does and takes, except as noted here. */
@@ -25944,8 +26038,6 @@ declare module 'claude-code' {
           label: string
           /** Explanation of what this option means or what will happen if chosen. Useful for providing context about trade-offs or implications. */
           description: string
-          /** Optional preview content rendered when this option is focused. Use for mockups, code snippets, or visual comparisons that help users compare options. See the tool description for the expected content format. */
-          preview?: string
         }>
         /** Set to true to allow the user to select multiple options instead of just one. Use when choices are not mutually exclusive. */
         multiSelect: boolean
@@ -25971,12 +26063,6 @@ declare module 'claude-code' {
       run_in_background?: boolean
       /** Set this to true to dangerously override sandbox mode and run commands without sandboxing. */
       dangerouslyDisableSandbox?: boolean
-    }
-    ClaudeDesign: {
-      /** Claude Design action to perform. Call with "list" first to discover the available operations and their argument schemas. */
-      operation: string
-      /** Action input object (server-validated). Pass {} for operations that take no input. */
-      arguments: {}
     }
     CronCreate: {
       /** Standard 5-field cron expression in local time: "M H DoM Mon DoW" (e.g. "* /5 * * * *" = every 5 minutes, "30 14 28 2 *" = Feb 28 at 2:30pm local once). */
@@ -26138,6 +26224,12 @@ declare module 'claude-code' {
       character: number
       /** The symbol name or partial name to search for (workspaceSymbol only). Most language servers return no results for an empty query, so always provide it when using workspaceSymbol. */
       query?: string
+    }
+    MarkChapter: {
+      /** Short noun-phrase title for the chapter (under 40 chars). Shown in the table of contents. */
+      title: string
+      /** Optional one-line summary of what this chapter covers. Shown on hover in the table of contents. */
+      summary?: string
     }
     McpTaskCheck: {
       /** The id of the background task, the same as for TaskStop. */
@@ -26603,6 +26695,7 @@ declare module 'claude-code' {
       /** Maximum number of results to return (default: 5) */
       max_results?: number
     }
+    wait: {}
     WaitForMcpServers: {
       /** Server names to wait for (default: all pending) */
       servers?: string[]
@@ -26650,7 +26743,7 @@ declare module 'claude-code' {
       blocked?: boolean
       /** One or two buttons that answer ask, your recommendation first; a second only when it is a realistic alternative. Needs ask. */
       actions?: Array<{
-        /** A reply: the button's text, which a click sends you as the user's message. 1-3 plain words, at most 24 characters ("Yes, fix 1", "Not now"). The first button is your pick, so no need to say so. Each word starts with a letter or digit. No quotes, code marks, arrows, emoji, @ or =. Write & only between blanks. */
+        /** A reply: the button's text, which a click sends you as the user's message. It must make sense without the question, so name what it acts on ("Deploy preview", not "Yes, deploy"). A no can stay short ("Not now"). 1-3 plain words, at most 24 characters. The first button is your pick, so no need to say so. Each word starts with a letter or digit. No quotes, code marks, arrows, emoji, @ or =. Write & only between blanks. */
         label: string
       } | {
         /** One of the app's own buttons, which asks you to check this turn's changes (verify) or, on an open pull request, to fix its failing checks, address its requested changes or resolve its merge conflicts. The app shows it only while that applies, so prefer a reply. */
@@ -26804,30 +26897,6 @@ declare module 'claude-code' {
       prompt: string
       /** Path to the output file for checking agent progress */
       outputFile: string
-    }
-    AppifactRepl: {
-      /** The script's stdout */
-      output: string
-      /** The script's stderr */
-      stderr: string
-      /** The script's exit code; null when a signal ended it or it never started */
-      exitCode: number | null
-      /** The signal that ended the script, if one did */
-      signal: string | null
-      /** Why the run ended without running the whole code: an interruption, or a spawn failure */
-      note?: string
-      /** What the script sent with claude.see(), one entry per call, as attached */
-      seen?: Array<{
-        /** The call's text block, fenced */
-        text: string
-        images: Array<{
-          media_type: "image/png" | "image/jpeg"
-          /** base64 */
-          data: string
-        }>
-      }>
-      /** The tools the script's artifact calls reached whose names this conversation's prompt did not yet carry: the tool_result opens with a tools-used-before-summary line naming them */
-      toolsUsed?: string[]
     }
     Artifact: {
       created_from_type: true
@@ -27218,7 +27287,6 @@ declare module 'claude-code' {
           }
           skill_in_result: boolean
           capabilities_skill: boolean
-          repl_tool?: boolean
         }
       }
     } | {
@@ -27581,6 +27649,7 @@ declare module 'claude-code' {
         public_read?: true
         narrowed?: true
         single_page?: true
+        assets_undeclared?: true
         from_type?: true
         type?: {
           url: string
@@ -28110,7 +28179,6 @@ declare module 'claude-code' {
           }
           skill_in_result: boolean
           capabilities_skill: boolean
-          repl_tool?: boolean
         }
       }
     } | {
@@ -28473,6 +28541,7 @@ declare module 'claude-code' {
         public_read?: true
         narrowed?: true
         single_page?: true
+        assets_undeclared?: true
         from_type?: true
         type?: {
           url: string
@@ -29002,7 +29071,6 @@ declare module 'claude-code' {
           }
           skill_in_result: boolean
           capabilities_skill: boolean
-          repl_tool?: boolean
         }
       }
     } | {
@@ -29365,6 +29433,7 @@ declare module 'claude-code' {
         public_read?: true
         narrowed?: true
         single_page?: true
+        assets_undeclared?: true
         from_type?: true
         type?: {
           url: string
@@ -29894,7 +29963,6 @@ declare module 'claude-code' {
           }
           skill_in_result: boolean
           capabilities_skill: boolean
-          repl_tool?: boolean
         }
       }
     } | {
@@ -30257,6 +30325,7 @@ declare module 'claude-code' {
         public_read?: true
         narrowed?: true
         single_page?: true
+        assets_undeclared?: true
         from_type?: true
         type?: {
           url: string
@@ -30553,11 +30622,6 @@ declare module 'claude-code' {
       /** @internal Set when the output of a test run, a build, a type check or a linter reports a failure and the exit code can be another program's, as after a pipe: 'tests' for failed tests, 'other' for the rest, such as coverage or a file that did not load. Read from printed text, for rendering. */
       hiddenRunFailure?: "tests" | "other"
     }
-    ClaudeDesign: {
-      operation: string
-      content: {}[]
-      isError?: boolean
-    }
     CronCreate: {
       id: string
       humanSchedule: string
@@ -30712,7 +30776,7 @@ declare module 'claude-code' {
       worktreePath: string
       worktreeBranch?: string
       message: string
-      /** @internal Told to the model and shown to the person where the sandbox stays on only through this move, or where commands are refused after it. */
+      /** @internal Told to the model and shown to the person where the sandbox or rules stay on only through this move, or where commands are refused after it. */
       sandboxNote?: string
     }
     ExitPlanMode: {
@@ -30745,7 +30809,7 @@ declare module 'claude-code' {
       message: string
       /** @internal What the mod that removed the worktree said of getting the work back. */
       releaseNote?: string
-      /** @internal Told to the model and shown to the person where the sandbox stays on only through this move, or where commands are refused after it. */
+      /** @internal Told to the model and shown to the person where the sandbox or rules stay on only through this move, or where commands are refused after it. */
       sandboxNote?: string
     }
     FetchInboxMessage: {
@@ -30925,6 +30989,7 @@ declare module 'claude-code' {
       /** Number of files containing results */
       fileCount?: number
     }
+    MarkChapter: {}
     McpTaskCheck: {
       /** What came of the call */
       message: string
@@ -31061,12 +31126,14 @@ declare module 'claude-code' {
     Projects: {
       method: "project_info"
       notice?: string
+      dates_notice?: string
       name: string
       description: string
       instructions: string
       docs: Array<{
         path: string
         created_at: string | null
+        updated_at?: string
       }>
       files?: Array<{
         path: string
@@ -31093,6 +31160,8 @@ declare module 'claude-code' {
       /** @internal Size in UTF-8 bytes of the document's whole text. Set only when the text is in local_file and project_read had a token limit on inline text. */
       size_bytes?: number
       created_at: string | null
+      updated_at?: string
+      dates_notice?: string
     } | {
       method: "project_search"
       notice?: string
@@ -31101,6 +31170,7 @@ declare module 'claude-code' {
         name?: string
         doc_uuid?: string
         text?: string
+        updated_at?: string
         image_attached?: boolean
         page?: number
       }[]
@@ -31248,10 +31318,10 @@ declare module 'claude-code' {
         mediaType: "image/jpeg" | "image/png" | "image/gif" | "image/webp"
         /** Why the page could not be processed as an image; set only when base64 is empty */
         error?: string
-        /** @internal The page's text layer. Set only when the call named no page range and the PDF was too large to read whole */
+        /** @internal The page's text layer. Set only when the call named no page range */
         text?: string
       }>
-      /** @internal Each page's text layer, in page order, '' for a page with none. Set only when the call named no page range and the PDF was too long to read whole; there are then no page images */
+      /** @internal Each page's text layer, in page order, '' for a page with none. Set only when the call named no page range and the PDF was too long to read whole; `pages` then holds at most the image of page 1 */
       pageTexts?: string[]
     }
     ReadCloudSession: {
@@ -31268,6 +31338,8 @@ declare module 'claude-code' {
         /** Child MIME type */
         mimeType?: string
       }>
+      /** How many more children the directory has than are listed */
+      leftOut?: number
       /** Human-readable error when the server could not list the directory */
       error?: string
     }
@@ -31660,6 +31732,9 @@ declare module 'claude-code' {
         errorCode?: string
         error?: string
       }[]
+    }
+    wait: {
+      said: string
     }
     WaitForMcpServers: {
       ready: boolean

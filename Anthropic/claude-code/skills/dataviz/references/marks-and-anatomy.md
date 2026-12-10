@@ -12,6 +12,7 @@ The data is the only thing allowed to be loud.
 | Marker / end-dot | **>= 8px** (r >= 4), filled with the series color |
 | Area fill | the series hue at **~10% opacity** (a wash, never a saturated block) |
 | Gridlines / axes | one-step-off-surface gray, **hairline (1px), solid** (never dashed), recessive |
+| Reference line (limit, target, threshold, average) | **1.5px, dashed** (about 6 on, 4 off), in the secondary text color, never a series color; runs the plot's full width, over bars and under data lines; ends in its **name and number**, which the tooltip and the table view carry too |
 
 ## The two spacers (white doing the separating)
 

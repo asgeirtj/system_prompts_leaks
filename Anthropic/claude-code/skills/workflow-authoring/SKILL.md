@@ -18,7 +18,7 @@ Common single-phase workflows you can chain across turns:
 
 For larger work, run several in sequence — read each result before deciding the next phase. You stay in the loop; each workflow is one well-scoped fan-out.
 
-**Ultracode.** When a system-reminder or a message from the system confirms ultracode is on, that opt-in is standing: author and run a workflow for every substantive task by default. The goal is the most exhaustive, correct answer you can produce — token cost is not a constraint. For multi-phase work (understand → design → implement → review), that often means several workflows in sequence — one per phase — so you stay in the loop between them. The quality patterns below (adversarial verify, multi-modal sweep, completeness critic, loop-until-dry) are the tools; pick what fits the task. Lean toward orchestrating with workflows and adversarially verifying your findings — unless the work is trivial or already verified. Solo only on conversational turns or trivial mechanical edits. When a reminder says ultracode is off, revert to the opt-in rule in the Workflow tool description.
+**Ultracode.** When a system-reminder or a message from the system confirms ultracode is on, that opt-in is standing: author and run a workflow for every substantive task by default. The goal is the most exhaustive, correct answer you can produce — token cost is not a constraint. For multi-phase work (understand → design → implement → review), that often means several workflows in sequence — one per phase — so you stay in the loop between them. The quality patterns below (adversarial verify, multi-modal sweep, completeness critic, loop-until-dry) are the tools; pick what fits the task. Lean toward orchestrating with workflows and adversarially verifying your findings — unless the work is trivial or already verified. Verify in batches unless the user asks for more depth. Solo only on conversational turns or trivial mechanical edits. When a reminder says ultracode is off, revert to the opt-in rule in the Workflow tool description.
 
 Pass the script inline via `script` — do not Write it to a file first. Every invocation automatically persists its script to a file under the session directory and returns the path in the tool result. To iterate on a workflow, edit that file with Write/Edit and re-invoke Workflow with `{scriptPath: "<path>"}` instead of resending the full script.
 
@@ -85,7 +85,9 @@ When a barrier IS correct — dedup across all findings before expensive verific
 ```js
 const all = await parallel(DIMENSIONS.map(d => () => agent(d.prompt, {schema: FINDINGS_SCHEMA})))
 const deduped = dedupeByFileAndLine(all.filter(Boolean).flatMap(r => r.findings))  // <-- genuinely needs ALL at once
-const verified = await parallel(deduped.map(f => () => agent(verifyPrompt(f), {schema: VERDICT_SCHEMA})))
+const batches = DIMENSIONS.map((_, i) => deduped.filter((_, j) => j % DIMENSIONS.length === i)).filter(b => b.length)  // no more verifiers than reviewers
+const verified = await parallel(batches.map(b => () => agent(verifyPrompt(b), {schema: VERDICTS_SCHEMA})
+  .then(v => ({verdicts: v, findings: b}), e => ({error: e.message, findings: b}))))
 ```
 
 Loop-until-count pattern — accumulate to a target:
@@ -118,6 +120,7 @@ while (dry < 2) {                                              // loop-until-dry
   const fresh = found.filter(b => !seen.has(key(b)))           // dedup vs ALL seen — plain code, not an agent
   if (!fresh.length) { dry++; continue }
   dry = 0; fresh.forEach(b => seen.add(key(b)))
+  // A panel per bug only if the user asked for that depth. Otherwise verify in batches, as above.
   const judged = await parallel(fresh.map(b => () =>           // every fresh bug judged concurrently...
     parallel(['correctness','security','repro'].map(lens => () =>   // ...each by 3 distinct lenses
       agent(`Judge "${b.desc}" via the ${lens} lens — real?`, {phase: 'Verify', schema: VERDICT})))
@@ -129,20 +132,21 @@ return confirmed
 ```
 
 Quality patterns — common shapes; pick by task and compose freely:
-- Adversarial verify: spawn N independent skeptics per finding, each prompted to REFUTE. Kill if ≥majority refute. Prevents plausible-but-wrong findings from surviving.
+- Adversarial verify: use one agent per review dimension or batch of findings, not one agent per finding. That agent tries to refute each and returns one verdict per finding. Treat a missing verdict as unverified, not refuted.
+- Skeptic panel: only when the user explicitly asks for more depth, such as a thorough audit or an adversarial review, spawn N independent skeptics per finding, each prompted to REFUTE. Kill if ≥majority refute. Prevents plausible-but-wrong findings from surviving.
 ```js
 const votes = await parallel(Array.from({length: 3}, () => () =>
   agent(`Try to refute: ${claim}. Default to refuted=true if uncertain.`, {schema: VERDICT})))
 const survives = votes.filter(Boolean).filter(v => !v.refuted).length >= 2
 ```
-- Perspective-diverse verify: when a finding can fail in more than one way, give each verifier a distinct lens (correctness, security, perf, does-it-reproduce) instead of N identical refuters — diversity catches failure modes redundancy can't.
+- Perspective-diverse verify: in a skeptic panel, when a finding can fail in more than one way, give each verifier a distinct lens (correctness, security, perf, does-it-reproduce) instead of N identical refuters — diversity catches failure modes redundancy can't.
 - Judge panel: generate N independent attempts from different angles (e.g. MVP-first, risk-first, user-first), score with parallel judges, synthesize from the winner while grafting the best ideas from runners-up. Beats one-attempt-iterated when the solution space is wide.
 - Loop-until-dry: for unknown-size discovery (bugs, issues, edge cases), keep spawning finders until K consecutive rounds return nothing new. Simple counters (while count < N) miss the tail.
 - Multi-modal sweep: parallel agents each searching a different way (by-container, by-content, by-entity, by-time). Each is blind to what the others surface; useful when one search angle won't find everything.
 - Completeness critic: a final agent that asks "what's missing — modality not run, claim unverified, source unread?" What it finds becomes the next round of work.
 - No silent caps: if a workflow bounds coverage (top-N, no-retry, sampling), `log()` what was dropped — silent truncation reads as "covered everything" when it didn't.
 
-Scale to what the user asked for. "find any bugs" → a few finders, single-vote verify. "thoroughly audit this" or "be comprehensive" → larger finder pool, 3–5 vote adversarial pass, synthesis stage. When unsure, lean toward thoroughness for research/review/audit requests and toward brevity for quick checks.
+Scale to what the user asked for. "find any bugs" → a few finders, batched verify. "thoroughly audit this" or "be comprehensive" → larger finder pool, 3–5 vote adversarial pass, synthesis stage. When unsure, lean toward more finders for research/review/audit requests and toward brevity for quick checks.
 
 These patterns aren't exhaustive — compose novel harnesses when the task calls for it (tournament brackets, self-repair loops, staged escalation, whatever fits).
 

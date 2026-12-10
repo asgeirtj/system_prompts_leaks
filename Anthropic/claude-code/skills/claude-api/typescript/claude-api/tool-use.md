@@ -123,6 +123,8 @@ for await (const message of runner) {
 
 For human-in-the-loop approval, custom logging or conditional execution, use the manual loop. If you stay on the runner, put the approval check inside the tool's `run()` function (return a "user declined" result), or deny the call with `pushMessages()` (see Denying a tool call in the runner). For everything else, prefer the tool runner, and drop to a manual loop only when you need control the runner does not expose (e.g., a custom transport, request shapes the SDK cannot build, or avoiding a beta dependency - the runner is beta, and it supports per-token streaming via `stream: true`).
 
+Async tools need a manual loop, because the tool runner doesn't support them. Follow `shared/async-tools.md`, not the loops below.
+
 If you do need a manual loop:
 
 ```typescript

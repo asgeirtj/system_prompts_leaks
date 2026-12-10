@@ -101,12 +101,15 @@ session, err := client.Beta.Sessions.New(ctx, anthropic.BetaSessionNewParams{
     },
     EnvironmentID: environment.ID,
     Title:         anthropic.String("Quickstart session"),
+    AsyncTools: anthropic.BetaManagedAgentsSessionAsyncToolsParamsUnion{
+        OfEnabled: &anthropic.BetaManagedAgentsSessionAsyncToolsEnabledParams{},
+    },
 })
 if err != nil {
     panic(err)
 }
 fmt.Printf("Session ID: %s, status: %s\n", session.ID, session.Status)
-fmt.Printf("Trace: https://platform.claude.com/workspaces/default/sessions/%s\n", session.ID) // swap 'default' for your workspace ID if the API key is not in the Default workspace
+fmt.Printf("Trace: https://platform.claude.com/workspaces/default/agents/sessions/%s\n", session.ID) // swap 'default' for your workspace ID if the API key is not in the Default workspace
 ```
 
 ### Updating an Agent
@@ -219,7 +222,8 @@ for stream.Next() {
             break events
         }
     case anthropic.BetaManagedAgentsSessionErrorEvent:
-        fmt.Printf("\n[Error: %s]\n", event.Error.Message)
+        fmt.Printf("\n[Error: %s]\n", event.Error.Message) // work can stay open, so keep streaming
+    case anthropic.BetaManagedAgentsSessionStatusTerminatedEvent:
         break events
     }
 }
@@ -230,7 +234,7 @@ if err := stream.Err(); err != nil {
 
 ### Reconnecting and Tailing
 
-When reconnecting mid-session, list past events first to dedupe, then tail live events. Answer paused calls as in the loop above, including an `ask` in the history that no `user.tool_confirmation` follows.
+When reconnecting mid-session, list past events first to dedupe, then tail live events. Answer paused calls as in the loop above, including an `ask` in the history that has no confirmation and no result.
 
 ```go
 stream := client.Beta.Sessions.Events.StreamEvents(ctx, session.ID, anthropic.BetaSessionEventStreamParams{})
@@ -260,7 +264,7 @@ for stream.Next() {
             fmt.Print(block.Text)
         }
     case anthropic.BetaManagedAgentsSessionStatusIdleEvent:
-        if event.StopReason.Type != "requires_action" { // requires_action: answer the paused call as under Stream Events, then keep streaming
+        if event.StopReason.Type != "requires_action" { // requires_action: keep streaming; answer each call at its own event, as under Stream Events
             break tail
         }
     }
@@ -317,6 +321,9 @@ session, err := client.Beta.Sessions.New(ctx, anthropic.BetaSessionNewParams{
         OfString: anthropic.String(agent.ID),
     },
     EnvironmentID: environment.ID,
+    AsyncTools: anthropic.BetaManagedAgentsSessionAsyncToolsParamsUnion{
+        OfEnabled: &anthropic.BetaManagedAgentsSessionAsyncToolsEnabledParams{},
+    },
     Resources: []anthropic.BetaSessionNewParamsResourceUnion{{
         OfFile: &anthropic.BetaManagedAgentsFileResourceParams{
             FileID:    file.ID,
@@ -452,6 +459,9 @@ session, err := client.Beta.Sessions.New(ctx, anthropic.BetaSessionNewParams{
     },
     EnvironmentID: environment.ID,
     VaultIDs:      []string{vault.ID},
+    AsyncTools: anthropic.BetaManagedAgentsSessionAsyncToolsParamsUnion{
+        OfEnabled: &anthropic.BetaManagedAgentsSessionAsyncToolsEnabledParams{},
+    },
 })
 if err != nil {
     panic(err)
@@ -535,6 +545,9 @@ session, err := client.Beta.Sessions.New(ctx, anthropic.BetaSessionNewParams{
     Agent:         anthropic.BetaSessionNewParamsAgentUnion{OfString: anthropic.String(agent.ID)},
     EnvironmentID: environment.ID,
     VaultIDs:      []string{vault.ID},
+    AsyncTools: anthropic.BetaManagedAgentsSessionAsyncToolsParamsUnion{
+        OfEnabled: &anthropic.BetaManagedAgentsSessionAsyncToolsEnabledParams{},
+    },
     Resources: []anthropic.BetaSessionNewParamsResourceUnion{
         {
             OfGitHubRepository: &anthropic.BetaManagedAgentsGitHubRepositoryResourceParams{

@@ -36,7 +36,7 @@ client.beta.sessions.events.send(
 Constraints:
 
 - **Model-gated: Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, Claude Mythos 5.1, Claude Fable 5, Claude Mythos 5, Claude Opus 5.5, Claude Opus 5, Claude Opus 4.8, Claude Sonnet 5.5, and Claude Haiku 5.5 (not Claude Sonnet 5).** Only the agent's **primary** model is checked - `system.message` lands on the primary thread only, so subagent models are not considered. On an unsupported primary model the event is rejected with a `model_does_not_support_mid_conversation_system` validation error.
-- **While the session is idle with `stop_reason: requires_action`** (blocked on `user.custom_tool_result` / `user.tool_confirmation`), a `system.message` is accepted **only when it trails a tool result event in the same request**. Sent on its own - or alongside a `user.message` - it is rejected until the pending tool events are resolved.
+- **While the session is idle with `stop_reason: requires_action`** (blocked on `user.custom_tool_result` / `user.tool_confirmation`), a `system.message` is accepted **only when it trails a tool result event in the same request**. Sent on its own - or alongside a `user.message` - it is rejected until the pending tool events are resolved. With async tools (`shared/managed-agents-async-tools.md`), it can also follow a `user.message` in the same request.
 - `content` accepts 1-1000 text items.
 
 ### Receiving Events
@@ -51,8 +51,8 @@ Three methods:
 
 All **persisted** events carry `id`, `type`, and `processed_at` (ISO 8601), set when the event finishes processing. On events you send, `processed_at` is `null` while the event is still queued behind earlier ones - **except** `user.define_outcome`, `user.custom_tool_result`, and `user.tool_result`, which are processed on receipt and echoed back with `processed_at` already populated. The stream-only `event_start` / `event_delta` preview events (see § Live previews) carry only the `id` of the event they preview.
 
-> Warning: **Robust polling (raw HTTP).** If you bypass the SDK and roll your own poll loop, don't rely on `requests` or `httpx` timeouts as wall-clock caps - they're **per-chunk** read timeouts, reset every time a byte arrives. A trickling response (heartbeats, a wedged chunked-encoding body, a misbehaving proxy) can keep the call blocked indefinitely even with `timeout=(5, 60)` or `httpx.Timeout(120)`. Neither library has a "total wall-clock" timeout built in. For a hard deadline: track `time.monotonic()` at the loop level and break/cancel if a single request exceeds your budget (e.g. via a watchdog thread, or `asyncio.wait_for()` around async httpx). **Prefer the SDK** - `client.beta.sessions.events.stream()` and `client.beta.sessions.events.list()` handle timeout + retry sanely.  
->  
+> Warning: **Robust polling (raw HTTP).** If you bypass the SDK and roll your own poll loop, don't rely on `requests` or `httpx` timeouts as wall-clock caps - they're **per-chunk** read timeouts, reset every time a byte arrives. A trickling response (heartbeats, a wedged chunked-encoding body, a misbehaving proxy) can keep the call blocked indefinitely even with `timeout=(5, 60)` or `httpx.Timeout(120)`. Neither library has a "total wall-clock" timeout built in. For a hard deadline: track `time.monotonic()` at the loop level and break/cancel if a single request exceeds your budget (e.g. via a watchdog thread, or `asyncio.wait_for()` around async httpx). **Prefer the SDK** - `client.beta.sessions.events.stream()` and `client.beta.sessions.events.list()` handle timeout + retry sanely.
+>
 > If `GET /v1/sessions/{id}/events` (paginated) ever hangs after headers, you've likely hit `GET /v1/sessions/{id}/events/stream` by mistake or a server-side stall - report it; don't treat it as a client-config problem.
 
 ### Event Types (Received)
@@ -67,9 +67,9 @@ Event types use dot notation, grouped by namespace:
 | `agent.tool_result` | Result from a built-in tool |
 | `agent.mcp_tool_use` | Agent used an MCP tool. Carries `evaluated_permission` and usually `evaluation`, same as `agent.tool_use` |
 | `agent.mcp_tool_result` | Result from an MCP tool |
-| `agent.custom_tool_use` | Agent invoked a custom tool - session goes idle, you respond with `user.custom_tool_result` |
+| `agent.custom_tool_use` | Agent invoked a custom tool. Read its `evaluated_permission` to see whether to run the call and send `user.custom_tool_result` (`shared/managed-agents-tools.md` § Custom Tools) |
 | `agent.thread_context_compacted` | Conversation context was compacted |
-| `session.status_idle` | Agent has finished the current task, and is awaiting input. It's either waiting for input to continue working via a `user.message`, blocked awaiting a `user.custom_tool_result` or `user.tool_confirmation`, or paused because the session budget cap was reached. The `stop_reason` attached contains more information about why the Agent has stopped working. |
+| `session.status_idle` | Agent has finished the current task, and is awaiting input. It's either waiting for input to continue working via a `user.message`, blocked awaiting a `user.custom_tool_result` or `user.tool_confirmation`, or paused because the session budget cap was reached. The `stop_reason` attached contains more information about why the Agent has stopped working. With async tools, a call can wait on you with no idle (`shared/managed-agents-async-tools.md`). |
 | `session.status_running` | Session has starting running, and the Agent is actively doing work. |
 | `session.status_rescheduled` | Session is (re)scheduling after a retryable error has occurred, ready to be picked up by the orchestration system. |
 | `session.status_terminated` | Session ended and is irreversibly unusable - **on completion or on error**, not error-only. |
@@ -84,7 +84,7 @@ Event types use dot notation, grouped by namespace:
 | `agent.thread_message_sent` / `_received` | Cross-thread message, carries `to_session_thread_id` / `from_session_thread_id` (multiagent) |
 | `workflow_run.created` / `.status_running` / `.status_idle` / `.status_ended` / `.phase_started` / `.phase_ended` / `.error` | A workflow run was created, is running or idle, or ended (with `result`), or one of its phases started or ended, or the server reports an error of a run or a start it refused - see `shared/managed-agents-multiagent.md` § Dynamic workflows |
 
-The stream also echoes back user-sent events (`user.message`, `user.interrupt`, `user.tool_confirmation`, `user.tool_result`, `user.custom_tool_result`, `user.define_outcome`) - except a `user.interrupt` sent while the session is paused at its budget, which is accepted and ignored and never appears (§ Reaching a session budget).
+The stream also echoes back user-sent events (`user.message`, `user.interrupt`, `user.tool_confirmation`, `user.tool_result`, `user.custom_tool_result`, `user.define_outcome`) - except a `user.interrupt` sent while the session is paused at its budget, which is accepted and ignored and never appears (§ Reaching a session budget), and a `user.tool_confirmation` for a call that closed first.
 
 Stream-only delta preview events (`event_start`, `event_delta`) are the one exception to the `{domain}.{action}` naming convention - see § Live previews below; they never appear in `GET /v1/sessions/{id}/events`.
 
@@ -107,7 +107,7 @@ stream = client.beta.sessions.events.stream(
 
 When a previewed event begins, the stream emits an `event_start` carrying the upcoming event's `type` and `id`; for `agent.message` it's followed by `event_delta` events carrying incremental text:
 
-```yaml
+```json
 {"type": "event_start", "event": {"type": "agent.message", "id": "sevt_01abc..."}}
 {"type": "event_delta", "event_id": "sevt_01abc...", "delta": {"type": "content_delta", "index": 0, "content": {"type": "text", "text": "Here is the summary"}}}
 ```
@@ -174,7 +174,9 @@ def connect_with_consolidation(client, session_id):
 
     # 3. Yield history first, then stream - dedupe by event.id
     seen = set()
-    for ev in history.data:
+    for ev in history:
+        if not ev.processed_at:
+            continue  # still queued: the stream sends it once it's processed
         seen.add(ev.id)
         yield ev
     for ev in stream:
@@ -182,6 +184,8 @@ def connect_with_consolidation(client, session_id):
             seen.add(ev.id)
             yield ev
 ```
+
+Don't start a call from the history that has a result or that your own record shows you started, and answer the rest; with async tools, see `shared/managed-agents-async-tools.md` -> Reconnecting.
 
 ### Message queuing
 
@@ -195,7 +199,7 @@ await sendMessage(sessionId, "And compare the two");
 // Stream once - agent responds to all three as a coherent turn
 ```
 
-Events can be sent up to the Session at any time. There is no need to wait on a specific session status to enqueue new events via `client.beta.sessions.events.send()`. Two exceptions: while a call is waiting on you (`stop_reason: requires_action`) or the session is paused at its budget (`budget_reached`), only settle events are accepted - a `user.message` there is a 400. See § Reaching a session budget.
+Events can be sent up to the Session at any time. There is no need to wait on a specific session status to enqueue new events via `client.beta.sessions.events.send()`. Two exceptions: while a call is waiting on you (`stop_reason: requires_action`) or the session is paused at its budget (`budget_reached`), only settle events are accepted - a `user.message` there is a 400 (with async tools, a session waiting on you usually accepts it: `shared/managed-agents-async-tools.md`). See § Reaching a session budget.
 
 ### Interrupt
 

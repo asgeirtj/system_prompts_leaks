@@ -6,7 +6,7 @@ A reference file of the skill `claude-approvals`. Read `SKILL.md` first: everyth
 
 ## Custom classifiers
 
-A custom classifier is a Claude run that answers the repository's own question about a pull request. It gives **outputs**: results that a policy reads. Rules read the result as `repo/<name>`. With `tools` it can also report **findings** (problems for people to read), comment, set labels or add reviewers. To change the policy file beyond wiring the classifier in, follow `SKILL.md`.
+A custom classifier is a Claude run that answers the repository's own question about a pull request. It gives **outputs**: results that a policy reads. Rules read the result as `repo/<name>`. With `tools` it can also report **findings** (problems for people to read), comment, set labels or add reviewers. To change the policy file beyond wiring the classifier in, follow `SKILL.md`. To share one across a GitHub organization's repositories, read `references/org.md`.
 
 | In `.claude/classifiers/<name>/` | What it is |
 |---|---|
@@ -29,7 +29,7 @@ A custom classifier is a Claude run that answers the repository's own question a
    - The trial starts once the edit is merged, and Claude Approvals can go on reading the earlier copy for about five minutes. After that, open a pull request that is no draft and changes a matching file.
    - The result shows in Claude Approvals' comment, in the part titled "Classifier results", or in the check's summary, in the part titled "Advisory classifiers (not counted toward this verdict)". It comes at the first evaluation after the run ends. An approval or a request for changes starts one; a review with only comments does not. Until then the line reads "no result recorded yet".
    - While the policy file says `mode: observe`, it gates nothing, so the name can go straight into an override's `if`. A comment, labels and reviewers cannot be tried there (see "In observe mode").
-   - If it should gate, move the name into an override's `if` after a few runs. Where the policy reads Code Review at no set `level`, say what that costs: once any `if` reads your classifier, a pull request whose review Code Review declines, or a rerun drops, can stay red, whoever approves. Until then, enough people could pass it (`references/tune.md`).
+   - If it should gate, move the name into an override's `if` after a few runs.
    - To undo, take the name out of the rule: its findings close, and what it added comes off. The folder can stay.
 8. **Check** ("Every edit, every reply"). The folder and the rule can go in one pull request: the check reads the two together. In a large monorepo, it may ask for the classifier and each directory's policy file in pull requests of their own: then merge the classifier first, and update the policy file's branch.
 
@@ -66,14 +66,13 @@ rules:
 
 The sample observes, as a new policy file should. In the user's file, keep the user's own `mode` line. Once it enforces, the last rule keeps its four paths at two people. Files outside them, such as `CODEOWNERS`, have no such rule here: on a pass their author alone is enough, and Claude approves. A bot's pull request also needs nobody, on a pass and a low rating.
 
-Once it enforces, this sample carries four risks:
+Once it enforces, this sample carries three risks:
 
-- A run reads text that the pull request's author wrote, and that text can try to steer the result. Here a steered `low` beside a passed review lets nobody look. On paths that matter, ask for people whatever a classifier says.
+- A run reads text that the pull request's author wrote, and that text can try to steer the result. A run can also answer without reading the diff ("When it runs"). Either way, a `low` here beside a passed review lets nobody look. On paths that matter, ask for people whatever a classifier says.
 - GitHub can count Claude's approval as one that it requires. So `seats: 0` can let nobody look, and `seats: 1` can let the author merge alone.
 - GitHub may require approvals while neither "Dismiss stale pull request approvals when new commits are pushed" nor "Require approval of the most recent reviewable push" is on. Then GitHub goes on counting Claude's approval after a later push until Claude Approvals withdraws it, which can come late, or not at all. Unreviewed code can merge on it meanwhile.
-- An `if` here reads your classifier beside Code Review. So a pull request whose review Code Review declines, or a rerun drops, can stay red, whoever approves (`references/tune.md`).
 
-Tell the user all four. Recommend the required check and one of the two settings, which only an admin can turn on (`SKILL.md`).
+Tell the user all three. Recommend the required check and one of the two settings, which only an admin can turn on (`SKILL.md`).
 
 **The starter for a yes-or-no question** is a team's own classifier, beside the team's own policy file. The prompt sends every doubt to `fail`, and the rule's own verdict is what a `fail` or no result gets:
 
@@ -102,7 +101,7 @@ rules:
         verdict: { seats: [{ count: 1, from: acme/billing }] }
 ```
 
-In the root's file, the same rule on `services/billing/**` would change nothing while a rule on `"**"` asks for more there ("How a policy decides", point 1). A run reads the author's text, so a steered `pass` leaves a team member's own change with nobody else looking: say so, and recommend `from: [acme/billing, "!pr/authors"]` in the override.
+In the root's file, the same rule on `services/billing/**` would change nothing while a rule on `"**"` asks for more there ("How a policy decides", point 1). A run reads the author's text and can skip the diff, so a wrong `pass` leaves a team member's own change with nobody else looking: say so, and recommend `from: [acme/billing, "!pr/authors"]` in the override.
 
 **To block until a result comes,** make `blocks` the rule's own verdict, and open it in an override, which must then write `seats` too. With one policy file, put the folder and this rule in the root: a block holds beside a rule on `"**"`.
 
@@ -160,11 +159,11 @@ It starts the classifier only for a changed file that a rule with a `verdict` ma
   - A family follows its newest model. It is looked up as each run starts, so cost and results can change with no pull request, and with them who must approve. Results already given stand.
   - An exact ID changes only by a commit, and stops loading once its model is retired. It must be of version 4.6 or later.
   - Say which of the two you wrote. `latest` and a family in capitals are refused. If you infer an ID, say so and ask the user to confirm it.
-  - Where the Claude organization keeps a list of allowed models and the model is not on it, no run starts, and the classifier reads `error`.
+  - Where the Claude organization's Claude Code managed settings list the allowed models (`availableModels`) and the model is not on the list, mostly no run starts, and the classifier reads `error`.
   - `-fast` at the end (`opus-fast`, `claude-opus-5-5-fast`) asks for fast mode, at a higher price per token, so a run reaches its `cost` sooner. Where the model has no fast mode, or the organization has it off, the run goes at standard speed, and a pull request that changes the definition usually draws a warning. Write it only where the user asks for speed, and say that it costs more.
 - **`budget`** stops one run. `infinite` asks for the most that the organization is allowed.
   - `time` goes up to 3,600 (`infinite` asks for that). `cost` goes up to 10. A number above its limit is cut to the limit, with a warning, so a `cost` above 10 changes nothing. Zero is refused.
-  - A `time` above the default can keep the check in progress about that long: say so. It is a ceiling, not a promise. Keep it under about 1,100: from about 1,130, the definition draws a warning, and the run may be restarted, or show as an error until it reports. A `time` under 60 draws a warning too.
+  - A `time` above the default can keep the check in progress about that long: say so. From about 1,130, the definition draws a warning. A `time` under 60 draws a warning too.
 
 ## Outputs
 
@@ -218,8 +217,8 @@ Every run can read the pull request with no entry at all: its title, description
 
 - **Name no tool in a prompt.** Say in plain words what the run should do, such as "report each risky step as a finding" or "resolve a finding once a later push fixes it". The run sees its own tools. Their names and inputs can change without notice, and a run that calls a tool by a name that it does not have gives no result. The five entries above are the format's own words: write those under `tools`. Where a prompt that you edit names a tool, offer to reword it.
 - A tool that is not granted does not exist for the run. No entry grants a shell or network access. A classifier changes only what it added. A run may start sub-agents, which only read, and is told to start them only where its prompt asks.
-- **On a pull request from a fork,** no classifier starts until a person with write access vouches for the commit, by a comment of `@claude approvals rerun` and its full SHA. There, and mostly where an author lacks write access, a run writes nothing on GitHub (no comment, label or thread, and no reviewer set there). The run's findings still count, with no thread to reply in. A reviewer that it adds is named in Claude Approvals' comment, and, where a rule's condition reads the classifier, the check still needs their approval, though on a fork that approval may never count ("Labels, reviewers and code", below).
-- **In observe mode** a run keeps only `findings` and `code`. It posts no comment, and its findings are listed in Claude Approvals' comment, with no threads. That holds while only rules that observe name the classifier on the changed files.
+- **On a pull request from a fork,** no classifier starts until a person with write access vouches for the commit, by a comment of `@claude approvals rerun` and its full SHA. There, and mostly where an author lacks write access, a run writes nothing on GitHub (no comment, label or thread, and no reviewer set there). The run's findings still count, with no thread to reply in. A reviewer that it adds is named in Claude Approvals' comment, and, where a rule's condition reads the classifier, the check still needs their approval.
+- **In observe mode** a run keeps only `findings` and `code`. It posts no comment, and its findings are listed in Claude Approvals' comment, with no threads, and `@claude approvals resolve` closes none of them. That holds while only rules that observe name the classifier on the changed files.
 - A rule **reaches** a classifier unless it reads it only below its first true override, or only in overrides while its own `if` is false. Once no matching rule reaches it, what it left is cleared: its findings are resolved, and its labels and added reviewers come off.
 
 ### Findings
@@ -233,9 +232,10 @@ A finding is one problem in the change. Reporting one is always optional.
 | a severity | `minimal`, `low`, `medium`, `high` or `critical`. |
 | a file (optional) | One that the pull request adds, edits or deletes. With it, the finding opens a review thread, whose footer names the classifier and the finding's ID. It can also name one line of that file, or a range, that the diff shows. Without it, the finding is about the whole change and stands in Claude Approvals' comment. |
 
-- **`.severity`** is what a policy reads of findings: the worst finding that one run has open (`none`, `minimal`, `low`, `medium`, `high`, `critical`, with all six operators). An open finding changes the check only where an `if` reads it: elsewhere, as under `advisory`, it is only shown. With no result, `.severity` is still at least the worst finding that an earlier completed run left open.
+- **`.severity`** is what a policy reads of findings: the worst finding that one run has open (`none`, `minimal`, `low`, `medium`, `high`, `critical`, with all six operators). An open finding changes the check only where an `if` reads it: elsewhere, as under `advisory`, it is only shown. With no result, `.severity` is mostly still at least the worst finding that an earlier completed run left open.
 - Read `.severity` as one more condition in an override that asks for less, or alone in a rule's first override that asks for more, such as `{ if: "repo/change_risk.severity > medium", verdict: { claude: blocks } }`. Such an override draws the warning "then decides, which is looser in this field". It is expected: where the run has no result, the override can be skipped, and the rule's own verdict decides. Say so, and say the way out of a wrong finding, which the next point gives.
 - **A finding stays open** until a later run of its classifier or a person on the policy's `findings` lists resolves it, its file leaves the pull request, or no matching rule reaches the classifier. A run may close its own findings under any list, `nobody` too. By default the lists hold nobody: no person's resolve closes a finding, and no reply in its thread counts for the run. A finding with no thread closes only by a comment of `@claude approvals resolve` with its ID (`references/explain.md`). A person's close lasts even if the list or their access changes later.
+- **With `findings`, no `reuse` condition may read a classifier that only `advisory` lists.** A line under its own name is fine. Each pull request is judged by the rules that match its files, in every policy file above them. Where an `if` of theirs reads it and an input has no `merge`, `advisory` may give it a value that those `if`s do not give only if the classifier sets no labels, no `reuse` condition reads it, and no fact stands at or above a read. Check this also before adding `findings` to `tools`; with `reviewers` too, see below. Otherwise a pull request that changes the file or the classifier mostly fails, under `mode: observe` too, and once merged, enforced rules block such pull requests ("Cannot evaluate: unsupported classifier use", `references/explain.md`).
 
 **Who may close a finding:** `findings: { resolution: { repo/change_risk: [acme/leads, "!pr/authors"] } }` (`references/explain.md`). The key is the name with no parentheses, and holds for every run of that name. A numbered version has a key of its own, `repo/change_risk@2`. Every such list makes merging easier where `.severity` is read. A list on `"**"` reaches `.claude/` and the protected files too. **Lead your reply** with both points:
 - Files outside the four paths of the guard ("The review rules themselves"), such as `CODEOWNERS` and `.github/`, are open to the list, protected or not.
@@ -248,8 +248,8 @@ A finding is one problem in the change. Reporting one is always optional.
 - **`labels`:** the run can set labels on the pull request, and swap or remove those it set itself, none whose name starts with `approvals:` or `claude-`. It creates none: a label that the repository lacks does not come, and the run cannot see which exist, so name each label in the prompt. No rule can read a label. Unless a condition reads the classifier's result, list it under `advisory` of an enforced rule. **Warn the person:** an author's text can talk a run into setting any existing label, so do not grant `labels` where a label gates a merge or starts a deploy or a workflow.
 - **`reviewers`:** advanced. A review that must happen belongs in `seats`, not in a prompt ("Write one, step by step", step 1).
   - The run adds reviewers on top of what the policy asks: a login, a team of the repository's organization (`org/team`) or a `bot:name`, but not the latest commit's author. Say in the prompt whom to add.
-  - They must approve only where a rule's condition reads the classifier, so give it an output to read. Under `advisory` alone they need not. Read in a condition, it can turn pull requests under a directory's own policy file red ("Monorepos, names and versions").
-  - For an added reviewer, the approval of the opener, or of the latest commit's author, committer or pusher, does not count. Nor does an earlier approval that only `reuse` keeps. On a pull request from a fork, or on a branch with a very long history of pushes, an added reviewer's approval may never count: the classifier must then remove them, so do not promise that their approval turns the check green.
+  - They must approve only where a rule's condition reads the classifier, so give it an output to read. Under `advisory` alone they need not.
+  - For an added reviewer, the approval of the opener, or of the latest commit's author, committer or pusher, does not count. Nor does an earlier approval that only `reuse` keeps.
   - No override and no `seats: 0` lifts an added reviewer. They stay until the classifier removes them, its first complete run after `@claude approvals rerun` or the Re-run button leaves them out, or no rule reaches it.
   - **Warn the person:** a misled run can hold a merge by adding a reviewer who never approves, even one who cannot approve in this repository.
   - While such a run is going or about to start, the check cannot turn green.
@@ -275,7 +275,7 @@ A tool call past its limit is refused, and the run goes on. The first four rows 
 
 ## The prompt
 
-Leave out what Claude Approvals adds itself: the result format and allowed words, and its standing instructions on reading the diff. It also puts a short block before the prompt on every run: what started the run, the open findings' IDs, the inputs' current values, and the rules that asked for the run, with their `purpose` and `paths`.
+Leave out what Claude Approvals adds itself: the result format and allowed words, and its standing instructions on reading the diff (to have a run skip the diff: "When it runs"). It also puts a short block before the prompt on every run: what started the run, the open findings' IDs, the inputs' current values, and the rules that asked for the run, with their `purpose` and `paths`.
 
 Write:
 
@@ -314,16 +314,18 @@ Write a read like this, with bare words: `repo/change_risk@2(rigor=thorough).ris
 - Under `advisory`, write the name or call with no output.
 - As a key of `reuse`, write the bare name with no parentheses: it holds for every run of that name (`references/tune.md`).
 - The built-ins are read the same way (`references/explain.md`). The `level` of `claude/code_review` is an input of `quick`, `standard`, `deep` under `merge: right`. Unlike other inputs, it goes by `paths` alone, whatever the `if`s say. `claude/diff` takes no input, and only `reuse` reads it.
-- A policy file can name at most 16 repository classifiers. Past 8 runs on one pull request, `reuse` keeps no more results (`references/tune.md`).
+- A policy file can name at most 16 repository classifiers. On one pull request `reuse` keeps at most 32 results, and 8 under `advisory` (`references/tune.md`).
 
 A rule **reads** a classifier when its `if`, an override's `if` or a `reuse` condition names it. The check then waits for it, with few exceptions, and it runs when its turn comes, if it does.
 
 ## When it runs
 
-- **A run starts when a new patchset starts:** the pull request is opened or aimed at another base branch, or a push changes its diff. So not at every push, and not only at a push. The push must come from an account with write access.
+- **A run mostly starts when a new patchset starts:** the pull request is opened or aimed at another base branch, or a push changes its diff. So not at every push, and not only at a push. The push must come from an account with write access.
 - None starts on a draft: marking it ready starts the run that the draft held back. A label added, edited or removed reruns nothing. In a rule, classifiers start in turn or together, as the policy's `run` key says (`references/tune.md`).
-- **A run completes** when it has read the whole diff, whatever its question, and answered every output, inside its budget. One that does not complete gives no result. Nor does one that Claude Approvals cannot trust, though it answered.
-- **The newest completed run's result stands.** It ends at a new patchset, unless `reuse` or a push to other rules' files alone keeps it (`references/tune.md`), at a rerun, at a changed definition, prompt or input, and at the policy's `max_age`. A kept result stands for the whole pull request, the code pushed since included. Where a rule reads it, a reopening can end it too, and the classifier then runs again. On the same commit, merge base and definition, a classifier with no `findings`, `labels` or `reviewers` mostly keeps its result, where no policy file writes `max_age`.
+- **A run completes** when it has answered every output, inside its budget. One that does not complete gives no result. Nor does one that asks for any of the diff and ends without reading all of it, one that tried to read the diff and was kept from it, or one that Claude Approvals cannot trust, though it answered.
+- **A run is told to read the whole diff, whatever its question.** To have a `repo/` classifier's run answer without reading it, end the prompt itself, not another file of the folder, with "Do not read the diff." Write it only where the user asked for it, and add no "if", "unless" or "except": the author could meet the condition. It is all of the diff or none: a run that asks for any of it, one file or the latest push, must read all of it or gives no result. So a prompt can judge some files only, but a run that looks at their diff still reads the whole diff. Files read through `code` do not count as reading it. Promise no skip: the run can ask for the diff all the same. **Warn the person:** without the read, the answer rests mostly on what the author wrote, and rules count it like any other ("Recommendations", point 5).
+- **A `repo/` run that never asks for the diff still gives a result,** even where its prompt did not tell it to skip, so neither `= incomplete` nor `= error` catches a skip: say so wherever its result, findings or reviewers decide who must approve. Such a run resolves no finding, lowers no finding's severity and starts no sub-agent, but it can remove reviewers and labels that the classifier added, and with no finding open `.severity` reads `none`. Its line in the part titled "Classifier results" mostly says that it may not have read the whole diff. With `findings`, keep the read: a later run that skips it cannot close what was reported, and by default no person can either, so a rule that reads `.severity` can keep the check red.
+- **The newest completed run's result stands.** It ends at a new patchset, unless `reuse` or a push to other rules' files alone keeps it (`references/tune.md`), at a rerun, at a changed definition, prompt or input, and at the policy's `max_age`. Whatever `reuse` says, it can also count again where the diff is the one that it judged, as after a rebase or a change of base branch: promise neither a saving nor a new run. A kept result stands for the whole pull request, the code pushed since included. Where a rule reads it, a reopening can end it too, and the classifier then runs again. On the same commit, merge base and definition, a classifier with no `findings`, `labels` or `reviewers` mostly keeps its result, where no policy file writes `max_age`.
 - **A person's `@claude approvals rerun`, or the Re-run button, is a blank slate.** Every result is dropped, and what the matching rules read or name under `advisory` runs again, billed. Where Claude Approvals has only observed the pull request so far, nothing is dropped: a `repo/` classifier runs again only if it has no result.
 - **Say so where `code` is granted:** a merge of the default branch into the pull request can change code that the run read outside the diff. Its result stands all the same.
 
@@ -331,16 +333,16 @@ A rule **reads** a classifier when its `if`, an override's `if` or a `reuse` con
 
 Unless an earlier result stands, a classifier with no result reads one of two words, which an `if` can compare:
 
-- `= incomplete`: the run began and ended by itself with no result. Its budget, time or turns were spent; the diff, the repository (`code`) or the conversation was too large to read; or an output was left out or off its scale.
+- `= incomplete`: the run began and ended by itself with no result. Its budget, time or turns were spent; the diff, the repository (`code`) or the conversation was too large to read; an output was left out or off its scale; or, mostly, the run asked for the diff, did not read all of it or was kept from it, and answered all the same.
 - `= error`: most other cases. This includes a run refused before it starts or broken off, and a refused definition. No run starts, for example, where the Claude organization requires self-hosted compute.
-- Neither: a run whose answer Claude Approvals dropped or put off, a `reviewers` run that stored nothing, or a classifier past its limit of runs. No override catches these. Past the limit of runs, a rule whose reading comes to the classifier holds the check red however many people approve, until a person's rerun or a push that changes the diff starts a run.
+- Neither: a run whose answer Claude Approvals dropped or put off, a `reviewers` run that stored nothing, or a classifier past its limit of runs. No override catches these. Past the limit of runs, a rule whose reading comes to the classifier keeps the check red until a person's rerun or a push that changes the diff starts a run. Where only overrides read it, no verdict that could be picked blocks and it adds no reviewers, approvals that meet them all can sometimes turn it green sooner: count on neither (`references/tune.md`, "What runs when").
 - **No usage credits:** where the balance or monthly spend limit of the Claude organization's usage credits has run out, the run gives no result, mostly read as `error`, and no edit mends that: an owner of that organization can add usage credits or raise the limit at claude.ai/admin-settings/usage.
 
 What then happens is "How a policy decides", point 3. The red under a rule's own `if` also meets the pull request that mends the classifier, where the rule's `paths` match the classifier's folder.
 
 **An override on `= error` or `= incomplete` must not ask for less than the rule's own verdict.** A run with too much to read can end `incomplete`, so a missing answer is no sign of a safe change. (For Code Review under a rule that blocks, `SKILL.md` has such an override as the way out where no review can start, with its warnings.)
 
-Where a rule reads Code Review below the classifier, where Claude Approvals dropped or put off the run's answer, or where Code Review declines a commit once any `if` reads a classifier ("Write one, step by step", step 7), the check can instead say "has not run" or end blocked (`references/tune.md`). A missing folder is an unknown name and refuses the policy file.
+Where Claude Approvals dropped or put off the run's answer, the check can instead say "has not run" (`references/tune.md`). A missing folder is an unknown name and refuses the policy file.
 
 ## Cheaper and faster
 
@@ -355,13 +357,12 @@ Each can change who must approve: items 2 to 5 through the results, item 1 as `r
 ## Monorepos, names and versions
 
 - A policy file finds `repo/<name>` in its own directory's `.claude/classifiers/` and above, never below. Exactly one of those folders may hold the name: a second one refuses the policy file, so do not reuse a name from above. Sibling directories may use the same name.
-- On a pull request under a directory with its own policy file, the check can be red ("Cannot evaluate: classifier outside advisory") where that file, or one above it, reads in any rule, whatever its `paths`, a classifier that has the `reviewers` or `labels` tool, or an input under `unset` (no `merge`, or `merge: unset`). Only under an enforced rule's `advisory`, or as a key of `findings.resolution`, is such a classifier sure not to cause this. So before you add a directory's policy file, read the files above it for such names.
 - The file's name alone says which version it is. `def.yml` is the base version, which the bare name means. `def.v2.yml` is `repo/<name>@2`: a whole definition, with `prompt.v2.md` or its own `prompt`, which runs only where named.
 
 ## Changing a live classifier
 
 - The default branch's copy runs, so a pull request cannot change its own classifier. The folder is protected.
-- Any changed byte in `def.yml` or `prompt.md`, a comment too, ends the stored results. A change to another file of the folder ends none: where it should, change `def.yml` or `prompt.md` too. The merge itself judges no open pull request again: each check stands, green or red, until that pull request is next judged, and then the classifier runs again. Say that this costs one run for each run that its calls make: calls that a `merge` joins share one. So batch your edits.
+- Any changed byte in `def.yml` or `prompt.md`, a comment too, ends the stored results. A change to another file of the folder ends none: where it should, change `def.yml` or `prompt.md` too. The merge itself judges no open pull request again: each check stands, green or red, until that pull request is next judged, and then the classifier runs again (or reads as `error`, if the merge broke its definition). Say that this costs one run for each run that its calls make: calls that a `merge` joins share one. So batch your edits.
 - Before deleting a folder, remove its name from every policy file in the same pull request.
 
 ## A fuller classifier

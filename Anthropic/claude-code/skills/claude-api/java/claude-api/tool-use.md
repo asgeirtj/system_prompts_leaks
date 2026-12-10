@@ -121,6 +121,8 @@ MessageCreateParams params = MessageCreateParams.builder()
 
 For manual tool loops, handle `tool_use` blocks in the response, send `tool_result` back, loop until `stop_reason` is `"end_turn"`. See [shared tool use concepts](../../shared/tool-use-concepts.md).
 
+Async tools need a manual loop, because the tool runner doesn't support them, and their loop doesn't stop at `end_turn` while a call is running. Follow `shared/async-tools.md`.
+
 ### Building `MessageParam` with Content Blocks (Tool Result Round-Trip)
 
 `MessageParam` is a union of `UserMessageParam`, `AssistantMessageParam` and `SystemMessageParam`, with no `MessageParam.builder()`. Build a user message from content blocks with `MessageParam.ofUserOfContentBlockParams(List<ContentBlockParam>)`:

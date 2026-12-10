@@ -17,6 +17,7 @@ plan.json (each key is required; a command is one shell line, run from the proje
 is "file:line"):
 
     setting, needs      the setting that turns tagging on, and ["NAME"] of others to set before it
+                        (not the list of cloud platforms, which is set after linking)
     key                 the environment variable that holds the API key, or "". Commands get a
                         placeholder and send puts this shell's value in; where the shell has none, send
                         leaves it unset for the application's loader. With a saved sign-in (ant auth login), name ANTHROPIC_API_KEY
@@ -36,8 +37,9 @@ is "file:line"):
                         "reason": a row reason, not a Claude call, unused, or not checked (too many to read)}]
     own_keys            true if a customer can bring its own key
     offers_zdr, required   the user's answers (true; false if not picked; null if not sure): they offer customers zero data
-                        retention; the docs or Anthropic say profiles are required for them
-    zdr_page            URL of the docs page on offering customers zero data retention, or "" if the docs have none
+                        retention; profiles are required for them, in the cases the docs list
+    users_prompt        optional: true if the user said their end users can prompt the model
+    zdr_page            URL of the docs page on offering customers zero data retention, if a page you read links one, or "" for the eligibility page
     unread_docs         names of the docs pages that couldn't be fetched or lacked the section needed
     shipped             {"migrate", "backfill dry run", "backfill", "erasure": the command that ships, or null}
     checks              {"tests", "lint", "types", "backfill dry run", "erasure": command or null}. The last
@@ -45,7 +47,8 @@ is "file:line"):
                         file, and run after setup, on a throwaway database
     flags               what the user must look at: [{"at": place, "kind": bug | decision |
                         release needed (production installs a published copy of this code) | rollout step |
-                        unplanned change | left behind, "what": the problem in 8 words}]
+                        unplanned change (anything that differs from the approved plan) | left behind,
+                        "what": the problem in 8 words}]. The report gives the rollout order
     rows                one per entry point (route, job, command, tool) and mode (one customer, several):
       entry, calls      its name, and ["file:line"] of each call in it that leads to Claude
       status            tagged | untagged (a customer's call with no ID) | dont-touch | no-path; all but
@@ -66,7 +69,7 @@ the driver changes it to URL + "/" + url.replace("://", "/"). ID_A, ID_B: the ID
 made-up customers A and B. WORD_A, WORD_B: a word to put in each customer's content. CLOUD_KEY: a made-up
 credential, to use as both the AWS key ID and secret, or as the Google or Azure token or key. CASE: normal
 (customer A, or A and B), spoof-header and spoof-body (a customer with no ID whose caller sends
-SPOOF as the anthropic-user-profile-id header, or as user_profile_id in the body and in batch items), suspended (a
+SPOOF as the anthropic-user-profile-id header, or as user_profile_id in the body and in batch items), suspended (only a
 suspended or excluded customer with no ID), own-key (customer A, with its ID, has saved OWN_KEY as its own
 key through each way the application offers), refused (two customers, A's requests get a 400; exit 0
 only if B's results were saved), script (the last two checks), unknown, profile, setup or teardown.
@@ -90,6 +93,10 @@ STATE, MARK = os.path.join(DIR, ".state"), os.path.join(DIR, "started")
 API, BAD_ID, NO_KEY = "https://api.anthropic.com", "not-a-profile-id", "sk-ant-placeholder-not-a-key"
 DOCS = "https://platform.claude.com/docs/en/manage-claude"
 CASES = ["spoof-header", "spoof-body", "suspended", "own-key"]
+PLAIN = {"spoof-header": "a caller's own ID in the header", "spoof-body": "a caller's own ID in the body", "suspended": "a suspended customer",
+         "own-key": "a customer's own key", "refused": "a job where one of two customers is refused", "untagged": "sends no ID", "no-path": "can't send an ID",
+         "dont-touch": "left alone"}
+UNPROVEN = {"partial": "passed, but not fully as in production", "dry": "dry run only", "not run": "not run", "no real ID": "no real ID tried"}
 CHECKS = ["tests", "lint", "types", "backfill dry run", "erasure"]
 MODEL_PATHS = ("/messages", "/messages/count_tokens", "/messages/batches", "/chat/completions")
 CLOUD = re.compile(r"((bedrock|anthropic)[\w.-]*\.(amazonaws\.com(\.cn)?|api\.aws)|\.googleapis\.com|\.ai\.azure\.com)(:\d+)?$")
@@ -1038,7 +1045,7 @@ def dry(plan, state, args):
                 "problems": [p if c == "normal" else c + ": " + p for c, j in jobs.items() for p in sorted(j["problems"])]}
             past, problems = state["history"][row["entry"]], state["dry"][row["entry"]]["problems"]
             past.update(tried=True, cases=sorted(set(past["cases"] + cases)), failed=problems[0][:100] if problems else (
-                past["failed"] if any(c.startswith(row["entry"] + ": failed (") for c in cuts(plan, state)) else ""))
+                past["failed"] if any(c.startswith(row["entry"] + ": didn't pass at first (") for c in cuts(plan, state)) else ""))
             save(state)
         if plan["unknown"]:
             before = "".join(read_log(log) for log in run.logs[:1])
@@ -1147,11 +1154,9 @@ def addresses(host, port):
 
 
 def leaving(armed):
-    """One line for the permission prompt, then the whole list."""
-    items = [" ".join(scrub(item, False).split()) for item in armed["left_out"]]
-    return "LEFT OUT (%d), and may go out with no ID or break: %s%s\n%s" % (
-        len(items), " | ".join(item[:90] for item in items[:6]), " | and %d more in %s/left-out.txt" % (len(items) - 6, STATE) * (
-            len(items) > 6), "".join("\n  - " + item for item in items))
+    """The permission prompt counts these items by their leading dash."""
+    return "LEFT OUT, and may go out with no ID or break:" + "".join(
+        "\n  - " + " ".join(scrub(item, False).split()) for item in armed["left_out"])
 
 
 def limits(plan, armed):
@@ -1163,7 +1168,7 @@ def limits(plan, armed):
 def consent(plan, armed):
     others = [h for h in armed["hosts"] if h != API]
     return ("This runs the commands in plan.json and sends at most %d requests to %s, with the key or sign-in the application loads%s. It %srepeats each kind of call "
-            "from %s twice: with a bad ID, then with %s. Calls that succeed are billed.%s%s%s%s" % (
+            "from %s twice: with a bad ID, then with %s. Model calls that succeed are billed.%s%s%s%s" % (
                 armed["total"], ", ".join(armed["hosts"]), " (%s, if set)" % plan["key"] if plan["key"] else "",
                 "creates one test profile, sends a delete request for it afterwards, and " if armed["create"] else "",
                 many(len(armed["rows"]), "entry point"),
@@ -1171,7 +1176,7 @@ def consent(plan, armed):
                 "".join(" %s is not api.anthropic.com and may retry beyond this count." % h for h in others),
                 " The commands can also reach %s." % ", ".join(plan["allow"]) if plan["allow"] else "",
                 " It first looks for test profiles an earlier run left and sends a delete request for each." if armed["leftovers"] else "",
-                "\n  LEFT OUT, and may go out with no ID or break:" + leaving(armed).split("\n", 1)[1] if armed["left_out"] else ""))
+                "\n  " + leaving(armed) if armed["left_out"] else ""))
 
 
 def send(plan, state, args):
@@ -1304,7 +1309,7 @@ def send(plan, state, args):
             + " Tell Claude Code that this finished." * (not APPROVED))
     results = {r["entry"]: verdict(plan, state, source, r) for r in plan["rows"] if r["status"] == "tagged"}
     say("\n".join("%s: %s" % (name, text) for name, (_, text) in results.items()))
-    sys.exit(0 if all(group == "proven" for group, _ in results.values()) else 1)
+    sys.exit(1 if any(group in ("failed", "untagged", "no real ID") for group, _ in results.values()) else 0)
 
 
 def left_behind(state):
@@ -1557,11 +1562,11 @@ def cuts(plan, state):
         cut = ["removed"] if not row else ["no longer tagged"] if row["status"] != "tagged" else (
             ["fewer calls in " + f for f, count in past["files"].items() if now[f] < state["files"].get(f, 0)
              and sum(c.startswith(f + ":") for c in row["calls"]) < count and len(row["calls"]) < past.get("most", 0)]
-            + ["%s case dropped" % c for c in past["cases"] if c in row.get("skip", []) or (
+            + ["no longer tries " + PLAIN[c] for c in past["cases"] if c in row.get("skip", []) or (
                 c == "refused" and row.get("customers") != 2) or (c == "own-key" and not plan["own_keys"])]
             + ["no longer starts at the entry"] * (past["entry"] and row.get("starts_at") != "entry"))
         if past["tagged"] and cut:
-            found.append("%s: %scut (%s)" % (name, "failed (%s), then " % past["failed"] if past["failed"] else "", ", ".join(cut)))
+            found.append("%s: %sClaude narrowed its check (%s)" % (name, "didn't pass at first (%s), then " % past["failed"] if past["failed"] else "", ", ".join(cut)))
         elif past.get("blocker") and ids_needed(plan) and not (row and (row["status"] == "tagged" or goes_untagged(row))):
             found.append("%s: went out with no ID, now %s" % (name, "marked " + row["reason"] if row else "removed"))
     found += ["%s was removed from the plan's wrappers, so calls through it may be unchecked" % name for name in state["wrappers"] if name not in plan["wrappers"]]
@@ -1579,14 +1584,14 @@ def left_out(plan, state, source, cleared, ready):
         why = [text] if unsent or group in ("not run", "failed", "untagged") else gaps(row)
         unrun = state["dry"].get(row["entry"], {}).get("unrun", [])
         why += ["calls below it never ran: " + "; ".join(by_file(unrun))] * bool(unrun and group == "dry")
-        why += ["cases skipped: " + ", ".join(row.get("skip", []))] * bool(row.get("skip"))
+        why += ["not tried: " + ", ".join(PLAIN[c] for c in row.get("skip", []))] * bool(row.get("skip"))
         found += ["%s: %s" % (row["entry"], "; ".join(why))] if why else []
     found += ["no log line seen for a call with no customer"] * (state.get("logged") != source)
     for name in (n for n in CHECKS[3:] if plan["shipped"][n]):
         done = state["checks"].get(name)
         done = done if done and done["source"] == source and done["run"] == plan["checks"][name] else None
         found += ["%s command: %s" % (name, "failed" if done else "not run")] * (not done or bool(done["code"]))
-    found += ["%s: %s (%s)" % (r["entry"], r["status"], r["reason"]) for r in plan["rows"] if r["status"] != "tagged"]
+    found += ["%s: %s (%s)" % (r["entry"], PLAIN[r["status"]], r["reason"]) for r in plan["rows"] if r["status"] != "tagged"]
     for reason in sorted({k["reason"] for k in plan["skips"] if ":" in k["at"]}):
         found.append("skipped as %s: %s" % (reason, ", ".join(k["at"] for k in plan["skips"] if ":" in k["at"] and k["reason"] == reason)))
     return found + ["%d places skipped by file or folder: %s" % (
@@ -1614,8 +1619,9 @@ def blockers_of(plan, rows, unseen):
     return [("Goes out with no ID", ["%s (%s)" % (row["entry"], row.get("reason") or "seen in the dry run")
                                      for row, group, _ in rows if group == "untagged" or goes_untagged(row)]
              + ["%s (%s)" % (k["at"], k["reason"]) for k in plan["skips"] if k["reason"] in REASONS and k["reason"] not in NO_ID_NEEDED]),
-            ("ID not checked as in production", [row["entry"] for row, group, _ in rows
-                                                 if row["status"] == "tagged" and group not in ("proven", "untagged")]),
+            ("Failed the check", [row["entry"] for row, group, _ in rows if group in ("failed", "wrong")]),
+            ("Tagged, but not checked as in production", ["%s (%s)" % (row["entry"], UNPROVEN[group]) for row, group, _ in rows
+                                                          if row["status"] == "tagged" and group in UNPROVEN]),
             ("Cut, skipped or not covered by the check", unseen + [k["at"] for k in plan["skips"] if k["reason"] == "not checked"]),
             ("Can go out with no ID in any project", [
                 "calls with no known customer", "customers with no profile yet (not backfilled, creation failed, or suspended)",
@@ -1637,7 +1643,7 @@ def report(plan, state, args):
     reached = {p for _, tried in tagged if tried for p in tried.get("ran", [])}
     (missing, cleared, steps, common), requests = scan(plan), [r for run in state["runs"] for r in run["requests"]]
     flags = ["%s at %s (%s)" % (flag["kind"], flag["at"], flag["what"]) for kind in KINDS for flag in plan["flags"] if flag["kind"] == kind]
-    look = [("Cut from the check by Claude", cuts(plan, state)),
+    look = [("Cut from the check by Claude", [cut + ", and what is left passed" * (cut.split(": ")[0] in named("proven")) for cut in cuts(plan, state)]),
             ("May go out with no ID or break: never run, or not sent", named("not run", "dry")),
             ("May go out with no ID: %d places Claude skipped by file or folder. Largest" % sum(cleared.values()),
              ["%s (%d)" % pair for pair in cleared.most_common(8)]),
@@ -1657,46 +1663,45 @@ def report(plan, state, args):
             ("Calls in the code that the plan doesn't cover", missing),
             ("Calls Claude skipped", ["%s (%s)" % (k["at"], k["reason"]) for k in sorted(plan["skips"], key=lambda k: k["reason"] not in (
                 "not checked", "unused", "not a Claude call"))])]
-    blockers = blockers_of(plan, rows, look[0][1] + missing + ["callers of " + name for name in common] + [
-        "not seen to run: " + place for place in look[-3][1]]) * ids_needed(plan)
+    narrowed = ["%s (passed after Claude narrowed its check)" % cut.split(": ")[0] if cut.split(": ")[0] in named("proven") else cut for cut in look[0][1]]
+    gaps_found = blockers_of(plan, rows, narrowed + missing + ["callers of " + name for name in common] + [
+        "not seen to run: " + place for place in look[-3][1]] + ["%d places skipped by file or folder" % sum(cleared.values())] * bool(cleared) + [
+        "%s not tried on %s" % (PLAIN[case], many(n, "entry point")) for case, n in sorted(collections.Counter(
+            case for row, _ in tagged for case in row.get("skip", [])).items())] + [
+        "no log line seen for a call with no customer"] * (state.get("logged") != source))
     zdr, told = plan["offers_zdr"] is not False, lambda key: "You said " if plan[key] else "It isn't known whether "
-    why = [told("offers_zdr") + "you offer zero data retention (ZDR) to your customers."] * zdr + [told("required") + "profiles are required for your customers."] * (plan["required"] is not False)
-    lines = [("NOT CLEARED: %s These are blockers until each call is shown to carry its customer's ID or your account team clears it:"
-              if plan["required"] else "%s These calls may go out with no ID. Ask your account team whether that matters:") % " ".join(why)] * bool(blockers)
-    lines += ["- %s (%d): %s" % (title, len(names), "; ".join(names[:25]) + " and %d more in the report" % (len(names) - 25) * (
-        len(names) > 25)) for title, names in blockers if names]
-    lines += ["Not listed, because Claude marked them so: your own use, other providers, customers' own keys, unused code and code "
-              "that doesn't call Claude."] * bool(blockers)
-    lines += ["This check doesn't cover ZDR. Ask your account team what offering ZDR takes" + (
-        ", and follow these steps with them: " + plan["zdr_page"] if plan["zdr_page"] else "."), "Docs on ZDR: %s/api-and-data-retention#feature-eligibility" % DOCS] * zdr
-    lines += ["Claude couldn't read these docs pages, so check its work against them: " + ", ".join(plan["unread_docs"])] * bool(plan["unread_docs"])
-    lines += ["Nothing was sent, so no ID was checked at the API."] * (not requests) + [
-        "An engineer must review the diff. Check these yourself (Claude wrote the list of entry points and the driver):"]
+    why = [told("offers_zdr") + "you offer zero data retention (ZDR) to your customers. This check doesn't cover ZDR. The docs ask for the ID on "
+           "each request for a customer you mark as eligible. Steps to offer ZDR: " + (plan["zdr_page"] or DOCS + "/user-profiles/check-eligibility")] * zdr
+    why += ["It isn't known whether profiles are required for your customers."] * (plan["required"] is None)
+    why += ["Claude recorded that you don't offer zero data retention to your customers and that profiles aren't required. "
+            "If that's wrong, say so."] * (not ids_needed(plan))
+    why += ["Claude couldn't read these docs pages, so check its work against them: " + ", ".join(plan["unread_docs"])] * bool(plan["unread_docs"])
+    lines = ["Check these yourself (Claude wrote the list of entry points and the driver):"]
     lines += ["- %s (%d): %s" % (title, len(names), few(names) if title.startswith(("No ID in", "Replaced", "Calls Claude")) else
                                  "; ".join(names[:25]) + " and %d more in the report" % (len(names) - 25) * (len(names) > 25))
               for title, names in look if names]
     lines += ["- Flagged by Claude, in its words (%d): %s" % (len(flags), "; ".join(flags))] if flags else []
     if any(map(untried, CASES[:3])):
-        lines += ["- Cases Claude skipped: " + "; ".join("%s on %d" % (case, n) for case, n in sorted(collections.Counter(
+        lines += ["- Cases Claude skipped: " + "; ".join("%s on %d" % (PLAIN[case], n) for case, n in sorted(collections.Counter(
             case for row, _ in tagged for case in row.get("skip", [])).items()))] * any(r.get("skip") for r, _ in tagged)
         lines.append("- Not tried as in production, of %d rows meant to be tagged: %s" % (len(tagged), "; ".join(
             "%s on %d" % (what, untried(case)) for case, what in zip(CASES, [
                 "a caller's ID in the header", "in the body", "a suspended or excluded customer"]))))
     hosts = sorted({o for name in named("proven") for o in state["dry"][name]["origins"]})
-    lines.append("ID checked as in production on %d of %d customer entry points Claude listed%s%s." % (
+    worked = "What worked: the API refused a bad ID and accepted a real one. " * bool(hosts) + ("ID checked as in production on %d of %d customer entry points Claude listed%s%s." % (
         len(named("proven")), len(tagged) + sum(r["status"] == "untagged" for r in plan["rows"]),
         ", only on the calls each run reached: " + "; ".join("%s (%s)" % (name, many(
             state["sent"][name]["kinds"], "request type")) for name in named("proven"))
         if hosts else "",
         ", at %s%s" % (", ".join(hosts), "" if hosts == [API] else " (not only api.anthropic.com)" if API in hosts
                        else " (not api.anthropic.com)") if hosts else "")
-        + " Another %d passed the API check with a gap named above." % len(named("partial")) * bool(named("partial")))
+        + " Another %d passed, but not fully as in production." % len(named("partial")) * bool(named("partial")))
     failures = ["run %d %s" % (n, run["stopped"]) for n, run in enumerate(state["runs"], 1) if run["stopped"]]
     failures += ["run %d, %s: %s" % (n, r["for"], r["status"] or "no answer")
                  for n, run in enumerate(state["runs"], 1) if not run["stopped"] for r in run["requests"]
                  if (r["status"] != 400 if r["for"].endswith("bad ID") else (r["status"] or 0) // 100 != 2)]
     left = left_behind(state)
-    lines.append("Approved requests: %d answered%s, in %s%s.%s%s" % (
+    sent = ("Approved requests: %d answered%s, in %s%s.%s%s" % (
         sum(bool(r["status"]) for r in requests), "".join(
             " by " + ", ".join(sorted(h)) for h in [{r["host"] for r in requests if r["status"]}] if h),
         many(len(state["runs"]), "run"),
@@ -1725,25 +1730,43 @@ def report(plan, state, args):
             ", through Claude's own wrapper" if re.search(r"(^|&& |\b(sh|bash|node|tsx|python\S*)( -\S+)* )[^\s=]*%s/" % DIR, line) else "")))
     lines.append("The scan can miss calls made by name at run time. The application's log of calls with no customer is the "
                  "backstop: %s." % ("seen in the dry run" if state.get("logged") == source else "NOT seen in the dry run"))
-    lines.append("Checks: %s." % "; ".join("%s %s" % (name, result) for name, _, result in checks))
-    if state["armed"]:
-        lines.append("Not sent yet: python3 %s/profile_check.py send %s" % (DIR, " ".join(limits(plan, state["armed"]))))
     setting = plan["setting"] + "".join(" (set %s first)" % ", ".join(n) for n in [plan["needs"]] if n)
-    lines += ["Claude recorded that you don't offer zero data retention to your customers and that profiles aren't required. "
-              "If that's wrong, say so, and the report will list the calls that matter."] * (not blockers)
-    lines.append("Next: %s%s. Nothing is tagged until %s is on, and no customer until it has a profile. Details: %s" % (
-        "take the first list to your account team or fix it, then " * bool(blockers), "go through the list and the checks above before the rollout" if todo else "the rollout steps in the report", setting, REPORT))
-    ran = {name: result + (", as: " + line if line else "") for name, line, result in checks}
-    ship = lambda name: "%s (%s)" % (scrub(plan["shipped"][name] or "no command built"), ran.get(name, "not run"))
-    steps = ["Contact your account team%s." % (", and settle the calls with no ID with them" * bool(blockers)),
-             "For each cloud account or other organization that will send IDs: confirm with the docs and your account team that it "
-             "can, then add it to the setting that clears it.", "Migrate: " + ship("migrate"), "Deploy, and release what is flagged.",
-             "Run this check with each environment's key and host, on a throwaway database.",
-             "Backfill dry run: " + ship("backfill dry run"), "Exclude tenants that aren't customers.",
-             "Turn on %s. To roll back, turn it off." % setting,
-             "Backfill a few customers, confirm their calls succeed, then the rest: " + ship("backfill"),
-             "Confirm you can see untagged calls in your logs or metrics, and check live traffic if the docs give a way: "
-             "%s/user-profiles/attribute-requests" % DOCS, "Erasure command, to be given its arguments (check that it covers a customer who stays): " + ship("erasure")]
+    ran = {name: result for name, _, result in checks}
+    ship = lambda name: "%s (%s)" % (scrub(plan["shipped"][name] or "no command built"), ran.get(name, "not run").split(",")[0])
+    when = DOCS + "/user-profiles/how-user-profiles-work#when-to-use-it"
+    steps = ["Have an engineer review the diff%s." % (", starting with what failed or isn't checked yet: " + few(todo) if todo else "")] + [
+             "If Anthropic hasn't told you that you need profiles, the docs say to ask your account team or, if you don't have one, "
+             "Anthropic support: " + when] * (not plan["required"]) + [
+             "If your end users can't prompt the model, the docs say to ask your account team before you create any profiles: " + when
+             ] * (plan.get("users_prompt") is not True) + [
+             "Migrate, then deploy, and release anything listed above as release needed. Migrate command: " + ship("migrate"),
+             "Repeat this check in a fresh copy of the code for each environment, with its key and host, on a throwaway database: python3 %s/profile_check.py dry, "
+             "then the send command it prints." % DIR,
+             "Exclude tenants that aren't customers, then see who would get a profile: " + ship("backfill dry run"),
+             "Before a bulk backfill, the docs say to contact your account team, who can raise the rate limit on creating profiles.",
+             "Turn on %s. Until then nothing is tagged and the backfill creates no profiles. To roll back, turn it off." % setting,
+             "Backfill a few customers by adding the command's limit option, confirm their calls succeed, then run it for the rest: " + ship("backfill"),
+             "Watch your logs for untagged calls, and check live traffic as the docs describe: "
+             "%s/user-profiles/attribute-requests#check-your-traffic" % DOCS,
+             "For each cloud account or other organization that will send IDs, do the link or sharing setup the docs ask for, then "
+             "add it to the setting that lets it send IDs: %s/user-profiles/platforms" % DOCS]
+    later = ["If a customer uses an Anthropic program through you, see the docs on enrollment links, which this change doesn't build: "
+             "%s/user-profiles" % DOCS, "Erasure command, to be given its arguments (check that it covers a customer who stays): " + ship("erasure")]
+    short = [worked if requests else "Nothing was sent, so no ID was checked at the API."] + [sent] * bool(state["runs"])
+    short += ["Not sent yet: python3 %s/profile_check.py send %s" % (DIR, " ".join(limits(plan, state["armed"])))] if state["armed"] else []
+    short += ["Checks (exit 0 means the command succeeded): %s." % "; ".join("%s %s" % (name, result) for name, _, result in checks)]
+    short += ["Tagging not done: you said profiles are required for your customers. The docs say to send the ID on every request for a customer, "
+              "so these are blockers until each call is shown to send it:" if plan["required"] else "Still without an ID, or not fully checked:"]
+    short += ["- %s (%d): %s" % (title, len(names), "; ".join(names[:8]) + " and %d more in the report" % (len(names) - 8) * (len(names) > 8))
+              for title, names in gaps_found if names]
+    asks = [text for text in flags if not text.startswith("rollout step")]
+    short += ["- For you to fix or decide, in Claude's words (%d): %s" % (len(asks), "; ".join(asks))] * bool(asks)
+    short += ["Not listed, because Claude marked them so: your own use, other providers, customers' own keys, unused code and code "
+              "that doesn't call Claude."] + why
+    short += ["How to turn it on:"] + ["%d. %s" % pair for pair in enumerate(steps, 1)]
+    notes = [text for text in flags if text not in asks]
+    short += ["Claude's own rollout notes, which the order above overrides: " + "; ".join(notes)] * bool(notes) + ["Every call, request and host is in " + REPORT]
+    short = [scrub(line, False) for line in short]
     lines = [scrub(line, False) for line in lines]  # long file names in the plan stay readable
     cell = lambda text: html.escape(scrub(str(text), False))
     table = lambda data: "<table>%s</table>" % "".join(
@@ -1752,7 +1775,7 @@ def report(plan, state, args):
             "'none'; style-src 'unsafe-inline'\"><title>User profiles</title><style>body{font:15px/1.5 system-ui;"
             "margin:2em auto;max-width:70em;padding:0 1em}td{border-top:1px solid #ccc;padding:.4em;vertical-align:top}"
             "tr:first-child{font-weight:600}</style><h1>User profiles</h1>"]
-    page += ["<div>%s</div>" % cell(line) for line in lines]
+    page += ["<div>%s</div>" % cell(line) for line in short] + ["<h2>Details</h2>"] + ["<div>%s</div>" % cell(line) for line in lines]
     page += ["<h2>Entry points</h2>", table([("Entry point", "Calls Claude listed", "Status", "Result", "Request types seen", "Command")] + [
         (row["entry"], ", ".join(row["calls"]), "not run" if group == "not run" else "partly run" if "below it never ran" in text else row["status"], text,
          "" if group == "not run" else "; ".join(state["dry"].get(row["entry"], {}).get("kinds", []) + sorted(state["dry"].get(row["entry"], {}).get("unsent", {}))),
@@ -1761,14 +1784,14 @@ def report(plan, state, args):
         (n, r["for"], r["to"], "%s %s" % (r["status"] or "no status", r.get("error", "")))
         for n, run in enumerate(state["runs"], 1) for r in run["requests"]])]
     page += ["<h2>Checks</h2>", table([("Check", "Command", "Result")] + checks)]
-    for title, items in (*[("For your account team: " + title, names) for title, names in blockers if names], ("Flagged by Claude", flags), look[0], *look[7:9], *look[-4:],
+    for title, items in (*[(title, names) for title, names in gaps_found if names], ("Flagged by Claude", flags), look[0], *look[7:9], *look[-4:],
                          ("Places skipped by file or folder", ["%s (%d)" % pair for pair in cleared.most_common()]),
                          ("Replaced or overridden by the driver", plan["stubs"]),
-                         ("Untracked paths not watched for changes", plan["scratch"]), ("Rollout", steps)):
+                         ("Untracked paths not watched for changes", plan["scratch"]), ("Also", later)):
         page += ["<h2>%s</h2><ol>" % title] + ["<li>%s</li>" % cell(item) for item in items] + ["</ol>"]
     with open(REPORT, "w", encoding="utf-8") as f:
         f.write("\n".join(page))
-    say("\n".join(line if line[0] == "-" or not number else "\n" + line for number, line in enumerate(lines)))
+    say("\n".join(line if re.match(r"-|\d+\. ", line) or not number else "\n" + line for number, line in enumerate(short)))
 
 
 def main(args):

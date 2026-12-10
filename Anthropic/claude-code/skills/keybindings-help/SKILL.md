@@ -157,6 +157,7 @@ Claude Code validates `~/.claude/keybindings.json` when it loads; warnings go to
 | `Chat` | When the chat input is focused |
 | `Autocomplete` | When autocomplete menu is visible |
 | `Confirmation` | When a confirmation/permission dialog is shown |
+| `HeldMessage` | When a message from another session waits for your approval |
 | `Help` | When the help overlay is open |
 | `Transcript` | When viewing the transcript |
 | `HistorySearch` | When searching command history (ctrl+r) |
@@ -169,7 +170,7 @@ Claude Code validates `~/.claude/keybindings.json` when it loads; warnings go to
 | `AbovePrompt` | When a plugin's panel above the prompt, or a button in it, has keyboard focus |
 | `AbovePromptInput` | When a plugin's input field above the prompt has keyboard focus |
 | `AbovePromptSelect` | When a plugin's select above the prompt has keyboard focus |
-| `Pane` | When a plugin's pane has keyboard focus |
+| `Pane` | When a plugin's pane or a clicked file has keyboard focus |
 | `PaneField` | When an input field or select in a plugin's pane has keyboard focus |
 | `MessageSelector` | When the message selector (rewind) is open |
 | `DiffDialog` | When the diff dialog is open |
@@ -216,6 +217,7 @@ Claude Code validates `~/.claude/keybindings.json` when it loads; warnings go to
 | `chat:submit` | `enter` | Chat |
 | `chat:queueSubmit` | `ctrl+x enter` | Chat |
 | `chat:sendNow` | `ctrl+x ctrl+s`, `ctrl+enter` | Chat |
+| `chat:reviewOffer` | `ctrl+x ctrl+p`, `ctrl+x p` | Chat |
 | `chat:newline` | `ctrl+j` | Chat |
 | `chat:undo` | `ctrl+_`, `ctrl+-`, `ctrl+shift+-`, `ctrl+shift+_` | Chat |
 | `chat:externalEditor` | `ctrl+x ctrl+e`, `ctrl+g` | Chat |
@@ -234,6 +236,7 @@ Claude Code validates `~/.claude/keybindings.json` when it loads; warnings go to
 | `confirm:nextField` | `tab` | Confirmation |
 | `confirm:previousField` | (none) | Confirmation |
 | `confirm:cycleMode` | `shift+tab` | Confirmation |
+| `heldMessage:alwaysDeliver` | `ctrl+x a` | HeldMessage |
 | `confirm:toggle` | `space` | Confirmation |
 | `tabs:next` | `tab`, `right` | Tabs |
 | `tabs:previous` | `shift+tab`, `left` | Tabs |
@@ -270,8 +273,8 @@ Claude Code validates `~/.claude/keybindings.json` when it loads; warnings go to
 | `abovePrompt:highlightPrevious` | `up` | AbovePromptSelect |
 | `pane:scrollUp` | `up`, `up` | AbovePrompt |
 | `pane:scrollDown` | `down`, `down` | AbovePrompt |
-| `pane:pageUp` | `pageup`, `pageup` | AbovePrompt |
-| `pane:pageDown` | `pagedown`, `pagedown` | AbovePrompt |
+| `pane:pageUp` | `pageup`, `pageup`, `pageup` | AbovePrompt |
+| `pane:pageDown` | `pagedown`, `pagedown`, `pagedown` | AbovePrompt |
 | `pane:top` | `home`, `home` | AbovePrompt |
 | `pane:bottom` | `end`, `end` | AbovePrompt |
 | `pane:grow` | `ctrl+x left`, `ctrl+x up` | Pane |
@@ -312,6 +315,8 @@ Claude Code validates `~/.claude/keybindings.json` when it loads; warnings go to
 | `settings:fixUsage` | `f` | Settings |
 | `settings:sortByTokens` | `t` | Settings |
 | `voice:pushToTalk` | `space` | Chat |
+| `voice:callMute` | `ctrl+x m` | VoiceCall |
+| `voice:callHangUp` | `ctrl+x h` | VoiceCall |
 | `scroll:pageUp` | `pageup`, `pageup` | Scroll |
 | `scroll:pageDown` | `pagedown`, `pagedown` | Scroll |
 | `scroll:lineUp` | `ctrl+p`, `k`, `up`, `wheelup` | Transcript |

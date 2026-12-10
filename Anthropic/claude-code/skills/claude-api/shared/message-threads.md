@@ -154,6 +154,25 @@ send([{"role": "user", "content": "Hi! I have a question about an order."}])
 reply = send([{"role": "user", "content": "How long does standard shipping take?"}])
 ```
 
+## Async tools on a thread
+
+This section is for conversations that use async tools. `shared/async-tools.md` defines its terms (running result, late result, the wait tool).
+
+A message thread is short-lived, so a call that runs for minutes can outlive the thread. The request that sends the call's late result then returns a 404 error, and you replay the conversation. If that would happen to most of your late results, send the conversation without `thread`.
+
+Follow these rules:
+
+- **Declare the wait tool on the create request.** A continue request can't send `tools`.
+- **Put a late result first.** A late result goes in the continue request's first message. In that message, it goes before any text.
+- **Plan for a 404 error.** A continue request that sends a result can return a 404 error with the code `thread_not_found`. Plan for it each time you send a late result. It can happen even on a thread that you have just used. Some threads don't accept late results at all, and only this error tells you so.
+- **Replay to recover.** Replay the conversation from your own copy in a new create request that includes the result. A create request accepts every result that a request without `thread` accepts. The new thread can expire too, and on some threads each request with a later result returns the error again.
+- **Replay to change an earlier message.** "After a response that you leave out" in `shared/async-tools.md` has you change the `user` message that you sent last. On a thread, a later request can't change an earlier message. Edit your own copy and replay the conversation in a new thread.
+- **With the SDK's thread helper.** The helper's replay resends a running result or a late result as you sent it. A call to the helper can fail before a response starts. That includes an API error. The helper then drops the messages you gave to that call, so send them again.
+
+This paragraph is for a thread that sends the `compact_20260112` edit, in the one form that the docs page Compaction at a token threshold allows on a thread. If a call is still running at a `compaction` block, send the full conversation without `thread` but still with the `compact_20260112` edit: keep the messages before the block and pass the block back after them. Go on without `thread` until a later `compaction` block has a summary and no call is running at it. Then, start the next thread from that block alone. "When an async tool call is still running" on that page has the steps: `https://platform.claude.com/docs/en/build-with-claude/compaction-threshold.md`.
+
+The docs page Async tools with other features lists the results to expect the 404 error for: `https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools-with-other-features.md`.
+
 ## Edge cases
 
 - **Streaming** - the response `id` arrives in `message_start`, but continue from it only after `message_stop` (a continue request sent earlier can return a 404). If a continue stream drops before `message_stop`, send the same continue request again; on `thread_already_continued` or `thread_continue_in_flight`, replay.

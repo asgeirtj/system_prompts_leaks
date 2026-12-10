@@ -10,7 +10,7 @@
 <dependency>
     <groupId>com.anthropic</groupId>
     <artifactId>anthropic-java</artifactId>
-    <version>3.16.0</version>
+    <version>3.19.0</version>
 </dependency>
 ```
 
@@ -63,6 +63,7 @@ import com.anthropic.models.beta.agents.BetaManagedAgentsModel;
 import com.anthropic.models.beta.agents.BetaManagedAgentsWebFetchToolConfigParams;
 import com.anthropic.models.beta.agents.BetaManagedAgentsWebSearchToolConfigParams;
 import com.anthropic.models.beta.sessions.BetaManagedAgentsAgentParams;
+import com.anthropic.models.beta.sessions.BetaManagedAgentsSessionAsyncToolsEnabledParams;
 import com.anthropic.models.beta.sessions.SessionCreateParams;
 
 // 1. Create the agent (reusable, versioned)
@@ -86,10 +87,11 @@ var session = client.beta().sessions().create(SessionCreateParams.builder()
         .version(agent.version())
         .build())
     .environmentId(environment.id())
+    .asyncTools(BetaManagedAgentsSessionAsyncToolsEnabledParams.builder().build())
     .title("Quickstart session")
     .build());
 System.out.println("Session ID: " + session.id());
-System.out.println("Trace: https://platform.claude.com/workspaces/default/sessions/" + session.id()); // swap 'default' for your workspace ID if the API key is not in the Default workspace
+System.out.println("Trace: https://platform.claude.com/workspaces/default/agents/sessions/" + session.id()); // swap 'default' for your workspace ID if the API key is not in the Default workspace
 ```
 
 ### Updating an Agent
@@ -178,7 +180,8 @@ try (var stream = client.beta().sessions().events().streamStreaming(session.id()
             // requires_action: waiting on you, keep streaming
             if (!event.asSessionStatusIdle().stopReason().isRequiresAction()) break;
         } else if (event.isSessionError()) {
-            System.out.println("\n[Error]");
+            System.out.println("\n[Error]"); // work can stay open, so keep streaming
+        } else if (event.isSessionStatusTerminated()) {
             break;
         }
     }
@@ -187,7 +190,7 @@ try (var stream = client.beta().sessions().events().streamStreaming(session.id()
 
 ### Reconnecting and Tailing
 
-When reconnecting mid-session, list past events first to dedupe, then tail live events. Answer paused calls as in the loop above, including an `ask` in the history that no `user.tool_confirmation` follows. The cross-variant `id` field is read from the raw `_json()` value:
+When reconnecting mid-session, list past events first to dedupe, then tail live events. Answer paused calls as in the loop above, including an `ask` in the history that has no confirmation and no result. The cross-variant `id` field is read from the raw `_json()` value:
 
 ```java
 import com.anthropic.core.JsonValue;
@@ -210,7 +213,7 @@ try (var stream = client.beta().sessions().events().streamStreaming(session.id()
         if (event.isAgentMessage()) {
             event.asAgentMessage().content().forEach(block -> block.text().ifPresent(textBlock -> System.out.print(textBlock.text())));
         } else if (event.isSessionStatusIdle()) {
-            // requires_action: answer the paused call as under Stream Events, then keep streaming
+            // requires_action: keep streaming; answer each call at its own event, as under Stream Events
             if (!event.asSessionStatusIdle().stopReason().isRequiresAction()) break;
         }
     }
@@ -253,6 +256,7 @@ System.out.println("File ID: " + file.id());
 var session = client.beta().sessions().create(SessionCreateParams.builder()
     .agent(agent.id())
     .environmentId(environment.id())
+    .asyncTools(BetaManagedAgentsSessionAsyncToolsEnabledParams.builder().build())
     .addResource(BetaManagedAgentsFileResourceParams.builder()
         .fileId(file.id())
         .mountPath("/data.csv")
@@ -354,6 +358,7 @@ var session = client.beta().sessions().create(SessionCreateParams.builder()
         .version(agent.version())
         .build())
     .environmentId(environment.id())
+    .asyncTools(BetaManagedAgentsSessionAsyncToolsEnabledParams.builder().build())
     .addVaultId(vault.id())
     .build());
 ```
@@ -431,6 +436,7 @@ import com.anthropic.models.beta.sessions.BetaManagedAgentsGitHubRepositoryResou
 var session = client.beta().sessions().create(SessionCreateParams.builder()
     .agent(agent.id())
     .environmentId(environment.id())
+    .asyncTools(BetaManagedAgentsSessionAsyncToolsEnabledParams.builder().build())
     .addVaultId(vault.id())
     .addResource(BetaManagedAgentsGitHubRepositoryResourceParams.builder()
         .url("https://github.com/org/repo")

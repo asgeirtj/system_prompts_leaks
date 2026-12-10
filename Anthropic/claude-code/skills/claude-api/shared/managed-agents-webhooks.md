@@ -84,9 +84,9 @@ The top-level `id` is the same value as the `webhook-id` header, and it is per *
 
 | `data.type` | Fires when |
 |---|---|
-| `session.status_scheduled` | Session created and ready to accept events |
 | `session.status_run_started` | Agent execution kicked off (every transition to `running`) |
-| `session.status_idled` | Agent awaiting input (tool approval, custom tool result, or next message) - or paused at its session budget. The webhook payload is thin - list the session's events and check the latest `session.status_idle` event's `stop_reason` (the session object itself has no `stop_reason` field): if it is `budget_reached`, further `user.message` events return a 400 and only a budget change/removal resumes the session (`shared/managed-agents-core.md` § Session budgets) |
+| `session.status_idled` | Agent awaiting input (tool approval, custom tool result, or next message) - or paused at its session budget. The webhook payload is thin - list the session's events and check the latest `session.status_idle` event's `stop_reason` (the session object itself has no `stop_reason` field): if it is `budget_reached`, further `user.message` events return a 400 and only a budget change/removal resumes the session (`shared/managed-agents-core.md` § Session budgets). With async tools, this might not fire for a call that waits on you (`shared/managed-agents-async-tools.md`) |
+| `session.budget_reached` | The session reached its budget and paused. Fires at most once for each budget value |
 | `session.status_rescheduled` | A transient error occurred; the session is retrying automatically |
 | `session.status_terminated` | Session ended - **on completion or on error**, not error-only |
 | `session.thread_created` | Multiagent: coordinator opened a new subagent thread, or the session's advisor is being consulted (`shared/managed-agents-multiagent.md` -> Advisor) |

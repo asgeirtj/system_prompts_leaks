@@ -3,8 +3,7 @@ name: design
 description: Make a new Design artifact from a brief
 disable-model-invocation: true
 ---
-
-`/design` was invoked: a request for a design made as a NEW Artifact from the published Artifact type titled "Design". Call the `Artifact` tool with `action: "quickstart"` and `intent: "design"` (adding `design_systems: false` if you already have a design system's link or the user declined one), then do what its result says: create the new Artifact from the type it names — a `title` drawn from the brief, and no files at first so the type's instructions arrive — and fill it by following those instructions. If it says no such type is listed for this user, say so plainly, then do what it says instead.
+`/design` was invoked: a request for a design made as a NEW Artifact from the published Artifact type titled "Design". Find that type among the Artifact types your artifact tools offer this user, the way their own guidance says to (if that leaves more than one with that title, ask the user which before creating). Create the new Artifact from it with a `title` drawn from the brief and nothing else yet, because the result of that call carries the type's instructions, then fill it by following them. If no type titled "Design" is offered to this user, say so plainly; if the tool result that told you so suggests another route, take it, and otherwise offer to make a design another way.
 
 The brief:
 

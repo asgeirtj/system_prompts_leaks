@@ -54,7 +54,7 @@ for message in runner:
     print(message)
 ```
 
-For async usage, use `@beta_async_tool` with `async def` functions.
+For async usage, use `@beta_async_tool` with `async def` functions. That is Python's `asyncio`, not the API's async tools (`shared/async-tools.md`), which the tool runner doesn't support.
 
 **In the runner, approval gates go inside the tool.** For human approval, use the manual loop below instead. `runner.append_messages()` and `runner.set_messages_params()` change what is sent next, but the runner still calls the function, so neither stops a call. Leaving the loop with `break` stops it, but the call stays pending: iterating again or `until_done()` runs it, so call `runner.close()` before you leave (`await` it on the async runner; `anthropic` 1.14.0 and later). Check first in the function itself:
 
@@ -167,6 +167,8 @@ Conversion functions raise `UnsupportedMCPValueError` if an MCP value cannot be 
 ## Manual Agentic Loop
 
 For human-in-the-loop approval, custom logging or conditional execution, use the manual loop. If you stay on the runner, put the approval check inside the tool function and return a "user declined" result (see "In the runner, approval gates go inside the tool" above). For everything else, prefer the tool runner, and drop to a manual loop only when you need control the runner does not expose (e.g., a custom transport, request shapes the SDK cannot build, or avoiding a beta dependency - the runner is beta).
+
+Async tools need a manual loop, because the tool runner doesn't support them. Start from the loop in `shared/async-tools.md`, not the one below.
 
 If you do need a manual loop:
 

@@ -24,6 +24,7 @@ Columns: **1P** = first-party Claude API, **P-AWS** = Claude Platform on AWS (An
 | Compaction | beta | beta | beta | beta | beta | |
 | Context editing | beta | beta | beta | beta | beta | |
 | Message threads | beta | beta | No | No | beta | Beta `message-threads-2026-08-12`; server-side `fallbacks` with a thread are documented for the Claude API only |
+| Async tools | Yes | Yes | Yes | Yes | Yes | Custom tools only; models in `shared/async-tools.md` |
 | Context windows (1M) | Yes | Yes | Yes | Yes | Yes | |
 | `inference_geo` (data residency) | Yes | Yes | No | No | No | |
 | **Server-side tools** | | | | | | |

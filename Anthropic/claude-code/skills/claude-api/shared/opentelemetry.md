@@ -261,7 +261,7 @@ An organization on Claude Platform on AWS manages destinations through Amazon's 
 
 ### Add a destination in the Console
 
-For a user who prefers the Console: Console -> organization settings -> OpenTelemetry (`https://platform.claude.com/settings/telemetry-destinations`) -> **Add destination**. A listed **Provider** fills in the endpoint, headers and **Maximum content size** from the user's details, such as an API key; **Custom** takes the endpoint URL and headers as the Admin API does. To edit, disable, enable or delete a destination, open its **More actions** menu while the page's **Workspace** filter shows **All**. **Test** is in that menu under any filter. For the other fields of the form, fetch the API tracing page in `shared/live-sources.md` -> OpenTelemetry.
+For a user who prefers the Console: Console -> organization settings -> OpenTelemetry (`https://platform.claude.com/settings/opentelemetry`) -> **Add destination**. A listed **Provider** fills in the endpoint, headers and **Maximum content size** from the user's details, such as an API key; **Custom** takes the endpoint URL and headers as the Admin API does. To edit, disable, enable or delete a destination, open its **More actions** menu while the page's **Workspace** filter shows **All**. **Test** is in that menu under any filter. For the other fields of the form, fetch the API tracing page in `shared/live-sources.md` -> OpenTelemetry.
 
 ### Check that spans arrive
 

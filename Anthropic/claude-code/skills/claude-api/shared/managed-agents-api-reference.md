@@ -285,6 +285,7 @@ Immutable per-mutation snapshots (`memver_...`) - the audit and rollback surface
 {
   "agent": "agent_abc123 (required - string shorthand for latest version, or {type: \"agent\", id, version} object)",
   "environment_id": "env_abc123 (required)",
+  "async_tools": { "type": "enabled" },
   "title": "string (optional)",
   "resources": [
     {
@@ -341,6 +342,7 @@ Immutable per-mutation snapshots (`memver_...`) - the audit and rollback surface
   "name": "Weekly compliance scan",
   "agent": "agent_abc123 (required - same shapes as CreateSession)",
   "environment_id": "env_abc123 (required)",
+  "async_tools": { "type": "enabled" },
   "initial_events": [
     { "type": "user.message", "content": [{ "type": "text", "text": "Run the weekly compliance scan." }] }
   ],

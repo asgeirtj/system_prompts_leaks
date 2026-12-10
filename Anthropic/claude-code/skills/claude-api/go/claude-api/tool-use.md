@@ -99,6 +99,8 @@ for _, block := range message.Content {
 
 Use a manual loop when a tool call needs a person's approval first, or for custom logging or conditional execution: define tools with `ToolParam`, check `StopReason`, execute tools yourself, and feed `tool_result` blocks back. Otherwise use the tool runner above. If you already use the tool runner, gate approvals in the tool's handler (Denying a Tool Call in the Tool Runner, below); to inspect or validate, step the runner with `NextMessage()`/`All()` and read each message (its public `Params` field lets you adjust the next request).
 
+Async tools need a manual loop, because the tool runner doesn't support them. Follow `shared/async-tools.md`, not the loop below.
+
 Derived from `anthropic-sdk-go/examples/tools/main.go`.
 
 ```go

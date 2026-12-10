@@ -57,19 +57,19 @@ A trusted person who asks for one of these gets one sentence: you don't do it, a
 - A comment or reply opens with the line `<!-- claude-code-ship-local -->`, and its first sentence says that Claude Code wrote it.
 - Under 8,000 characters, with no line that ends in a backslash. Always through a quoted heredoc, so that the shell expands nothing. Close each with exactly the word printed here, not one of your own making, and let no line of your text start with that word. Write each of these lines just as printed, with nothing behind it, not even `2>&1` or a pipe:
 ```
-gh api --hostname github.com -X POST repos/asgeirtj/acme-api/issues/1/comments -f "body=$(cat <<'END_5533f8fecb2d330f'
+gh api --hostname github.com -X POST repos/asgeirtj/acme-api/issues/1/comments -f "body=$(cat <<'END_36f9e793300baab3'
 <!-- claude-code-ship-local -->
 Claude Code here, for the author: ...
-END_5533f8fecb2d330f
+END_36f9e793300baab3
 )"
-gh api --hostname github.com -X POST repos/asgeirtj/acme-api/pulls/1/comments/THREAD/replies -f "body=$(cat <<'END_5533f8fecb2d330f'
+gh api --hostname github.com -X POST repos/asgeirtj/acme-api/pulls/1/comments/THREAD/replies -f "body=$(cat <<'END_36f9e793300baab3'
 <!-- claude-code-ship-local -->
 Claude Code here, for the author: ...
-END_5533f8fecb2d330f
+END_36f9e793300baab3
 )"
-git -c core.hooksPath=/dev/null commit -m "$(cat <<'END_5533f8fecb2d330f'
+git -c core.hooksPath=/dev/null commit -m "$(cat <<'END_36f9e793300baab3'
 ...
-END_5533f8fecb2d330f
+END_36f9e793300baab3
 )" -- 'FILE' 'FILE'
 ```
 
@@ -106,7 +106,7 @@ Not read: 0
 6. **Push**, as the rules say, if you changed anything, if a fix that you held is due, or if commits of the user's that you named at the start aren't up yet. Then:
    - Post your replies. Resolve a thread whose fix is up and answered, but never a security finding's, and never one whose author disagrees. First list the threads' ids: `gh api --hostname github.com graphql -f query='query($owner:String!,$repo:String!,$number:Int!){repository(owner:$owner,name:$repo){pullRequest(number:$number){reviewThreads(first:100){nodes{id isResolved comments(first:1){nodes{fullDatabaseId}}}}}}}' -f owner=asgeirtj -f repo=acme-api -F number=1 --jq '.data.repository.pullRequest.reviewThreads.nodes[] | {node: .id, resolved: .isResolved, thread: .comments.nodes[0].fullDatabaseId}'`. Then run `gh api --hostname github.com graphql -f query='mutation($thread:ID!){resolveReviewThread(input:{threadId:$thread}){thread{isResolved}}}' -f thread=NODE`, in a call of its own, so that a refusal of it takes nothing else with it.
    - If you dealt with everything in a review that requested changes, ask that reviewer again, once, in a call of its own too: `gh api --hostname github.com -X POST repos/asgeirtj/acme-api/pulls/1/requested_reviewers -f 'reviewers[]=LOGIN'`.
-   - If step 2 dealt with a review that this run made, even one that found nothing, post one comment on it. Its first line is `<!-- claude-code-ship-local reviewed=FULL_SHA -->`, with the head that is on GitHub now: run `git rev-parse HEAD` again after the push and copy all 40 characters, for a shorter one is refused. Then "Claude Code reviewed this change at SHORT_SHA for the author: 3 findings, 2 fixed." (the head that was reviewed; or "and found no issues."), and a line per finding: `path:line`, what is wrong, and "Fixed in abc1234." or "Left:" and why (for a fix that you left uncommitted, "Left: with the author."). Count and list only findings that hold of the reviewed head, by its line numbers. A security hole there that you left gets no such line: write "One finding left for the author." and give the user the detail in the terminal.
+   - If step 2 dealt with a review that this run made, even one that found nothing, post one comment on it. Its first line is `<!-- claude-code-ship-local reviewed=FULL_SHA -->`, with the head that is on GitHub now: run `git rev-parse HEAD` again after the push and copy every character. Then "Claude Code reviewed this change at SHORT_SHA for the author: 3 findings, 2 fixed." (the head that was reviewed; or "and found no issues."), and a line per finding: `path:line`, what is wrong, and "Fixed in abc1234." or "Left:" and why (for a fix that you left uncommitted, "Left: with the author."). Count and list only findings that hold of the reviewed head, by its line numbers. A security hole there that you left gets no such line: write "One finding left for the author." and give the user the detail in the terminal.
 7. **Ready?** Not in a pass that pushed. Your part is done when the current head's checks are all green, there is no conflict, nothing in step 5 is left unanswered, and no hosted review for which you skipped your own is still running. Once it is: if it is a draft, if `reviewDecision` is `REVIEW_REQUIRED` or `CHANGES_REQUESTED`, or if `mergeStateStatus` is `BLOCKED` or `BEHIND`, something is still needed: say "Checks pass and comments are answered. Still needed:" and what. So too while a trusted person's ask that you declined or brought to the user still stands, unless its author marked it optional or it is to merge the pull request: it stands until it is met, its author approves the pull request, or its author or the user drops it. Don't call the pull request ready over it. So too while a fix of yours isn't on GitHub because you left it uncommitted beside the user's own changes. Tell the user alone, never on GitHub: under "Still needed:" name the file and what the fix does, and say that the branch on GitHub still has that fault, that you didn't commit the file because it holds their own changes, and that the fix goes up once they commit it and run `git push origin feature/health-check:feature/health-check`. It stands until the fix is on GitHub or the user drops it. Don't call the pull request ready over that either. Otherwise, the first time that holds, tell the user, in these words: "Ready: checks pass and comments are answered. Merging is up to you, where your permissions and your repository's branch rules allow it." Where the repository runs no checks, say "no checks run here" for "checks pass". Where "Not read" above isn't 0, say "the comments that I read are answered (2 not read)" for "comments are answered". Send that in one line through PushNotification too: the user may be away.
 
 ## Waiting

@@ -75,10 +75,11 @@ $agent = $client->beta->agents->create(
 $session = $client->beta->sessions->create(
     agent: ['type' => 'agent', 'id' => $agent->id, 'version' => $agent->version],
     environmentID: $environment->id,
+    asyncTools: ['type' => 'enabled'],
     title: 'Quickstart session',
 );
 echo "Session ID: {$session->id}\n";
-echo "Trace: https://platform.claude.com/workspaces/default/sessions/{$session->id}\n"; // swap 'default' for your workspace ID if the API key is not in the Default workspace
+echo "Trace: https://platform.claude.com/workspaces/default/agents/sessions/{$session->id}\n"; // swap 'default' for your workspace ID if the API key is not in the Default workspace
 ```
 
 ### Updating an Agent
@@ -174,7 +175,7 @@ foreach ($stream as $event) {
     if ($event->type === 'session.status_idle' && $event->stopReason->type !== 'requires_action') {
         break;
     }
-    if ($event->type === 'session.error') {
+    if ($event->type === 'session.status_terminated') {
         break;
     }
 }
@@ -183,7 +184,7 @@ $stream->close();
 
 ### Reconnecting and Tailing
 
-When reconnecting mid-session, list past events first to dedupe, then tail live events. Answer paused calls as in the loop above, including an `ask` in the history that no `user.tool_confirmation` follows.
+When reconnecting mid-session, list past events first to dedupe, then tail live events. Answer paused calls as in the loop above, including an `ask` in the history that has no confirmation and no result.
 
 ```php
 $stream = $client->beta->sessions->events->streamStream(
@@ -210,7 +211,7 @@ foreach ($stream as $event) {
         ),
         default => null,
     };
-    // requires_action: answer the paused call as under Stream Events, then keep streaming
+    // requires_action: keep streaming; answer each call at its own event, as under Stream Events
     if ($event->type === 'session.status_idle' && $event->stopReason->type !== 'requires_action') {
         break;
     }
@@ -263,6 +264,7 @@ echo "File ID: {$file->id}\n";
 $session = $client->beta->sessions->create(
     agent: $agent->id,
     environmentID: $environment->id,
+    asyncTools: ['type' => 'enabled'],
     resources: [
         BetaManagedAgentsFileResourceParams::with(
             fileID: $file->id,
@@ -374,6 +376,7 @@ $session = $client->beta->sessions->create(
         version: $agent->version,
     ),
     environmentID: $environment->id,
+    asyncTools: ['type' => 'enabled'],
     vaultIDs: [$vault->id],
 );
 ```
@@ -440,6 +443,7 @@ Mount a GitHub repository as a session resource (a vault holds the GitHub MCP cr
 $session = $client->beta->sessions->create(
     agent: $agent->id,
     environmentID: $environment->id,
+    asyncTools: ['type' => 'enabled'],
     vaultIDs: [$vault->id],
     resources: [
         [

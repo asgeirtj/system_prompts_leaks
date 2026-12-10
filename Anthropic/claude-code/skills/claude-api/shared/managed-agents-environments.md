@@ -99,6 +99,7 @@ for await (const f of client.beta.files.list({
   scope_id: session.id,
   betas: ["managed-agents-2026-04-01"],
 })) {
+  if (!f.downloadable) continue; // the list also holds the files you mounted
   console.log(f.filename, f.size_bytes);
   const resp = await client.beta.files.download(f.id);
   const text = await resp.text();

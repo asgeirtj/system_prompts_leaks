@@ -29,7 +29,7 @@ agent = client.beta.agents.create(
 )
 
 session = client.beta.sessions.create(
-    agent=agent.id, environment_id=env.id,
+    agent=agent.id, environment_id=env.id, async_tools={"type": "enabled"},
     budget={"type": "limit", "max_list_cost": {"amount": "2500", "currency": "USD"}},  # $25.00 cap, runs included
 )
 ```
@@ -142,7 +142,7 @@ orchestrator = client.beta.agents.create(
 )
 
 session = client.beta.sessions.create(
-    agent=orchestrator.id, environment_id=env.id,
+    agent=orchestrator.id, environment_id=env.id, async_tools={"type": "enabled"},
     budget={"type": "limit", "max_list_cost": {"amount": "2500", "currency": "USD"}},
 )
 ```
@@ -265,7 +265,7 @@ To adapt it, name the kinds of tasks in the agent's domain that call for a run, 
 
 **When the work is done.** While a run is running the session stays `running` (no `session.status_idle` except one with `requires_action` when no thread is working and one waits on your client), but a paused run doesn't keep the session `running`, so the idle break gate in `shared/managed-agents-client-patterns.md` Pattern 5 can still fire with paused runs open - and a `retries_exhausted` idle (the agent gave up on an error) can come before or after it read a run's notice, and the idle itself doesn't say which: don't count it as done; if the session goes `running` again on its own, the agent is taking its turn on a notice, so wait for the next idle; otherwise treat it as a failed agent turn - send a `user.message` to let the agent go on, or read each run's result from its `workflow_run.status_ended`. After each run's `workflow_run.status_ended`, the agent takes a turn on the run's ending notice (the notice isn't an event, but the turn's events are; a run ended by the session being archived or terminated gets no notice and no turn - `session.status_terminated` follows instead). The session emits no `session.status_idle` with `stop_reason` `end_turn` until the agent has read the notice, so the work is done at the first such idle with no run open. `requires_action`, `budget_reached`, or `retries_exhausted` idles say nothing about the notice, and an idle your own request causes (an interrupt, for example) doesn't count: if a run ended since the last idle that counted, wait for the next one - after an interrupt, count only an idle that comes after your next `user.message` or `user.define_outcome`; otherwise treat it like any other idle. The agent can start another run in its turn, so check again. With an outcome defined, no evaluation starts while a run is running; the agent's turn on the run's ending notice can start one. A run your interrupt paused is still open, so the work isn't done while it's paused. A run that ends while the session is paused at its budget gets the agent's turn only after you raise or remove the budget.
 
-**A loop that follows runs.** Open the stream, then send the message (`task`: the text of the request). Track each run from `workflow_run.created` to `workflow_run.status_ended`; a `workflow_run.error` is not the end of a run. Answer a custom tool call when it arrives; if the server refuses the answer (a 400), log it and go on. The loop below doesn't answer calls that pause for confirmation (`always_ask`, or `auto` with no determination), so a paused call waits indefinitely: add a branch that answers each `agent.tool_use` or `agent.mcp_tool_use` whose `evaluated_permission` is `ask` (§ Tool permissions and custom tools from subagent threads shows the answer; deny when unattended), and never one that allows every call, which would turn `always_ask` into always allow. Stop at an idle with `end_turn` when no run is open, or when the session terminates. The loop keeps waiting at every other idle, so handle `budget_reached` and `retries_exhausted` in your own code (see "When the work is done").
+**A loop that follows runs.** Open the stream, then send the message (`task`: the text of the request). Track each run from `workflow_run.created` to `workflow_run.status_ended`; a `workflow_run.error` is not the end of a run. Answer a custom tool call whose `evaluated_permission` is `allow` when it arrives (for any other value: `shared/managed-agents-tools.md` § Custom Tools); if the server refuses the answer (a 400), log it and go on. The loop below doesn't answer calls that pause for confirmation (`always_ask`, or `auto` with no determination), so a paused call waits indefinitely: add a branch that answers each `agent.tool_use`, `agent.mcp_tool_use` or `agent.custom_tool_use` whose `evaluated_permission` is `ask` (§ Tool permissions and custom tools from subagent threads shows the answer; deny when unattended), and never one that allows every call, which would turn `always_ask` into always allow. Stop at an idle with `end_turn` when no run is open, or when the session terminates. The loop keeps waiting at every other idle, so handle `budget_reached` and `retries_exhausted` in your own code (see "When the work is done").
 
 ```python
 open_runs: set[str] = set()
@@ -281,7 +281,7 @@ with client.beta.sessions.events.stream(session.id) as stream:
             case "workflow_run.status_ended":
                 open_runs.discard(event.workflow_run_id)
                 print(f"Run {event.workflow_run_id} ended: {event.result.type}")
-            case "agent.custom_tool_use":
+            case "agent.custom_tool_use" if event.evaluated_permission == "allow":
                 # you write call_tool(): run the tool and return its result as text
                 result = call_tool(event.name, event.input)
                 try:
@@ -320,6 +320,7 @@ loop: for await (const event of stream) {
       console.log(`Run ${event.workflow_run_id} ended: ${event.result.type}`);
       break;
     case "agent.custom_tool_use": {
+      if (event.evaluated_permission !== "allow") break;
       // you write callTool(): run the tool and return its result as text
       const result = await callTool(event.name, event.input);
       try {
@@ -362,7 +363,7 @@ To apply a change to the user's existing agent, update that agent (`agents.updat
 In the workflow, look for: a phase that depends on a list that can be empty; how the prompts it writes for its agents define words like "passed" or "confirmed"; values that one phase returns and no later phase uses or checks; and agents meant to judge independently whose prompts don't keep them from each other's files (a run's threads share the session's container and files). If a rule must reach every agent, have the system prompt say "state this to every agent word for word", then search the workflow for the rule's words.
 
 **Interrupting with runs open.** A `user.interrupt` with no `session_thread_id`, or naming the primary thread, stops the agent's turn. It ends no run; no event you send ends a run, and an interrupt that names one of a run's threads stops nothing. The session's runs might pause or keep running, and their events might not show which. A paused run's lifetime might keep passing, so the run can end with `timeout_error`.
-- **Waiting tool calls:** after the interrupt, a run thread's tool call might still wait on your client. Answer each one. To cancel a call that asks for confirmation, deny it. To cancel a custom tool call, send a result with `is_error` set to `true` and a text in `content` that says why. While the session is `idle` with `requires_action`, a `user.message` returns 400, so answer the calls first.
+- **Waiting tool calls:** after the interrupt, a run thread's tool call might still wait on your client. Answer each one. To cancel a call that asks for confirmation, deny it. To cancel an allowed custom tool call, send a result with `is_error` set to `true` and a text in `content` that says why. While the session is `idle` with `requires_action`, a `user.message` returns 400, so answer the calls first (with async tools, it's usually accepted: `shared/managed-agents-async-tools.md`).
 - **To stop the runs,** send a `user.message` asking the agent to stop its runs. A stopped run ends with `result.type: "stopped"`. While the session is `idle` with `budget_reached`, a `user.message` returns 400 until you raise or remove the budget.
 - **To continue,** send a `user.message` asking the agent to continue its runs. After an interrupt, the runs might wait for this message. If the session is `idle` with `budget_reached`, raise or remove the budget first.
 - **Run results:** a run that ends after the interrupt still sends `workflow_run.status_ended`. The agent's turn on its ending notice might not come: send a `user.message`, or read `result` yourself.
@@ -474,23 +475,25 @@ No `agent.tool_use` and no `agent.thread_message_sent` are emitted for a consult
 
 ## Tool permissions and custom tools from subagent threads
 
-When a subagent needs your client (a tool call that paused for approval - `always_ask`, or `auto` with no determination - or a custom tool result), the request is **cross-posted to the primary thread** with `session_thread_id` identifying the originating thread - so you only need to watch the session stream. Reply with `user.tool_confirmation` (`tool_use_id`) or `user.custom_tool_result` (`custom_tool_use_id`); the server routes by that id, so you do not send `session_thread_id` back.
+When a subagent needs your client (a tool call that paused for approval - `always_ask`, or `auto` with no determination - or a custom tool result), the request is **cross-posted to the primary thread** with `session_thread_id` identifying the originating thread - so you only need to watch the session stream. Reply with `user.tool_confirmation` (`tool_use_id`) or `user.custom_tool_result` (`custom_tool_use_id`); the server routes by that id, so you do not send `session_thread_id` back. With async tools, answer each call at its own event, not from an idle (`shared/managed-agents-async-tools.md`).
 
 ```python
-for event_id in stop.event_ids:
-    pending = events_by_id[event_id]
+# in the stream loop, for each tool-use event
+# confirmed: the set of IDs you have already confirmed in this session
+if event.evaluated_permission == "ask" and event.id not in confirmed:
     confirmation = {
         "type": "user.tool_confirmation",
-        "tool_use_id": event_id,
+        "tool_use_id": event.id,
         # you write approve(): ask a person or apply your own rule; deny when unattended
-        "result": "allow" if approve(pending) else "deny",
+        "result": "allow" if approve(event) else "deny",
     }
     client.beta.sessions.events.send(session.id, events=[confirmation])
+    confirmed.add(event.id)
 ```
 
-The same pattern applies to `user.custom_tool_result`. A workflow run's threads cross-post their calls too; answer those as each event arrives, without waiting for a `requires_action` idle (§ Dynamic workflows -> While a run is open).
+Send `user.custom_tool_result` the same way, when `shared/managed-agents-tools.md` § Custom Tools says to run the call. A workflow run's threads cross-post their calls too; answer those as each event arrives, without waiting for a `requires_action` idle (§ Dynamic workflows -> While a run is open).
 
-**`auto` in multiagent sessions.** Only your `user.message` events on the primary thread can lead the server to allow a call it would otherwise deny under `auto`; nothing in a subagent's thread carries that weight (your client posts no messages there, and the coordinator's messages to the subagent carry none). A call the server denies under `auto` is **not** cross-posted - its event and the error tool result appear only on the subagent's own thread stream, and the subagent keeps running.
+**`auto` in multiagent sessions.** Only your `user.message` events on the primary thread count as your intent under `auto`; nothing in a subagent's thread does (your client posts no messages there, and the coordinator's messages to the subagent don't count). The server can still read other text in the session, and it can influence a decision, even toward allowing a call. A call the server denies under `auto` is **not** cross-posted - its event and the error tool result appear only on the subagent's own thread stream, and the subagent keeps running.
 
 ---
 

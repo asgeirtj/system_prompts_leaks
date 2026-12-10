@@ -1,7 +1,7 @@
 // make-colors.js: copy this file into your mod's hooks folder, and leave it as it is.
 // Generated from the design system's theme code. Don't edit it.
-// sources-sha256: e559575ab5a3479b384feda46bb1443b7ebc02a0b32575eb494497667b668b84
-// body-sha256: fc2b7f2d7ce1f601fe6b3788eca821190b2cee9714cc3950f69b1358ccdbba0b
+// sources-sha256: 8d34468a76fb73c68017419687c83323168afa61e46261783da6d77bdd267404
+// body-sha256: bb1407e2bc669aa46afefcdbcdafc09a1d00e87ddbb8c4c39ec80b64ffe0d66f
 var THEME_GRAPH = {
   border: "alpha-2",
   "alpha-2": "@neutral-900/10",
@@ -149,6 +149,7 @@ var THEME_GRAPH = {
   "text-primary": ["neutral-900", "gray-50"],
   "text-secondary": ["neutral-600", "gray-200"],
   "text-muted": ["neutral-400", "gray-400"],
+  "text-placeholder": ["neutral-400", "gray-400"],
   "text-disabled": "alpha-4",
   "on-primary": "neutral-0",
   "on-accent": "role-accent-on",
@@ -321,16 +322,11 @@ var THEME_PAIRS = [
   ["text-secondary", "segmented-control-track", "AA"],
   ["text-secondary", "radio-group-card-selected", "AA"],
   ["text-secondary", "tooltip-bg", "AA", 0, 1],
-  ["text-muted", "surface-0", "AA"],
-  ["text-muted", "surface-1", "AA"],
-  ["text-muted", "surface-2", "AA"],
-  ["text-muted", "surface-3", "AA"],
-  ["text-muted", "fill-field", "AA"],
-  ["text-muted", "fill-ghost-hover", "AA"],
-  ["text-muted", "fill-secondary", "AA"],
-  ["text-muted", "bg-neutral", "AA"],
-  ["text-muted", "segmented-control-track", "AA"],
-  ["text-muted", "tooltip-bg", "AA", 0, 1],
+  ["text-placeholder", "surface-0", "AA"],
+  ["text-placeholder", "surface-1", "AA"],
+  ["text-placeholder", "surface-2", "AA"],
+  ["text-placeholder", "surface-3", "AA"],
+  ["text-placeholder", "fill-field", "AA"],
   ["on-primary", "fill-primary", "AA"],
   ["on-primary", "fill-primary-hover", "AA"],
   ["on-accent", "fill-accent", "AA"],
@@ -369,8 +365,8 @@ var THEME_PAIRS = [
   ["tooltip-fg", "tooltip-bg", "AA"]
 ], THEME_PAIR_FORMS = {
   "tooltip-bg": ["role-tooltip-bg", "surface-popover"],
-  "segmented-control-track": "alpha-1",
-  "segmented-control-thumb": ["surface-popover", "alpha-2"],
+  "segmented-control-track": ["alpha-2", "alpha-1"],
+  "segmented-control-thumb": ["surface-popover", "alpha-3"],
   "radio-group-card-selected": ["role-accent-50", "role-accent-850"],
   "shortcut-cap-ink": ["gray-500", "gray-300"],
   "slider-track": "alpha-2",

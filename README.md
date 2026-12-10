@@ -317,7 +317,7 @@ Used as the definitive source in:
 
 | Product | Prompt |
 |---------|--------|
-| **ZCode Desktop (GLM-5.3)** | [ZCode Desktop system prompt and tools](GLM/zcode-desktop.md) · [Skills](GLM/skills/) · [Agents](GLM/agents/) |
+| **ZCode Desktop (GLM-5.3)** | [ZCode Desktop system prompt and tools](GLM/zcode-desktop/zcode-desktop.md) · [Skills](GLM/zcode-desktop/skills/) · [Agents](GLM/zcode-desktop/agents/) |
 
 ## Notion AI
 

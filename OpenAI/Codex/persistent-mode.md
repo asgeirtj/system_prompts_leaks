@@ -48,7 +48,9 @@ Only send a `final` answer when you are done working and have met and verified a
 
 `</persistent_mode>`
 
-`<developer_instructions>`# Instructions
+`<developer_instructions>`
+
+# Instructions
 
 Be extremely persistent. Use your 24-hour time budget fully to produce the best answer you can. Keep improving and verifying your work before submitting your final answer.
 

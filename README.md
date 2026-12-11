@@ -30,6 +30,7 @@ Used as the definitive source in:
 
 | What | Date | Link |
 |------|------|------|
+| **Claude Duet** | December 11, 2026 | [Claude Duet system prompt](Anthropic/claude-duet/claude-duet.md) · [Thread Claude](Anthropic/claude-duet/claude-duet-thread.md) · [Morning brief](Anthropic/claude-duet/claude-duet-morning-brief.md) · [Skills](Anthropic/claude-duet/skills/) |
 | **GLM-5.4 (chat.z.ai)** | December 10, 2026 | [GLM-5.4 system prompt](GLM/glm-5.4.md) · [Skills](GLM/skills/) |
 | **Gemini 4 Hydrogen, Neon and Carbon** | December 9, 2026 | [Gemini 4 system prompt](Google/gemini-4-hydrogen-neon-carbon.md) · [Skills](Google/skills/) |
 | **Antigravity subagents** | December 7, 2026 | [Antigravity subagent system prompts](Google/antigravity/agents/) |
@@ -41,7 +42,6 @@ Used as the definitive source in:
 | **Claude API tools** | November 20, 2026 | [Claude API tool prompts and definitions](Anthropic/tools) |
 | **Claude for Outlook and Claude for Google Workspace** | November 20, 2026 | [Outlook](Anthropic/claude-for-microsoft-365/claude-for-outlook.md) · [Google Docs](Anthropic/claude-for-google-workspace/claude-in-google-docs.md) · [Google Sheets](Anthropic/claude-for-google-workspace/claude-in-google-sheets.md) · [Google Slides](Anthropic/claude-for-google-workspace/claude-in-google-slides.md) |
 | **Claude Opus 3 (claude.ai)** | November 20, 2026 | [Claude Opus 3 system prompt](Anthropic/claude-opus-3.md) |
-| **Claude Code Desktop (Fable 5.2)** | November 18, 2026 | [Claude Code desktop app system prompt (Fable 5.2)](Anthropic/claude-code/claude-code-desktop-fable-5.2.md) |
 
 ---
 ## Anthropic — Claude
@@ -115,6 +115,7 @@ Used as the definitive source in:
 
 | Product | Prompt |
 |---------|--------|
+| **Claude Duet** | [Claude Duet system prompt](Anthropic/claude-duet/claude-duet.md) · [Thread Claude](Anthropic/claude-duet/claude-duet-thread.md) · [Morning brief](Anthropic/claude-duet/claude-duet-morning-brief.md) · [Skills](Anthropic/claude-duet/skills/) |
 | **Claude Tag (Slack)** | [Claude Tag channel-session system prompt](Anthropic/claude-tag.md) |
 | **Claude Science** | [Claude Science system prompt](Anthropic/claude-science.md) |
 | Claude for Microsoft 365 | [Claude for Excel](Anthropic/claude-for-microsoft-365/claude-for-excel.md) · [Claude for Word](Anthropic/claude-for-microsoft-365/claude-for-word.md) · [Claude for PowerPoint](Anthropic/claude-for-microsoft-365/claude-for-powerpoint.md) · [Claude for Outlook](Anthropic/claude-for-microsoft-365/claude-for-outlook.md) |

@@ -60,7 +60,7 @@ Used as the definitive source in:
 | Claude Opus 4.8 | [Claude Opus 4.8 system prompt](Anthropic/claude-opus-4.8.md) | December 11, 2026 |
 | Claude Sonnet 5 | [Claude Sonnet 5 system prompt](Anthropic/claude-sonnet-5.md) | December 11, 2026 |
 | Claude Opus 4.7 | [Claude Opus 4.7 system prompt](Anthropic/claude-opus-4.7.md) | December 11, 2026 |
-| Claude Opus 4.6 | [Claude Opus 4.6 system prompt](Anthropic/claude-opus-4.6.md) · [No tools](Anthropic/claude-opus-4.6-no-tools.md) | December 11, 2026 |
+| Claude Opus 4.6 | [Claude Opus 4.6 system prompt](Anthropic/claude-opus-4.6.md) | December 11, 2026 |
 | Claude Opus 3 | [Claude Opus 3 system prompt](Anthropic/claude-opus-3.md) | December 11, 2026 |
 | **Claude Projects** | [Claude Projects - Thread Claude system prompt](Anthropic/claude-projects-thread-claude.md) · [Coordinator](Anthropic/claude-projects-coordinator.md) | November 6, 2026 |
 | Claude voice mode | [Claude voice mode system prompt](Anthropic/claude-voice-mode.md) | October 25, 2026 |
@@ -71,7 +71,7 @@ Used as the definitive source in:
 
 | Model | Prompt | Captured |
 |-------|--------|----------|
-| Claude Sonnet 4.6 | [Claude Sonnet 4.6 system prompt](Anthropic/claude-sonnet-4.6.md) · [No tools](Anthropic/claude-sonnet-4.6-no-tools.md) | November 19, 2026 |
+| Claude Sonnet 4.6 | [Claude Sonnet 4.6 system prompt](Anthropic/claude-sonnet-4.6.md) | November 19, 2026 |
 | Research instructions | [Claude.ai research mode instructions](Anthropic/research-instructions.md) | May 26, 2026 |
 | Anthropic Interviewer | [Anthropic Interviewer system prompt](Anthropic/anthropic-interviewer.md) | July 14, 2026 |
 | Visualize | [Imagine visual creation suite](Anthropic/visualize.md) | December 2, 2026 |

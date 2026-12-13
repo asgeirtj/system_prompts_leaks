@@ -30,6 +30,7 @@ Used as the definitive source in:
 
 | What | Date | Link |
 |------|------|------|
+| **OpenAI API tools** | December 13, 2026 | [OpenAI API tool prompts and definitions](OpenAI/tools) |
 | **GPT-6.3 Astra (Codex)** | December 11, 2026 | [GPT-6.3-Astra Codex system prompt](OpenAI/Codex/gpt-6.3-astra.md) · [Persistent mode](OpenAI/Codex/persistent-mode.md) |
 | **Claude Duet** | December 11, 2026 | [Claude Duet system prompt](Anthropic/claude-duet/claude-duet.md) · [Thread Claude](Anthropic/claude-duet/claude-duet-thread.md) · [Morning brief](Anthropic/claude-duet/claude-duet-morning-brief.md) · [Skills](Anthropic/claude-duet/skills/) |
 | **GLM-5.4 (chat.z.ai)** | December 10, 2026 | [GLM-5.4 system prompt](GLM/glm-5.4.md) · [Skills](GLM/skills/) |
@@ -41,7 +42,6 @@ Used as the definitive source in:
 | **Claude Ship** | November 26, 2026 | [Ship](Anthropic/claude-code/skills/ship/SKILL.md) · [Steward](Anthropic/claude-code/skills/steward/SKILL.md) · [Claude Approvals](Anthropic/claude-code/skills/claude-approvals/SKILL.md) |
 | **Reasoning effort values** | November 23, 2026 | [Claude](Anthropic/reasoning-effort.md) · [GPT](OpenAI/reasoning-effort.md) · [Gemini](Google/reasoning-effort.md) |
 | **Claude API tools** | November 20, 2026 | [Claude API tool prompts and definitions](Anthropic/tools) |
-| **Claude for Outlook and Claude for Google Workspace** | November 20, 2026 | [Outlook](Anthropic/claude-for-microsoft-365/claude-for-outlook.md) · [Google Docs](Anthropic/claude-for-google-workspace/claude-in-google-docs.md) · [Google Sheets](Anthropic/claude-for-google-workspace/claude-in-google-sheets.md) · [Google Slides](Anthropic/claude-for-google-workspace/claude-in-google-slides.md) |
 
 ---
 ## Anthropic — Claude
@@ -184,6 +184,7 @@ Used as the definitive source in:
 
 | Model | Prompt | Captured |
 |-------|--------|----------|
+| API tools | [Web search](OpenAI/tools/web-search-tool.md) · [File search](OpenAI/tools/file-search-tool.md) · [Code interpreter](OpenAI/tools/code-interpreter-tool.md) · [Computer](OpenAI/tools/computer-tool.md) · [Shell](OpenAI/tools/shell-tool.md) · [Local shell](OpenAI/tools/local-shell-tool.md) · [Apply patch](OpenAI/tools/apply-patch-tool.md) · [Programmatic tool calling](OpenAI/tools/programmatic-tool-calling-tool.md) · [Tool search](OpenAI/tools/tool-search-tool.md) · [Image generation](OpenAI/tools/image-generation-tool.md) · [MCP (DeepWiki example)](OpenAI/tools/mcp-tool.md) · [Custom (example)](OpenAI/tools/custom-tool.md) · [Namespace (example)](OpenAI/tools/namespace-tool.md) · [Function (example)](OpenAI/tools/function-tool.md) · [multi_tool_use](OpenAI/tools/multi-tool-use-tool.md) | December 13, 2026 |
 | **Decisions API** | [Decisions API system prompt](OpenAI/decisions-api.md) | December 4, 2026 |
 | GPT-5.5 | [GPT-5.5 API system prompt](OpenAI/gpt-5.5-api.md) · [Pro](OpenAI/gpt-5.5-pro-api.md) | April 29, 2026 |
 | GPT-5.4 / 5.3 | [GPT-5.4 API](OpenAI/gpt-5.4-api.md) · [5.3 Chat](OpenAI/gpt-5.3-chat-api.md) · [5.3 Codex](OpenAI/gpt-5.3-codex-api.md) | April 29, 2026 |

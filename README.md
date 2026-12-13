@@ -166,7 +166,7 @@ Used as the definitive source in:
 | Voice modes | [ChatGPT advanced voice mode system prompt](OpenAI/gpt-4o-advanced-voice-mode.md) · [Legacy voice mode](OpenAI/gpt-4o-legacy-voice-mode.md) | May 7, 2025 |
 | **ChatGPT Dots** | [Dreamer system prompt](OpenAI/dots/dreamer.md) · [Voice](OpenAI/dots/voice.md) · [Tools](OpenAI/dots/tools.md) · [Available skills](OpenAI/dots/available-skills.md) · [Skills](OpenAI/dots/skills/) | October 5, 2026 |
 | Personalities | [ChatGPT personality instructions](OpenAI/chatgpt-personality-instructions.md) | July 17, 2026 |
-| Reasoning effort | [GPT reasoning effort values](OpenAI/reasoning-effort.md) | November 23, 2026 |
+| Reasoning effort | [GPT reasoning effort values](OpenAI/reasoning-effort.md) | December 13, 2026 |
 
 ### Codex system prompts
 

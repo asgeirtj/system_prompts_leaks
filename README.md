@@ -4,7 +4,7 @@
 
 The conversation that took place before you sent your first message.
 
-[Claude](#anthropic--claude) · [Claude Code](#claude-code-system-prompts) · [ChatGPT](#openai--chatgpt) · [Codex](#codex-system-prompts) · [Gemini](#google--gemini) · [Antigravity](#antigravity-system-prompts) · [Grok](#xai--grok) · [Muse](#meta--muse) · [Perplexity](#perplexity) · [Cursor](#cursor) · [Mistral](#mistral) · [Kimi](#moonshot--kimi) · [GLM](#zai--glm) · [Notion AI](#notion-ai) · [Qwen](#qwen) · [MiniMax](#minimax) · [Copilot](#microsoft--copilot) · [DeepSeek](#deepseek) · [More](#other-products)
+[Claude](#anthropic--claude) · [Claude Code](#claude-code-system-prompts) · [ChatGPT](#openai--chatgpt) · [Codex](#codex-system-prompts) · [Gemini](#google--gemini) · [Antigravity](#antigravity-system-prompts) · [Grok](#xai--grok) · [Muse](#meta--muse) · [Kimi](#moonshot--kimi) · [Qwen](#alibaba--qwen) · [GLM](#zai--glm) · [MiniMax](#minimax) · [Cursor](#cursor) · [Perplexity](#perplexity) · [DeepSeek](#deepseek) · [Mistral](#mistral) · [Notion AI](#notion-ai) · [Copilot](#microsoft--copilot) · [More](#other-products)
 
 Found the prompt you were looking for? **Leave a ⭐**
 
@@ -54,16 +54,10 @@ Used as the definitive source in:
 | **Claude Haiku 5.5** | [Claude Haiku 5.5 system prompt](Anthropic/claude-haiku-5.5.md) | December 11, 2026 |
 | **Claude Sonnet 5.5** | [Claude Sonnet 5.5 system prompt](Anthropic/claude-sonnet-5.5.md) | December 11, 2026 |
 | **Claude Opus 5.5** | [Claude Opus 5.5 system prompt](Anthropic/claude-opus-5.5.md) | December 11, 2026 |
-| Claude Fable 5.1 | [Claude Fable 5.1 system prompt](Anthropic/claude-fable-5.1.md) | December 11, 2026 |
-| Claude Opus 5 | [Claude Opus 5 system prompt](Anthropic/claude-opus-5.md) | December 11, 2026 |
-| Claude Fable 5 | [Claude Fable 5 system prompt](Anthropic/claude-fable-5.md) | December 11, 2026 |
-| Claude Opus 4.8 | [Claude Opus 4.8 system prompt](Anthropic/claude-opus-4.8.md) | December 11, 2026 |
-| Claude Sonnet 5 | [Claude Sonnet 5 system prompt](Anthropic/claude-sonnet-5.md) | December 11, 2026 |
-| Claude Opus 4.7 | [Claude Opus 4.7 system prompt](Anthropic/claude-opus-4.7.md) | December 11, 2026 |
-| Claude Opus 4.6 | [Claude Opus 4.6 system prompt](Anthropic/claude-opus-4.6.md) | December 11, 2026 |
 | Claude Opus 3 | [Claude Opus 3 system prompt](Anthropic/claude-opus-3.md) | December 11, 2026 |
 | **Claude Projects** | [Claude Projects - Thread Claude system prompt](Anthropic/claude-projects-thread-claude.md) · [Coordinator](Anthropic/claude-projects-coordinator.md) | November 6, 2026 |
 | Claude voice mode | [Claude voice mode system prompt](Anthropic/claude-voice-mode.md) | October 25, 2026 |
+| Visualize | [Imagine visual creation suite](Anthropic/visualize.md) | December 2, 2026 |
 | Reasoning effort | [Claude reasoning effort values](Anthropic/reasoning-effort.md) | November 23, 2026 |
 | Anthropic reminders | [Claude.ai Anthropic reminders](Anthropic/anthropic-reminders.md) | November 24, 2026 |
 
@@ -71,10 +65,16 @@ Used as the definitive source in:
 
 | Model | Prompt | Captured |
 |-------|--------|----------|
+| Claude Fable 5.1 | [Claude Fable 5.1 system prompt](Anthropic/claude-fable-5.1.md) | December 11, 2026 |
+| Claude Opus 5 | [Claude Opus 5 system prompt](Anthropic/claude-opus-5.md) | December 11, 2026 |
+| Claude Fable 5 | [Claude Fable 5 system prompt](Anthropic/claude-fable-5.md) | December 11, 2026 |
+| Claude Opus 4.8 | [Claude Opus 4.8 system prompt](Anthropic/claude-opus-4.8.md) | December 11, 2026 |
+| Claude Sonnet 5 | [Claude Sonnet 5 system prompt](Anthropic/claude-sonnet-5.md) | December 11, 2026 |
+| Claude Opus 4.7 | [Claude Opus 4.7 system prompt](Anthropic/claude-opus-4.7.md) | December 11, 2026 |
+| Claude Opus 4.6 | [Claude Opus 4.6 system prompt](Anthropic/claude-opus-4.6.md) | December 11, 2026 |
 | Claude Sonnet 4.6 | [Claude Sonnet 4.6 system prompt](Anthropic/old/claude-sonnet-4.6.md) | November 19, 2026 |
 | Research instructions | [Claude.ai research mode instructions](Anthropic/research-instructions.md) | May 26, 2026 |
 | Anthropic Interviewer | [Anthropic Interviewer system prompt](Anthropic/anthropic-interviewer.md) | July 14, 2026 |
-| Visualize | [Imagine visual creation suite](Anthropic/visualize.md) | December 2, 2026 |
 
 </details>
 
@@ -90,9 +90,9 @@ Used as the definitive source in:
 | **Opus 5.5** | [Claude Code system prompt (Opus 5.5)](Anthropic/claude-code/claude-code-opus-5.5.md) | December 12, 2026 |
 | **Sonnet 5.5** | [Claude Code system prompt (Sonnet 5.5)](Anthropic/claude-code/claude-code-sonnet-5.5.md) | December 12, 2026 |
 | **Haiku 5.5** | [Claude Code system prompt (Haiku 5.5)](Anthropic/claude-code/claude-code-haiku-5.5.md) | December 12, 2026 |
-| Claude Code for VS Code | [VS Code extension context prompt](Anthropic/claude-code/claude-code-for-vs-code.md) | November 20, 2026 |
-| Subagents | [Claude Code subagent system prompts](Anthropic/claude-code/agents) | December 12, 2026 |
 | Skills & prompts | [Claude Code skills](Anthropic/claude-code/skills) · [Other prompts](Anthropic/claude-code/prompts) | December 13, 2026 |
+| Subagents | [Claude Code subagent system prompts](Anthropic/claude-code/agents) | December 12, 2026 |
+| Claude Code for VS Code | [VS Code extension context prompt](Anthropic/claude-code/claude-code-for-vs-code.md) | November 20, 2026 |
 
 <details><summary>More</summary>
 
@@ -118,22 +118,13 @@ Used as the definitive source in:
 | **Claude Duet** | [Claude Duet system prompt](Anthropic/claude-duet/claude-duet.md) · [Thread Claude](Anthropic/claude-duet/claude-duet-thread.md) · [Morning brief](Anthropic/claude-duet/claude-duet-morning-brief.md) · [Skills](Anthropic/claude-duet/skills/) | December 11, 2026 |
 | **Claude Tag (Slack)** | [Claude Tag channel-session system prompt](Anthropic/claude-tag.md) | November 8, 2026 |
 | **Claude Science** | [Claude Science system prompt](Anthropic/claude-science.md) | August 12, 2026 |
+| Claude API tools | [Advisor](Anthropic/tools/advisor-tool.md) · [Bash](Anthropic/tools/bash-tool.md) · [Browser use](Anthropic/tools/browser-use-tool.md) · [Code execution](Anthropic/tools/code-execution-tool.md) · [Computer use](Anthropic/tools/computer-use-tool.md) · [Web fetch](Anthropic/tools/web-fetch-tool.md) · [Web search](Anthropic/tools/web-search-tool.md) | November 20, 2026 |
 | Claude for Microsoft 365 | [Claude for Excel](Anthropic/claude-for-microsoft-365/claude-for-excel.md) · [Claude for Word](Anthropic/claude-for-microsoft-365/claude-for-word.md) · [Claude for PowerPoint](Anthropic/claude-for-microsoft-365/claude-for-powerpoint.md) · [Claude for Outlook](Anthropic/claude-for-microsoft-365/claude-for-outlook.md) | November 19, 2026 |
 | Claude for Google Workspace | [Google Docs](Anthropic/claude-for-google-workspace/claude-in-google-docs.md) · [Google Sheets](Anthropic/claude-for-google-workspace/claude-in-google-sheets.md) · [Google Slides](Anthropic/claude-for-google-workspace/claude-in-google-slides.md) | November 19, 2026 |
 | Claude in Chrome | [Claude in Chrome extension system prompt](Anthropic/claude-in-chrome.md) | November 20, 2026 |
 | Claude iOS app | [Claude mobile iOS system prompt](Anthropic/claude-mobile-ios.md) | April 22, 2026 |
-| Claude API tools | [Advisor](Anthropic/tools/advisor-tool.md) · [Bash](Anthropic/tools/bash-tool.md) · [Browser use](Anthropic/tools/browser-use-tool.md) · [Code execution](Anthropic/tools/code-execution-tool.md) · [Computer use](Anthropic/tools/computer-use-tool.md) · [Web fetch](Anthropic/tools/web-fetch-tool.md) · [Web search](Anthropic/tools/web-search-tool.md) | November 20, 2026 |
 
-<details><summary>Deprecated products</summary>
-
-| Product | Prompt | Captured |
-|---------|--------|----------|
-| Claude Design | [Claude Design system prompt](Anthropic/claude-design/claude-design.md) · [Skills](Anthropic/claude-design/skills) · [Starter components](Anthropic/claude-design/starter-components) | August 19, 2026 |
-| Claude Cowork | [Claude Cowork system prompt](Anthropic/old/claude-cowork.md) · [Dispatch](Anthropic/old/claude-cowork-dispatch.md) · [setup-cowork](Anthropic/claude-code/skills/setup-cowork/SKILL.md) · [setup-writing-style](Anthropic/claude-code/skills/setup-writing-style/SKILL.md) | August 10, 2026 |
-
-</details>
-
-<details><summary>Claude artifact types (Slides, Dashboards, Design, Docs, Motion, Sheets, Whiteboard)</summary>
+### Claude artifact types
 
 | Type | Prompt | Captured |
 |------|--------|----------|
@@ -147,6 +138,13 @@ Used as the definitive source in:
 | Claude Sheets | [Sheets type skill](Anthropic/artifact-types/sheets/SKILL.md) | November 14, 2026 |
 | Claude Whiteboard | [Whiteboard type skill](Anthropic/artifact-types/whiteboard/SKILL.md) · [References](Anthropic/artifact-types/whiteboard/artifact-type/reference) | November 14, 2026 |
 
+<details><summary>Deprecated products</summary>
+
+| Product | Prompt | Captured |
+|---------|--------|----------|
+| Claude Design | [Claude Design system prompt](Anthropic/claude-design/claude-design.md) · [Skills](Anthropic/claude-design/skills) · [Starter components](Anthropic/claude-design/starter-components) | August 19, 2026 |
+| Claude Cowork | [Claude Cowork system prompt](Anthropic/old/claude-cowork.md) · [Dispatch](Anthropic/old/claude-cowork-dispatch.md) · [setup-cowork](Anthropic/claude-code/skills/setup-cowork/SKILL.md) · [setup-writing-style](Anthropic/claude-code/skills/setup-writing-style/SKILL.md) | August 10, 2026 |
+
 </details>
 
 ## OpenAI — ChatGPT
@@ -154,6 +152,16 @@ Used as the definitive source in:
 | Model | Prompt | Captured |
 |-------|--------|----------|
 | **ChatGPT 5.6 Sol** | [ChatGPT 5.6 system prompt (Sol, extra high)](OpenAI/gpt-5.6-sol.md) | August 22, 2026 |
+| **GPT-Live-1.1** | [ChatGPT and Codex voice system prompts (frontend, backend, task coordinator)](OpenAI/gpt-live-1.1.md) | October 29, 2026 |
+| Voice modes | [ChatGPT advanced voice mode system prompt](OpenAI/gpt-4o-advanced-voice-mode.md) · [Legacy voice mode](OpenAI/gpt-4o-legacy-voice-mode.md) | May 7, 2025 |
+| **ChatGPT Dots** | [Dreamer system prompt](OpenAI/dots/dreamer.md) · [Voice](OpenAI/dots/voice.md) · [Tools](OpenAI/dots/tools.md) · [Available skills](OpenAI/dots/available-skills.md) · [Skills](OpenAI/dots/skills/) | October 5, 2026 |
+| Personalities | [ChatGPT personality instructions](OpenAI/chatgpt-personality-instructions.md) | July 17, 2026 |
+| Reasoning effort | [GPT reasoning effort values](OpenAI/reasoning-effort.md) | December 13, 2026 |
+
+<details><summary>More</summary>
+
+| Model | Prompt | Captured |
+|-------|--------|----------|
 | ChatGPT 5.5 Thinking | [ChatGPT 5.5 Thinking system prompt](OpenAI/gpt-5.5-thinking.md) | May 23, 2026 |
 | ChatGPT 5.5 Instant | [ChatGPT 5.5 Instant system prompt](OpenAI/gpt-5.5-instant.md) | July 21, 2026 |
 | ChatGPT 5.4 | [ChatGPT 5.4 Thinking system prompt](OpenAI/gpt-5.4-thinking.md) | April 14, 2026 |
@@ -162,11 +170,8 @@ Used as the definitive source in:
 | ChatGPT 5 | [ChatGPT 5 Thinking system prompt](OpenAI/gpt-5-thinking.md) · [Agent mode](OpenAI/chatgpt-gpt-5-agent-mode.md) | August 23, 2025 |
 | ChatGPT 4.5 | [ChatGPT 4.5 system prompt](OpenAI/chatgpt-4.5.md) | June 1, 2026 |
 | ChatGPT 4o | [ChatGPT 4o system prompt](OpenAI/gpt-4o.md) · [Deprecation preparedness](OpenAI/chatgpt-4o-deprecation-preparedness-prompt.md) | February 4, 2026 |
-| **GPT-Live-1.1** | [ChatGPT and Codex voice system prompts (frontend, backend, task coordinator)](OpenAI/gpt-live-1.1.md) | October 29, 2026 |
-| Voice modes | [ChatGPT advanced voice mode system prompt](OpenAI/gpt-4o-advanced-voice-mode.md) · [Legacy voice mode](OpenAI/gpt-4o-legacy-voice-mode.md) | May 7, 2025 |
-| **ChatGPT Dots** | [Dreamer system prompt](OpenAI/dots/dreamer.md) · [Voice](OpenAI/dots/voice.md) · [Tools](OpenAI/dots/tools.md) · [Available skills](OpenAI/dots/available-skills.md) · [Skills](OpenAI/dots/skills/) | October 5, 2026 |
-| Personalities | [ChatGPT personality instructions](OpenAI/chatgpt-personality-instructions.md) | July 17, 2026 |
-| Reasoning effort | [GPT reasoning effort values](OpenAI/reasoning-effort.md) | December 13, 2026 |
+
+</details>
 
 ### Codex system prompts
 
@@ -174,11 +179,18 @@ Used as the definitive source in:
 |-------|--------|----------|
 | **GPT-6.3 Astra** | [GPT-6.3-Astra Codex system prompt](OpenAI/Codex/gpt-6.3-astra.md) | December 13, 2026 |
 | **GPT-6.2 Sol** | [GPT-6.2-Sol Codex system prompt](OpenAI/Codex/gpt-6.2-sol.md) | December 13, 2026 |
+| Codex modes | [Persistent mode](OpenAI/Codex/persistent-mode.md) · [Persistent mode (API)](OpenAI/Codex/persistent-mode-api.md) · [Plan mode](OpenAI/Codex/plan-mode.md) · [Auto-review](OpenAI/Codex/auto-review.md) | December 13, 2026 |
+
+<details><summary>More</summary>
+
+| Model | Prompt | Captured |
+|-------|--------|----------|
 | GPT-6.2 Astra | [GPT-6.2-Astra Codex system prompt](OpenAI/Codex/gpt-6.2-astra.md) | December 13, 2026 |
 | GPT-6.1 Sol | [GPT-6.1-Sol Codex system prompt](OpenAI/Codex/gpt-6.1-sol.md) · [Terra](OpenAI/Codex/gpt-6.1-terra.md) · [ChatGPT Work local](OpenAI/Codex/gpt-6.1-sol-chatgpt-work-local.md) | December 13, 2026 |
 | GPT-6 Astra | [GPT-6-Astra Codex system prompt](OpenAI/Codex/gpt-6-astra.md) · [Sol](OpenAI/Codex/gpt-6-sol.md) · [Luna](OpenAI/Codex/gpt-6-luna.md) | December 13, 2026 |
 | GPT-5.6 Codex | [Codex GPT-5.6 system prompt (Terra/Luna)](OpenAI/Codex/gpt-5.6.md) | July 27, 2026 |
-| Codex modes | [Persistent mode](OpenAI/Codex/persistent-mode.md) · [Persistent mode (API)](OpenAI/Codex/persistent-mode-api.md) · [Plan mode](OpenAI/Codex/plan-mode.md) · [Auto-review](OpenAI/Codex/auto-review.md) | December 13, 2026 |
+
+</details>
 
 ### API-injected prompts
 
@@ -187,9 +199,16 @@ Used as the definitive source in:
 | **Persistent reasoning** | [Persistent reasoning API system prompt](OpenAI/Codex/persistent-mode-api.md) | December 13, 2026 |
 | API tools | [Web search](OpenAI/tools/web-search-tool.md) · [File search](OpenAI/tools/file-search-tool.md) · [Code interpreter](OpenAI/tools/code-interpreter-tool.md) · [Computer](OpenAI/tools/computer-tool.md) · [Shell](OpenAI/tools/shell-tool.md) · [Local shell](OpenAI/tools/local-shell-tool.md) · [Apply patch](OpenAI/tools/apply-patch-tool.md) · [Programmatic tool calling](OpenAI/tools/programmatic-tool-calling-tool.md) · [Tool search](OpenAI/tools/tool-search-tool.md) · [Image generation](OpenAI/tools/image-generation-tool.md) · [MCP (DeepWiki example)](OpenAI/tools/mcp-tool.md) · [Custom (example)](OpenAI/tools/custom-tool.md) · [Namespace (example)](OpenAI/tools/namespace-tool.md) · [Function (example)](OpenAI/tools/function-tool.md) · [multi_tool_use](OpenAI/tools/multi-tool-use-tool.md) | December 13, 2026 |
 | **Decisions API** | [Decisions API system prompt](OpenAI/decisions-api.md) | December 4, 2026 |
+
+<details><summary>More</summary>
+
+| Model | Prompt | Captured |
+|-------|--------|----------|
 | GPT-5.5 | [GPT-5.5 API system prompt](OpenAI/gpt-5.5-api.md) · [Pro](OpenAI/gpt-5.5-pro-api.md) | April 29, 2026 |
 | GPT-5.4 / 5.3 | [GPT-5.4 API](OpenAI/gpt-5.4-api.md) · [5.3 Chat](OpenAI/gpt-5.3-chat-api.md) · [5.3 Codex](OpenAI/gpt-5.3-codex-api.md) | April 29, 2026 |
 | o-series & older | [o3 / o4-mini reasoning-effort variants](OpenAI/API/) | May 5, 2025 |
+
+</details>
 
 <details><summary>Old models, tools & deprecated features</summary>
 
@@ -214,11 +233,8 @@ Used as the definitive source in:
 | Gemini 4 Argon | [Gemini 4 Argon system prompt (AI Studio)](Google/gemini-4-argon-api-ai-studio.md) | October 14, 2026 |
 | Gemini 3.8 Flash | [Gemini 3.8 Flash system prompt](Google/gemini-3.8-flash.md) | September 13, 2026 |
 | Gemini 3.1 Pro | [Gemini 3.1 Pro system prompt](Google/gemini-3.1-pro.md) · [API](Google/gemini-3.1-pro-api.md) | May 18, 2026 |
-| Gemini 3.7 Flash | [Gemini 3.7 Flash system prompt](Google/gemini-3.7-flash.md) | August 17, 2026 |
-| Gemini 3.5 Flash | [Gemini 3.5 Flash system prompt](Google/gemini-3.5-flash.md) · [AI Studio](Google/gemini-3.5-flash-ai-studio.md) | May 20, 2026 |
 | Nano Banana 2 | [Nano Banana 2 system prompt](Google/nano-banana-2-api.md) | March 1, 2026 |
 | Google Search AI Mode | [Google Search AI Mode system prompt](Google/google-search-ai-mode.md) | September 24, 2026 |
-| Gemini CLI | [Gemini CLI system prompt](Google/gemini-cli.md) | April 11, 2026 |
 | NotebookLM | [NotebookLM chat system prompt](Google/notebooklm-chat.md) | December 10, 2025 |
 | AI Studio Build | [AI Studio Build system prompt](Google/ai-studio-build.md) | March 15, 2026 |
 | Gemini YouTube | [Gemini YouTube system prompt](Google/gemini-youtube.md) | May 9, 2026 |
@@ -230,11 +246,14 @@ Used as the definitive source in:
 
 | Model | Prompt | Captured |
 |-------|--------|----------|
+| Gemini 3.7 Flash | [Gemini 3.7 Flash system prompt](Google/gemini-3.7-flash.md) | August 17, 2026 |
+| Gemini 3.5 Flash | [Gemini 3.5 Flash system prompt](Google/gemini-3.5-flash.md) · [AI Studio](Google/gemini-3.5-flash-ai-studio.md) | May 20, 2026 |
 | Gemini 3 | [Gemini 3 Flash system prompt](Google/gemini-3-flash.md) · [Gemini 3 Pro](Google/gemini-3-pro.md) | April 24, 2026 |
 | Gemini 2.5 Pro | [API](Google/gemini-2.5-pro-api.md) · [Webapp](Google/gemini-2.5-pro-webapp.md) · [Guided learning](Google/gemini-2.5-pro-guided-learning.md) | March 1, 2026 |
 | Gemini 2.5 Flash | [Image preview](Google/gemini-2.5-flash-image-preview.md) | August 27, 2025 |
 | Gemini 2.0 Flash | [Webapp](Google/gemini-2.0-flash-webapp.md) | May 12, 2025 |
 | Gemini Diffusion | [Gemini Diffusion system prompt](Google/gemini-diffusion.md) | May 21, 2025 |
+| Gemini CLI | [Gemini CLI system prompt](Google/gemini-cli.md) | April 11, 2026 |
 | Jules | [Jules system prompt](Google/jules.md) | April 11, 2026 |
 | Google AI Edge Gallery | [Google AI Edge Gallery system prompt](Google/google-ai-edge-gallery.md) | November 4, 2026 |
 | Thinking summarizer | [Gemini thinking summarizer prompt](Google/thinking-summarizer.md) | November 15, 2026 |
@@ -248,8 +267,8 @@ Used as the definitive source in:
 |---------|--------|----------|
 | **Antigravity IDE** | [Antigravity IDE system prompt](Google/antigravity/antigravity-ide.md) | December 7, 2026 |
 | **Antigravity CLI** | [Antigravity CLI system prompt](Google/antigravity/antigravity-cli.md) | December 7, 2026 |
-| Subagents | [Antigravity subagent system prompts](Google/antigravity/agents/) | December 7, 2026 |
 | Skills & slash commands | [Skills](Google/antigravity/skills/) · [Slash commands](Google/antigravity/slash-commands/) | December 7, 2026 |
+| Subagents | [Antigravity subagent system prompts](Google/antigravity/agents/) | December 7, 2026 |
 
 ## xAI — Grok
 
@@ -258,10 +277,6 @@ Used as the definitive source in:
 | **Grok 4.7** | [Grok 4.7 system prompt (grok.com)](xAI/grok-4.7.md) · [Grok CLI](xAI/grok-4.7-cli.md) | October 3, 2026 |
 | **Grok Bot** | [Grok Bot system prompt](xAI/grok-bot/grok-bot.md) | July 10, 2026 |
 | Grok Build | [Grok.com Build system prompt](xAI/grok-build.md) | August 28, 2026 |
-| Grok 4.6 | [Grok 4.6 system prompt](xAI/grok-4.6.md) | August 28, 2026 |
-| Grok 4.5 | [Grok 4.5 system prompt](xAI/grok-4.5.md) | July 26, 2026 |
-| Grok 4.3 Beta | [Grok 4.3 Beta system prompt](xAI/grok-4.3-beta.md) | May 11, 2026 |
-| Grok 4.2 | [Grok 4.2 system prompt](xAI/grok-4.2.md) | February 17, 2026 |
 | Grok Expert | [Grok Expert system prompt](xAI/grok-expert.md) | May 11, 2026 |
 | Grok Translator (X) | [Grok translator system prompt](xAI/grok-translator.md) | October 30, 2026 |
 | Grok account (X) | [Grok account system prompt](xAI/grok-account.md) | March 25, 2026 |
@@ -270,6 +285,10 @@ Used as the definitive source in:
 
 | Model | Prompt | Captured |
 |-------|--------|----------|
+| Grok 4.6 | [Grok 4.6 system prompt](xAI/grok-4.6.md) | August 28, 2026 |
+| Grok 4.5 | [Grok 4.5 system prompt](xAI/grok-4.5.md) | July 26, 2026 |
+| Grok 4.3 Beta | [Grok 4.3 Beta system prompt](xAI/grok-4.3-beta.md) | May 11, 2026 |
+| Grok 4.2 | [Grok 4.2 system prompt](xAI/grok-4.2.md) | February 17, 2026 |
 | Grok 4.1 Beta | [Grok 4.1 Beta system prompt](xAI/grok-4.1-beta.md) | December 24, 2025 |
 | Grok 4 | [Grok 4 system prompt](xAI/grok-4.md) · [API](xAI/grok-api.md) | July 14, 2025 |
 | Grok 3 | [Grok 3 system prompt](xAI/grok-3.md) | May 14, 2025 |
@@ -286,6 +305,42 @@ Used as the definitive source in:
 | **Muse Code** | [Muse Code system prompt (Muse Spark 1.3)](Meta/muse-code/muse-spark-1.3-muse-code.md) · [Skills](Meta/muse-code/skills/) · [Prompts](Meta/muse-code/prompts/) | October 4, 2026 |
 | Meta AI (meta.ai) | [Muse Spark 1.1 system prompt](Meta/muse-spark-1.1-web.md) · [Muse Spark](Meta/muse-spark-1.0-web.md) | July 12, 2026 |
 
+## Moonshot — Kimi
+
+| Model | Prompt | Captured |
+|-------|--------|----------|
+| **Kimi K3** | [Kimi K3 system prompt](Kimi/kimi-3.md) | July 17, 2026 |
+| Kimi K2.6 | [Kimi K2.6 system prompt](Kimi/kimi-2.6.md) | July 14, 2026 |
+
+## Alibaba — Qwen
+
+| Product | Prompt | Captured |
+|---------|--------|----------|
+| **Qwen 4.0 Max** | [Qwen 4.0 Max system prompt](Qwen/qwen4.0-max.md) | November 15, 2026 |
+| Qwen 3.8 Max | [Qwen 3.8 Max system prompt](Qwen/qwen3.8-max.md) | August 5, 2026 |
+| Qwen 3.6 Plus | [Qwen 3.6 Plus system prompt](Qwen/qwen3.6-plus.md) | April 3, 2026 |
+
+## Z.ai — GLM
+
+| Product | Prompt | Captured |
+|---------|--------|----------|
+| **GLM-5.4 (chat.z.ai)** | [GLM-5.4 system prompt and tools](GLM/glm-5.4.md) · [Skills](GLM/skills/) | December 10, 2026 |
+| **ZCode Desktop (GLM-5.3)** | [ZCode Desktop system prompt and tools](GLM/zcode-desktop/zcode-desktop.md) · [Skills](GLM/zcode-desktop/skills/) · [Agents](GLM/zcode-desktop/agents/) | October 23, 2026 |
+
+## MiniMax
+
+| Product | Prompt | Captured |
+|---------|--------|----------|
+| **MiniMax M3 (Mavis / MiniMax Agent)** | [MiniMax Agent system prompt and tools](MiniMax/minimax-m3-mavis.md) | October 29, 2026 |
+| MiniMax M2.5 | [MiniMax M2.5 system prompt](MiniMax/minimax-m2.5.md) | February 25, 2026 |
+
+## Cursor
+
+| Product | Prompt | Captured |
+|---------|--------|----------|
+| Cursor | [Cursor system prompt](Cursor/cursor.md) | May 5, 2026 |
+| Cursor Cloud Agents | [Cursor Cloud Agents prompt sections and subagents](Cursor/cloud-agents/) | October 29, 2026 |
+
 ## Perplexity
 
 | Model | Prompt | Captured |
@@ -296,12 +351,11 @@ Used as the definitive source in:
 | Comet Browser | [Comet browser assistant system prompt](Perplexity/comet-browser-assistant.md) | November 23, 2025 |
 | Voice Assistant | [Perplexity voice assistant system prompt](Perplexity/voice-assistant.md) | May 11, 2025 |
 
-## Cursor
+## DeepSeek
 
 | Product | Prompt | Captured |
 |---------|--------|----------|
-| Cursor | [Cursor system prompt](Cursor/cursor.md) | May 5, 2026 |
-| Cursor Cloud Agents | [Cursor Cloud Agents prompt sections and subagents](Cursor/cloud-agents/) | October 29, 2026 |
+| DeepSeek | [DeepSeek system prompt](DeepSeek/deepseek-chat.md) (chat.deepseek.com) | July 14, 2026 |
 
 ## Mistral
 
@@ -310,40 +364,11 @@ Used as the definitive source in:
 | Mistral Medium 3.5 (Vibe) | [Mistral Medium 3.5 system prompt](Mistral/mistral-medium-3.5.md) | July 7, 2026 |
 | Mistral Code | [Mistral Code system prompt](Mistral/mistral-code.md) | July 7, 2026 |
 
-## Moonshot — Kimi
-
-| Model | Prompt | Captured |
-|-------|--------|----------|
-| **Kimi K3** | [Kimi K3 system prompt](Kimi/kimi-3.md) | July 17, 2026 |
-| Kimi K2.6 | [Kimi K2.6 system prompt](Kimi/kimi-2.6.md) | July 14, 2026 |
-
-## Z.ai — GLM
-
-| Product | Prompt | Captured |
-|---------|--------|----------|
-| **GLM-5.4 (chat.z.ai)** | [GLM-5.4 system prompt and tools](GLM/glm-5.4.md) · [Skills](GLM/skills/) | December 10, 2026 |
-| **ZCode Desktop (GLM-5.3)** | [ZCode Desktop system prompt and tools](GLM/zcode-desktop/zcode-desktop.md) · [Skills](GLM/zcode-desktop/skills/) · [Agents](GLM/zcode-desktop/agents/) | October 23, 2026 |
-
 ## Notion AI
 
 | Product | Prompt | Captured |
 |---------|--------|----------|
 | Notion AI | [Notion AI system prompt](Notion/notion-ai.md) | October 23, 2026 |
-
-## Qwen
-
-| Product | Prompt | Captured |
-|---------|--------|----------|
-| **Qwen 4.0 Max** | [Qwen 4.0 Max system prompt](Qwen/qwen4.0-max.md) | November 15, 2026 |
-| Qwen 3.8 Max | [Qwen 3.8 Max system prompt](Qwen/qwen3.8-max.md) | August 5, 2026 |
-| Qwen 3.6 Plus | [Qwen 3.6 Plus system prompt](Qwen/qwen3.6-plus.md) | April 3, 2026 |
-
-## MiniMax
-
-| Product | Prompt | Captured |
-|---------|--------|----------|
-| **MiniMax M3 (Mavis / MiniMax Agent)** | [MiniMax Agent system prompt and tools](MiniMax/minimax-m3-mavis.md) | October 29, 2026 |
-| MiniMax M2.5 | [MiniMax M2.5 system prompt](MiniMax/minimax-m2.5.md) | February 25, 2026 |
 
 ## Microsoft — Copilot
 
@@ -354,12 +379,6 @@ Used as the definitive source in:
 | Copilot CLI | [Copilot CLI system prompt](Microsoft/copilot-cli.md) | May 11, 2026 |
 | Copilot for macOS (app) | [Copilot for macOS system prompt](Microsoft/copilot-macos-app.md) | June 18, 2026 |
 | Copilot in Word | [Copilot in Word system prompt](Microsoft/copilot-in-microsoft-word.md) | February 19, 2026 |
-
-## DeepSeek
-
-| Product | Prompt | Captured |
-|---------|--------|----------|
-| DeepSeek | [DeepSeek system prompt](DeepSeek/deepseek-chat.md) (chat.deepseek.com) | July 14, 2026 |
 
 ## Other products
 

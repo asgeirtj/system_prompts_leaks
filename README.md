@@ -30,7 +30,7 @@ Used as the definitive source in:
 
 | What | Date | Link |
 |------|------|------|
-| **OpenAI API tools** | December 13, 2026 | [OpenAI API tool prompts and definitions](OpenAI/tools) |
+| **OpenAI API tools** | December 13, 2026 | [OpenAI API tool prompts and definitions](OpenAI/tools) · [Persistent reasoning](OpenAI/Codex/persistent-mode-api.md) |
 | **GPT-6.3 Astra (Codex)** | December 11, 2026 | [GPT-6.3-Astra Codex system prompt](OpenAI/Codex/gpt-6.3-astra.md) · [Persistent mode](OpenAI/Codex/persistent-mode.md) |
 | **Claude Duet** | December 11, 2026 | [Claude Duet system prompt](Anthropic/claude-duet/claude-duet.md) · [Thread Claude](Anthropic/claude-duet/claude-duet-thread.md) · [Morning brief](Anthropic/claude-duet/claude-duet-morning-brief.md) · [Skills](Anthropic/claude-duet/skills/) |
 | **GLM-5.4 (chat.z.ai)** | December 10, 2026 | [GLM-5.4 system prompt](GLM/glm-5.4.md) · [Skills](GLM/skills/) |
@@ -178,12 +178,13 @@ Used as the definitive source in:
 | GPT-6.1 Sol | [GPT-6.1-Sol Codex system prompt](OpenAI/Codex/gpt-6.1-sol.md) · [Terra](OpenAI/Codex/gpt-6.1-terra.md) · [ChatGPT Work local](OpenAI/Codex/gpt-6.1-sol-chatgpt-work-local.md) | October 10, 2026 |
 | GPT-6 Astra | [GPT-6-Astra Codex system prompt](OpenAI/Codex/gpt-6-astra.md) · [Sol](OpenAI/Codex/gpt-6-sol.md) · [Luna](OpenAI/Codex/gpt-6-luna.md) | October 10, 2026 |
 | GPT-5.6 Codex | [Codex GPT-5.6 system prompt (Terra/Luna)](OpenAI/Codex/gpt-5.6.md) | July 27, 2026 |
-| Codex modes | [Persistent mode](OpenAI/Codex/persistent-mode.md) · [Plan mode](OpenAI/Codex/plan-mode.md) · [Auto-review](OpenAI/Codex/auto-review.md) | December 11, 2026 |
+| Codex modes | [Persistent mode](OpenAI/Codex/persistent-mode.md) · [Persistent mode (API)](OpenAI/Codex/persistent-mode-api.md) · [Plan mode](OpenAI/Codex/plan-mode.md) · [Auto-review](OpenAI/Codex/auto-review.md) | December 13, 2026 |
 
 ### API-injected prompts
 
 | Model | Prompt | Captured |
 |-------|--------|----------|
+| **Persistent reasoning** | [Persistent reasoning API system prompt](OpenAI/Codex/persistent-mode-api.md) | December 13, 2026 |
 | API tools | [Web search](OpenAI/tools/web-search-tool.md) · [File search](OpenAI/tools/file-search-tool.md) · [Code interpreter](OpenAI/tools/code-interpreter-tool.md) · [Computer](OpenAI/tools/computer-tool.md) · [Shell](OpenAI/tools/shell-tool.md) · [Local shell](OpenAI/tools/local-shell-tool.md) · [Apply patch](OpenAI/tools/apply-patch-tool.md) · [Programmatic tool calling](OpenAI/tools/programmatic-tool-calling-tool.md) · [Tool search](OpenAI/tools/tool-search-tool.md) · [Image generation](OpenAI/tools/image-generation-tool.md) · [MCP (DeepWiki example)](OpenAI/tools/mcp-tool.md) · [Custom (example)](OpenAI/tools/custom-tool.md) · [Namespace (example)](OpenAI/tools/namespace-tool.md) · [Function (example)](OpenAI/tools/function-tool.md) · [multi_tool_use](OpenAI/tools/multi-tool-use-tool.md) | December 13, 2026 |
 | **Decisions API** | [Decisions API system prompt](OpenAI/decisions-api.md) | December 4, 2026 |
 | GPT-5.5 | [GPT-5.5 API system prompt](OpenAI/gpt-5.5-api.md) · [Pro](OpenAI/gpt-5.5-pro-api.md) | April 29, 2026 |

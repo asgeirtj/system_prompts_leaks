@@ -71,7 +71,7 @@ Used as the definitive source in:
 
 | Model | Prompt | Captured |
 |-------|--------|----------|
-| Claude Sonnet 4.6 | [Claude Sonnet 4.6 system prompt](Anthropic/claude-sonnet-4.6.md) | November 19, 2026 |
+| Claude Sonnet 4.6 | [Claude Sonnet 4.6 system prompt](Anthropic/old/claude-sonnet-4.6.md) | November 19, 2026 |
 | Research instructions | [Claude.ai research mode instructions](Anthropic/research-instructions.md) | May 26, 2026 |
 | Anthropic Interviewer | [Anthropic Interviewer system prompt](Anthropic/anthropic-interviewer.md) | July 14, 2026 |
 | Visualize | [Imagine visual creation suite](Anthropic/visualize.md) | December 2, 2026 |

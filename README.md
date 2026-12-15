@@ -409,7 +409,7 @@ Used as the definitive source in:
 | Indus AI | [Indus AI system prompt](Misc/indus-ai.md) | April 8, 2026 |
 | Kagi Assistant | [Kagi assistant system prompt](Misc/kagi-assistant.md) · [July 2025](Misc/old/kagi-assistant.md) | October 29, 2026 |
 | Kagi Quick Answer | [Kagi Quick Answer system prompt](Misc/kagi-quick-answer.md) | December 4, 2026 |
-| Pi (Inflection) | [Pi system prompt](Pi/instructions.md) | July 16, 2026 |
+| Pi | [Pi system prompt](Pi/instructions.md) | July 16, 2026 |
 | Proton Lumo AI | [Proton Lumo AI system prompt](Misc/proton-lumo-ai.md) | August 26, 2025 |
 | Raycast AI | [Raycast AI system prompt](Misc/raycast-ai.md) | July 17, 2025 |
 | Sesame AI Maya & Miles | [Sesame AI Maya and Miles system prompts](Misc/sesame-ai-maya-miles.md) | November 14, 2026 |

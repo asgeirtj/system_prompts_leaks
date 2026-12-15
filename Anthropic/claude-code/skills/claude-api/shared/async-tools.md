@@ -150,6 +150,8 @@ If the user sends a message while you hold a wait call, stop holding it. Answer 
 If a message from the user follows that you have not answered and it needs a tool call, make that call now. Otherwise write your reply in a response with no call, even if you can only say that the work is still running. Do not call wait in that response.
 ```
 
+The user's message can also arrive while Claude is calling other tools. With no wait call to answer, this text has no place to go, and Claude's reply often doesn't reach you. If the message can wait, keep it until Claude calls only `wait` or ends its turn.
+
 Claude's text before a `wait` call doesn't always reach you as a `text` block: see "Show Claude's text to the user" below.
 
 ## Send a late result
@@ -446,10 +448,10 @@ Claude's text doesn't always reach you as a `text` block. On some models, text t
 
 Claude can report on one call and then use `wait` for another, so the report is text before a tool call. If your application has to show such a report, give Claude a tool that sends the user a message:
 
-- In the system prompt, tell Claude to use it for such reports and not for replies to the user's messages.
+- In the system prompt, tell Claude to use it for such reports and to reply in ordinary text when no call is running.
 - As with the wait tool, declare it in `tools` on the first request.
 
-For a sample tool, see "Add a `send_to_user` tool" under "Long-running agent recommendations" in `shared/model-migration.md`. The sample tool there isn't specific to one model. That passage lists a direct answer among the tool's uses. With async tools, keep replies to the user's messages out of this tool.
+For a sample tool, see "Add a `send_to_user` tool" under "Long-running agent recommendations" in `shared/model-migration.md`. The sample tool there isn't specific to one model.
 
 This tool and the text that "Answer a wait call" recommends make it more likely that your application gets Claude's reply or report. Claude can still write text and then call `wait`. The recommended text helps less on Claude Fable 5 than on the other models.
 
@@ -521,7 +523,7 @@ A response can have a `server_tool_use` or `mcp_tool_use` block with no result: 
 - **`tool_use`:** As usual, answer the response's `tool_use` blocks in one `user` message. A first result can be a running result, and late results of earlier calls can go in the same message. Don't hold a wait call. That would delay the server tool call or MCP connector call.
 - **Another value, such as `max_tokens`:** Leave the response out of `messages`. See "After a response that you leave out" above.
 
-With programmatic tool calling, a `tool_use` block whose `caller` field names code execution is a call that Claude's code made. It can't be async, so answer it with a final result. A late result of another call can go in the same message. To avoid such calls to a slow tool, set the tool's `allowed_callers` field to `["direct"]` or leave the field out. Claude then calls the tool directly, and a direct call can be async.
+With programmatic tool calling, a `tool_use` block whose `caller` field names code execution is a call that Claude's code made. It can't be async, so answer it with a final result. The code waits about 4 minutes for that result. If the work takes longer, send a final result within that time that says the work continues, and let Claude get the output from a later tool call. A late result of another call can go in the same message. To avoid such calls to a slow tool, set the tool's `allowed_callers` field to `["direct"]` or leave the field out. Claude then calls the tool directly, and a direct call can be async.
 
 While a server tool call, an MCP connector call, or a run of Claude's code is unfinished, the `user` message can contain only `tool_result` blocks. Keep the user's text until a response leaves none of them unfinished.
 

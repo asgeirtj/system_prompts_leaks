@@ -50,14 +50,14 @@ Maven:
 <dependency>
     <groupId>com.anthropic</groupId>
     <artifactId>anthropic-java</artifactId>
-    <version>3.16.0</version>
+    <version>3.19.0</version>
 </dependency>
 ```
 
 Gradle:
 
 ```groovy
-implementation("com.anthropic:anthropic-java:3.16.0")
+implementation("com.anthropic:anthropic-java:3.19.0")
 ```
 
 For a cloud platform, add the matching artifact beside `anthropic-java`, at the same version: `anthropic-java-vertex`, `anthropic-java-bedrock`, `anthropic-java-foundry`, `anthropic-java-aws` for Claude Platform on AWS, or `anthropic-java-google-cloud` (beta) for Claude Models on Google Cloud (Anthropic managed). `GoogleCredentials` is in `com.google.auth.oauth2`.

@@ -31,7 +31,7 @@ Go to Build: step 1 of 4. With a set, run `show` too, say what is there, and do 
 
 ## Run
 
-Before any question that offers a run, run `show`. The question starts with the command and cost, then quotes size, cost limit, time and billing (credits too), and gives other notes in your own words. Picking the run in AskUserQuestion is the yes. Else ask [Run] [Not now], even after "just run it". If `show` offers to start small with `--sample 6`, recommend that first: it costs less, and shows what a review costs on this repo.
+Before any question that offers a run, run `show`. The question starts with command, cost, size, cost limit, time and billing (credits too), a line each, no blank ones. Then sum up the other notes. Picking the run in AskUserQuestion is the yes. Else ask [Run] [Not now], even after "just run it". If `show` offers to start small with `--sample 6`, recommend that first: it costs less, and shows what a review costs on this repo.
 
 ```sh
 claude approvals eval run <name> [--sample <n>] [--max-cost <dollars>] [--continue]
@@ -64,7 +64,7 @@ claude approvals eval show <name> --json   # classifier.outputs: the names and w
 claude approvals eval find <name> --resolve <PR number, commit or FIRST..LAST>...
 ```
 
-**Build.** Aim first for 3 PRs for each word of the output that a rule reads, 10 later. Take `base` and `head` only from `find --resolve`. If the repo has a code review eval set, its PRs are a good start: `claude code-review eval show --json` names them, and that one had a bug is evidence, not an answer. Propose each answer from evidence, strongest first: what people did on that PR or after it (an incident, a revert, a fix, who had to look), then your own reading of its diff against the prompt's rubric. Never get an answer by running the classifier: it would be scored on its own word. A review is shown the commit message as the PR's title and description. If that text says what Claude Approvals or the classifier asked for, it gives the answer away: save the case with a `title` or `description` of its own, without those words. Name no person or customer in a case, and no amount or date from an incident: the team commits `cases.yaml`. Write a table in your message, one row a PR: PR number, title, proposed answer, why in a few words, source. Then ask [Save] [Change something] in one line naming each PR with its answer. The answers are the user's: make the edits asked for, and ask again.
+**Build.** Aim first for 3 PRs for each word of the output that a rule reads, 10 later. Take `base` and `head` only from `find --resolve`. If the repo has a code review eval set, its PRs are a good start: `claude code-review eval show --json` names them, and that one had a bug is evidence, not an answer. Propose each answer from evidence, strongest first: what people did on that PR or after it (an incident, a revert, a fix, who had to look), then your own reading of its diff against the prompt's rubric. Never get an answer by running the classifier: it would be scored on its own word. A review is shown the commit message as the PR's title and description. If that text says what Claude Approvals or the classifier asked for, it gives the answer away: save the case with a `title` or `description` of its own, without those words. Name no person or customer in a case, and no amount or date from an incident: the team commits `cases.yaml`. Write a table in your message, one row a PR: PR number, title, proposed answer, why in a few words, source. Then ask [Save] [Change something] in one line naming each PR with its title and answer. The answers are the user's: make the edits asked for, and ask again.
 
 ```sh
 claude approvals eval init <name> --add-cases - <<'EOF'
@@ -85,7 +85,7 @@ The run ends with a comparison. Copy it. If it says Unreliable, or Chance isn't 
 
 ## Which `claude` to run
 
-Where you start `run` outside the sandbox yourself, write `claude` as `/Users/asgeirtj/.local/share/claude/versions/2.1.346`, in the offer too, so that a file on the PATH can't take its place.
+Where you start `run` outside the sandbox yourself, write `claude` as `/Users/asgeirtj/.local/share/claude/versions/2.1.347`, in the offer too, so that a file on the PATH can't take its place.
 
 ## User Request
 

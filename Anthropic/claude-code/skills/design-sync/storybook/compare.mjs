@@ -327,10 +327,11 @@ try {
   // both before shooting so neither panel is caught mid-font-swap or with
   // undecoded images (the sheets must show the settled rendering).
   async function settleRender(page) {
-    await page.evaluate(() => Promise.all([
+    // An image whose request is never answered keeps decode() waiting for ever.
+    await page.evaluate(() => Promise.race([Promise.all([
       document.fonts?.ready,
       ...[...document.images].map((i) => i.decode().catch(() => {})),
-    ])).catch(() => {});
+    ]), new Promise((done) => setTimeout(done, 5_000))])).catch(() => {});
   }
   let dsErrs = [];
   dsPage.on('pageerror', (e) => dsErrs.push(String(e).split('\n')[0]));
@@ -341,26 +342,84 @@ try {
   // locks onto the first match - wait for CONTENT, not any child.
   const SB_ROOT = '#storybook-root, #root';
   const SB_CONTENT = `:is(${SB_ROOT}) > :not(style,script,link,meta,template)`;
+  // True when portal content shows outside the root, so that a crop of the root would lose it.
+  // A taller root than the viewport is cropped anyway, since a viewport shot would cut its bottom off.
+  async function showsPortal() {
+    return sbPage.evaluate((rootSel) => {
+      const root = [...document.querySelectorAll(rootSel)].find((r) => r.childElementCount) ?? document.querySelector(rootSel);
+      const box = root?.getBoundingClientRect();
+      if (box && box.height > innerHeight) return false;
+      const portals = [...document.body.children].filter((e) =>
+        !e.matches(`${rootSel}, .sb-wrapper, #storybook-docs, #docs-root, script, style, link, meta, template`));
+      const clear = (color) => /^rgba\(.+, 0\)$|\/ 0\)$/.test(color);
+      // A sprite of symbols alone has no drawing box.
+      const draws = (el) => { const b = el.getBBox?.(); return !b || (b.width > 0 && b.height > 0); };
+      const paints = (el, cs) => (/^(img|svg|canvas|video|iframe|picture|hr)$/i.test(el.tagName) && draws(el))
+        || [...el.childNodes].some((t) => t.nodeType === 3 && t.textContent.trim())
+        || cs.backgroundImage !== 'none' || cs.boxShadow !== 'none'
+        || !clear(cs.backgroundColor)
+        || ['Top', 'Right', 'Bottom', 'Left'].some((side) => parseFloat(cs[`border${side}Width`]) > 0 && !clear(cs[`border${side}Color`]));
+      // What is left of the element's box inside the viewport and inside every ancestor that clips it.
+      const shownBox = (el) => {
+        const b = el.getBoundingClientRect();
+        const r = { l: Math.max(b.left, 0), t: Math.max(b.top, 0), r: Math.min(b.right, innerWidth), b: Math.min(b.bottom, innerHeight) };
+        for (let a = el; a && a !== document.body; a = a.parentElement) {
+          const cs = getComputedStyle(a);
+          if (a !== el && cs.overflow !== 'visible') {
+            const c = a.getBoundingClientRect();
+            r.l = Math.max(r.l, c.left); r.t = Math.max(r.t, c.top); r.r = Math.min(r.r, c.right); r.b = Math.min(r.b, c.bottom);
+          }
+          if (cs.position === 'fixed') break;
+        }
+        return r;
+      };
+      const els = portals.flatMap((e) => [e, ...e.querySelectorAll('*')]);
+      return els.slice(0, 3000).some((el) => {
+        if (!el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })) return false;
+        const r = shownBox(el);
+        // Text for screen readers alone is usually kept in a box of 1px.
+        if (r.r - r.l < 2 || r.b - r.t < 2) return false;
+        // The root's crop shows this too, or nearly all of it (a badge can stick out a little).
+        if (box && box.height >= 1 && r.l >= box.left - 16 && r.t >= box.top - 16 && r.r <= box.right + 16 && r.b <= box.bottom + 16) return false;
+        return paints(el, getComputedStyle(el));
+      });
+    }, SB_ROOT).catch(() => false);
+  }
   async function captureStory(id) {
     try {
       await sbPage.goto(`http://127.0.0.1:${sbPort}/iframe.html?id=${encodeURIComponent(id)}&viewMode=story`, { waitUntil: 'networkidle', timeout: 20_000 });
     } catch { /* fall through to the selector wait - slow asset != broken story */ }
-    const loaded = await sbPage.waitForSelector(SB_CONTENT, { timeout: 8_000 }).then(() => true).catch(() => false);
+    // A story that is only a portal (a Toast) leaves the root empty, and can close before the
+    // wait for root content ends, so a shot of it is kept.
+    let loaded = false, portalShot = null;
+    for (const end = Date.now() + 8_000; !loaded && Date.now() < end;) {
+      loaded = await sbPage.waitForSelector(SB_CONTENT, { timeout: 250 }).then(() => true).catch(() => false);
+      if (!loaded && !portalShot && await showsPortal()) {
+        await settleRender(sbPage);
+        portalShot = await sbPage.screenshot({ ...SHOT, fullPage: false }).catch(() => null);
+      }
+    }
+    // A busy page can miss every short wait above.
+    if (!loaded) loaded = await sbPage.waitForSelector(SB_CONTENT, { timeout: 2_000 }).then(() => true).catch(() => false);
     if (!loaded) {
       // .sb-errordisplay is always present as a display:none template - only
       // report its text when it's actually visible.
       const err = await sbPage.evaluate(() => {
         const e = document.querySelector('.sb-errordisplay');
-        return e && getComputedStyle(e).display !== 'none' ? e.textContent?.slice(0, 160) : 'no storybook root content';
+        return e && getComputedStyle(e).display !== 'none' ? e.textContent?.slice(0, 160) : null;
       }).catch(() => '?');
-      return { err };
+      if (err !== null) return { err };
+      if (!portalShot) return { err: 'no storybook root content or visible portal' };
     }
     await settleRender(sbPage);
-    let png = null;
-    try {
-      const el = await sbPage.$(SB_ROOT);
-      png = await el.screenshot(SHOT);
-    } catch { /* full-page fallback below */ }
+    const portal = await showsPortal();
+    let png = loaded || portal ? null : portalShot;
+    if (loaded && !portal) {
+      try {
+        const el = await sbPage.$(SB_ROOT);
+        png = await el.screenshot(SHOT);
+      } catch { /* full-page fallback below */ }
+    }
     if (!png || png.length < 200) {
       try { png = await sbPage.screenshot({ ...SHOT, fullPage: false }); } catch { /* keep null */ }
     }
@@ -535,7 +594,7 @@ try {
     // Capture. Module previews: navigate ?story=<export> per story - each
     // story renders ALONE (no portal stacking, shared radio-group names,
     // focus contention, or container-measurement interference) at the full
-    // capture viewport, mirroring how storybook frames the reference side.
+    // capture viewport.
     // Fallback previews: cell crops from the grid page.
     await settleRender(dsPage);
     const cellLocators = pv.perStory ? [] : await dsPage.$$('section.ds-cell');

@@ -110,8 +110,103 @@ export function discoverDocs({ components, PKG_DIR, cfg, cfgPath }) {
   if (matched > 0) for (const n of missed) console.error(`[DOCS_UNMAPPED] ${n}`);
 }
 
+// The index past the {...} that opens at `from`, or -1 if it never closes. A quote
+// with no partner on its line is text, as in <p>Don't</p>.
+function pastBraces(text, from) {
+  const skip = /'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\[^])*`|\/\*[^]*?\*\/|(?<=\s)\/\/.*/y;
+  let depth = 0;
+  for (let i = from; i < text.length; i++) {
+    skip.lastIndex = i;
+    if (skip.test(text)) i = skip.lastIndex - 1;
+    else if (text[i] === '{') depth++;
+    else if (text[i] === '}' && --depth === 0) return i + 1;
+  }
+  return -1;
+}
+
+// The component tag that starts at `from`, as { name, kind, end }, or null. A ">"
+// inside a prop's value or a type argument (<Table<Row> />) does not end the tag.
+function readTag(text, from) {
+  const start = /<(\/?)([A-Z][\w.]*)/y;
+  start.lastIndex = from;
+  const m = start.exec(text);
+  if (!m) return null;
+  let typeArgs = 0;
+  for (let i = start.lastIndex; i >= 0 && i < text.length;) {
+    const ch = text[i];
+    if (ch === '{') i = pastBraces(text, i);
+    else if (ch === '"' || ch === "'") i = text.indexOf(ch, i + 1) + 1 || -1;
+    else if (ch === '<' && typeArgs === 0 && i > start.lastIndex) return null;
+    else if (ch === '<') { typeArgs++; i++; }
+    else if (ch !== '>' || text[i - 1] === '=') i++;
+    else if (typeArgs > 0) { typeArgs--; i++; }
+    else return { name: m[2], kind: m[1] ? 'close' : text[i - 1] === '/' ? 'self' : 'open', end: i + 1 };
+  }
+  return null;
+}
+
+// The index past the fenced code block that opens at `from`, or `from` if there is none.
+function pastFence(text, from) {
+  const open = /[ \t]*(`{3,}|~{3,}).*\n?/y;
+  open.lastIndex = from;
+  const run = open.exec(text)?.[1];
+  if (!run) return from;
+  const close = new RegExp('^[ \\t]*' + run + run[0] + '*[ \\t\\r]*(?:\\n|$(?![^]))', 'gm');
+  close.lastIndex = open.lastIndex;
+  return close.test(text) ? close.lastIndex : text.length;
+}
+
+// The index past the tag that closes this one, or -1 if it or a "{" inside it never closes.
+// Code and {...} are skipped: a tag in there opens nothing.
+function pastElement(text, tag) {
+  if (text.lastIndexOf('</' + tag.name) < tag.end) return -1;
+  const code = /(`+)(?!`).*?(?<!`)\1(?!`)/y;
+  const open = [tag.name];
+  for (let i = tag.end; i >= 0 && i < text.length;) {
+    const fenced = text[i - 1] === '\n' ? pastFence(text, i) : i;
+    if (fenced > i) { i = fenced; continue; }
+    if (text[i] === '\\') { i += 2; continue; }
+    code.lastIndex = i;
+    if (text[i] === '`' && code.test(text)) { i = code.lastIndex; continue; }
+    if (text[i] === '{') { i = pastBraces(text, i); continue; }
+    const inner = text[i] === '<' ? readTag(text, i) : null;
+    if (!inner) { i++; continue; }
+    i = inner.end;
+    if (inner.kind === 'open') open.push(inner.name);
+    else if (inner.kind === 'close' && open.includes(inner.name)) open.length = open.lastIndexOf(inner.name);
+    if (!open.length) return i;
+  }
+  return -1;
+}
+
+// Drops each component that starts a line, with what it holds. One that never closes loses only its tag. A tag
+// that runs over several lines loses only its first: its props often hold a table of props or a code sample.
+function dropJsxBlocks(text) {
+  const component = /[ \t]*(?=<\/?[A-Z])/y;
+  let out = '';
+  for (let i = 0; i < text.length;) {
+    const lineEnd = text.indexOf('\n', i) + 1 || text.length;
+    component.lastIndex = i;
+    if (!component.test(text)) {
+      const end = Math.max(pastFence(text, i), lineEnd);
+      out += text.slice(i, end);
+      i = end;
+      continue;
+    }
+    const tag = readTag(text, component.lastIndex);
+    if (!tag || tag.end > lineEnd) { i = lineEnd; continue; }
+    i = Math.max(tag.end, tag.kind === 'open' ? pastElement(text, tag) : -1);
+    // What follows on the line is read as a line of its own.
+    const gap = /[ \t\r]*\n?/y;
+    gap.lastIndex = i;
+    gap.test(text);
+    i = gap.lastIndex;
+  }
+  return out;
+}
+
 // Minimal transform - NOT a parser. Strip frontmatter (parsing just
-// category/keywords), drop the .mdx import block and JSX-only lines.
+// category/keywords), drop the .mdx import block and component blocks.
 export function ingestDoc(path) {
   let txt = readFileSync(path, 'utf8');
   let category, keywords;
@@ -153,23 +248,7 @@ export function ingestDoc(path) {
       if (/^\s*$/.test(l)) { i++; continue; }
       break;
     }
-    // Drop JSX component blocks. Depth-track on PascalCase open/close tags so
-    // a multi-line <Canvas>\n <Story .../>\n</Canvas> is dropped in full. Only
-    // count tags on block-level-JSX lines (or inside an open block) so inline
-    // `` `<Button>` `` mentions and fenced code don't poison depth.
-    const out = [];
-    let depth = 0, fenced = false;
-    for (const l of lines.slice(i)) {
-      if (/^\s*```/.test(l)) { fenced = !fenced; if (depth === 0) out.push(l); continue; }
-      if (fenced) { if (depth === 0) out.push(l); continue; }
-      const blk = /^\s*<\/?[A-Z]/.test(l);
-      const track = depth > 0 || blk;
-      const opens = track ? (l.match(/<[A-Z][\w.]*[^>]*>/g) ?? []).filter((t) => !t.endsWith('/>')).length : 0;
-      const closes = track ? (l.match(/<\/[A-Z][\w.]*\s*>/g) ?? []).length : 0;
-      if (depth === 0 && !blk) out.push(l);
-      depth = Math.max(0, depth + opens - closes);
-    }
-    txt = out.join('\n');
+    txt = dropJsxBlocks(lines.slice(i).join('\n'));
   }
   let body = txt.trim();
   if (body.length > DOC_BODY_CAP) {

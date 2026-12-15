@@ -46,9 +46,9 @@ export const register: Register = on => {
     const { Box, Button, Text } = $.ui.resolve(e)
 
     return (
-      <Box>
+      <Box gap="sm">
         <Text dimColor>
-          Last turn: {turn.seconds}s, {turn.tools} tool calls{' '}
+          Last turn: {turn.seconds}s, {turn.tools} tool calls
         </Text>
         <Button
           key="hide"

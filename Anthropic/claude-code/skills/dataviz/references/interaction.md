@@ -1,7 +1,7 @@
 # Interaction - tooltips & filters
 
 An HTML chart is interactive by default - the hover layer is part of the deliverable,
-not an upgrade. Omitting it is the exception (a bare stat tile), never the default.
+not an upgrade. Omitting it is the exception (a bare stat tile, a static image), never the default.
 Design it with the same care as the static render.
 
 ## Tooltips & hover
@@ -29,7 +29,7 @@ as on hover.
   job. (Legends still mirror the mark: rect for bars/areas, line for lines.)
 - **The hit target is bigger than the mark.** A mark's hover/focus area includes its
   2px surface gap and then some - never only the painted pixels. An 8px scatter dot is a
-  pinpoint nobody hits reliably; give each point a transparent hit area of at least
+  pinpoint nobody hits reliably; give each point a transparent hit area of at least  
   **24px**, or - for dense scatter - a nearest-point / Voronoi layer so the pointer only
   has to be *closest*, not dead-center. (The crosshair already does this for the X on
   line and bar charts; scatter and bubble need the per-point version.)

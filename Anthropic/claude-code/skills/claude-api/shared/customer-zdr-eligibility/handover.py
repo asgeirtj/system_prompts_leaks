@@ -20,10 +20,10 @@ zdr-eligibility/plan.json (each key is required; a command is one POSIX shell li
     settings    setting names: {"mode", "models", "zdr", "standard", "own" (or null), "watch" (or null), "main" (the
                 credential in use today), "own_tenants" (the company's own tenant IDs, or null)}, and a valid
                 "models_value". All but "watch" and "own_tenants" are null without routing
-    rows        one per entry point and model group: {"entry", "routed": true or false, "goes": with routing on, "zdr" (if the
+    rows        one per entry point, model group and use (internal, or for a customer's own customers): {"entry", "routed": true or false, "goes": with routing on, "zdr" (if the
                 customer is eligible), "standard", "own" or "unchanged" (each row that isn't routed), "tested_from_entry":
                 true only if a test starts at that route, job or command, "why": in 8 words, for anything to check: not routed,
-                no known customer or several, a feature to check against the retention page, or queued work that a failed lookup would lose}
+                no known customer or several, serves a customer's own customers, a feature to check against the retention page, or queued work that a failed lookup would lose}
     cases       {each case this script names: "file:test name", null, or "n/a: reason"}
     page_differs  ["what the docs pages say that this checklist or the person's script doesn't do", ...]
 
@@ -52,23 +52,30 @@ DIR, LIMIT, WATCHER = "zdr-eligibility", 900, "user-profiles-check/profile_check
 HEADER = "customer_id,profile_id,legal_name,domain,confirmed"
 DOCS = "https://platform.claude.com/docs/en/manage-claude/user-profiles"
 PAGE, CMEK = DOCS + "/check-eligibility", "https://platform.claude.com/docs/en/manage-claude/cmek-data-retention"
+ARTICLE = "https://support.claude.com/en/articles/18938217-set-up-separate-workspaces-to-offer-zero-data-retention-to-your-customers"
+FROM_ARTICLE = ("Anthropic's help article on setting up the workspaces says: \"These steps apply to Legacy ZDR, not Enterprise Frontier Safeguards (EFS).\" And: \"If your organization doesn't have "
+                "Legacy ZDR, or you signed a separate ZDR addendum for your customers, ask your account team before you send traffic through a new workspace.\" " + ARTICLE)
 SCRIPT = "python3 ~/zdr-eligibility-private/eligibility.py"
 GUIDE = SCRIPT + " guide" if os.name == "posix" else 'python "%s" guide' % os.path.expanduser(r"~\zdr-eligibility-private\eligibility.py")  # cmd doesn't expand ~
 LANES = {"zdr": "ZDR workspace, if eligible", "standard": "Standard workspace", "own": "Workspace for your own usage", "unchanged": "Unchanged"}
 GOES, RULES = "Where requests go once routing is on, as Claude listed them", "Claude Code's deny rules"
 MISSING = "Before step 3, approve or add the rules that keep Claude Code out of your private folder. They aren't in .claude/settings.json yet."
+OLDER = ("This checklist leaves out a rule in the docs. If an eligible customer serves Claude to their own customers, only their internal use can get ZDR. "
+         "Ask Claude to update the checklist and any routing, even if routing is already on.")
 SECTIONS = {"1": "before you begin", "3": "match your", "4": "separate eligible", "5": "check that access", "6": "mark each", "Later": "new version"}
 STEP = r"(?m)^(\d|Later)[.:] \*\*(.{1,200}?)\*\* \((.{1,50})\)\n((?:   - .*\n?)+)"
 CASES = ["routing off and on, for each customer state", "request with no known customer", "caller names another customer", "model the terms don't cover",
-         "two customers at once", "one eligible customer on a feature that isn't eligible", "own tenant alone on such a feature", "the company's own tenant and scripts", "record lookup fails",
+         "two customers at once", "eligible customer's request for their own customers, or not known to be internal use", "caller claims internal use", "one eligible customer on a feature that isn't eligible", "own tenant alone on such a feature", "the company's own tenant and scripts", "record lookup fails",
          "own key can't be read", "own key can't be decrypted", "lookup fails in queued work", "lookup fails with routing off",
          "retry and fallback", "caller sends a workspace header", "profile ID goes out from each workspace", "file or batch read after the switch",
          "export leaves out own tenants, closed accounts and own-key customers", "load of a customer who has left", "second load keeps history", "loaded as eligible, then not eligible, on one date", "dry run changes nothing",
          "watch read fails", "new list version alerts with default settings", "no alert while the newest version is the one in the record",
          "no test loads the user's settings file, subprocesses included", "service runs the start check when it starts", "each script that calls Claude runs the start check"]
+# page() looks for this exact text, so rewording it makes every existing checklist show OLDER.
+ONWARD = "eligible customers' requests for their own customers and, as this command's default, calls that can't be told from those"
 STANDING = ["calls on models the terms don't cover, and to other providers", "customers on their own key, and what happens when that key fails",
             "calls with no known customer, and work for several customers in one request",
-            "customers new since the last match", "hosted gateways, and own usage with no workspace of its own",
+            ONWARD, "customers new since the last match", "hosted gateways, and own usage with no workspace of its own",
             "cloud platforms: the docs page on eligibility says what to do on each",
             "products whose end users can't prompt the model: ask your account team"]
 START = ["1. Terms: not confirmed. You accept them as step 1 of the checklist says", "2. Deploy: not confirmed",
@@ -78,6 +85,7 @@ START = ["1. Terms: not confirmed. You accept them as step 1 of the checklist sa
 STEPS = """1. **Accept the terms** (you)
    - Note the models that your terms cover. The docs for these steps: {page}
    - If your organization doesn't have ZDR yet, accepting the terms alone doesn't give it, so contact your account team to get it. As a precaution, before you accept, agree with them on when ZDR goes on. Repeat the check below when it does, because ZDR is enabled per organization.
+   - {article}
    - Warning: accepting the terms turns on access for every workspace without 30-day retention in the organization, including the Default Workspace. As a precaution that the docs don't ask for, first check that each workspace that sends customers' requests to those models has standard data retention. If one doesn't, move those requests to one that does, and keep them there until step 7. Check here: {retention}
    - Then accept the current terms at https://portal.anthropic.com. If you don't see them there, ask your account team.
 2. **Review and deploy, with routing off** (engineer)
@@ -89,6 +97,7 @@ STEPS = """1. **Accept the terms** (you)
    - It waits while you fill in any missing legal names and review the matches in a spreadsheet. Then it loads your decisions into the application, first as a dry run.
    - {watch}
 4. **Create the workspaces** (admin)
+   - {article}
    - If your organization doesn't have ZDR yet, contact your account team as step 1 says, then return to this. If you use a customer-managed encryption key (CMEK), first read {cmek}
    - Have an organization admin create one workspace for eligible customers only and another for other customers, with no profile attached. Don't use the Default Workspace for either. Send your own usage where the docs say. How: {workspaces}
    - Have the admin turn on 30-day retention for the workspace for other customers. How: https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#enable-30-day-retention-for-a-workspace
@@ -104,17 +113,18 @@ STEPS = """1. **Accept the terms** (you)
    - Send each marked customer's profile ID on their requests.
    - The script marks only customers found on a list from the API. Mark the others by hand, as the docs show.
 7. **Turn routing on** (engineer)
-   - Once access is on, set {mode} to on, in a test environment first as a precaution. Send one request for an eligible customer and one for a customer who isn't eligible, and check each reply's anthropic-workspace-id header. Then set it to on in production.
+   - If an eligible customer serves Claude to their own customers, only their internal use can get ZDR. First check that routing sends their other requests to the workspace for other customers.
+   - Once access is on, set {mode} to on, in a test environment first as a precaution. Send one request for an eligible customer's internal use and one for a customer who isn't eligible, and check each reply's anthropic-workspace-id header. Then set it to on in production.
    - Don't tell a customer that ZDR applies until access is on and you've recorded that they're eligible, marked them, and moved their traffic.
 
 Later: **Repeat for a new list version or new customers** (you)
-   - Repeat step 3. While the guide waits for your review, follow "When there's a new version" on the page in step 1 for customers no longer on the list, and write no for any customer no longer eligible. With routing on, keep leaves an eligible customer's requests in the ZDR workspace.
+   - Repeat step 3. While the guide waits for your review, follow "When there's a new version" on the page in step 1 for rows that say "last recorded as eligible" and other customers no longer on the list, and write no for any customer no longer eligible. With routing on, keep doesn't move an eligible customer's requests.
    - If you wrote no for anyone who was eligible, load first, confirm that their traffic moved, remove any marks they have, then do any marking. That load also moves newly eligible customers, so don't tell them that ZDR applies until they're marked.
    - Otherwise do any marking, then load. If marking fails, load anyway, and don't tell those customers that ZDR applies.
 
 On the machine for these steps, run /claude-api customer-zdr-eligibility once to install the script. Then, from the project root, in your
 own terminal, run {script} guide. It walks you through the steps, and stops where your team has work to do."""
-NO_ROUTING = {"4": "Routing isn't built. Follow \"Separate eligible traffic\" on the page in step 1, or the instructions you were given.",
+NO_ROUTING = {"4": "Routing isn't built. Follow \"Separate eligible traffic\" on the page in step 1, or the instructions you were given. " + FROM_ARTICLE,
               "5": "Follow \"Check that access is on\" on the page in step 1.",
               "7": "Routing isn't built. To add it later, ask Claude to build it. Don't tell a customer that ZDR applies until access is on and "
                    "you've recorded that they're eligible, marked them, and moved their traffic."}
@@ -351,7 +361,7 @@ def fetch(url):
 
 
 def docs_by_step():
-    """The eligibility page's address, and its section for each step as lines, without code samples."""
+    """The eligibility page's address, and its section for each step as lines, without code samples. A subsection that another step shows is left out."""
     try:
         url = re.search(re.escape(DOCS) + r"/[\w-]*eligib[\w-]*", fetch(DOCS), re.A)[0]
         text = fetch(url).translate({0x2018: "'", 0x2019: "'", 0x201c: '"', 0x201d: '"', 0x2013: "-", 0x2014: "-"})
@@ -359,16 +369,17 @@ def docs_by_step():
         return DOCS, {}
     text = re.sub(r'(?m)^ {0,8}<Step title="([^"\n]{1,200})".*', r"**\1**", text)
     text = re.sub(r"(?ms)^ *```.*?^ *```[^\n]*$|</?[A-Z][^<>\n]{0,300}>|^ *</?[a-z][^<>\n]{0,300}>[ \t]*$|^\|[ |-]+$", "", text)
-    found = {n: re.search(r"(?ims)^#+ [^\n]{0,200}%s[^\n]{0,200}\n(.+?)(?=^#+ |\Z)" % heading, text) for n, heading in SECTIONS.items()}
-    return url, {n: list(filter(None, map(str.strip, m[1].splitlines()))) for n, m in found.items() if m}
+    found = {n: re.search(r"(?ims)^(#+) [^\n]{0,200}%s[^\n]{0,200}\n(.+?)(?=^(?!\1#)#+ |\Z)" % heading, text) for n, heading in SECTIONS.items()}
+    own = lambda part: re.sub(r"(?m)^#+ (.*)", r"**\1**", re.sub(r"(?ims)^(#+) [^\n]{0,200}(?:%s).*?(?=^(?!\1#)#+ |\Z)" % "|".join(SECTIONS.values()), "", part))
+    return url, {n: list(filter(None, map(str.strip, own(m[2]).splitlines()))) for n, m in found.items() if m}
 
 
 def markup(line, styled=True):
-    """Escapes a line, then renders links to Anthropic's two hosts (others show as text) and, if styled, bold and code."""
+    """Escapes a line, then renders links to Anthropic's three hosts (others show as text) and, if styled, bold and code."""
     line = html.escape(plain(line.strip("| ").replace(" | ", ": ", 1) if styled and line.startswith("|") else line, 2000))
     if styled:
         line = re.sub(r"\*\*(.{1,200}?)\*\*", r"<b>\1</b>", re.sub(r"`([^`]{1,200})`", r"<code>\1</code>", re.sub(r"^\* ", "&bull; ", line)))
-    link = r"https://(?:platform\.claude\.com|portal\.anthropic\.com)(?![\w@:-]|\.\w)(?:/[\w./#-]*\w)?"
+    link = r"https://(?:(?:platform|support)\.claude\.com|portal\.anthropic\.com)(?![\w@:-]|\.\w)(?:/[\w./#-]*\w)?"
     return re.sub(r"\[([^][]{1,200})\]\((%s)\)|(%s)" % (link, link), lambda m: '<a href="%s" target="_blank" rel="noreferrer">%s</a>' % (m[2] or m[3], m[1] or m[3]), line)
 
 
@@ -380,6 +391,7 @@ def page():
     steps = re.findall(STEP, text)
     if [step[0] for step in steps] != list("1234567") + ["Later"]:
         return ["", "The checklist is from an earlier version of this command. Ask Claude to update it."]
+    older = [OLDER] * (ONWARD not in text) + [FROM_ARTICLE] * (ARTICLE not in text)
     try:  # the page runs status.js, so it must be the person's script's: one call with data, and not from the repository
         if os.path.lexists(os.path.join(DIR, "status.js")):
             json.loads(re.fullmatch(r"progress\((.{1,99999})\)\s{0,9}", own_text("status.js"))[1])
@@ -389,7 +401,7 @@ def page():
     except (TypeError, ValueError, subprocess.CalledProcessError):
         with contextlib.suppress(OSError):
             os.remove(os.path.join(DIR, "progress.html"))
-        return ["", "Didn't write the progress page, because %s/status.js is committed, was changed, or couldn't be checked with git. Remove it, from the repository too." % DIR]
+        return older + ["", "Didn't write the progress page, because %s/status.js is committed, was changed, or couldn't be checked with git. Remove it, from the repository too." % DIR]
     safe, (url, docs) = lambda line: markup(line, False), docs_by_step()
     quoted = lambda n: "<details open><summary>What the docs say</summary>%s<small>%s</small></details>" % ("".join("<p>%s</p>" % markup(line) for line in docs.get(n, [])), markup(
         "From %s, read when this page was written." % url if n in docs else "Couldn't read this section. It's linked from %s" % DOCS)) * (n in SECTIONS)
@@ -414,8 +426,8 @@ def page():
         if not os.path.lexists(os.path.join(DIR, ".gitignore")):
             replace(".gitignore", "status.*\nprogress.html\n")
     except OSError:
-        return ["", "Couldn't write the progress page. The steps are in %s/CHECKLIST.md." % DIR]
-    return [MISSING] * (not denied()) + ["", "Open your progress page for the steps and details:", "  " + pathlib.Path(DIR, "progress.html").absolute().as_uri(),
+        return older + ["", "Couldn't write the progress page. The steps are in %s/CHECKLIST.md." % DIR]
+    return [MISSING] * (not denied()) + older + ["", "Open your progress page for the steps and details:", "  " + pathlib.Path(DIR, "progress.html").absolute().as_uri(),
             "To go on, run this in your own terminal, from the project root. It walks you through the steps:", "  " + GUIDE]
 
 
@@ -469,7 +481,7 @@ def main(args):
         watch = ("To get an alert on a new list version, set %s, then run and schedule: %s" % (plain(names["watch"]), shown["watch"])
                  if plan["commands"]["watch"] else "With a list file, nothing alerts you to a new version. As a precaution, ask whoever sends the file how you'll hear about one.")
         tenants = "\n   - If some tenants are your company's own, list their IDs in the %s setting." % plain(names["own_tenants"]) * bool(names["own_tenants"])
-        steps = STEPS.format(script=SCRIPT, page=PAGE, cmek=CMEK, retention="https://platform.claude.com/data-controls/retention",
+        steps = STEPS.format(script=SCRIPT, page=PAGE, cmek=CMEK, article=FROM_ARTICLE, retention="https://platform.claude.com/data-controls/retention",
                              workspaces="https://platform.claude.com/docs/en/manage-claude/workspaces#create-a-workspace", tenants=tenants, mode=plain(names["mode"]), migrate=shown["migrate"], watch=watch, settings=plain(
             ", ".join(names[k] for k in ("zdr", "standard", "own", "models") if names[k]), 300))
         if not plan["commands"]["start"]:

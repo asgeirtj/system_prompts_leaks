@@ -171,7 +171,7 @@ if (existsSync(bundleCss)) {
   const stripped = txt.replace(/\/\*[\s\S]*?\*\//g, '').replace(/@(import|charset)\b[^;]*;/g, '').trim();
   if (txt.includes('@ds-css-runtime')) {
     console.error('[CSS_RUNTIME] _ds_bundle.css is the runtime-styles stub \u2014 expected for CSS-in-JS DSes');
-  } else if (sz < 500 && stripped.length === 0) {
+  } else if (sz < 500 && stripped.length === 0 && !txt.includes('@ds-font-face-moved')) {
     fail(`[CSS_PLACEHOLDER] _ds_bundle.css is ${sz}B of @import-only stub \u2014 set cfg.cssEntry to the compiled stylesheet (storybook repos: the build-time CSS fallback should have caught this \u2014 check for [CSS_FROM_STORYBOOK] in the build log)`);
   } else ok(`_ds_bundle.css: ${(sz / 1024).toFixed(0)} KB`);
 }
@@ -275,12 +275,12 @@ try {
       const key = fam.toLowerCase();
       let hasLocal = false, hasResolved = dangling.has(key) ? false : declared.has(key);
       for (const u of m[1].matchAll(/url\(\s*['"]?([^'")]+?\.(?:woff2?|ttf|otf|eot))(?:[?#][^'")]*)?['"]?\s*\)/gi)) {
-        if (/^(https?|data):/i.test(u[1])) { hasResolved = true; continue; }
+        if (/^(?:https?:|data:|[\\/]{2})/i.test(u[1])) { hasResolved = true; continue; }
         hasLocal = true;
         if (existsSync(resolve(dirname(p), u[1]))) hasResolved = true;
         else if (!dangling.has(key)) dangling.set(key, u[1]);
       }
-      if (hasResolved || !hasLocal) dangling.delete(key);
+      if (hasResolved || !hasLocal || /url\(\s*['"]?data:/i.test(m[1])) dangling.delete(key);
       declared.add(key);
     }
   }

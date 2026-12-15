@@ -15,7 +15,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { Project, Node, ts } from 'ts-morph';
 import { leadingJsdoc, readText, slash, walk } from './common.mjs';
 import { resolveDistEntry } from './bundle.mjs';
-import { exportedNames, isComponentName } from './dts.mjs';
+import { exportedNames, isComponentName, isNameInDoubt, isTypedAsComponent } from './dts.mjs';
 
 const NON_IMPL_RX = /\.(stories|test|spec)\./;
 const SRC_IMPL_RX = /\.(tsx|jsx)$/;
@@ -31,6 +31,7 @@ function deriveComponentsFromSrc(srcFiles) {
     compilerOptions: { jsx: ts.JsxEmit.Preserve, allowJs: true, skipLibCheck: true },
   });
   const seen = new Set();
+  const written = new Set();
   for (const p of srcFiles) {
     if (NON_IMPL_RX.test(p) || !SRC_IMPL_RX.test(p)) continue;
     const sf = project.addSourceFileAtPathIfExists(p);
@@ -45,9 +46,18 @@ function deriveComponentsFromSrc(srcFiles) {
       if (decls.some((d) => Node.isVariableDeclaration(d) || Node.isFunctionDeclaration(d) || Node.isClassDeclaration(d))) {
         seen.add(real);
       }
+      // A name in doubt needs more: FAQ = () => <dl /> is a component, and ICONS = { home: <svg /> } is not.
+      if (isNameInDoubt(real) && decls.some((d) => {
+        let value = Node.isVariableDeclaration(d) ? d.getInitializer() : d;
+        while (Node.isParenthesizedExpression(value) || Node.isAsExpression(value) || Node.isSatisfiesExpression(value)) value = value.getExpression();
+        if (Node.isClassDeclaration(value)) return /Component\b/.test(value.getExtends()?.getText() ?? '');
+        if (Node.isCallExpression(value) || Node.isTaggedTemplateExpression(value)) return /^(?:styled|(?:React\.)?(?:forwardRef|memo|lazy)|observer)\b/.test(value.getText());
+        return (Node.isFunctionDeclaration(value) || Node.isArrowFunction(value) || Node.isFunctionExpression(value)) &&
+          value.getFirstDescendant((n) => Node.isJsxElement(n) || Node.isJsxSelfClosingElement(n) || Node.isJsxFragment(n));
+      })) written.add(real);
     }
   }
-  return [...seen].sort().map((name) => ({ name, group: 'general' }));
+  return [...seen].sort().map((name) => ({ name, group: 'general', isWrittenAsComponent: written.has(name) }));
 }
 
 export async function resolvePackage(ctx) {
@@ -82,7 +92,7 @@ export async function resolvePackage(ctx) {
   // ASSUMPTION: components = PascalCase value exports in the .d.ts tree.
   // Override: cfg.componentSrcMap (non-null adds/pins, null excludes).
   const exported = exportedNames(PKG_DIR, pkgJson);
-  const names = new Set([...exported].filter(isComponentName));
+  const names = new Set([...exported].filter((n) => isComponentName(n) || isTypedAsComponent(n, PKG_DIR, pkgJson)));
   for (const [k, v] of Object.entries(srcMap)) {
     if (v === null) { names.delete(k); continue; }
     // Names reach `<script>` blocks in the emitted HTML - reject anything
@@ -94,8 +104,9 @@ export async function resolvePackage(ctx) {
     names.add(k);
   }
   let components = [...names].sort().map((name) => ({ name, group: 'general' }));
-  if (!components.length && synthEntry) {
-    components = deriveComponentsFromSrc(srcFiles).filter((c) => srcMap[c.name] !== null);
+  // A pin on a name in doubt adds to what src/ holds. Any other pin stands in for it.
+  if (synthEntry && components.every((c) => isNameInDoubt(c.name))) {
+    components = [...components, ...deriveComponentsFromSrc(srcFiles).filter((c) => srcMap[c.name] !== null && !names.has(c.name))];
   }
   if (!components.length) {
     if (cfg.cssEntry || existsSync(join(PKG_DIR, 'styles.css'))) {

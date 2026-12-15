@@ -119,4 +119,4 @@ Good: One filter row above everything it scopes; all charts re-render against th
 Good: Hold the previous render at reduced opacity - no layout jump.
 
 **Bad: No table view / color-only encoding on a continuous scale.**
-Good: Every chart has a table-view twin (the WCAG-clean equivalent).
+Good: Every chart on a page has a table-view twin (the WCAG-clean equivalent).

@@ -493,7 +493,7 @@ if event.evaluated_permission == "ask" and event.id not in confirmed:
 
 Send `user.custom_tool_result` the same way, when `shared/managed-agents-tools.md` § Custom Tools says to run the call. A workflow run's threads cross-post their calls too; answer those as each event arrives, without waiting for a `requires_action` idle (§ Dynamic workflows -> While a run is open).
 
-**`auto` in multiagent sessions.** Only your `user.message` events on the primary thread count as your intent under `auto`; nothing in a subagent's thread does (your client posts no messages there, and the coordinator's messages to the subagent don't count). The server can still read other text in the session, and it can influence a decision, even toward allowing a call. A call the server denies under `auto` is **not** cross-posted - its event and the error tool result appear only on the subagent's own thread stream, and the subagent keeps running.
+**`auto` in multiagent sessions.** Only what you send on the primary thread counts as your intent under `auto`: the text of your `user.message` events and the description in a `user.define_outcome` event. Nothing in a subagent's thread does (your client posts no messages there, and the coordinator's messages to the subagent don't count). The server can still read other text in the session, and it can influence a decision, even toward allowing a call. A call the server denies under `auto` is **not** cross-posted - its event and the error tool result appear only on the subagent's own thread stream, and the subagent keeps running.
 
 ---
 

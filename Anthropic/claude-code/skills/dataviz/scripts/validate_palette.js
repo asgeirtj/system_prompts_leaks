@@ -170,7 +170,7 @@ export function validate(palette, { mode = "light", surface, pairs = "adjacent" 
   const lowc = palette.filter(c => oklch(c)[1] < CHROMA_FLOOR).map(c => [c, +oklch(c)[1].toFixed(3)]);
   if (lowc.length) ok = false;
   report.push(["Chroma floor", !lowc.length,
-    lowc.length ? `below floor (reads gray): ${JSON.stringify(lowc)}` : `all ${palette.length} >= ${CHROMA_FLOOR}`]);
+    lowc.length ? `below floor (reads gray; a gray meant as context, Other or a midpoint doesn't go in this list): ${JSON.stringify(lowc)}` : `all ${palette.length} >= ${CHROMA_FLOOR}`]);
 
   // 4. CVD separation - adjacent for stacks/bars/lines; ALL pairs for scatter/bubble/maps/small-multiples
   const n = palette.length;
@@ -238,7 +238,7 @@ export function validateOrdinal(palette, { mode = "light", surface } = {}) {
   const mono = fwd || rev;
   if (!mono) ok = false;
   report.push(["Lightness monotone", mono,
-    mono ? "steps read light\u2192dark" : `out of order \u2014 L values ${JSON.stringify(Ls.map(l => +l.toFixed(3)))}`]);
+    mono ? `steps read ${rev ? "light\u2192dark" : "dark\u2192light"}` : `out of order \u2014 L values ${JSON.stringify(Ls.map(l => +l.toFixed(3)))}`]);
 
   // Adjacent delta L - each step must be visibly distinct from its neighbour.
   const gaps = Ls.slice(1).map((l, i) => Math.abs(l - Ls[i]));
@@ -278,11 +278,14 @@ function printReport({ report, ok }, { mode, surface, ordinal, n }) {
   for (const [name, state, detail] of report) {
     console.log(`  [${(GLYPH[state] ?? state).padEnd(4)}] ${name.padEnd(22)} ${detail}`);
   }
+  const verdict = !ok ? "FAILED \u2014 fix the marked checks"
+    : report.some(([, state]) => GLYPH[state] === "WARN") ? "NO CHECK FAILS, but act on each WARN"
+    : "ALL CHECKS PASS";
   if (ordinal) {
-    console.log(`\n  \u2192 ${ok ? "ALL CHECKS PASS" : "FAILED \u2014 fix the marked checks"}`
+    console.log(`\n  \u2192 ${verdict}`
       + "  (ordinal: one hue, monotone L, visible step gaps, light end clears surface)");
   } else {
-    console.log(`\n  \u2192 ${ok ? "ALL CHECKS PASS" : "FAILED \u2014 fix the marked checks"}`
+    console.log(`\n  \u2192 ${verdict}`
       + "  (CVD in the 6\u20138 floor band is legal ONLY with secondary encoding: direct labels, gaps, or texture)");
     console.log("  scope: categorical palettes only. For a lone status/text color check"
       + " text contrast with this script's apca() or contrast(); for a sequential ramp, lightness monotonicity.\n");
@@ -290,17 +293,19 @@ function printReport({ report, ok }, { mode, surface, ordinal, n }) {
 }
 
 // Node CLI
-if (typeof process !== "undefined" && process.argv && process.argv[1] && process.argv[1].endsWith("validate_palette.js")) {
+function runCli() {
   const args = process.argv.slice(2);
   const VALUE_FLAGS = new Set(["--mode", "--surface", "--pairs"]);
   const CHOICES = { mode: ["light", "dark"], pairs: ["adjacent", "all"] };
+  const USAGE = "usage: node validate_palette.js \"#hex,#hex,...\" [--mode light|dark] [--surface #hex] [--pairs adjacent|all] [--ordinal]";
   const opts = {}; let positional = null;
   for (let i = 0; i < args.length; i++) {
     let a = args[i], val;
     const eq = a.indexOf("="); if (eq > 0) { val = a.slice(eq + 1); a = a.slice(0, eq); }
     if (VALUE_FLAGS.has(a)) { opts[a.slice(2)] = val ?? args[++i]; }
     else if (a === "--ordinal") { opts.ordinal = true; }
-    else if (a.startsWith("--")) { console.error(`unknown flag: ${a}`); process.exit(2); }
+    else if (a === "--help") { console.log(USAGE); process.exit(0); }
+    else if (a.startsWith("--")) { console.error(`unknown flag: ${a}\n${USAGE}`); process.exit(2); }
     else if (positional === null) { positional = a; }
     else { console.error(`unexpected extra positional: ${a}`); process.exit(2); }
   }
@@ -310,7 +315,7 @@ if (typeof process !== "undefined" && process.argv && process.argv[1] && process
     }
   }
   const palette = splitColors(positional);
-  if (!palette.length) { console.error("usage: node validate_palette.js \"#hex,#hex,...\" [--mode light|dark] [--surface #hex] [--pairs adjacent|all] [--ordinal]"); process.exit(2); }
+  if (!palette.length) { console.error(USAGE); process.exit(2); }
   const mode = opts.mode || "light";
   // An empty/whitespace-only surface counts as absent (falls back to the
   // default), preserving the pre-boundary falsy behavior.
@@ -322,6 +327,23 @@ if (typeof process !== "undefined" && process.argv && process.argv[1] && process
   const result = opts.ordinal ? validateOrdinal(palette, { mode, surface }) : validate(palette, { mode, surface, pairs });
   printReport(result, { mode, surface, ordinal: !!opts.ordinal, n: palette.length });
   process.exit(result.ok ? 0 : 1);
+}
+
+// Whether this file was started as a script under another name or through a link.
+async function startedAsScript() {
+  try {
+    const { createRequire } = await import(/* webpackIgnore: true */ /* @vite-ignore */ "node:module");
+    const { pathToFileURL } = await import(/* webpackIgnore: true */ /* @vite-ignore */ "node:url");
+    const started = createRequire(import.meta.url).resolve(process.argv[1]);
+    return pathToFileURL(started).href === import.meta.url;
+  } catch {
+    return false; // argv[1] is no script, as under `node -e`
+  }
+}
+
+if (typeof process !== "undefined" && process.argv?.[1]) {
+  if (/validate_palette\.m?js$/.test(process.argv[1])) runCli();
+  else if (process.argv[2]) startedAsScript().then((started) => { if (started) runCli(); });
 }
 
 // Browser auto-run (as a <script type="module">). Fires whenever the page has a

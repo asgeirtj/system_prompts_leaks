@@ -308,4 +308,4 @@ Some errors also carry `error.details.error_code`, a stable string naming one ca
 
 ### Errors in a stream
 
-An error during a stream isn't retried, so handle it yourself. It raises a general class, even for a rate limit: Python and Ruby `APIStatusError`, PHP `APIStatusException`, Java `SseException`, TypeScript `APIError`, C# `AnthropicSseException`, and Go returns `*anthropic.Error` from `stream.Err()`. Its status is 200 or unset, so branch on its type or code.
+An error event in a stream isn't retried, so handle it yourself. It raises a general class, even for a rate limit: Python and Ruby `APIStatusError`, PHP `APIStatusException`, Java `SseException`, TypeScript `APIError`, C# `AnthropicSseException`, and Go returns `*anthropic.Error` from `stream.Err()`. Its status is 200 or unset, so branch on its type or code.

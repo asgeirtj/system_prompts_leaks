@@ -68,7 +68,7 @@ async function loadLib(name) {
 const { gitWorkspaceRoot, validateConfig } = await loadLib('common');
 const { bundleExportEvidence, bundleToIife, reactShim, resolveDistEntry, stampHeader, tsconfigPathsPlugin } = await loadLib('bundle');
 const { copyTokens, extractFonts, rewriteBundleFontFaces, writeStylesCss } = await loadLib('css');
-const { exportedNames, findTypesRoot, isComponentName, jsdocFor, loadDts, partitionSubcomponents, propsBodyFor, smartDefaultProps } = await loadLib('dts');
+const { exportedNames, findTypesRoot, isComponentName, isNameInDoubt, isTypedAsComponent, jsdocFor, loadDts, partitionSubcomponents, propsBodyFor, smartDefaultProps } = await loadLib('dts');
 const { emitBuildMeta, emitPerComponent, emitReadme, emitReviewPage, vendorReact } = await loadLib('emit');
 const { buildPreviews, writePreviewFiles } = await loadLib('previews');
 const { discoverDocs, emitGuidelines, ingestDoc } = await loadLib('docs');
@@ -215,6 +215,11 @@ mkdirSync(join(OUT, 'components'), { recursive: true });
 writeFileSync(join(OUT, '.ds-bundle'), '');
 mkdirSync(join(OUT, 'tokens'), { recursive: true });
 mkdirSync(join(OUT, 'guidelines'), { recursive: true });
+// Checked after the reset, because resync.mjs writes its verdict file only if --out exists.
+if (!ENTRY_OVERRIDE && !existsSync(join(PKG_DIR, 'package.json'))) {
+  console.error(`[NO_DIST] didn't find a package.json in ${PKG_DIR} \u2014 check that cfg.pkg is right and that the package is installed. In the DS's own repo, build it and pass its built entry file with --entry`);
+  process.exit(1);
+}
 
 // -- shape detect -> adapter -> Source --------------------------------------
 await vendorReact({ nodeModules: NODE_MODULES, out: OUT });
@@ -391,13 +396,18 @@ if (explicitCss && existsSync(bundleCss)) {
   bundleCssSrcDir = dirname(explicitCss);
   console.error(`  css: ${relative(INPUTS, explicitCss)} (${(statSync(explicitCss).size / 1024).toFixed(0)} KB, appended \u2014 bundle already had CSS)`);
 } else if (!existsSync(bundleCss)) {
+  // dist/index.css is no use with only imports or with an import of its own files: those aren't copied.
+  const distIndex = join(PKG_DIR, 'dist/index.css');
+  const distCss = (shape === 'package' && existsSync(distIndex) ? readFileSync(distIndex, 'utf8') : '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const indexHasRules = distCss.replace(/@(?:import|charset|layer)\b(?:"[^"]*"|'[^']*'|url\([^)]*\)|[^;{"'])*(?:;|$)/g, '').trim() !== '' &&
+    [...distCss.matchAll(/@import\s*(?:url\(\s*)?["']?([^"'\s);]+)/g)].every((m) => /^(https?:|data:)/.test(m[1]));
   // explicitCss (cfg.cssEntry/--css, contained); else src.cssEntry (shape
   // default, already absolute); else common dist layouts under PKG_DIR.
   const cand = explicitCss
     ? [explicitCss]
     : src.cssEntry
       ? [src.cssEntry]
-      : ['build/esm/styles.css', 'dist/styles.css', 'dist/style.css', 'styles.css'].map((c) => join(PKG_DIR, c));
+      : [...['build/esm/styles.css', 'dist/styles.css', 'dist/style.css', 'styles.css'].map((c) => join(PKG_DIR, c)), ...(indexHasRules ? [distIndex] : [])];
   for (const p of cand) {
     if (existsSync(p)) {
       cpSync(p, bundleCss);
@@ -426,10 +436,8 @@ if (!existsSync(bundleCss)) {
 const fontRoots = sbFallback ? [PKG_DIR, src.sbStatic] : [PKG_DIR];
 
 const fontsOut = join(OUT, 'fonts');
-const fontRules = [
-  ...extractFonts(bundleCss, bundleCssSrcDir, { fontsOut, roots: fontRoots }),
-  ...(explicitCss ? extractFonts(explicitCss, dirname(explicitCss), { fontsOut, roots: PKG_DIR }) : []),
-];
+const shipped = { files: [], faces: new Map(), rules: [] };
+const extraRules = [];
 // cfg.extraFonts: explicit paths (package-relative; may point outside the
 // package, e.g. a sibling typography package) to @font-face .css files or
 // bare font files for brand families the DS's CSS references but doesn't
@@ -438,15 +446,14 @@ const fontRules = [
 // workspaceRoot (a typography package's sibling fonts dir is a common
 // layout). Containment: see cfgPath above.
 // A bare string here iterates char-by-char - coerce to a one-element list.
-for (const rel of (typeof cfg.extraFonts === 'string' ? [cfg.extraFonts] : cfg.extraFonts) ?? []) {
+const extraFonts = (typeof cfg.extraFonts === 'string' ? [cfg.extraFonts] : cfg.extraFonts) ?? [];
+// Font files first, so that they keep their names and no sheet's font is overwritten.
+for (const rel of [...extraFonts].sort((a, b) => /\.css$/i.test(a) - /\.css$/i.test(b))) {
   const p = cfgPath(rel, 'extraFonts', workspaceRoot);
   if (!p) continue;
-  // extractFonts' startsWith roots-check isn't realpath-aware; workspaceRoot
-  // is realpath'd, so srcDir must be too or macOS /var -> /private/var
-  // rejects every url().
   const pReal = realpathSync(p);
   if (/\.css$/i.test(p)) {
-    fontRules.push(...extractFonts(pReal, dirname(pReal), { fontsOut, roots: workspaceRoot }));
+    extraRules.push(...extractFonts(pReal, dirname(pReal), { fontsOut, roots: workspaceRoot, shipped, isExtra: true }));
   } else if (/\.(woff2?|ttf|otf)$/i.test(p)) {
     mkdirSync(fontsOut, { recursive: true });
     cpSync(pReal, join(fontsOut, basename(p)));
@@ -455,6 +462,11 @@ for (const rel of (typeof cfg.extraFonts === 'string' ? [cfg.extraFonts] : cfg.e
     console.error(`  ! extraFonts: ${rel} isn't a .css or font file \u2014 skipped`);
   }
 }
+const fontRules = [
+  ...extractFonts(bundleCss, bundleCssSrcDir, { fontsOut, roots: fontRoots, shipped }),
+  ...(explicitCss ? extractFonts(explicitCss, dirname(explicitCss), { fontsOut, roots: PKG_DIR, shipped }) : []),
+  ...extraRules,
+].filter((rule) => !shipped.dead?.has(rule));
 // Brand fonts shipped via .storybook/preview-head.html land inline in the
 // built iframe.html as data-URI @font-face - invisible to every other font
 // path here. Harvest them for families nothing above provided, so the bundle
@@ -716,19 +728,28 @@ console.error(`  components: ${components.length}`);
 // -- per-component types from shipped .d.ts -------------------------------
 const dts = loadDts(findTypesRoot(PKG_DIR, pkgJson));
 for (const n of dts.nonComponents) exported.delete(n);
+const pinned = new Set(Object.entries(cfg.componentSrcMap ?? {}).filter(([, v]) => v !== null).map(([k]) => k));
 {
   const before = components.length;
-  components = components.filter((c) => !dts.nonComponents.has(c.name) && isComponentName(c.name));
+  const offered = src.shape === 'storybook' ? components.map((c) => c.name) : [...exported];
+  const isSure = (c) => pinned.has(c.name) || isComponentName(c.name);
+  components = components.filter((c) => !dts.nonComponents.has(c.name));
+  // FAB and Fab would write the same files where file names ignore case, so Fab wins.
+  const folders = new Set(components.filter(isSure).map((c) => c.name.toLowerCase()));
+  // A repo's fork of dts.mjs may lack isTypedAsComponent and isNameInDoubt.
+  components = components.filter((c) => isSure(c) ||
+    (!folders.has(c.name.toLowerCase()) && (c.isWrittenAsComponent || isTypedAsComponent?.(c.name, PKG_DIR, pkgJson))));
   console.error(
     `  (excluded ${before - components.length} enum/type/context/hook exports; ${components.length} components)`,
   );
+  const leftOut = offered.filter((n) => exported.has(n) && isNameInDoubt?.(n) && cfg.componentSrcMap?.[n] !== null && !components.some((c) => c.name === n)).sort();
+  if (leftOut.length) console.error(`  (not read as components: ${leftOut.slice(0, 10).join(', ')}${leftOut.length > 10 ? ', \u2026' : ''}; to add one, pin it in cfg.componentSrcMap)`);
 }
 // Subcomponents (TableRow when Table exists) don't get a standalone preview
 // - they typically need the parent to render. Still in `exported` (importable)
 // and listed under the parent. cfg.componentSrcMap pins (non-null) force a
 // name to be treated as a root.
 {
-  const pinned = new Set(Object.entries(cfg.componentSrcMap ?? {}).filter(([, v]) => v !== null).map(([k]) => k));
   const { parentOf } = partitionSubcomponents(components.map((c) => c.name), dts.compounds);
   for (const k of pinned) parentOf.delete(k);
   if (parentOf.size) {
@@ -887,7 +908,7 @@ writeFileSync(
 
 emitReviewPage({ OUT, components });
 
-rewriteBundleFontFaces({ out: OUT, bundleCss });
+rewriteBundleFontFaces({ out: OUT, bundleCss, shipped });
 writeStylesCss({ out: OUT, tokenFiles, bundleCss, fontRules, remoteImports: remoteStyleImports });
 
 stampHeader(bundleJs, { namespace: GLOBAL, components, inlinedExternals });
@@ -990,7 +1011,7 @@ if (SKIP_DTS) {
   console.error(`  _ds_sync.json: ${components.length} render hash(es) + source key(s) (verification anchor)`);
 }
 
-// The upload rejects files over 12 MB - surface offenders at BUILD time, not
+// claude.ai/design rejects files over 12 MB - surface offenders at BUILD time, not
 // after grading (a post-grade slim changes contracts and clears grades).
 {
   const MAX = 12 * 1024 * 1024;
@@ -1004,7 +1025,7 @@ if (SKIP_DTS) {
   };
   try { walk(OUT); } catch { /* best-effort */ }
   for (const [p, sz] of big) {
-    console.error(`! [FILE_TOO_LARGE] ${p} is ${(sz / 1024 / 1024).toFixed(1)} MB \u2014 the upload rejects files over ${MAX / 1024 / 1024} MB. Slim it NOW (before grading): heavy dev-only deps (syntax highlighters, icons-as-code) usually don't belong in a preview or decorator bundle.`);
+    console.error(`! [FILE_TOO_LARGE] ${p} is ${(sz / 1024 / 1024).toFixed(1)} MB \u2014 claude.ai/design doesn't take files over ${MAX / 1024 / 1024} MB, and an artifact doesn't take files over 15 MiB. If this file is over the limit where you'll publish, slim it NOW (before grading). Heavy dev-only deps (syntax highlighters, icons-as-code) usually don't belong in a preview or decorator bundle.`);
   }
 }
 

@@ -191,7 +191,7 @@ def validate(palette, mode, surface, pairs="adjacent"):
     if lowc: ok = False
     report.append(("Chroma floor", not lowc,
                    f"all {len(palette)} >= {CHROMA_FLOOR}" if not lowc
-                   else f"below floor (reads gray): {json.dumps(lowc, separators=(',', ':'))}"))
+                   else f"below floor (reads gray; a gray meant as context, Other or a midpoint doesn't go in this list): {json.dumps(lowc, separators=(',', ':'))}"))
 
     # 4. CVD separation. Which pairs can sit side by side depends on the chart:
     #    adjacent only for stacks/bars/lines (assignment never skips a slot); ALL pairs
@@ -260,10 +260,11 @@ def validate_ordinal(palette, mode, surface):
 
     # Monotone lightness - sorted by L must match input order (or its reverse).
     order = sorted(range(len(Ls)), key=Ls.__getitem__)
-    mono = order == list(range(len(Ls))) or order == list(range(len(Ls)))[::-1]
+    rev = order == list(range(len(Ls)))[::-1]
+    mono = rev or order == list(range(len(Ls)))
     if not mono: ok = False
     report.append(("Lightness monotone", mono,
-                   "steps read light\u2192dark" if mono
+                   ("steps read light\u2192dark" if rev else "steps read dark\u2192light") if mono
                    else f"out of order \u2014 L values {json.dumps([_jn(round(l,3)) for l in Ls], separators=(',', ':'))}"))
 
     # Adjacent delta L - each step must be visibly distinct from its neighbour.
@@ -327,7 +328,10 @@ def main():
     print(f"\nPalette ({a.mode}, surface {surface}, {kind}): {len(palette)} slots")
     for name, state, detail in report:
         print(f"  [{glyph[state]:4}] {name:22} {detail}")
-    verdict = "ALL CHECKS PASS" if ok else "FAILED \u2014 fix the marked checks"
+    verdict = ("FAILED \u2014 fix the marked checks" if not ok
+               else "NO CHECK FAILS, but act on each WARN"
+               if any(glyph[state] == "WARN" for _, state, _ in report)
+               else "ALL CHECKS PASS")
     if a.ordinal:
         print(f"\n  \u2192 {verdict}"
               "  (ordinal: one hue, monotone L, visible step gaps, light end clears surface)")

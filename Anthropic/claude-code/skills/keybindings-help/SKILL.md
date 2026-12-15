@@ -139,7 +139,6 @@ Claude Code validates `~/.claude/keybindings.json` when it loads; warnings go to
 
 ### Terminal reserved (errors/warnings)
 - `ctrl+z` — Unix process suspend (SIGTSTP) (may conflict)
-- `ctrl+\` — Terminal quit signal (SIGQUIT) (will not work)
 
 ### macOS reserved (errors)
 - `cmd+v` — macOS system paste
@@ -329,6 +328,7 @@ Claude Code validates `~/.claude/keybindings.json` when it loads; warnings go to
 | `scroll:fullPageDown` | `ctrl+f`, `space`, `space` | Transcript |
 | `selection:copy` | `ctrl+shift+c`, `cmd+c` | Scroll |
 | `selection:clear` | (none) | Unknown |
+| `selection:openLink` | `ctrl+]` | Scroll |
 | `selection:extendLeft` | `shift+left` | Scroll |
 | `selection:extendRight` | `shift+right` | Scroll |
 | `selection:extendUp` | `shift+up` | Scroll |

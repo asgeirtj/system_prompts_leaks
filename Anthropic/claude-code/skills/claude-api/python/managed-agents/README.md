@@ -329,7 +329,7 @@ This example doesn't handle dropped streams or restarts, and it stops on a tool 
 
 Start from this loop for a client that real users depend on. It keeps each call's state from the session's own events, so it can reconnect or restart, answers calls side by side, and retries failed sends. It takes the first processed `user.tool_confirmation` for a call as the decision, whoever sent it, so another client or an earlier run of this process can approve, and an allow ends a prompt that is still open. A script that can use an API key, a Claude API access token or a self-hosted worker's cloud credentials can approve its own call this way, so keep those out of its reach (`shared/managed-agents-async-tools.md` -> Scripts can answer calls too). If you can't, record your user's answer before you send it, and run an `ask` call only if that record allows it. A tool that was running when the process died runs again, so make your tools safe to repeat.
 
-Here `call_tool` and `approved_by_user` are `async`. The loop needs Python 3.11 or later, and `anthropic` 2.19.0 or later, which raises a lost connection as an `APIError`. Send the `user.message` before you start the loop. When it starts, the loop reads the history, and ends at once if the last turn there is over.
+Here `call_tool` and `approved_by_user` are `async`. The loop needs Python 3.11 or later, and `anthropic` 2.19.0 or later, the first version with permission policies on custom tools. Send the `user.message` before you start the loop. When it starts, the loop reads the history, and ends at once if the last turn there is over.
 
 ```python
 import asyncio
@@ -420,7 +420,7 @@ def track(event) -> None:
             calls.clear()
 
 
-# When the server closes a subagent's call, this stream shows only the thread's status.
+# When the server closes a subagent's call, this stream can show only the thread's status.
 def drop_thread(thread_id: str) -> None:
     for call in list(calls.values()):
         if call.session_thread_id == thread_id:

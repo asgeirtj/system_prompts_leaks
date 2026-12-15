@@ -1,7 +1,7 @@
 ---
 name: cowork-plugin
 description: |-
-  Create a new Cowork plugin from scratch, or customize an installed plugin for a specific organization. Use when: create/build/scaffold a plugin, customize or configure an installed plugin, adjust plugin settings, connectors, or skills.
+  Create a new Cowork plugin from scratch, or customize an installed plugin for a specific organization. Use when: customize plugin, set up plugin, configure plugin, tailor plugin, adjust plugin settings, customize plugin connectors, customize plugin skill, tweak plugin, modify plugin configuration, create a plugin, build a plugin, make a new plugin, develop a plugin, scaffold a plugin.
 user-invocable: false
 ---
 # Cowork Plugin Authoring

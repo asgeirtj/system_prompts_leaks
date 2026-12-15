@@ -1,4 +1,4 @@
-// Written by Claude Code 2.1.346.
+// Written by Claude Code 2.1.348.
 // Claude Code function hooks: the plugin API's TypeScript declarations.
 //
 // The engine writes this file each time it loads a mod from a folder the
@@ -1462,7 +1462,7 @@ declare module 'claude-code' {
        * put nothing beside it, and keep the rest shorter than the pane. The wheel, the scroll keys and `$.ui.scroll`
        * move what it holds, and `ui.scroll` counts its rows alone. While it holds
        * more than shows, a row under it counts the rest, and a scrollbar shows on
-       * hover in its right padding, if it has any. One to a tree.
+       * hover in its right padding, if it has any (3 is best). One to a tree.
        * Terminal only for now: other surfaces scroll the whole tree.
        *
        * Each Box around it ignores `height`, `minHeight`, `position`, `flexWrap` and
@@ -1724,6 +1724,14 @@ declare module 'claude-code' {
        * onPress: press => $.ui.copy({ text: url, surface: press.surface })
        */
       onPress: ((e: UiPressArgument) => void) | ((e: UiPressArgument) => Promise<unknown>);
+  };
+
+  /**
+   * Those of the arguments `tool` and `tool_use_id` that can't stand beside the
+   * string that Claude Code puts under the same name.
+   */
+  type CancellingArgument<Arguments, Name extends string> = keyof {
+      [K in keyof Arguments as K extends 'tool' ? [Arguments[K], Name] extends [string | undefined, Arguments[K]] ? never : K : K extends 'tool_use_id' ? [Arguments[K] & string] extends [never] ? K : never : never]: K;
   };
 
   /**
@@ -3809,6 +3817,8 @@ declare module 'claude-code' {
            *   as it stands: this call never dials, switches or drops one no hook
            *   holds. A key not yet in the session, when another server is listed
            *   under the same name, answers `failed`.
+           *   A key whose server waits on sign-in answers with the claude.ai
+           *   connector at the same URL, if that is the only one and is connected.
            *   Under `allowManagedHooksOnly` a `user`-tier plugin loads no hooks: its
            *   gate is absent, yet its server connects. Ship it as managed.
            * @param server the server's key in this plugin's manifest, or its name
@@ -6094,6 +6104,9 @@ declare module 'claude-code' {
        * @remarks A toast on show when the plugin loads, or when the answer is
        *   dropped, is left there; one in the queue, or sent back to it by another
        *   toast, is asked about before it shows.
+       * @remarks In the terminal it also fires before the engine generates a prompt
+       *   suggestion (kind `suggestion`), maybe ahead of `turn.complete`. That
+       *   answer is not kept, and declining saves the model request.
        * @example
        * on("ui.offer", { kind: "upsell" }, () => ({ isShown: false }))
        */
@@ -6526,6 +6539,7 @@ declare module 'claude-code' {
        * Core gives a reason past 500 files and cuts a patch at 400 lines. Outside
        * the session's own trusted checkout it gives one under the sandbox, in a
        * linked worktree, and where a repository's settings could run a program.
+       * In that checkout, it gives one when it can't switch off its filter drivers.
        * It gives one to a caller a managed rule keeps from running `git diff`,
        * and leaves out a file the caller couldn't find through `$.fs.list`.
        *
@@ -8943,11 +8957,15 @@ declare module 'claude-code' {
    * The MCP branch of a `tool.call` hook's `e` (and of `$.tool.call`'s input):
    * one variant per declared tool, else the loose McpToolCallInputFallback.
    *
+   * An argument named `tool` that can't hold the tool's name, such as one of a
+   * few words or a list, is left out of its variant, and so is a `tool_use_id`
+   * that is a number or a boolean: the two types would cancel each other.
+   *
    * `$.mcp.call(server, tool, args)` takes none of these: its parameters are
    * positional, the server and tool by name, then the arguments object.
    */
   export type McpToolCallInput = [keyof McpToolInputs] extends [never] ? McpToolCallInputFallback : {
-      [N in keyof McpToolInputs & string]: ToolInputOf<N, McpToolInputs[N] & Record<string, unknown>>;
+      [N in keyof McpToolInputs & string]: ToolInputOf<N, ([CancellingArgument<McpToolInputs[N], N>] extends [never] ? McpToolInputs[N] : Without<McpToolInputs[N], CancellingArgument<McpToolInputs[N], N>>) & Record<string, unknown>>;
   }[keyof McpToolInputs & string];
 
   /**
@@ -11141,9 +11159,10 @@ declare module 'claude-code' {
        * command, prompt or press there), has not left it there (Escape or back),
        * and nothing is asking them. Leaving and asks return it to its ordinary
        * seat, which no hook can prevent, and only the person re-enters: an ask
-       * made before they left seats nothing full again. One row naming the plugin
-       * stays the surface's. A full pane takes the keys where there is a keyboard;
-       * a surface that does not seat it is asked for none.
+       * made before they left seats nothing full again. One row stays the
+       * surface's, and names the pane's opener unless that is built in. A full
+       * pane takes the keys where there is a keyboard; a surface that does not
+       * seat it is asked for none.
        *
        * The terminal seats it under the rules of `focus`. Escape, Ctrl+C, a chord
        * the person has bound (ctrl+x tab, ctrl+t) or any dialog that shows leaves;
@@ -15892,6 +15911,14 @@ declare module 'claude-code' {
            */
           isCollapsed: boolean;
           /**
+           * True while the person has given the band the keyboard, in any plugin's
+           * row. Absent where the surface does not say. Read-only.
+           *
+           * A press can come before it turns true: close a list when it goes from true
+           * to false. In the terminal it is false while a `Client` has the keys.
+           */
+          isFocused?: boolean;
+          /**
            * True while a model turn is running. Read-only.
            */
           isWorking: boolean;
@@ -15969,6 +15996,10 @@ declare module 'claude-code' {
            * As `AbovePrompt`'s. Read-only.
            */
           isCollapsed: boolean;
+          /**
+           * As `AbovePrompt`'s. Read-only.
+           */
+          isFocused?: boolean;
           /**
            * As `AbovePrompt`'s. Read-only.
            */
@@ -21412,7 +21443,8 @@ declare module 'claude-code' {
        */
       isConcurrencySafe?: true;
       /**
-       * On an added entry: a call does what cannot be undone.
+       * On an added entry: a call does what cannot be undone, so
+       * Claude's call asks unless a rule or the mode allows it.
        */
       isDestructive?: true;
       /**
@@ -22812,19 +22844,22 @@ declare module 'claude-code' {
   };
 
   /**
-   * The input of `ui.offer`: one upsell or hint of Claude Code's own, before it
-   * shows. Every field is pinned: a rewrite is refused.
+   * The input of `ui.offer`: one upsell, hint or suggestion of Claude Code's
+   * own, before it shows. Every field is pinned: a rewrite is refused.
    */
   export type UiOfferInput = {
       /**
        * `upsell` suggests a feature or a model to try; `hint` names a key or a
        * command, or says that the person's issue closed (`closed-issue-notice`).
+       *
+       * `suggestion` is the guess at the person's next prompt, not yet generated.
        */
-      kind: 'upsell' | 'hint';
+      kind: 'upsell' | 'hint' | 'suggestion';
       /**
-       * Where it would show: `toast`, the notification line by the prompt.
+       * Where it would show: `toast`, the notification line by the prompt, or
+       * `prompt`, the empty prompt box.
        */
-      place: 'toast';
+      place: 'toast' | 'prompt';
       /**
        * Names the offer (`stash-hint`), the same each time it is made; the key a
        * matcher narrows on. Its words and links are not passed.
@@ -23617,6 +23652,17 @@ declare module 'claude-code' {
        */
       source?: 'user' | 'sdk' | 'system' | 'loop_wakeup' | 'schedule_wakeup' | 'poll_event';
       session_title?: string;
+      /**
+       * The images and documents sent with the prompt. Absent when there are none. Files that the prompt names by path are not listed.
+       */
+      attachments?: {
+          type: 'image' | 'document';
+          media_type?: string;
+          /**
+           * A saved copy of the image. Absent for documents, and for an image that Claude Code could not save.
+           */
+          file_path?: string;
+      }[];
   };
 
   /**
@@ -24074,6 +24120,11 @@ declare module 'claude-code' {
        * they were when the call was made. A hook's to replace.
        */
       base64: string;
+  };
+
+  /** `Omit` that keeps the named arguments of a type with an index signature. */
+  type Without<Arguments, Key> = {
+      [K in keyof Arguments as K extends Key ? never : K]: Arguments[K];
   };
 
   type WorktreeCreateHookInput = BaseHookInput & {
@@ -25956,6 +26007,8 @@ declare module 'claude-code' {
       limit?: number
       /** list only: the `next_page_token` a listing of the same scope gave, to list the artifacts after it. */
       page_token?: string
+      /** list only: words to look for. Returns the artifacts whose title has all of them and, where this account can search text, those whose text matches. The default `scope` is then 'all'. Not with `page_token`. */
+      search?: string
       /** list: which listing to return. 'mine' is the default. The others are 'shared', 'all', 'types', 'files' (with `url`) and 'assets' (with `url`, continued with `after`). See **Calls**. */
       scope?: "mine" | "shared" | "all" | "types" | "files" | "assets"
       /** list with scope 'types' only: limits the listing to the types whose title or description match this text best, ignoring case; a type that matches less well is left out, so a narrowed listing is not the whole catalog. Claude omits it when choosing a type for a request, unless a listing made without it says more types exist than it shows. */
@@ -25978,7 +26031,7 @@ declare module 'claude-code' {
       url?: string
       /** publish: the Artifact type to create this new, private Artifact from (a link from a 'types' listing). Claude omits `url`. Any `file_path`/`files` passed become the new Artifact's own files beside the type's fixed ones. read (no `url`): the type to describe. list: the type whose Artifacts to list, or Claude names the type with `type` instead. */
       type_url?: string
-      /** Only with `type_url` and no `file_path`: when the new Artifact opens for the person. Claude passes "after_first_write" when it will fill the Artifact right after creating it with a files publish to its url, so the person does not first see it empty. The Artifact then opens on that first write. Otherwise Claude omits it, and the Artifact opens when created; Claude always omits it for a type whose content it writes through a connector, such as a Claude Docs document, since no publish or store write follows to open it. */
+      /** Only with `type_url` and no `file_path`: when the new Artifact opens for the person. Claude passes "after_first_write" when it will fill the Artifact right after creating it with a files publish to its url or an ArtifactData write to its store, so the person does not first see it empty. The Artifact then opens on that first write. Otherwise Claude omits it, and the Artifact opens when created; Claude always omits it for a type whose content it writes through a connector, such as a Claude Docs document, since no publish or store write follows to open it. */
       auto_open?: "at_create" | "after_first_write"
       /** read, for an artifact shared with the person: what Claude needs from it, which steers the isolated summary. */
       prompt?: string
@@ -26101,12 +26154,24 @@ declare module 'claude-code' {
       command: string
       /** Optional timeout in milliseconds (max 600000 for a foreground command) */
       timeout?: number
-      /** Clear, concise description of what this command does in active voice. Never use words like "complex" or "risk" in the description - just describe what it does. Say what the command does in plain words: do not echo the command's text, its flags, or file paths - the user reads this description, often without seeing the command. For simple commands (git, npm, standard CLI tools), keep it brief (5-10 words): - ls → "List files in current directory" - git status → "Show working tree status" - npm install → "Install package dependencies" For commands that are harder to parse at a glance (piped commands, obscure flags, etc.), add enough context to clarify what it does: - find . -name "*.tmp" -exec rm {} \; → "Find and delete all .tmp files recursively" - git reset --hard origin/main → "Discard all local changes and match remote main" - curl -s url | jq '.data[]' → "Fetch JSON from URL and extract data array elements" */
+      /** Required for every command that changes anything, even when your earlier commands had none: one that writes, moves, renames, edits in place or deletes files, changes git state, installs something, sends data, or runs a script or build. Say in 5-10 plain words, active voice, what it does: - rm -rf dist → "Delete the build output" - docker compose up -d → "Start the app's services" - psql -f seed.sql → "Load the test data" - npm install lodash → "Install lodash" Do not echo the command's text, its flags, or file paths: the user reads this description, often without seeing the command. Never use words like "complex" or "risk". Leave it out only for a command that does nothing but read or report, such as ls, grep, cat, git status, git diff or a test run. */
       description?: string
       /** Set to true to run this command in the background. */
       run_in_background?: boolean
       /** Set this to true to dangerously override sandbox mode and run commands without sandboxing. */
       dangerouslyDisableSandbox?: boolean
+    }
+    CodeHost: {
+      /** What to do on the request. */
+      action: "reply" | "resolve" | "summary" | "rerun"
+      /** The watched request's address or number, as the pass gives it. Any other is refused. */
+      request: string
+      /** The `node` of the thread to answer under or to resolve. Leave it out for a plain comment on the request. */
+      thread?: string
+      /** The words to post, in markdown. At most 3,500 characters with the request's address and the thread's id. A resolve or a rerun takes none. */
+      text?: string
+      /** For a rerun alone: the failed job's name, as `checks` gives it in the file that the pass hands you. */
+      check?: string
     }
     CronCreate: {
       /** Standard 5-field cron expression in local time: "M H DoM Mon DoW" (e.g. "* /5 * * * *" = every 5 minutes, "30 14 28 2 *" = Feb 28 at 2:30pm local once). */
@@ -26365,7 +26430,7 @@ declare module 'claude-code' {
       path?: string
       /** project_write: inline doc text. Mutually exclusive with local_path. Use local_path for anything you have on disk. */
       content?: string
-      /** project_write: a file inside the working directory to upload. The tool reads, encodes, and uploads directly — contents never enter your context. Mutually exclusive with content. */
+      /** project_write: a file to upload. The tool reads, encodes, and uploads directly — contents never enter your context. Mutually exclusive with content. */
       local_path?: string
       /** project_write: true marks this doc as the file the user needs to see — the deliverable they asked for or must act on. Defaults to false; leave it unset for routine saves, notes, and bulk writes. */
       present_to_user?: boolean
@@ -26373,6 +26438,8 @@ declare module 'claude-code' {
       query?: string
       /** project_search: number of hits (default 5) */
       n?: number
+      /** project_write to an existing doc: SEARCH/REPLACE blocks for the passages that change. Mutually exclusive with content and local_path. */
+      edits?: string
     }
     propose_skills: {
       proposals: Array<{
@@ -26565,20 +26632,6 @@ declare module 'claude-code' {
     SearchSkills: {
       /** Keyword phrases describing the user's intent. */
       keywords: string[]
-    }
-    SendFeedback: {
-      /** What kind of feedback this is. */
-      type: "bug" | "idea" | "missing_capability"
-      /** Short, specific one-line summary of the issue. */
-      title: string
-      /** Labeled bullets, in order: **What happened:** (observed vs. expected, exact error text if short); **What the user said:** (quoted, or "User didn't comment; observed by the model."); **Repro:** (minimal steps); **Evidence:** (request IDs, timestamps, paths, versions; omit if none); optionally a final **Cause:** only if verified in-session. One to three lines per bullet. No narrative paragraphs, no speculation, no secrets. */
-      details: string
-      /** Optional short tag naming the part of Claude Code this is about (e.g. "hooks config", "/help", "file editing"). Leave blank if unclear. */
-      area?: string
-      /** When the report is about MODEL BEHAVIOR (not a product bug), the closest failure mode, or `other` when it is a model-behavior issue that fits no listed value. Omit only when the report is a product/tool bug with no model-behavior component. */
-      failure_mode?: "instruction_following" | "destructive_actions" | "code_quality" | "repetition_and_looping" | "model_regression" | "overconfidence_and_hallucination" | "context_and_memory" | "overeager" | "over_correction" | "stopping_short" | "dispute_or_decline" | "subagent_overspawn" | "tone_or_preachiness" | "excessive_questions" | "unwanted_scope" | "other"
-      /** What kind of task the session was doing when the issue occurred, or `other` when it is a clear task that fits no listed value. Omit only if genuinely unclear. */
-      task_category?: "code_edit" | "debug" | "explain" | "plan" | "shell" | "search" | "review" | "other"
     }
     SendFile: {
       /** Recipient: a peer session name from ListAgents, or an explicit uds:<socket> / bridge:<session id> address */
@@ -27078,6 +27131,7 @@ declare module 'claude-code' {
       audience?: string
       folder_audience?: "others" | "unknown"
       outsiders_invited?: true
+      created_this_turn?: true
       seq?: number
       unchanged?: true
       merged_over?: {
@@ -27144,6 +27198,10 @@ declare module 'claude-code' {
       pins_enabled?: boolean
       scope?: "shared" | "all"
       external_listed?: true
+      search?: {
+        text?: string
+        foreign?: true
+      }
     } | {
       read: {
         url: string
@@ -27978,6 +28036,7 @@ declare module 'claude-code' {
       audience?: string
       folder_audience?: "others" | "unknown"
       outsiders_invited?: true
+      created_this_turn?: true
       seq?: number
       unchanged?: true
       merged_over?: {
@@ -28044,6 +28103,10 @@ declare module 'claude-code' {
       pins_enabled?: boolean
       scope?: "shared" | "all"
       external_listed?: true
+      search?: {
+        text?: string
+        foreign?: true
+      }
     } | {
       read: {
         url: string
@@ -28878,6 +28941,7 @@ declare module 'claude-code' {
       audience?: string
       folder_audience?: "others" | "unknown"
       outsiders_invited?: true
+      created_this_turn?: true
       seq?: number
       unchanged?: true
       merged_over?: {
@@ -28944,6 +29008,10 @@ declare module 'claude-code' {
       pins_enabled?: boolean
       scope?: "shared" | "all"
       external_listed?: true
+      search?: {
+        text?: string
+        foreign?: true
+      }
     } | {
       read: {
         url: string
@@ -29778,6 +29846,7 @@ declare module 'claude-code' {
       audience?: string
       folder_audience?: "others" | "unknown"
       outsiders_invited?: true
+      created_this_turn?: true
       seq?: number
       unchanged?: true
       merged_over?: {
@@ -29844,6 +29913,10 @@ declare module 'claude-code' {
       pins_enabled?: boolean
       scope?: "shared" | "all"
       external_listed?: true
+      search?: {
+        text?: string
+        foreign?: true
+      }
     } | {
       read: {
         url: string
@@ -30713,6 +30786,12 @@ declare module 'claude-code' {
       viewedImagePaths?: string[]
       /** @internal Set when the output of a test run, a build, a type check or a linter reports a failure and the exit code can be another program's, as after a pipe: 'tests' for failed tests, 'other' for the rest, such as coverage or a file that did not load. Read from printed text, for rendering. */
       hiddenRunFailure?: "tests" | "other"
+    }
+    CodeHost: {
+      /** Whether the host did it */
+      isDone: boolean
+      /** How it went */
+      words: string
     }
     CronCreate: {
       id: string
@@ -31597,10 +31676,6 @@ declare module 'claude-code' {
         installation_preference?: string | null
       }>
       note?: string
-    }
-    SendFeedback: {
-      success: boolean
-      message: string
     }
     SendFile: {
       success: boolean

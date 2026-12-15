@@ -5,6 +5,7 @@
 
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Project, Node, ts } from 'ts-morph';
 
 export function findTypesRoot(pkgDir, pkgJson) {
@@ -24,11 +25,12 @@ export function findTypesRoot(pkgDir, pkgJson) {
 }
 
 // *Props are prop interfaces; ALL-CAPS are object constants; *Manager /
-// *Placements / *Context are utility singletons; use* are hooks - none
-// renderable. (dts.nonComponents also catches React.Context by symbol kind;
-// the suffix check is belt-and-suspenders for DSes where that misses.)
+// *Placements / *Context are utility singletons; use* are hooks.
 export const isComponentName = (n) => !n.endsWith('Props') && !/^[A-Z][A-Z0-9_]+$/.test(n)
   && !/(?:Manager|Placements|Context)$/.test(n) && !/^use[A-Z]/.test(n);
+
+// Of those names, the ones that components have too: FAB, H1, FileManager.
+export const isNameInDoubt = (n) => /^[A-Z][A-Z0-9]+$|Manager$/.test(n);
 
 // Partition into roots and subcomponents. A name is a subcomponent ONLY when
 // another name is a PascalCase prefix of it AND the suffix is an actual
@@ -84,6 +86,11 @@ function projectFor(pkgDir, typesRoot) {
       if (dirname(d) === d) break;
     }
   }
+  // A repo with no React types of its own (a published dist in a scratch dir, a
+  // JS package) takes the copy that the setup step installs beside these scripts.
+  const stagedReact = fileURLToPath(new URL('../node_modules/@types/react', import.meta.url));
+  const ownReactTypes = join(nodeModules, '@types', 'react', 'index.d.ts');
+  const useStaged = !existsSync(ownReactTypes) && existsSync(join(stagedReact, 'index.d.ts'));
   const pj = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'));
   // Same publishConfig preference as findTypesRoot - keep the two in sync.
   const pubEntry = pj.publishConfig?.types;
@@ -97,11 +104,12 @@ function projectFor(pkgDir, typesRoot) {
       jsx: ts.JsxEmit.ReactJSX,
       skipLibCheck: true,
       strict: false,
+      ...(useStaged ? { paths: { react: [stagedReact], 'react/*': [`${stagedReact}/*`] } } : {}),
     },
   });
   // Add the package's own .d.ts tree plus @types/react (otherwise
   // `ComponentPropsWithoutRef<...>` is `any` and intersection types collapse).
-  const reactTypes = join(nodeModules, '@types', 'react', 'index.d.ts');
+  const reactTypes = useStaged ? join(stagedReact, 'index.d.ts') : ownReactTypes;
   // The negation must be absolute-scoped to match the positive pattern -
   // ts-morph's fast-glob ignores bare `!**/node_modules/**` otherwise.
   const root = typesRoot ?? dirname(entry);
@@ -115,10 +123,10 @@ function projectFor(pkgDir, typesRoot) {
   if (existsSync(reactTypes)) project.addSourceFileAtPath(reactTypes);
   else console.error(
     '\n[DTS_REACT] \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n' +
-    '[DTS_REACT] @types/react not found in node_modules. React utility types\n' +
+    '[DTS_REACT] @types/react isn\'t in the repo\'s node_modules or in .ds-sync/node_modules. React utility types\n' +
     '[DTS_REACT] (ComponentPropsWithoutRef, FC, \u2026) will resolve to `any`, so\n' +
     '[DTS_REACT] components whose props extend them will emit EMPTY bodies.\n' +
-    '[DTS_REACT] Fix: `npm i -D @types/react` then rebuild.\n' +
+    '[DTS_REACT] Fix: `(cd .ds-sync && npm i @types/react)`, then rebuild.\n' +
     '[DTS_REACT] \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\n',
   );
   if (existsSync(entry)) project.addSourceFileAtPath(entry);
@@ -282,6 +290,30 @@ export function exportedNames(pkgDir, pkgJson) {
   return names;
 }
 
+// For a name in doubt only: false for any other, Button included.
+export function isTypedAsComponent(name, pkgDir, pkgJson) {
+  if (!isNameInDoubt(name)) return false;
+  const { project, entry } = projectFor(pkgDir, findTypesRoot(pkgDir, pkgJson));
+  const decl = (project.getSourceFile(entry)?.getExportedDeclarations().get(name) ?? []).find((d) =>
+    Node.isVariableDeclaration(d) || Node.isFunctionDeclaration(d) || Node.isClassDeclaration(d));
+  if (!decl) return false;
+  const isInstance = (t) => Boolean(t.getProperty('render') && t.getProperty('setState'));
+  // A class declaration's type is that of its instances.
+  if (Node.isClassDeclaration(decl)) return isInstance(decl.getType());
+  // React 19's types dropped these names and the global JSX.Element, which resolve to any there.
+  if (/^(?:React\.)?(?:VFC|SFC|VoidFunctionComponent|StatelessComponent)\b/.test(decl.getTypeNode?.()?.getText() ?? '')) return true;
+  const arms = (t) => (t.isUnion() ? t.getUnionTypes() : [t]);
+  // React 19's Context can be called too.
+  return arms(decl.getType()).filter((t) => !t.getProperty('Consumer')).some((t) =>
+    t.getConstructSignatures().some((s) => isInstance(s.getReturnType())) ||
+    t.getCallSignatures().some((s) => {
+      const props = s.getParameters()[0]?.getTypeAtLocation(decl);
+      if (props?.isString() || props?.isNumber()) return false;
+      return /^JSX\.Element\b/.test(s.getDeclaration().getReturnTypeNode?.()?.getText() ?? '') ||
+        arms(s.getReturnType()).some((r) => r.getProperty('props') && r.getProperty('type'));
+    }));
+}
+
 // Builds the context propsBodyFor/jsdocFor read from. `nonComponents` /
 // `compounds` are derived from the checker's symbol kinds.
 export function loadDts(typesRoot) {
@@ -393,6 +425,11 @@ export function propsBodyFor(name, ctx) {
   return emitBody(decl.getType(), decl, generics, pkgDir);
 }
 
+// An artifact refuses a file that holds U+FFFD, which half of a surrogate pair is written as: hence the cut by code point.
+function oneLine(text, max) {
+  return Array.from(text.replace(/[\s\ufffd\p{Cc}]+/gu, ' ').trim()).slice(0, max).join('');
+}
+
 let loggedStyleSystemDirs;
 function emitBody(type, at, generics, pkgDir) {
   const lines = [];
@@ -430,8 +467,17 @@ function emitBody(type, at, generics, pkgDir) {
     else if (members.some((u) => u.isArray())) tt += ' /* @arr */';
     // Leading JSDoc on the prop declaration, if any.
     const d = p.getDeclarations()[0];
-    const doc = d?.getJsDocs?.()?.[0]?.getDescription()?.trim();
-    if (doc) lines.push(`  /** ${doc.replace(/\s+/g, ' ').slice(0, 120)} */`);
+    const jsDoc = d?.getJsDocs?.()?.[0];
+    const tagText = (names) => jsDoc?.getTags().filter((tag) => names.test(tag.getTagName())).map((tag) => tag.getCommentText() ?? '')[0];
+    // The artifact's page reads @default and @deprecated, but not @defaultValue. It would misread a default that was cut short.
+    const byDefault = oneLine(tagText(/^default(?:Value)?$/)?.replace(/^```(?:\w*\r?\n)?([^]*)```$/, '$1') ?? '', 121);
+    const deprecated = tagText(/^deprecated$/);
+    const doc = [
+      oneLine(jsDoc?.getDescription() ?? '', 120),
+      byDefault && byDefault.length <= 120 ? `@default ${byDefault}` : '',
+      deprecated === undefined ? '' : oneLine(`@deprecated ${deprecated}`, 120),
+    ].filter(Boolean).join(' ');
+    if (doc) lines.push(`  /** ${doc} */`);
     const pn = p.getName();
     // Hyphenated/index-signature names (`data-*`, `aria-*`) must be quoted.
     const key = /^[a-zA-Z_$][\w$]*$/.test(pn) ? pn : JSON.stringify(pn);
@@ -537,6 +583,7 @@ export function jsdocFor(name, ctx) {
   const doc = exp.getJsDocs?.()?.[0]?.getDescription()
     ?? exp.getSymbol?.()?.compilerSymbol.getDocumentationComment?.(undefined)?.[0]?.text;
   if (!doc) return '';
-  return doc.split('\n').find((l) => l.trim() && !l.trim().startsWith('@'))
-    ?.trim().replace(/\s+/g, ' ').replace(/[^\w\s.,()'/:+-]/g, '').slice(0, 140) ?? '';
+  const line = doc.split('\n').find((l) => l.trim() && !l.trim().startsWith('@')) ?? '';
+  // U+200C and U+200D are unseen too, but Persian and Indic words need them.
+  return oneLine(line.replace(/[<>`*[\]{}|\\@#~^]|(?![\s\u200c\u200d])\p{C}/gu, ''), 140);
 }

@@ -163,7 +163,7 @@ export const ERROR_REMEDIES = [
   [/invalid hook call|multiple copies of react/i,
     'two React instances \u2014 verify: the erroring module imports react directly instead of the shared global \u2014 if confirmed: cfg.storyImports.shim it'],
   [/failed to fetch|networkerror|net::err/i,
-    'live network call in a story (offline capture cannot serve it) \u2014 verify: the story fetches an external URL \u2014 if confirmed: cfg.overrides.<Name>.skip that story, or accept close'],
+    'live network call in a story (offline capture cannot serve it) \u2014 verify: the story fetches an external URL \u2014 if confirmed: in the storybook shape, cfg.overrides.<Name>.skip that story, or accept close. In the package shape, drop that export from the preview, or delete the file if it is the only export'],
 ];
 export const remedyFor = (t) => ERROR_REMEDIES.find(([re]) => re.test(String(t ?? '')))?.[1] ?? '';
 // The one rendering of a hypothesis - format lives in exactly one place.

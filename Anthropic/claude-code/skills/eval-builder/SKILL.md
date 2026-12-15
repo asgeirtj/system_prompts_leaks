@@ -78,7 +78,7 @@ Read its diff and the commits in `changed_by`. Give a git search a path or a ran
 
 6. **Write each finding as a reviewer of that PR would have**, one for each bug that history shows in it. `file` and `line`: a changed line at head, or the nearest one. `summary`: what breaks and why. `failure_scenario`: one example with made-up values. Use only names that exist at head, and no person, customer, amount or date from the incident: the file is committed. `severity` is `important`: users or the team would feel the bug, even if it was fixed before it reached them. A smaller bug isn't worth a case.
 
-7. **Write a table in your message, then ask** [Save] [Change something] in one line naming each PR. One numbered row for each expected finding and each healthy PR: PR number, bug or healthy, expected finding (file:line, `summary`), source (for a healthy PR, its `age_days` and `lines_changed_since`, in words). No `<br>` in cells. Under the table, give each finding's example by row number. The first time, say what Save creates in the eval folder: `cases.yaml` (these PRs and findings) and `config.yaml` (settings), which the team shares once committed. Make only the edits asked for, and ask again. If the counts differ, warn ("UNBALANCED: 3 bug PRs, 2 healthy") and show the row of a healthy PR that you have checked: [Save with PR N] [Save as is] [Change something].
+7. **Write a table in your message, then ask** [Save] [Change something] in one line naming each PR and its bug. One numbered row for each finding and each healthy PR: PR number, bug or healthy, expected finding (file:line, `summary`), source (for a healthy PR, its `age_days` and `lines_changed_since`, in words). No `<br>` in cells. Under the table, give each finding's example by row number. The first time, say what Save creates in the eval folder: `cases.yaml` (these PRs and findings) and `config.yaml` (settings), which the team shares once committed. Make only the edits asked for, and ask again. If the counts differ, warn ("Unbalanced: 3 bug PRs, 2 healthy") and show the row of a healthy PR that you have checked: [Save with PR N] [Save as is] [Change something].
 
 8. **Save** the list as last shown, additions to saved cases too. Never write these into `cases.yaml` yourself.
 
@@ -104,7 +104,7 @@ A healthy PR has `expected_findings: []`. `name` is `pr-` and the PR's number, o
 
 ## Run
 
-Before any question that offers a run, run `show`. The question starts with the command and cost, then quotes size, cost limit, time and billing (credits too), and gives other notes in your own words. Picking the run in AskUserQuestion is the yes. Else ask [Run] [Not now], even after "just run it". If `show` offers to start small with `--sample 6`, recommend that first: it costs less, and shows what a review costs on this repo.
+Before any question that offers a run, run `show`. The question starts with command, cost, size, cost limit, time and billing (credits too), a line each, no blank ones. Then sum up the other notes. Picking the run in AskUserQuestion is the yes. Else ask [Run] [Not now], even after "just run it". If `show` offers to start small with `--sample 6`, recommend that first: it costs less, and shows what a review costs on this repo.
 
 ```sh
 claude code-review eval run [--sample <n>] [--max-cost <dollars>] [--continue]
@@ -173,5 +173,5 @@ To test a custom classifier (`.claude/classifiers/`), load this skill again with
 
 ## Which `claude` to run
 
-Where you start `run` outside the sandbox yourself, write `claude` as `/Users/asgeirtj/.local/share/claude/versions/2.1.346`, in the offer too, so that a file on the PATH can't take its place.  
+Where you start `run` outside the sandbox yourself, write `claude` as `/Users/asgeirtj/.local/share/claude/versions/2.1.347`, in the offer too, so that a file on the PATH can't take its place.  
 Add `--model claude-fable-5-2` (this session's) to `show` and `run`, unless the user picks another.

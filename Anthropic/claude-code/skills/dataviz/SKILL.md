@@ -41,7 +41,8 @@ brand, read that file's structure and substitute its values - touch nothing else
 
 ## The procedure - do these in order
 
-Color comes LAST. Most bad charts pick colors first.
+Color comes LAST. Most bad charts pick colors first. In a `show_widget` widget, the chart
+module of its `read_me` wins: no validator or table view there.
 
 1. **Pick the form.** What is the data's job - magnitude, identity, polarity, a
    single headline, change-over-time? The job picks the chart type, and sometimes
@@ -56,20 +57,25 @@ Color comes LAST. Most bad charts pick colors first.
    `data-palette` off `<body>` and logs a `console.table` report). It returns
    pass/fail on the lightness band, chroma floor, adjacent-pair CVD separation,
    the normal-vision floor, and contrast. Fix anything that FAILs before continuing. Re-run for
-   `--mode dark` with that mode's surface.
+   `--mode dark --surface <its surface>`; a static image needs only the run for its own
+   background. The
+   default slots, in order from the first, are already validated on the default surfaces (at
+   most three for scatter, bubble, map or small multiples): `references/palette.md` has the
+   results and the relief rule.
 4. **Apply mark specs & spacers.** Thin marks, 4px rounded data-ends anchored to
    the baseline, 2px lines, >=8px markers, a 2px surface gap between fills (stacked
    segments and adjacent bars alike) and a 2px surface ring on overlapping marks,
    selective direct labels. -> `references/marks-and-anatomy.md`
 5. **Add the hover layer - by default.** An HTML/SVG chart *is* interactive; ship
    a crosshair+tooltip on line/area and a per-mark hover tooltip on bar/dot/cell.
-   The only form that skips it is a bare stat tile with no plot. Hit targets bigger
-   than the mark; filters in one row above the charts. -> `references/interaction.md`
+   Only a bare stat tile with no plot, or a static image (PNG, PDF, print), skips it.
+   Hit targets bigger than the mark; filters in one row above the charts. -> `references/interaction.md`
 6. **Final accessibility pass.** For >= 2 series a legend is present and <= 4
    are also direct-labeled (no legend for one series, or for lines or areas all named
    at ends that sit well apart), so identity is never color-alone; a table view exists; dark mode is **selected** - its own
    steps from the same ramps, validated against the dark surface, not an automatic
-   flip; texture is available for the CVD/print/forced-colors case.
+   flip; texture is available for the CVD/print/forced-colors case. In a static image,
+   the axis and direct labels stand in for the table view, and one mode is enough.
    One exception to direct name labels: the tall segmented bar (*Figures* in `references/marks-and-anatomy.md`).
 7. **Render it and look at it.** The validator checks color, not layout - open or
    screenshot the output and eyeball it for label collisions, geometry, and overflow
@@ -89,7 +95,8 @@ of what goes wrong. If your chart matches an entry, it's wrong.
   count must not repaint the survivors.
 - **Sequential = one hue, light->dark. Diverging = two hues + a neutral gray
   midpoint.** Never a rainbow; never a hue at the diverging midpoint.
-- **Run the validator before shipping any categorical palette.** CVD Delta E >= 8 is the
+- **Run the validator before shipping any categorical palette** that step 3 doesn't call
+  validated. CVD Delta E >= 8 is the
   target (OKLab ×100); 6-8 is a floor that is legal ONLY with secondary encoding. A
   normal-vision floor below 15 is a hard FAIL - full-color readers can't tell the
   pair apart; re-step it on the adjacent pairlist (secondary encoding does not excuse

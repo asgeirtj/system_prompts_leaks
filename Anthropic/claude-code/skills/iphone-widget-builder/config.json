@@ -1,0 +1,11 @@
+{
+  "screen": [
+    390,
+    844
+  ],
+  "asksFirst": true,
+  "harness": "1.1",
+  "types": [
+    "https://claude.ai/code/artifact/6a620ad4-b9b6-4c58-98c7-c1bfa392248f"
+  ]
+}

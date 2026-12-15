@@ -1,0 +1,1 @@
+MORE TOOLS, in `kit.js`: seg7, sign (lamps), blocks (pixels), flaps, scanlines, halftone, burst, hard, outlined, tear, scallop, stampRim, torn, banner, misprint, barcode, tube (neon), sheet (cut paper), stitched, raised, pane, puffy, planks.

@@ -1,0 +1,18 @@
+[
+  {"name":"cobalt","light":["#1942C3","#1639A7","#FFFFFF","#FFFFFFB3","#FFD84D","#FFFFFFB0"],"dark":["#15318F","#102670","#FFFFFF","#FFFFFFB3","#FFD84D","#FFFFFF91"]},
+  {"name":"emerald","light":["#075D42","#054A34","#FFFFFF","#FFFFFFB3","#CBF76A","#FFFFFFB0"],"dark":["#0A4733","#073627","#FFFFFF","#FFFFFFB3","#CBF76A","#FFFFFF94"]},
+  {"name":"raspberry","light":["#B0204F","#921A41","#FFFFFF","#FFFFFFCC","#FFD9A8","#FFFFFFCC"],"dark":["#741536","#5A0F29","#FFFFFF","#FFFFFFB3","#FFC9A0","#FFFFFF96"]},
+  {"name":"lime","light":["#D4F25A","#BFE03C","#1A2600","#1A2600B3","#1A2600","#1A2600B0"],"dark":["#161C0A","#25300F","#F1FBCB","#F1FBCBB3","#D4F25A","#F1FBCB85"]},
+  {"name":"sky","light":["#BEE3FF","#A8D7FA","#06243D","#06243DB3","#0A4FB5","#06243DB0"],"dark":["#0B3050","#0F4170","#EAF6FF","#EAF6FFB3","#7CC8FF","#EAF6FF9E"]},
+  {"name":"marigold","light":["#FFD157","#FFC13A","#2A1C00","#2A1C00B3","#2A1C00","#2A1C00B0"],"dark":["#1C1710","#2E2514","#FFF3D0","#FFF3D0B3","#FFC93C","#FFF3D082"]},
+  {"name":"light violet","light":["#D7CAFF","#C6B5FB","#1D1045","#1D1045B3","#4323C9","#1D1045B0"],"dark":["#261A5C","#34257A","#F1ECFF","#F1ECFFB3","#B9A4FF","#F1ECFF96"]},
+  {"name":"coral","light":["#FF9A7E","#FB8769","#240803","#240803B8","#240803","#240803B8"],"dark":["#33120C","#4A1B12","#FFEDE6","#FFEDE6B3","#FF9A7D","#FFEDE68A"]},
+  {"name":"plum","light":["#4C1553","#3A0F40","#FFFFFF","#FFFFFFB3","#FFA3C8","#FFFFFF85"],"dark":["#3D1043","#2D0B32","#FFFFFF","#FFFFFFB3","#FFA3C8","#FFFFFF80"]},
+  {"name":"indigo","light":["#2B1FA8","#211885","#FFFFFF","#FFFFFFB3","#7DF5D5","#FFFFFF94"],"dark":["#1D1570","#150F55","#FFFFFF","#FFFFFFB3","#7DF5D5","#FFFFFF82"]},
+  {"name":"rose","light":["#FFCCDB","#FFB8CD","#470A21","#470A21B3","#B00E38","#470A21B0"],"dark":["#460E25","#5E1433","#FFEAF0","#FFEAF0B3","#FF8FB0","#FFEAF094"]},
+  {"name":"teal","light":["#005A60","#00474D","#FFFFFF","#FFFFFFB3","#FFDDB8","#FFFFFFB0"],"dark":["#064349","#043238","#FFFFFF","#FFFFFFB3","#FFD2A3","#FFFFFF91"]},
+  {"name":"mist","light":["#E7F0FF","#D3E3FF","#0B1F4B","#0B1F4BB3","#2254F0","#0B1F4BA8"],"dark":["#101F4A","#192D66","#EDF3FF","#EDF3FFB3","#7FA4FF","#EDF3FF8C"]},
+  {"name":"mint","light":["#E0F6E9","#C8EDD8","#06301E","#06301EB3","#0A7548","#06301EAD"],"dark":["#0B2E21","#124331","#E6FAEF","#E6FAEFB3","#5FE0A4","#E6FAEF96"]},
+  {"name":"black and lime","light":["#121214","#232326","#FFFFFF","#FFFFFFB3","#C6FF4A","#FFFFFF80"],"dark":["#121214","#232326","#FFFFFF","#FFFFFFB3","#C6FF4A","#FFFFFF80"]},
+  {"name":"black and sky","light":["#101318","#20252D","#FFFFFF","#FFFFFFB3","#62B8FF","#FFFFFF80"],"dark":["#101318","#20252D","#FFFFFF","#FFFFFFB3","#62B8FF","#FFFFFF80"]}
+]

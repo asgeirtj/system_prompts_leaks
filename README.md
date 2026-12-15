@@ -30,6 +30,7 @@ Used as the definitive source in:
 
 | What | Date | Link |
 |------|------|------|
+| **Claude widgets** | December 15, 2026 | [iPhone widget builder skill](Anthropic/claude-code/skills/iphone-widget-builder/SKILL.md) · [Android](Anthropic/claude-code/skills/android-widget-builder/SKILL.md) |
 | **OpenAI API tools** | December 13, 2026 | [OpenAI API tool prompts and definitions](OpenAI/tools) · [Persistent reasoning](OpenAI/Codex/persistent-mode-api.md) |
 | **GPT-6.3 Astra (Codex)** | December 13, 2026 | [GPT-6.3-Astra Codex system prompt](OpenAI/Codex/gpt-6.3-astra.md) · [Persistent mode](OpenAI/Codex/persistent-mode.md) |
 | **GPT-6.2 Astra and Sol (Codex)** | December 13, 2026 | [GPT-6.2-Astra Codex system prompt](OpenAI/Codex/gpt-6.2-astra.md) · [Sol](OpenAI/Codex/gpt-6.2-sol.md) |
@@ -41,7 +42,6 @@ Used as the definitive source in:
 | **Kagi Quick Answer** | December 4, 2026 | [Kagi Quick Answer system prompt](Misc/kagi-quick-answer.md) |
 | **Claude Ship** | November 26, 2026 | [Ship](Anthropic/claude-code/skills/ship/SKILL.md) · [Steward](Anthropic/claude-code/skills/steward/SKILL.md) · [Claude Approvals](Anthropic/claude-code/skills/claude-approvals/SKILL.md) |
 | **Reasoning effort values** | November 23, 2026 | [Claude](Anthropic/reasoning-effort.md) · [GPT](OpenAI/reasoning-effort.md) · [Gemini](Google/reasoning-effort.md) |
-| **Claude API tools** | November 20, 2026 | [Claude API tool prompts and definitions](Anthropic/tools) |
 
 ---
 ## Anthropic — Claude
@@ -90,7 +90,7 @@ Used as the definitive source in:
 | **Opus 5.5** | [Claude Code system prompt (Opus 5.5)](Anthropic/claude-code/claude-code-opus-5.5.md) | December 12, 2026 |
 | **Sonnet 5.5** | [Claude Code system prompt (Sonnet 5.5)](Anthropic/claude-code/claude-code-sonnet-5.5.md) | December 12, 2026 |
 | **Haiku 5.5** | [Claude Code system prompt (Haiku 5.5)](Anthropic/claude-code/claude-code-haiku-5.5.md) | December 12, 2026 |
-| Skills & prompts | [Claude Code skills](Anthropic/claude-code/skills) · [Other prompts](Anthropic/claude-code/prompts) | December 13, 2026 |
+| Skills & prompts | [Claude Code skills](Anthropic/claude-code/skills) · [Other prompts](Anthropic/claude-code/prompts) | December 15, 2026 |
 | Subagents | [Claude Code subagent system prompts](Anthropic/claude-code/agents) | December 12, 2026 |
 | Claude Code for VS Code | [VS Code extension context prompt](Anthropic/claude-code/claude-code-for-vs-code.md) | November 20, 2026 |
 

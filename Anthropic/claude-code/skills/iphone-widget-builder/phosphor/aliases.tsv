@@ -1,0 +1,245 @@
+accessibility	person-simple-circle	
+activity	chart-line-up	
+add	plus	
+addcircle	plus-circle	
+addlarge	plus	
+agent	robot	
+agentsimple	diamond	
+aligncenter	align-center-vertical	
+alignend	align-bottom	
+alignstart	align-top	
+arrowdowncircle	arrow-circle-down	
+arrowinsquare	arrow-square-in	
+arrowleftcircle	arrow-circle-left	
+arrowline	arrow-up-right	
+arrowoutsquare	arrow-square-out	
+arrowreturn	arrow-elbow-down-left	
+arrowrightcircle	arrow-circle-right	
+arrowsin	arrows-in-line-horizontal	
+arrowsinvertical	arrows-in-line-vertical	
+arrowsout	arrows-horizontal	
+arrowupcircle	arrow-circle-up	
+artifacts	cards	
+attachment	paperclip	
+beaker	flask	
+book	book-open	
+bookclosed	book	
+bookmark	bookmark-simple	
+bookmarkfilled	bookmark-simple	fill
+booktext	book-open-text	
+booktextfilled	book-open-text	fill
+borderall	grid-four	
+box	cube	
+brush	paint-brush-household	
+bug	bug-beetle	
+bullhorn	megaphone	flip
+cache	hard-drives	
+calendar	calendar-blank	
+calendarclock	calendar-dots	
+camerafilled	camera	fill
+caretleftdouble	caret-double-left	
+caretrightdouble	caret-double-right	
+changesplusminus	plus-minus	
+changesplusminusfilled	plus-minus	fill
+chart	chart-bar	
+chat	chat-circle	
+chatdots	chat-circle-dots	
+chatfilled	chat-circle	fill
+chats	chats-circle	
+chatsfilled	chats-circle	fill
+chatsimple	chat-circle	
+chatsimplefilled	chat-circle	fill
+checkcirclefilled	check-circle	fill
+checkdouble	checks	
+checklist	list-checks	
+checklistfilled	list-checks	fill
+circlefilled	circle	fill
+circlesadd	circles-three-plus	
+cloudfilled	cloud	fill
+cloudslashfilled	cloud-slash	fill
+codebrackets	brackets-curly	
+codefilled	code	fill
+coffeecup	coffee	
+collapse	arrows-in-simple	
+colorscale	swatches	
+commandline	terminal-window	
+commandlinefilled	terminal-window	fill
+commandlineprompt	terminal	
+comment	chat-teardrop	
+commentfilled	chat-teardrop	fill
+compact	arrows-in-line-vertical	
+computer	desktop	
+computerclassic	desktop-tower	
+concierge	call-bell	
+connectors	plugs-connected	
+create	note-pencil	
+cursorfilled	cursor	fill
+databasefilled	database	fill
+diagram	tree-structure	
+disconnect	link-break	
+dollarsign	currency-dollar	
+dotscircle	dots-three-circle	
+dotshorizontal	dots-three	
+dotsvertical	dots-three-vertical	
+download	download-simple	
+dropdown	caret-circle-down	
+dropfilled	drop	fill
+edit	pencil-simple	
+editfilled	pencil-simple	fill
+email	envelope-simple	
+expand	arrows-out-simple	
+exponent	text-superscript	
+extendedthinking	clock-countdown	
+eyefilled	eye	fill
+eyeslashfilled	eye-slash	fill
+fileadd	file-plus	
+fileupload	file-arrow-up	
+filter	funnel-simple	
+filterfilled	funnel-simple	fill
+filterlines	funnel-simple	
+folder	folder-simple	
+folderfilled	folder-simple	fill
+folderopenfilled	folder-open	fill
+folderplus	folder-simple-plus	
+fonts	text-aa	
+frame	corners-out	
+framehash	hash-straight	
+funnelfilled	funnel	fill
+ghostfilled	ghost	fill
+gitmergedsimple	git-merge	
+globe	globe-simple	
+goal	target	
+grid	squares-four	
+handwave	hand-waving	
+haptics	vibrate	
+heading1	text-h-one	
+heading2	text-h-two	
+heading3	text-h-three	
+heartfilled	heart	fill
+help	question	
+history	clock-counter-clockwise	
+home	house	
+id	identification-card	
+image	image-square	
+images	images-square	
+indent	text-indent	
+interactive	cursor-click	
+keyboardfilled	keyboard	fill
+laptopfilled	laptop	fill
+library	books	
+lightningauto	lightning-a	
+lightningautofilled	lightning-a	fill
+lightningfilled	lightning	fill
+lightningslashfilled	lightning-slash	fill
+listadd	list-plus	
+listbullet	list-bullets	
+listnumbered	list-numbers	
+location	navigation-arrow	flip
+locationslash	gps-slash	
+lockfilled	lock	fill
+logout	sign-out	
+memory	brain	
+mention	at	
+menu	list	
+menualt	list	
+microphonefilled	microphone	fill
+minimizebottomleft	arrow-square-down-left	
+minimizebottomright	arrow-square-down-right	
+minimizetopleft	arrow-square-up-left	
+minimizetopright	arrow-square-up-right	
+mobilephone	device-mobile	
+mobilephoneshake	vibrate	
+mobilephoneshakefilled	vibrate	fill
+moonfilled	moon	fill
+note	note-blank	
+notefilled	note-blank	fill
+notification	bell	
+notificationslash	bell-slash	
+orbit	planet	
+organization	buildings	
+outdent	text-outdent	
+palettefilled	palette	fill
+paperplane	paper-plane-tilt	
+pausefilled	pause	fill
+percentsign	percent	
+pin	push-pin	
+pinfilled	push-pin	fill
+pinslash	push-pin-slash	
+placeholder	circle-dashed	
+plaintext	text-t-slash	
+playcirclefilled	play-circle	fill
+playfilled	play	fill
+plugin	plug	
+press	hand-tap	
+pro	crown-simple	
+progressquarter	chart-pie-slice	
+projects	folders	
+projectsfilled	folders	fill
+prompt	textbox	
+quote	quotes	
+recording	video-camera	
+rectanglefilled	rectangle	fill
+reorder	list	
+reply	arrow-bend-up-left	
+research	file-magnifying-glass	
+scale	scales	
+screenshare	monitor-arrow-up	
+search	magnifying-glass	
+settings	gear-six	
+settingsfilled	gear-six	fill
+share	export	
+shareandroid	share-network	
+sidebar	sidebar-simple	
+sidebarclose	arrow-line-left	
+sidebaropen	arrow-line-right	
+signpostfilled	signpost	fill
+sliders	sliders-horizontal	
+slidersfilled	sliders-horizontal	fill
+slides	presentation	
+snowflakefilled	snowflake	fill
+sort	arrows-down-up	
+speaker	speaker-high	
+spinner	circle-notch	
+spreadsheet	table	
+sprout	plant	
+sproutfilled	plant	fill
+starfilled	star	fill
+stopcirclefilled	stop-circle	fill
+stopfilled	stop	fill
+strikethrough	text-strikethrough	
+styles	feather	
+sunfilled	sun	fill
+tablecolumninsertleft	columns-plus-left	
+tablecolumninsertright	columns-plus-right	
+tablefilled	table	fill
+tablerowinsertabove	rows-plus-top	
+tablerowinsertbelow	rows-plus-bottom	
+tasks	list-checks	
+team	users-three	
+temperature	thermometer-simple	
+temperaturesimple	thermometer-simple	
+templates	layout	
+textbold	text-b	
+texthighlight	highlighter	
+textitalics	text-italic	
+thumbsdownfilled	thumbs-down	fill
+thumbsupfilled	thumbs-up	fill
+toggle	toggle-right	
+toggles	toggle-right	
+token	coin-vertical	
+tool	toolbox	
+trust	shield-check	
+upload	upload-simple	
+usagegaugehigh	gauge	
+verified	seal-check	
+voice	waveform	
+warningcirclefilled	warning-circle	fill
+warningfilled	warning	fill
+warningshield	shield-warning	
+warningshieldfilled	shield-warning	fill
+window	app-window	
+windownew	browsers	
+workspace	squares-four	
+wrenchfilled	wrench	fill
+zoomin	magnifying-glass-plus	
+zoomout	magnifying-glass-minus	

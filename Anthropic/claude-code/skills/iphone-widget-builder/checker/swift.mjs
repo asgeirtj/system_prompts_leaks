@@ -1,0 +1,38 @@
+export const SWIFT = {
+  Node: { maxDepth: 24, maxNodes: 400, maxRows: 40, maxRowsOnPage: 12, listSpacing: 6 },
+  LayoutMeasurement: { tightSpacing: 2, minimumScale: 0.88, minimumEdgeInset: 8, minimumTarget: 32, iconSide: 1.2, refreshFontSize: 17, pageControlHeight: 24, tolerance: 4, firstScaleStep: 0.92 },
+  Contrast: { minimumTextRatio: 3, smallTextRatio: 4.5, homeScreenShine: 0.12, mostOffsetBlack: 0.2, mostOffsetColors: 9, decorationOpacity: 0.35, stateOpacity: 0.6, deepeningStep: 0.04, deepeningSteps: 3, lightestMiddleTone: 2.5, darkestMiddleTone: 8, minimumWhiteTextRatio: 2, invertedTextRatio: 4.5, minimumFillRatio: 1.15, minimumStateRatio: 1.25, axisLabelOpacity: 0.7, iconFillRatio: 1.25 },
+  Modifiers: { minimumFontSize: 11 },
+  Connectors: { maximumCallsPerRun: 8, inputLimit: 16384, resultLimit: 262144, confirmWindow: 20 },
+  ArtifactFeed: { maximumBytes: 16384, maximumInterval: 1800 },
+  Limits: { codeBytes: 65536, savedJSONBytes: 65536, treeDepth: 128, fetchBytes: 524288, fetchesPerRun: 100, timelineIconCharacters: 2000000, fontIconCharacters: 2000, shortReadBytes: 400 },
+  Validator: { repeats: 6, steps: 24 }
+};
+export const NAMED_COLORS = {
+  primary: [[0], [16777215]],
+  secondary: [[3947587, 0.6], [15461365, 0.6]],
+  tertiary: [[3947587, 0.3], [15461365, 0.3]],
+  accent: [[35071], [37375]],
+  background: [[16777215], [0]],
+  secondaryBackground: [[15921911], [1842206]],
+  tertiaryBackground: [[16777215], [2894894]],
+  fill: [[7895168, 0.2], [7895168, 0.36]],
+  separator: [[3947587, 0.12], [5526616, 0.5]],
+  clear: [[0, 0], [0, 0]],
+  white: [[16777215], [16777215]],
+  black: [[0], [0]],
+  red: [[16726076], [16728645]],
+  orange: [[16747816], [16749104]],
+  yellow: [[16763904], [16766464]],
+  green: [[3458905], [3199320]],
+  mint: [[51379], [56003]],
+  teal: [[50128], [53984]],
+  cyan: [[49384], [3986430]],
+  blue: [[35071], [37375]],
+  indigo: [[6378997], [7175423]],
+  purple: [[13316320], [14365938]],
+  pink: [[16723285], [16725855]],
+  brown: [[11304798], [12028518]],
+  gray: [[9342611], [9342611]],
+  grey: [[9342611], [9342611]]
+};

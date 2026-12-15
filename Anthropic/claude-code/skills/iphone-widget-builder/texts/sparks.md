@@ -1,0 +1,16 @@
+kayak tour seat boat: seats on a tour = a row of boat shapes, the booked ones solid
+run mile marathon race track: miles to a goal = 1 oval track, a thick line that fills
+dog pet cat feed: a pet's care = 3 bowls, a done one is full
+house saving deposit mortgage: savings = a sign that holds the share, and 1 thick bar with a key at its end
+launch project deadline burndown: work left = bars that step down to a flag
+contract sign legal: papers to sign = a stack of sheets, the count on the top one
+pay salary check money: a payday = the month as coins, the days left in the accent
+order ship parcel shop: orders = a box on a line of 3 stops
+weight scale diet: a weight = 1 dial from start to goal with a needle
+video upload stream youtube: uploads = a month of tiles, the upload days with a play mark
+server uptime site status: 14 days = 14 lamps, green but for 1
+trip city travel stop route: days to a trip = a field of the city's tiles, 1 for each day
+flight boarding airport fare: a flight = the gate on a yellow sign block
+meeting calendar schedule: times = date chips that lead the rows, the next one solid
+pill supplement vitamin med: 4 doses = 4 capsules in 2 tones, a taken one solid
+word quote language poem: a word = its syllables on tiles, the stressed one solid

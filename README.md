@@ -83,8 +83,8 @@ Used as the definitive source in:
 | Component | Prompt | Captured |
 |-----------|--------|----------|
 | **Claude Code** | [Claude Code system prompt (Fable 5.2)](Anthropic/claude-code/claude-code-fable-5.2.md) | December&nbsp;17,&nbsp;2026 |
-| **Claude Code Desktop** | [Claude Code desktop app system prompt (Fable 5.2)](Anthropic/claude-code/claude-code-desktop-fable-5.2.md) | November&nbsp;18,&nbsp;2026 |
-| **Claude Code on the web (cloud)** | [Claude Code on the web (cloud) system prompt (Fable 5.2)](Anthropic/claude-code/claude-code-cloud-fable-5.2.md) | November&nbsp;14,&nbsp;2026 |
+| **Claude Code Desktop** | [Claude Code desktop app system prompt (Fable 5.2)](Anthropic/claude-code/claude-code-desktop-fable-5.2.md) | December&nbsp;17,&nbsp;2026 |
+| **Claude Code on the web (cloud)** | [Claude Code on the web (cloud) system prompt (Fable 5.2)](Anthropic/claude-code/claude-code-cloud-fable-5.2.md) | December&nbsp;17,&nbsp;2026 |
 | **Claude Code -p mode** | [Claude Code headless system prompt (Fable 5.2)](Anthropic/claude-code/claude-code-headless-fable-5.2.md) | December&nbsp;17,&nbsp;2026 |
 | **Claude Code Mode** | [Claude Code Mode system prompt (Fable 5.2)](Anthropic/claude-code/claude-code-code-mode-fable-5.2.md) | December&nbsp;17,&nbsp;2026 |
 | **Opus 5.5** | [Claude Code system prompt (Opus 5.5)](Anthropic/claude-code/claude-code-opus-5.5.md) | December&nbsp;17,&nbsp;2026 |

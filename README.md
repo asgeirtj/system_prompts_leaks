@@ -30,6 +30,7 @@ Used as the definitive source in:
 
 | What | Date | Link |
 |------|------|------|
+| **Claude Science** | December&nbsp;17,&nbsp;2026 | [Claude Science system prompt and tools](Anthropic/claude-science/claude-science.md) · [Skills](Anthropic/claude-science/skills/) |
 | **Claude in Chrome side panel** | December&nbsp;17,&nbsp;2026 | [Claude in Chrome side panel prompt and tools](Anthropic/claude-in-chrome/claude-in-chrome-side-panel.md) · [Website skills](Anthropic/claude-in-chrome/skills/) |
 | **Claude for Microsoft 365 skills** | December&nbsp;17,&nbsp;2026 | [Word skills](Anthropic/claude-for-microsoft-365/skills/word/) · [Excel](Anthropic/claude-for-microsoft-365/skills/excel/) · [PowerPoint](Anthropic/claude-for-microsoft-365/skills/powerpoint/) · [Outlook](Anthropic/claude-for-microsoft-365/skills/outlook/) |
 | **Claude widgets** | December&nbsp;15,&nbsp;2026 | [iPhone widget builder skill](Anthropic/claude-code/skills/iphone-widget-builder/SKILL.md) · [Android](Anthropic/claude-code/skills/android-widget-builder/SKILL.md) |
@@ -41,7 +42,6 @@ Used as the definitive source in:
 | **Gemini 4 Hydrogen, Neon and Carbon** | December&nbsp;9,&nbsp;2026 | [Gemini 4 system prompt](Google/gemini-4-hydrogen-neon-carbon.md) · [Skills](Google/skills/) |
 | **Antigravity subagents** | December&nbsp;7,&nbsp;2026 | [Antigravity subagent system prompts](Google/antigravity/agents/) |
 | **OpenAI Decisions API** | December&nbsp;4,&nbsp;2026 | [Decisions API system prompt](OpenAI/decisions-api.md) |
-| **Kagi Quick Answer** | December&nbsp;4,&nbsp;2026 | [Kagi Quick Answer system prompt](Misc/kagi-quick-answer.md) |
 
 ---
 ## Anthropic — Claude
@@ -117,7 +117,7 @@ Used as the definitive source in:
 |---------|--------|----------|
 | **Claude Duet** | [Claude Duet system prompt](Anthropic/claude-duet/claude-duet.md) · [Thread Claude](Anthropic/claude-duet/claude-duet-thread.md) · [Morning brief](Anthropic/claude-duet/claude-duet-morning-brief.md) · [Skills](Anthropic/claude-duet/skills/) | December&nbsp;11,&nbsp;2026 |
 | **Claude Tag (Slack)** | [Claude Tag channel-session system prompt](Anthropic/claude-tag.md) | November&nbsp;8,&nbsp;2026 |
-| **Claude Science** | [Claude Science system prompt](Anthropic/claude-science.md) | August&nbsp;12,&nbsp;2026 |
+| **Claude Science** | [Claude Science system prompt and tools](Anthropic/claude-science/claude-science.md) · [Skills](Anthropic/claude-science/skills/) | December&nbsp;17,&nbsp;2026 |
 | Claude API tools | [Advisor](Anthropic/tools/advisor-tool.md) · [Bash](Anthropic/tools/bash-tool.md) · [Browser use](Anthropic/tools/browser-use-tool.md) · [Code execution](Anthropic/tools/code-execution-tool.md) · [Computer use](Anthropic/tools/computer-use-tool.md) · [Web fetch](Anthropic/tools/web-fetch-tool.md) · [Web search](Anthropic/tools/web-search-tool.md) | November&nbsp;20,&nbsp;2026 |
 | Claude for Microsoft 365 | [Claude for Excel](Anthropic/claude-for-microsoft-365/claude-for-excel.md) · [Claude for Word](Anthropic/claude-for-microsoft-365/claude-for-word.md) · [Claude for PowerPoint](Anthropic/claude-for-microsoft-365/claude-for-powerpoint.md) · [Claude for Outlook](Anthropic/claude-for-microsoft-365/claude-for-outlook.md) · [Skills](Anthropic/claude-for-microsoft-365/skills/) | December&nbsp;17,&nbsp;2026 |
 | Claude for Google Workspace | [Google Docs](Anthropic/claude-for-google-workspace/claude-in-google-docs.md) · [Google Sheets](Anthropic/claude-for-google-workspace/claude-in-google-sheets.md) · [Google Slides](Anthropic/claude-for-google-workspace/claude-in-google-slides.md) · [Skills](Anthropic/claude-for-google-workspace/skills/) | December&nbsp;17,&nbsp;2026 |
@@ -146,6 +146,7 @@ Used as the definitive source in:
 | Product | Prompt | Captured |
 |---------|--------|----------|
 | Claude Design | [Claude Design system prompt](Anthropic/claude-design/claude-design.md) · [Skills](Anthropic/claude-design/skills) · [Starter components](Anthropic/claude-design/starter-components) | August 19, 2026 |
+| Claude Science desktop app | [Claude Science desktop app system prompt](Anthropic/old/claude-science-desktop-app.md) | August 12, 2026 |
 | Claude Cowork | [Claude Cowork system prompt](Anthropic/old/claude-cowork.md) · [Dispatch](Anthropic/old/claude-cowork-dispatch.md) · [setup-cowork](Anthropic/claude-code/skills/setup-cowork/SKILL.md) · [setup-writing-style](Anthropic/claude-code/skills/setup-writing-style/SKILL.md) | August 10, 2026 |
 
 </details>

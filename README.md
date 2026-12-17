@@ -121,7 +121,7 @@ Used as the definitive source in:
 | Claude API tools | [Advisor](Anthropic/tools/advisor-tool.md) · [Bash](Anthropic/tools/bash-tool.md) · [Browser use](Anthropic/tools/browser-use-tool.md) · [Code execution](Anthropic/tools/code-execution-tool.md) · [Computer use](Anthropic/tools/computer-use-tool.md) · [Web fetch](Anthropic/tools/web-fetch-tool.md) · [Web search](Anthropic/tools/web-search-tool.md) | November 20, 2026 |
 | Claude for Microsoft 365 | [Claude for Excel](Anthropic/claude-for-microsoft-365/claude-for-excel.md) · [Claude for Word](Anthropic/claude-for-microsoft-365/claude-for-word.md) · [Claude for PowerPoint](Anthropic/claude-for-microsoft-365/claude-for-powerpoint.md) · [Claude for Outlook](Anthropic/claude-for-microsoft-365/claude-for-outlook.md) · [Skills](Anthropic/claude-for-microsoft-365/skills/) | December 17, 2026 |
 | Claude for Google Workspace | [Google Docs](Anthropic/claude-for-google-workspace/claude-in-google-docs.md) · [Google Sheets](Anthropic/claude-for-google-workspace/claude-in-google-sheets.md) · [Google Slides](Anthropic/claude-for-google-workspace/claude-in-google-slides.md) · [Skills](Anthropic/claude-for-google-workspace/skills/) | December 17, 2026 |
-| Claude in Chrome | [Claude in Chrome extension system prompt](Anthropic/claude-in-chrome.md) | November 20, 2026 |
+| Claude in Chrome | [Claude in Chrome extension system prompt](Anthropic/claude-in-chrome/claude-in-chrome.md) | November 20, 2026 |
 | Claude iOS app | [Claude mobile iOS system prompt](Anthropic/claude-mobile-ios.md) | April 22, 2026 |
 
 ### Claude artifact types

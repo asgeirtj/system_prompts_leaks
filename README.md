@@ -32,6 +32,7 @@ Used as the definitive source in:
 |------|------|------|
 | **Claude Science** | December&nbsp;17,&nbsp;2026 | [Claude Science system prompt and tools](Anthropic/claude-science/claude-science.md) · [Skills](Anthropic/claude-science/skills/) |
 | **Claude Duet** | December&nbsp;17,&nbsp;2026 | [Claude Duet system prompt](Anthropic/claude-duet/claude-duet.md) · [Thread Claude](Anthropic/claude-duet/claude-duet-thread.md) · [Morning brief](Anthropic/claude-duet/claude-duet-morning-brief.md) · [Check-in](Anthropic/claude-duet/claude-duet-check-in.md) · [Skills](Anthropic/claude-duet/skills/) |
+| **Claude Projects** | December&nbsp;17,&nbsp;2026 | [Claude Projects - Thread Claude system prompt](Anthropic/claude-projects/claude-projects-thread-claude.md) · [Coordinator](Anthropic/claude-projects/claude-projects-coordinator.md) |
 | **Claude in Chrome side panel** | December&nbsp;17,&nbsp;2026 | [Claude in Chrome side panel prompt and tools](Anthropic/claude-in-chrome/claude-in-chrome-side-panel.md) · [Website skills](Anthropic/claude-in-chrome/skills/) |
 | **Claude for Microsoft 365 skills** | December&nbsp;17,&nbsp;2026 | [Word skills](Anthropic/claude-for-microsoft-365/skills/word/) · [Excel](Anthropic/claude-for-microsoft-365/skills/excel/) · [PowerPoint](Anthropic/claude-for-microsoft-365/skills/powerpoint/) · [Outlook](Anthropic/claude-for-microsoft-365/skills/outlook/) |
 | **Claude widgets** | December&nbsp;15,&nbsp;2026 | [iPhone widget builder skill](Anthropic/claude-code/skills/iphone-widget-builder/SKILL.md) · [Android](Anthropic/claude-code/skills/android-widget-builder/SKILL.md) |
@@ -41,7 +42,6 @@ Used as the definitive source in:
 | **GLM-5.4 (chat.z.ai)** | December&nbsp;10,&nbsp;2026 | [GLM-5.4 system prompt](GLM/glm-5.4.md) · [Skills](GLM/skills/) |
 | **Gemini 4 Hydrogen, Neon and Carbon** | December&nbsp;9,&nbsp;2026 | [Gemini 4 system prompt](Google/gemini-4-hydrogen-neon-carbon.md) · [Skills](Google/skills/) |
 | **Antigravity subagents** | December&nbsp;7,&nbsp;2026 | [Antigravity subagent system prompts](Google/antigravity/agents/) |
-| **OpenAI Decisions API** | December&nbsp;4,&nbsp;2026 | [Decisions API system prompt](OpenAI/decisions-api.md) |
 
 ---
 ## Anthropic — Claude
@@ -55,7 +55,7 @@ Used as the definitive source in:
 | **Claude Sonnet 5.5** | [Claude Sonnet 5.5 system prompt](Anthropic/claude-sonnet-5.5.md) | December 17, 2026 |
 | **Claude Opus 5.5** | [Claude Opus 5.5 system prompt](Anthropic/claude-opus-5.5.md) | December 17, 2026 |
 | Claude Opus 3 | [Claude Opus 3 system prompt](Anthropic/claude-opus-3.md) | December 17, 2026 |
-| **Claude Projects** | [Claude Projects - Thread Claude system prompt](Anthropic/claude-projects-thread-claude.md) · [Coordinator](Anthropic/claude-projects-coordinator.md) | November 6, 2026 |
+| **Claude Projects** | [Claude Projects - Thread Claude system prompt](Anthropic/claude-projects/claude-projects-thread-claude.md) · [Coordinator](Anthropic/claude-projects/claude-projects-coordinator.md) | December 17, 2026 |
 | Claude voice mode | [Claude voice mode system prompt](Anthropic/claude-voice-mode.md) | October 25, 2026 |
 | Visualize | [Imagine visual creation suite](Anthropic/visualize.md) | December 2, 2026 |
 | Reasoning effort | [Claude reasoning effort values](Anthropic/reasoning-effort.md) | November 23, 2026 |

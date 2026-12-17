@@ -53,6 +53,9 @@ the brand's REAL sources (codebase, attached files, decks, guidelines).
   tokens are declared on, the page's values cannot reach inside: their
   values still go into `tokens.json`, remove nothing, and tell the user
   an edit on the page will not change those previews.
+- **One stylesheet to load.** A clean-up of a system whose components
+  have stylesheets ALWAYS writes `components/bundle.css`, its `url()`
+  paths repaired: the page loads no other into its previews.
 - **No stale `manifest.json`.** A clean-up REMOVES the old
   `manifest.json`, never rewrites it: it lists paths that are gone, and
   the page writes no new one until a person saves an edit.
@@ -88,10 +91,22 @@ the brand's REAL sources (codebase, attached files, decks, guidelines).
   `project/archived/preview/a.html`). So does a stylesheet, whole, before values are lifted out
   of it: ONE call sends the old file aside and the new one at its path.
   In `README.md` repair paths, cut the section the migration appended
-  at its end ("## Moved to Claude" or "## Migrated from …"), and add;
-  cut or reword nothing else. Leave no file that stays linking a path
-  you emptied; the migration's own notes under `assets/notes/` (or
-  `docs/`) are neither moved nor re-pointed.
+  at its end ("## Moved to Claude" or "## Migrated from …") and every
+  section whose heading ends "— do not edit)", with the `---` above
+  them, and add above them; cut or reword nothing else. The page writes no "Consuming" section until
+  someone saves, so end the file with one now: a blank line, `---`, a
+  blank line, exactly `## Consuming this system (generated — do not edit)`,
+  a blank line, then the rows you cut: "Slides deck", "Design canvas",
+  then the component rows. Change each path to where that file's content
+  is now, once each; name `project/tokens.json` in both rows and
+  `project/tokens.css` first in the canvas row, where the system has
+  them. The canvas row names every stylesheet that an `@import` still
+  loads, even one left with no rules. Keep only their words on what to copy, upload, name, load and
+  mount that are still true. No such rows: name those files, the stylesheets, the script
+  with its `window.<namespace>` and the fonts, each as `project/<path>`.
+  Name only files the system holds, none under `archived/`. Leave no
+  file that stays linking a path you emptied; the migration's own notes
+  under `assets/notes/` (or `docs/`) are neither moved nor re-pointed.
   A file that cannot
   move (no free path; the call stays refused) stays where it is: name
   it.

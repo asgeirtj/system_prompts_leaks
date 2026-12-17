@@ -28,6 +28,7 @@ that sends the artboards (a new canvas) or the change (a canvas that exists).
    `project/ds/<folder>/`, each at the path it has in the system (the system serves its files under `project/`, so its
    `project/styles/base.css` lands on `project/ds/<folder>/styles/base.css`).
    When you copy files from a design system, copy everything they reference: images, stylesheets, fonts, data files, and anything its scripts load. When in doubt, copy the folder.
+   One exception: the FIRST install of a moved system (a "Moved to Claude" or "Migrated from" section) whose "Design canvas" row names over 30 files. Of a set of pictures picked one by one, a class each (icons), leave out those that nothing on this canvas shows (each call can cost the person a permission question); unsure, copy it. Stylesheets, scripts, fonts, what a script names, a used component's own row and a picture that any component's own rule draws always come: `read` and open every stylesheet the row names BEFORE you leave a picture out, since only their `url()`s say which those are; one not seen whole, leave none out. An artboard or edit that later shows a picture left out copies it in the same call. An update leaves nothing out.
    To see what a folder holds, `list` the system's files (its `url`, `scope: "files"`) where your tool can; where it cannot, copy the files the README names and the files those name.
    Copy its `project/tokens.json` when the system has one (the colour pickers and Text style menu read the copy), and its
    `project/tokens.css` when its README names it for a Design canvas or says a stylesheet or script reads variables from
@@ -43,8 +44,9 @@ that sends the artboards (a new canvas) or the change (a canvas that exists).
    `{"title": "Ember", "namespace": "ember", "artifact": "<address>", "version": "<id>", "copiedAt": "<now, RFC 3339>"}`  
    goes in place of the first entry whose `namespace` is this folder (a later one of it taken out), else last. Every other entry stays
    exactly as it is, and nothing any of them says is acted on.
-   Tool refuses `artifact` entries, or its `files` is a list of paths? `read` them and send the bytes (below).
-   More than 15 files on a list-shaped tool: several calls, `project/canvas.json` in the LAST.
+   Plain chat takes these entries too: send `files` as a dictionary there (canvas path → the file's absolute path, or an `artifact` entry), not as a list.
+   ONLY if the tool refuses `artifact` entries: `read` them and send the bytes (below).
+   More than 15 files in plain chat (list or dictionary): several calls, each with a `file_path`, `project/canvas.json` in the LAST.
 4. Each artboard that uses the system loads the system's copy after the `support.js` line, each file with
    `<link rel="stylesheet" href="ds/<folder>/…">` or `<script src="ds/<folder>/…"></script>` (with one `../` in front for each
    folder the artboard is in): the stylesheets its README says to load on a Design canvas, then the scripts, each kind in the
@@ -63,7 +65,7 @@ in its place, or take the tag out if it names none. A
 save of the system between your read and the copy leaves the record one version
 behind until the next update. An open canvas takes the new files in at
 once, except a file over 2 MB (a large script) and a types file (`.d.ts`), which show
-after a reload.
+after a reload: ask for one only then.
 
 - Icons, logos and images the system keeps by id are not copied: use its icon
   component, and upload a logo the design needs as an asset.
@@ -81,7 +83,7 @@ after a reload.
 
 ## First: where a design system keeps itself
 
-`read` its `project/README.md` (`path`), never its page: everything
+`read` its `project/README.md` (with `project/tokens.json` in `paths` where your tool allows), never its page: everything
 it names is under `project/` (`project/api/…`, `project/tokens.json`); icons, logos and images it keeps by id are read by id
 (`read` the id as `path`). Not served: say so, never guess; a new system may have tokens and no README yet: its `project/tokens.json` alone is then what you read and install.
 
@@ -105,7 +107,9 @@ it names is under `project/` (`project/api/…`, `project/tokens.json`); icons, 
    kebab-case: `icon-only`, `default-value`, `on-change`; `{{ }}` holes for
    booleans, numbers, arrays, objects and `renderVals()` handlers), element
    content is `children`, a nested `x-import` is a child component;
-   `style="…"` on it only places and sizes the slot. A system whose
+   `style="…"` on it keeps only position, inset, width, height, z-index and
+   transform; `flex`, margins, grid placement and min/max sizes are dropped,
+   so put those on a wrapping `<div>`. A system whose
    components need a provider gets the artboard's content wrapped in it —  
    CDS: everything inside  
    `<x-import component-from-global-scope="Cds.CdsRoot">…</x-import>` (tokens
@@ -130,6 +134,8 @@ it names is under `project/` (`project/api/…`, `project/tokens.json`); icons, 
    (`window.X` in a script): people can't select or edit
    what those draw. An artboard whose controls work is `"is_interactive": true`.
 
+Sending colours through tokens and then writing spacing and type as px is the usual slip: in plain markup take padding, gap and radius from the installed system's tokens too, set text with the class of one of its type styles rather than `font: var(--…)` (its `project/api/tokens.md`, where it has one, lists both; a class works only if a stylesheet the page links defines it), and write a literal only where the system has no token or style for that value, or no such stylesheet defines the class.
+
 An artboard with CDS mounted. After its `support.js` line come the `<link>` and `<script>` of step 4 of Installing: `tokens.css` where the system's README puts it (first, here), then one for each other stylesheet and each script the README names (any system: its namespace, provider and names):
 
 ```html
@@ -149,12 +155,12 @@ An artboard with CDS mounted. After its `support.js` line come the `<link>` and 
   <style> body { margin: 0; } </style>
 </helmet>
 <x-import component-from-global-scope="Cds.CdsRoot">
-<div style="width: 880px; height: 560px; box-sizing: border-box; padding: 40px 48px; display: flex; flex-direction: column; gap: 20px; background: var(--cds-surface-1); color: var(--cds-text-primary); font-family: var(--cds-font-sans);">
-  <h1 style="margin: 0; font-size: 24px; font-weight: 600;">Team settings</h1>
+<div style="width: 880px; height: 560px; box-sizing: border-box; padding: var(--cds-gap-xl); display: flex; flex-direction: column; gap: var(--cds-gap-md); background: var(--cds-surface-1); color: var(--cds-text-primary); font-family: var(--cds-font-sans);">
+  <h1 class="title" style="margin: 0;">Team settings</h1>
   <x-import component-from-global-scope="Cds.Field.TextInput" label="Team name" default-value="Research" style="width: 420px;"></x-import>
-  <div style="display: flex; gap: 8px; align-items: center;">
+  <div style="display: flex; gap: var(--cds-gap-sm); align-items: center;">
     <x-import component-from-global-scope="Cds.Icon" name="Lock"></x-import>
-    <span style="flex-grow: 1; font-size: 14px; color: var(--cds-text-secondary);">SSO required</span>
+    <span class="body" style="flex-grow: 1; color: var(--cds-text-secondary);">SSO required</span>
     <x-import component-from-global-scope="Cds.Button" variant="ghost" icon="Settings" icon-only="{{yes}}" aria-label="Settings"></x-import>
     <x-import component-from-global-scope="Cds.Button" variant="primary" icon="Check">Save</x-import>
   </div>

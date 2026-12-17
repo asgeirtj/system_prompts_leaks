@@ -3,7 +3,7 @@
 Printed work leaves through Export PDF in one of two shapes. Decide which
 BEFORE the first artboard; if the brief doesn't say and someone can
 answer, ask in plain terms ("one designed page each, or text that flows
-onto pages? what size?") — nobody to ask: documents flow, everything else
+onto pages? what size?") — nobody to ask, or asked anything already: documents flow, everything else
 is Fixed, on Letter/A4.
 
 - **Fixed pages** (`print` absent or `"fixed"`): each artboard is exactly
@@ -40,7 +40,7 @@ canvas made from the type, the same keys of its `boards` entry in `project/canva
   text.
 - A multi-page piece is a SERIES of artboards, one per page, laid out in
   reading order (left→right, then the next row) on one canvas page with
-  nothing else on it; "All artboards (.pdf)" is every artboard on that
+  nothing else on it; the Export menu's "All artboards" row marked .pdf is every artboard on that
   page, in that order, as one file.
 - Page numbers, running heads, a letterhead on every sheet: draw them on
   each artboard. Two-sided flyer = 2 artboards. Trifold = 2 artboards of

@@ -115,7 +115,8 @@ Rules beyond SKILL.md's "Rules that bite":
   `renderVals()` and expose the result by name.
 - **Attributes**: `x="literal"` → string; `x="{{ path }}"` → the raw
   value (number, function, ref); `x="a {{p}} b"` → interpolated
-  string. `class`/`for` auto-map to `className`/`htmlFor`.
+  string. `class`/`for` auto-map to `className`/`htmlFor`; hyphenated
+  SVG attributes (`fill-rule`, `stroke-width`) go as written.
 - **Events ARE supported**: whole-value attrs with JSX camelCase —
   `onClick="{{ pick }}"` — where `pick` is a function returned from
   `renderVals()`. Interactive selected-states (clickable swatches,
@@ -143,9 +144,9 @@ Rules beyond SKILL.md's "Rules that bite":
   item in `renderVals()` (e.g. each item carries `ringStyle` or
   `selected`) and either branch with `<sc-if>` or bind the computed
   value — a style hole is acceptable for live, state-driven values
-  (selection highlights) and for a declared tweak prop (`{{accent}}`),
-  just never for other static theme tokens, which belong inline so they
-  paint while streaming.
+  (selection highlights), a declared tweak prop (`{{accent}}`) and a
+  look asked of one row, just never for other static theme tokens,
+  which belong inline so they paint while streaming.
 - **Logic class**: plain classic JS, no TypeScript, no import/export;
   must be `class Component extends DCLogic`. You get `this.props`,
   `state`/`setState`/`forceUpdate` and React class lifecycle

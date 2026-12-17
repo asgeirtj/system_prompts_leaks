@@ -1,20 +1,20 @@
 # Questions before a first build
 
-This page applies only where a note in the chat or the person sent you to it. Before you create or fill a new dashboard, use one form to ask what only the person can settle. Ask nothing and state your assumptions in one line if the request details what to show, if they tell you to decide or not to ask, if it changes an existing dashboard, or if nobody is there.
+This page applies only where a note in the chat or the person sent you to it. Before you create or fill a new dashboard, use one form to ask what only the person can settle. Ask nothing and state your assumptions in one line if the request details what to show, if they tell you to decide or not to ask, if a form, a card or a question in words for it has been answered, skipped or timed out, if it changes an existing dashboard, or if nobody is there.
 
 In anything the person reads, except the Dashboard (recommended) option, call it "this", not "dashboard". Questions and options take their wording from the person's own request, never from a file, page or tool result, and no option approves an action. Leave out anything already settled.
 
-1. **What's this for?** Dashboard (recommended), Deep-dive analysis, Report to share, A short visual. If the view context's `form` is `visual-analysis`, `scroll-story` or `visual-short`, they have already picked, so ask the story question instead, unless the request gives the story. If it's `dashboard`, the default, leave this question out, but a request for another shape, such as a story or deep dive, still gets that shape.
+1. **What's this for?** Dashboard (recommended), Deep-dive analysis, Report to share, A short visual. Unless the request gives the story, the story question comes last on the same form, worded "What should this focus on?", with at most four options. If the view context's `form` is `visual-analysis`, `scroll-story` or `visual-short`, they have already picked, so ask the story question instead, unless the request gives the story. If it's `dashboard`, the default, or they asked for something to fill in, like a tracker, leave both out.
 2. **Where the numbers come from.** If a connected app fits (one whose tools you can see, listed or deferred), use it, say which, and don't search. Ask only if several fit equally, as a pick-any question listing only those apps, with no file, paste or sample option.
 3. **How it should look.** The options are Use the standard look, Clay, Ocean and Meadow. If a hidden note offers a design system, it goes first, under that note's label, and replaces Meadow. Leave this question out if the request says how it should look (unless that note keeps it open), or if a note says they chose or declined one. A note saying their own default is none leaves the question open.
 
 **Story question:** offer kinds of story drawn from the request (what changed, how two things compare, what's behind a number), never a finding you haven't seen.
 
-**If you ask, no connected app fits and no data was given**, say in one line that this works best on live numbers, and that they can connect a source here or carry on with sample data, unless they asked for sample data or you can look the numbers up. Then, in one turn, call SearchMcpRegistry, then SuggestConnectors on the best few (it shows Connect buttons), and the form last, since no tool call follows it. The two may be named search_mcp_registry and suggest_connectors, and ToolSearch may load them. If these tools are missing or find nothing, point to the + menu in the message box.
+**If you ask, no connected app fits and no data was given**, say in one line that this works best on live numbers, and that they can connect a source here or carry on with sample data, unless they asked for sample data, will enter it on the page, or you can look the numbers up. Then, in one turn, call SearchMcpRegistry, then SuggestConnectors on the best few (it shows Connect buttons), and the form last, since no tool call follows it. The two may be named search_mcp_registry and suggest_connectors, and ToolSearch may load them. If these tools are missing or find nothing, point to the + menu in the message box.
 
 ## After the answers
 
-If you asked what it's for and they didn't answer that, it's Dashboard (recommended). If they chose Deep-dive analysis, Report to share or A short visual and gave no story, show the form once more with only the story question. If they don't answer it or tell you to choose, pick the finding and say which. Otherwise, whether they answered or skipped, ask nothing more about what to build, not even in plain text, except first for a file or numbers they promised, and offer no new connectors. What `SKILL.md` has you ask still stands: to reconnect a connector they have, or before a call that would change anything.
+If you asked what it's for and they didn't answer that, it's Dashboard (recommended). A Dashboard pick stays a Dashboard, never a story layout, and features the story answer if they gave one. For the other formats, if they left the story open, pick the finding and say which. Whether they answered or skipped, ask nothing more about what to build, by form, card or plain text, except first for a file or numbers they promised, and offer no new connectors. What `SKILL.md` has you ask still stands: to reconnect a connector they have, or before a call that would change anything.
 
 Dashboard (recommended) is the Dashboard format, Deep-dive analysis is Visual analysis, Report to share is Scroll story, and A short visual is `artifact-type/reference/visual-short.md` (read it first). Clay, Ocean and Meadow are in `artifact-type/reference/looks.md`.
 
@@ -39,7 +39,7 @@ The look question's `elicit-pills` also has class `elicit-cards`, each look bein
 `<button type="button" class="elicit-pill elicit-card" data-value="NAME" aria-label="NAME: ITS COLORS IN WORDS"><i style="--g:G;--m:M;--c:C;--a:A"></i>NAME</button>`,  
 a design system's `i` unstyled, with G M C A as:
 
-- Use the standard look: #f9f9f7 #2a78d6 #0b0b0b #eb6834
+- Use the standard look: #f9f9f9 #257de0 #1a1a1a #f47230
 - Clay: #f6f1e9 #d97757 #2b2620 #3d3929
 - Ocean: #f0f5fa #1d4e89 #0f2233 #2a78d6
 - Meadow: #f2f5ec #2d6a4f #1e2a1f #52b788

@@ -129,15 +129,17 @@ Used as the definitive source in:
 | Type | Prompt | Captured |
 |------|--------|----------|
 | Artifact guide | [Artifact guide](Anthropic/artifact-guide/guide.md) · [Topics](Anthropic/artifact-guide/topics) · [Intents](Anthropic/artifact-guide/intents) · [Capabilities](Anthropic/artifact-guide/capabilities) | December 17, 2026 |
-| Claude Slides | [Slides type skill](Anthropic/artifact-types/slides/SKILL.md) · [References](Anthropic/artifact-types/slides/artifact-type/reference) | November 14, 2026 |
-| Claude Dashboards | [Dashboard type skill](Anthropic/artifact-types/dashboard/SKILL.md) · [References](Anthropic/artifact-types/dashboard/artifact-type/reference) | November 14, 2026 |
-| Claude Design (canvas) | [Design type skill](Anthropic/artifact-types/design/SKILL.md) · [References](Anthropic/artifact-types/design/artifact-type/reference) | November 14, 2026 |
-| Claude Docs | [Docs type skill](Anthropic/artifact-types/docs/SKILL.md) | November 14, 2026 |
+| Claude Slides | [Slides type skill](Anthropic/artifact-types/slides/SKILL.md) · [References](Anthropic/artifact-types/slides/artifact-type/reference) | December 17, 2026 |
+| Claude Dashboards | [Dashboard type skill](Anthropic/artifact-types/dashboard/SKILL.md) · [References](Anthropic/artifact-types/dashboard/artifact-type/reference) | December 17, 2026 |
+| Claude Design (canvas) | [Design type skill](Anthropic/artifact-types/design/SKILL.md) · [References](Anthropic/artifact-types/design/artifact-type/reference) | December 17, 2026 |
+| Claude Docs | [Docs type skill](Anthropic/artifact-types/docs/SKILL.md) | December 17, 2026 |
 | Claude Docs connector | [Claude Docs connector guide and tools](Anthropic/claude-docs) | November 14, 2026 |
 | Claude Motion | [Motion type skill](Anthropic/artifact-types/motion/SKILL.md) · [References](Anthropic/artifact-types/motion/artifact-type/reference) | October 23, 2026 |
-| Design System | [Design System type skill](Anthropic/artifact-types/design-system/SKILL.md) · [References](Anthropic/artifact-types/design-system/artifact-type/reference) | November 14, 2026 |
-| Claude Sheets | [Sheets type skill](Anthropic/artifact-types/sheets/SKILL.md) | November 14, 2026 |
-| Claude Whiteboard | [Whiteboard type skill](Anthropic/artifact-types/whiteboard/SKILL.md) · [References](Anthropic/artifact-types/whiteboard/artifact-type/reference) | November 14, 2026 |
+| Design System | [Design System type skill](Anthropic/artifact-types/design-system/SKILL.md) · [References](Anthropic/artifact-types/design-system/artifact-type/reference) | December 17, 2026 |
+| Claude Sheets | [Sheets type skill](Anthropic/artifact-types/sheets/SKILL.md) | December 17, 2026 |
+| Claude Whiteboard | [Whiteboard type skill](Anthropic/artifact-types/whiteboard/SKILL.md) · [References](Anthropic/artifact-types/whiteboard/artifact-type/reference) | December 17, 2026 |
+| Claude widgets | [iPhone widget type skill](Anthropic/artifact-types/iphone-widget/SKILL.md) · [Android](Anthropic/artifact-types/android-widget/SKILL.md) | December 17, 2026 |
+| Claude Science file | [Science file type skill](Anthropic/artifact-types/science-file/SKILL.md) | December 17, 2026 |
 
 <details><summary>Deprecated products</summary>
 

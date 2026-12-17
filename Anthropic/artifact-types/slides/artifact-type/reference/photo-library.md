@@ -19,7 +19,7 @@ The library is a shared collection of real photos. A search returns text, not pi
 
 - Orientation: a landscape photo for a full-bleed backdrop or a wide band, a portrait one for a tall side panel. `object-fit:cover` crops what does not fit the box, so pick a photo whose shape is close to the box's.
 - Text on the photo goes only where its `text_safe_area` says, on a scrim or a card as `images.md` says (Display treatment). No safe area, or not where your text goes? Put the text beside the photo instead.
-- `alt`: what the photo shows, in a few words of your own.
+- `alt`: what the photo shows, in a few words of your own, taken from its `description`.
 
 ## Putting the photo in the deck
 

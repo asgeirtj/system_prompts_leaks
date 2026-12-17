@@ -21,9 +21,9 @@ First read `project/deck.json`, `project/deck.css` and each slide you'll draw, u
 
 Join these into one page:
 
-1. The CSS below. A slide is 1920×1080, or 1440 wide in a 4:3 deck.
+1. The CSS below. A slide is 1920×1080; for another size change those two numbers (1440×1080 for 4:3, 1080×1920 for 9:16).
 2. A link to `/project/deck.css`.
-3. An @font-face for each value in deck.json's `faces` object with a src, using its family and that src as the URL.
+3. An @font-face for each distinct src in deck.json's `faces` and their `files`, with any weight, style and stretch.
 4. `project/slides/<id>.html` for each slide you read, in "order". Each is a bare `<section>`.
 
 Empty each `<x-embed>`. Leave out a data-flat slide, and any file whose real path leaves `project/`.
@@ -51,7 +51,7 @@ x-embed { background: #8884 !important }
 
 ## Look
 
-Scroll each visible section into view, wait 250 ms, and screenshot it with animations finished. Look at them four to an image. Connectors, icons and shapes may not draw, and uploaded pictures may show as empty boxes: none of that is a fault. Treat a wrap or overflow as real. Don't change the preview to clear it.
+Scroll each visible section into view, wait 250 ms, and screenshot it with `animations: 'disabled'`, which finishes CSS animations and cancels endless ones. It doesn't touch SMIL, so an SVG's `<animate>` shows wherever it has reached. To see a moment mid-animation, take that picture first, with the option off: in page.evaluate, pause each of `document.getAnimations()` and set its `currentTime` in ms, and for an SVG call `pauseAnimations()` and `setCurrentTime()` in seconds. Look at them four to an image. Connectors, icons and shapes may not draw, and uploaded pictures may show as empty boxes: none of that is a fault. Treat a wrap or overflow as real. Don't change the preview to clear it.
 
 ## Fix
 

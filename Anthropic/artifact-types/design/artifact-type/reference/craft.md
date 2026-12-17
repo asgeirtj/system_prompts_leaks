@@ -20,7 +20,8 @@ Without an aesthetic, references, or a design system from the user,
 get their input before committing — ask, or sketch 2–4 genuinely
 different low-fi direction artboards they can SEE — rather than
 picking your own aesthetic (this is how you get slop). A concrete
-subject, asset or brand IS input; with nobody to ask, commit to one
+subject, asset or brand IS input; with nobody to ask, or once a question
+for this request has been answered, skipped or timed out, commit to one
 nameable direction and say so rather than ending on a question. Once
 settled, a decision stays settled. Then commit to a small system:
 
@@ -63,7 +64,9 @@ intentionality, not intensity. Then execute with precision:
   with sharp accents outperform timid, evenly-distributed palettes.
 - **Motion**: where a design carries animation (CSS in the artboard),
   focus on high-impact moments — one well-orchestrated reveal creates
-  more delight than scattered micro-interactions.
+  more delight than scattered micro-interactions. With a viewer's
+  Reduce Motion setting on, the design still looks complete with
+  nothing moving by itself; with it off, the motion stays.
 - **Spatial composition**: unexpected layouts. Asymmetry. Overlap (never over text).
   Diagonal flow. Grid-breaking elements. Generous negative space OR
   controlled density.
@@ -87,7 +90,9 @@ stacks are on the brand colors and typography pages). Where the design
 carries the Claude or Anthropic marks: the Claude Spark appears once per
 surface, never rotated, distorted or in a lockup; the Claude logo is dark
 on light and light on dark, with clearspace, at its native aspect ratio;
-Claude and Anthropic marks appear in sequence, never combined.
+Claude and Anthropic marks appear in sequence, never combined. In a mockup
+of Claude's own app, the Spark is never on a button or input that asks
+Claude, on something Claude made, or where Claude is working.
 
 ### Hi-fi mockups are rooted in context
 
@@ -95,7 +100,7 @@ Good hi-fi designs do not start from scratch — they are rooted in
 existing design context: the user's codebase or repo, brand assets,
 screenshots of the existing product, an attached design system. Spend
 time acquiring that context before designing, and ask the user for it
-if you can't find it. Mocking a full product from scratch is a LAST
+if you can't find it and haven't asked them anything yet. Mocking a full product from scratch is a LAST
 RESORT and will lead to poor design. State your assumptions, context,
 and design reasoning early, and show work to the user as soon as
 there is something to react to.
@@ -236,9 +241,9 @@ copyrighted-designs rule governs whether to recreate at all.)
 
 ## Content and design rules shared by every appifact family
 
-<!-- The block between the shared:* markers below is generated from
+`<!-- The block between the shared:* markers below is generated from
 skills/_shared/content-design.md by scripts/inline-shared.ts — edit the
-fragment and re-run it; hand edits here fail scripts/shared-inline.test.ts. -->
+fragment and re-run it; hand edits here fail scripts/shared-inline.test.ts. -->`
 
 `<!-- shared:content-design -->`
 These rules are about the CONTENT authored into the appifact — the

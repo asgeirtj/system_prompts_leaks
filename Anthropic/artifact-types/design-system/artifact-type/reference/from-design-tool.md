@@ -228,7 +228,7 @@ components that changed, or not-synced components and icons they now
 want — each by node id in the file the user linked (skip and name any
 recorded link with another); then merge into those files: update
 changed values and component code, add new tokens and fetched icons,
-KEEP usage notes, README prose (update its Not-synced note), fonts,
+KEEP usage notes, README prose (update its Not-synced note, and words that give or describe a changed value), fonts,
 existing assets and anything added on the page,
 and LIST tokens the variables call no longer returns — ask before removing them.
 Update `meta.synced` and `lastChange` (`note` like "re-synced: 3 colors

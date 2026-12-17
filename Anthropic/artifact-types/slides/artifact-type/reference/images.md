@@ -14,7 +14,7 @@ If you build with the appifact-slides skill's `scripts/make.ts`, `src` is the fi
 
 - `avif`, `bmp`, and any other type the store refuses: convert the file to png or webp first, then upload that.
 
-- If you can't upload, or the store still refuses a file, do not write the image into the slide yourself. Leave an empty frame where it belongs: `<img alt="what goes here" style="width:…; height:…">` with no `src`. It keeps its box, and the user can fill it in the editor (Add image…). Tell the user which images are missing.
+- If you can't upload, or the store still refuses a file, do not write the image into the slide yourself. Leave an empty frame where it belongs: `<img alt="what goes here" style="width:…; height:…">` with no `src`. It keeps its box, and the user can fill it in the editor (Add image). Tell the user which images are missing.
 
 Never use a URL in `src` — for example `src="https://…"`. Nothing fetches URLs. Save the image as a file and upload it.
 
@@ -22,11 +22,11 @@ When you read a slide's file, its `src` values are asset references (`/_blob/<id
 
 ## Video
 
-A slide can hold a short clip: an `.mp4` (H.264) or `.webm` file of 20 MB or less. Upload the clip as an asset the same way, and upload a still frame of it as a picture. Then write the picture as an `<img>` and name the clip on it:
+A slide can hold a short clip: an `.mp4` (H.264) or `.webm` file of 32 MB or less. Upload the clip as an asset the same way, and upload a still frame of it as a picture. Then write the picture as an `<img>` and name the clip on it:
 
 `<img src="/_blob/<still>" data-video="/_blob/<clip>" alt="what it shows" style="width:…; height:…">`
 
-The clip plays, looping, while its slide is presented, and on the deck's page while its frame is selected (a viewer's click selects it). Everywhere else (thumbnails, All slides, every download) the picture is shown, so always give it one; without a still the frame is dark. `<video src="/_blob/<clip>" poster="/_blob/<still>" aria-label="what it shows">` is read as the same thing, saved as the `<img>`. `data-video` takes only the `/_blob/<id>` the upload returned, never a URL or path. A click pauses and plays it. Optional settings: `data-video-sound="on"` plays its sound (muted without it; a clip a person adds has it, and Properties has the switch); when presented, `data-video-start="click"` keeps the picture up until it is clicked (default: with the slide) and `data-video-delay="1.5"` (seconds, 60 at most) makes a clip that starts by itself wait. At most four clips play on one slide. If you edit a slide, keep its `data-video…` attributes as they are.
+Without settings, the clip plays, looping, while its slide is presented, or shown in a web page a person downloads. On the deck's page it is the picture (the video's cover image, as the editor calls it) with a play button in the middle until someone plays it. Thumbnails, All slides and other downloads show the picture, so always give it one; without a still the frame is dark. `<video src="/_blob/<clip>" poster="/_blob/<still>" aria-label="what it shows">` is read as the same thing, saved as the `<img>`. `data-video` takes only the `/_blob/<id>` the upload returned, never a URL or path. A click on a playing clip pauses it. Optional settings: `data-video-sound="on"` plays its sound (muted without it) and `data-video-loop="off"` plays it once, stopping on its last frame (it loops without it); when presented, `data-video-start="click"` keeps the picture up until it is clicked or the presenter steps forward (default: with the slide) and `data-video-delay="1.5"` (seconds, 60 at most) makes a clip that starts by itself wait. `data-video-after="2"` makes a video that waits for a click let click step 2 play first, and `"none"` starts it only when it is clicked. `data-video-trim="5 20"` plays seconds 5 to 20. A clip a person adds has sound on (if it has any), loop off and start on a click. `data-video-still="clip"` is the editor's mark on a still it made itself: leave it off a picture you chose, and drop it if you change the picture. At most four clips play at once on a presented slide. If you edit a slide, keep its `data-video…` attributes as they are.
 
 ## SVG
 
@@ -34,9 +34,9 @@ Use SVG when crisp vector art matters — for example logos and diagrams. You ca
 
 - Scripts in the SVG never run.
 - External references the SVG points to never load.
-- Animation in `<svg>` code (CSS or SMIL) plays in the viewer; an uploaded file has it removed. PDF, PNG and PowerPoint draw one still: CSS animations at their end (a loop at rest). With no `format` key, SMIL stops at its end if it has a plain `dur`, `fill="freeze"`, at most a plain time as `begin`, and no `end` or repeat; other SMIL at its first frame.
+- Animation in `<svg>` code (CSS or SMIL) plays in the viewer; an uploaded file has it removed. PDF, PNG and PowerPoint draw one still: CSS animations at their end (a loop at rest). With no `format` key, SMIL stops at its end if it has a plain `dur`, `fill="freeze"`, at most a plain time as `begin`, and no `end` or repeat; other SMIL at its first frame. Also with no `format` key, a graphic whose code pauses any animation is left as it is in those files: the paused one keeps its frame and the others draw their first frame, so give a paused animation an `<svg>` of its own.
 - On a deck with a `format` key, SMIL plays only in `<svg>` code on the slide. A picture (`<img>`), a still, PDF, PNG, PowerPoint and Reduce Motion don't play it, so give the element's own attributes the look they should show. With no key, it also plays in a picture whose SVG is embedded in its `src`.
-- If an SVG contains `<foreignObject>`, it cannot be rasterized for PPTX export. The export skips that SVG and shows a warning. Plain SVG is rasterized to a PNG.
+- If an SVG contains `<foreignObject>`, it cannot be rasterized for PPTX export. The export skips that SVG and shows a warning. Simple SVG usually becomes editable shapes, and other SVG a PNG.
 
 If you put `<svg>` code directly in the slide:
 
@@ -69,8 +69,7 @@ When you export to PPTX, borders and shadows on images turn into a picture outli
 - `dashed` and `dotted` in CSS map to PPTX dash styles.
 - `double` in CSS exports as solid.
 - The spread part of a `box-shadow` gets folded into the blur.
-- A named CSS color is skipped. You will see an export warning.
-- Hex color codes and `rgba()` colors convert exactly.
+- Hex, `rgba()` and named colors convert exactly.
 
 ## In the GUI
 

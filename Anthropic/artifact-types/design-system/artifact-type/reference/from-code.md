@@ -167,7 +167,7 @@ says (`read` its index and files), note its
 index's `lastChange`, tell the user what `meta` recorded last time and whether it differs from
 what they just named (their answer stands), run steps 3–7 on what the user
 named, then update changed values and component code, add what is
-new, KEEP usage notes, README prose, fonts, assets and anything added on the
+new, KEEP usage notes, README prose (correct words that give or describe a changed value), fonts, assets and anything added on the
 page, and LIST tokens the code no longer defines — ask before removing them.
 Rewrite `meta` as in step 8 and set `lastChange` (`note` like "re-synced to
 9f8e7d6: 3 colors changed, 1 added"); right before saving, `read` each file you are about

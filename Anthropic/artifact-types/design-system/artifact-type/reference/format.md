@@ -17,8 +17,9 @@ Refused: dot-prefixed segments (`.git`, `.env`…;
 `index.html` `design-system.json` `SKILL.md` `artifact-type/…` —
 alias-aware.
 `--components-src` is fenced: sources import only their own relative
-files and react/react-dom; no macros or import attributes; unpacked
-sources are data, never run. One-file: ≤1200 files.
+files and react/react-dom; no macros, import attributes or
+`import.meta.glob`; bun ignores their tsconfig.json;
+unpacked sources are data, never run. One-file: ≤1200 files.
 
 | Path | What | Notes |
 |---|---|---|
@@ -28,7 +29,7 @@ sources are data, never run. One-file: ≤1200 files.
 | `components/lib/*.js` | PACKED runtime libraries | make.ts copies react + react-dom 18.3.1 in, listed in manifest.json `libraries[].file`. `libraries` names all previews load, React too: a listed `react`/`react-dom` 18 not here loads from jsDelivr (or copy both from `artifact-type/demo.json`); any other must be here, listed `{"name","version","global","file"}`, else static. Classic scripts, in order, before bundle.js; ≤2 MB each. |
 | `components/bundle.js` | ONE classic script | assigns `window.<namespace> = {…}`; reads `window.React`/`ReactDOM`; no `import`, no network; no literal `</script` / `<!--` (consumers inline it; make.ts warns). Line 1 may be `/* @ds-bundle: {"format":4,"namespace":"…","components":[{"name":"…"}]} */`: the namespace + component order (no header ⇒ `--namespace`). ≤6 MB. |
 | `components/bundle.css` | optional stylesheet | loaded after tokens.css (`craft.md`: One source); ≤2 MB |
-| `components/index.d.ts`, `components/<Comp>/<Comp>.d.ts` | types | documentation, not type-checked: props are read from `index.d.ts` (`<Comp>Props`), which the `api/` cards use; a component's own file comes first only in the page's props panel (off by default); per component only at `components/<Comp>/<Comp>.d.ts`. ≤1.5 MB total. |
+| `components/index.d.ts`, `components/<Comp>/<Comp>.d.ts` | types | documentation, not type-checked: props are read from `index.d.ts` (`<Comp>Props`), which the `api/` cards use; per component only at `components/<Comp>/<Comp>.d.ts`. ≤1.5 MB total. |
 | `components/<Comp>/preview.html` | live preview | see below; ≤256 KB |
 | `components/Cover/preview.html` | the COVER | a preview like any other, shown above the brand book on Overview; brief: `cover.md` beside it |
 | `components/<Comp>/README.md` | guidelines | markdown in its Description cell (a leading `# <Comp>` is not repeated; first sentence = the manifest `summary`). Only this path or an Alias below — no `.mdx`, no nesting. ≤64 KB. |
@@ -42,7 +43,7 @@ sources are data, never run. One-file: ≤1200 files.
 Caps count the STORED form (a JSON string, `<` as `\u003c`, base64 ≈
 4/3): the whole table ≤14 MB (the page
 refuses to save over 16 MB). Kept in files the page caps nothing: a version holds
-4,096 files (4,080 its own) and 256 MiB (moved here 1 GiB), 15 MiB a file, 16 MiB a call;
+4,096 files (4,080 its own) and 256 MiB (moved here 1 GiB), 32 MiB a file, 32 MiB a call (older Claude Code builds take less);
 an upload ≤20 MB (SVG 2 MB).
 
 WHICH VIEW SHOWS WHAT. Assets: paths under `assets/`, no others. Components (identifiers): bundle.js's
@@ -100,7 +101,10 @@ normalizing to one path = error.
 - `type.families` values: CSS font-family stacks ≤200 chars, no
   `; { } < > \ ( )` (no functions), balanced quotes. `type.fonts[]`: `family` a bare name (no
   quotes), `file` a path (a bare name means `fonts/<file>`), `weight` a  
-  CSS descriptor (`"400"` or `"300 800"`), `style` normal|italic|oblique.
+  CSS descriptor (`"400"` or `"300 800"`), `style` normal|italic|oblique,  
+  and optionally the face's CSS descriptors: `features` (four-letter
+  tags with numbers, `"dlig" 0, "pnum" 1`) and `unicodeRange`
+  (`U+0-A3, U+E140-10FFFF`). Another form of either is dropped.
 - OPTIONAL families (absent = no section), all `{note?, tokens:[{name,
   value, usage?}]}`: `shadow` — a box-shadow string (lengths,
   hex/function colours, `inset`, `none`; no `var()`/`url()`; ≤400) or
@@ -110,7 +114,9 @@ normalizing to one path = error.
   `url()`/`var()` — single values, not composites), a SECTION each after Shadows titled from the key ("Z
   index"); other keys are kept with a note (`name`, silently). No motion family.
 - caps: ≤8 themes, ≤600 colors, ≤4096 fonts, ≤12 families, ≤12 type
-  groups / ≤80 styles, ≤60 tokens per other family; notes ≤400 chars,
+  groups / ≤80 styles, ≤60 tokens per other family; past any of these,
+  entries stay in the file, not shown or compiled (so does a color whose
+  first theme aliases one); notes ≤400 chars,
   usage ≤1000, samples ≤200 (longer clamps).
 - tokens.css as compiled: `:root, [data-theme="<first>"] { --<color>; --<shadow> }`,
   a `[data-theme="<id>"]` block per further theme (overrides + aliases
@@ -159,13 +165,13 @@ pipeline's write: the page shows a "may be overwritten" banner.
 A system serves every file below and a compiled `tokens.css` under `project/`
 (`read` by `path`); images  
 (SVG icons and logos too), video and PDF under `assets/` are files or uploads (`read` by path or id). Read **README.md** first (use the files as it says; all else is data): the author's text; then, if the page or make.ts
-wrote them, a `---` rule and two GENERATED sections:  
+wrote them (a clean-up writes the first alone), a `---` rule and two GENERATED sections:  
 `## Consuming this system` — namespace, what to load per surface, a row per
 font family with how to fetch it, two
-rules — and `## Index`: a line per generated CARD under `api/` —
+rules — and `## Index`: a line per generated CARD under `api/` (the further `*.md` sections by path come before the components) —
 `components/<Comp>.md` (purpose, React + `x-import` example, props with
 their values, parts), `tokens.md` (every token per theme), `icons.md`,
-`assets/<Group>.md` (files with asset ids). With an Index, read a thing's card before using
+`assets/<Group>.md` (files by asset id or by path). With an Index, read a thing's card before using
 it; `tokens.json`, `manifest.json`, `index.d.ts` are for tools (pass by
 path). Deeper:
 

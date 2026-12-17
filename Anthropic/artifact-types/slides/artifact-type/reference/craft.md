@@ -32,7 +32,7 @@ Think like a consultant or executive preparing boardroom material. Focus on:
 
 Each slide is a fixed 1920×1080 page, designed like a poster. Each slide should make sense on its own.
 
-Only ask what you cannot figure out on your own (how long the deck should be, and who it is for, if the request does not hint at them). A topic and an occasion are enough to start a draft.
+Only ask what you cannot figure out on your own (how long the deck should be, and who it is for, if the request does not hint at them), and nothing once a question for this request has been answered, skipped or timed out. A topic and an occasion are enough to start a draft.
 
 When the user gives a font size, it is in **points**. Convert it: `px = pt × 2` (so "36pt" = 72px). This matches the PPTX export.
 
@@ -122,9 +122,9 @@ Plan out the `gap` so the blocks span the 824px.
 
 ## Content and design rules shared by every appifact family
 
-<!-- The block between the shared:* markers below is generated from
+`<!-- The block between the shared:* markers below is generated from
 skills/_shared/content-design.md by scripts/inline-shared.ts — edit the
-fragment and re-run it; hand edits here fail scripts/shared-inline.test.ts. -->
+fragment and re-run it; hand edits here fail scripts/shared-inline.test.ts. -->`
 
 `<!-- shared:content-design -->`
 These rules are about the CONTENT authored into the appifact — the

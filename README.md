@@ -78,7 +78,7 @@ Used as the definitive source in:
 
 </details>
 
-### Claude Code system prompts
+### [Claude Code system prompts](Anthropic/claude-code/README.md)
 
 | Component | Prompt | Captured |
 |-----------|--------|----------|
@@ -176,7 +176,7 @@ Used as the definitive source in:
 
 </details>
 
-### Codex system prompts
+### [Codex system prompts](OpenAI/Codex/README.md)
 
 | Model | Prompt | Captured |
 |-------|--------|----------|

@@ -30,6 +30,7 @@ Used as the definitive source in:
 
 | What | Date | Link |
 |------|------|------|
+| **Claude in Chrome side panel** | December 17, 2026 | [Claude in Chrome side panel prompt and tools](Anthropic/claude-in-chrome/claude-in-chrome-side-panel.md) |
 | **Claude for Microsoft 365 skills** | December 17, 2026 | [Word skills](Anthropic/claude-for-microsoft-365/skills/word/) · [Excel](Anthropic/claude-for-microsoft-365/skills/excel/) · [PowerPoint](Anthropic/claude-for-microsoft-365/skills/powerpoint/) · [Outlook](Anthropic/claude-for-microsoft-365/skills/outlook/) |
 | **Claude widgets** | December 15, 2026 | [iPhone widget builder skill](Anthropic/claude-code/skills/iphone-widget-builder/SKILL.md) · [Android](Anthropic/claude-code/skills/android-widget-builder/SKILL.md) |
 | **OpenAI API tools** | December 13, 2026 | [OpenAI API tool prompts and definitions](OpenAI/tools) · [Persistent reasoning](OpenAI/Codex/persistent-mode-api.md) |
@@ -41,7 +42,6 @@ Used as the definitive source in:
 | **Antigravity subagents** | December 7, 2026 | [Antigravity subagent system prompts](Google/antigravity/agents/) |
 | **OpenAI Decisions API** | December 4, 2026 | [Decisions API system prompt](OpenAI/decisions-api.md) |
 | **Kagi Quick Answer** | December 4, 2026 | [Kagi Quick Answer system prompt](Misc/kagi-quick-answer.md) |
-| **Claude Ship** | November 26, 2026 | [Ship](Anthropic/claude-code/skills/ship/SKILL.md) · [Steward](Anthropic/claude-code/skills/steward/SKILL.md) · [Claude Approvals](Anthropic/claude-code/skills/claude-approvals/SKILL.md) |
 
 ---
 ## Anthropic — Claude
@@ -121,7 +121,7 @@ Used as the definitive source in:
 | Claude API tools | [Advisor](Anthropic/tools/advisor-tool.md) · [Bash](Anthropic/tools/bash-tool.md) · [Browser use](Anthropic/tools/browser-use-tool.md) · [Code execution](Anthropic/tools/code-execution-tool.md) · [Computer use](Anthropic/tools/computer-use-tool.md) · [Web fetch](Anthropic/tools/web-fetch-tool.md) · [Web search](Anthropic/tools/web-search-tool.md) | November 20, 2026 |
 | Claude for Microsoft 365 | [Claude for Excel](Anthropic/claude-for-microsoft-365/claude-for-excel.md) · [Claude for Word](Anthropic/claude-for-microsoft-365/claude-for-word.md) · [Claude for PowerPoint](Anthropic/claude-for-microsoft-365/claude-for-powerpoint.md) · [Claude for Outlook](Anthropic/claude-for-microsoft-365/claude-for-outlook.md) · [Skills](Anthropic/claude-for-microsoft-365/skills/) | December 17, 2026 |
 | Claude for Google Workspace | [Google Docs](Anthropic/claude-for-google-workspace/claude-in-google-docs.md) · [Google Sheets](Anthropic/claude-for-google-workspace/claude-in-google-sheets.md) · [Google Slides](Anthropic/claude-for-google-workspace/claude-in-google-slides.md) · [Skills](Anthropic/claude-for-google-workspace/skills/) | December 17, 2026 |
-| Claude in Chrome | [Claude in Chrome extension system prompt](Anthropic/claude-in-chrome/claude-in-chrome.md) | December 17, 2026 |
+| Claude in Chrome | [Side panel](Anthropic/claude-in-chrome/claude-in-chrome-side-panel.md) · [Classic side panel system prompt](Anthropic/claude-in-chrome/claude-in-chrome.md) | December 17, 2026 |
 | Claude iOS app | [Claude mobile iOS system prompt](Anthropic/claude-mobile-ios.md) | April 22, 2026 |
 
 ### Claude artifact types

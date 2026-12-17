@@ -128,6 +128,7 @@ Used as the definitive source in:
 
 | Type | Prompt | Captured |
 |------|--------|----------|
+| Artifact guide | [Artifact guide](Anthropic/artifact-guide/guide.md) · [Topics](Anthropic/artifact-guide/topics) · [Intents](Anthropic/artifact-guide/intents) · [Capabilities](Anthropic/artifact-guide/capabilities) | December 17, 2026 |
 | Claude Slides | [Slides type skill](Anthropic/artifact-types/slides/SKILL.md) · [References](Anthropic/artifact-types/slides/artifact-type/reference) | November 14, 2026 |
 | Claude Dashboards | [Dashboard type skill](Anthropic/artifact-types/dashboard/SKILL.md) · [References](Anthropic/artifact-types/dashboard/artifact-type/reference) | November 14, 2026 |
 | Claude Design (canvas) | [Design type skill](Anthropic/artifact-types/design/SKILL.md) · [References](Anthropic/artifact-types/design/artifact-type/reference) | November 14, 2026 |

@@ -1,7 +1,7 @@
 import { skillFile } from "./root.mjs";
 import { WALLPAPER } from "./sizes.mjs";
 import { chars } from "./values.mjs";
-const SIZES = { small: "Small", medium: "Medium", large: "Large", extraLarge: "Extra large (iOS 27 or later)" };
+const SIZES = { small: "Small", medium: "Medium", large: "Large", extraLarge: "Extra large (iOS 27 or later)", extraWide: "iPad extra large" };
 export const PAGE_FILES = ["index.html", "preview.json"];
 const plain = (text) => text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 export function page(name, pictures = [], code) {
@@ -46,20 +46,18 @@ const figures = (pictures, own) => [
   ...lockScreen(pictures, own),
   ...control(pictures, own)
 ];
-const LOCK_PLACES = {
-  inline: ['x="54" y="16"', "Top line", 'x="171" y="56"'],
-  rectangular: ['x="60" y="154"', "Rectangle", 'x="134" y="232"'],
-  circular: ['x="224" y="154"', "Circle", 'x="253" y="232"']
-};
+const LOCK_PLACES = { inline: 'x="54" y="16"', rectangular: 'x="23" y="136"', circular: 'x="187" y="136"' };
+const LOCK_PLACEHOLDER = '<rect x="261" y="136" width="58" height="58" rx="14" fill="#fff" opacity=".1"/><g opacity=".3"><circle cx="290" cy="165" r="7.5" fill="#fff"/>' + '<circle cx="290" cy="165" r="12" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="2 7.425" stroke-dashoffset="1"/></g>';
 const faintText = (text, attributes) => "<text " + attributes + ' fill="#fff" text-anchor="middle" font-family="system-ui, sans-serif"><tspan>' + text + "</tspan></text>";
 function lockScreen(pictures, own) {
-  const parts = Object.entries(LOCK_PLACES).flatMap(([family, [place, name, under]]) => pictures.filter((p) => p.family === family).map((p) => inline(p.svg, family, own).replace("<svg ", "<svg " + place + " ") + faintText(name, under + ' opacity=".7" font-size="13"')));
+  const parts = Object.entries(LOCK_PLACES).flatMap(([family, place]) => pictures.filter((p) => p.family === family).map((p) => inline(p.svg, family, own).replace("<svg ", "<svg " + place + " ")));
   if (!parts.length)
     return [];
   const svg = [
-    '<svg width="342" height="250" viewBox="0 0 342 250"><rect width="342" height="250" rx="28" fill="' + WALLPAPER + '"/>',
-    faintText("9:41", 'x="171" y="138" opacity=".3" font-size="92" font-weight="600"'),
+    '<svg width="342" height="214" viewBox="0 0 342 214"><rect width="342" height="214" rx="28" fill="' + WALLPAPER + '"/>',
+    faintText("9:41", 'x="171" y="120" opacity=".2" font-size="92" font-weight="600"'),
     ...parts,
+    LOCK_PLACEHOLDER,
     "</svg>"
   ].join("");
   return [{ caption: "Lock Screen", svg, last: true }];

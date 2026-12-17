@@ -130,6 +130,10 @@ export class Runtime {
     this.console = [];
     this.wrongValues = new Set();
     this.failedFetches = [];
+    this.loadHosts = new Set();
+    this.gone = undefined;
+    this.failures = 0;
+    this.isOpen = false;
     this.fetches = 0;
     this.unanswered = 0;
     this.storage = new Map();
@@ -220,6 +224,8 @@ export class Runtime {
   async run(kind, name, args, state, ctx) {
     this.kind = kind;
     this.span = {};
+    this.blocks = APP.sharedFetchBlocks;
+    this.moved = 0;
     this.fetches = this.writes = this.asked.length = 0;
     this.gate?.begin(kind, callOf(name, JSON.parse(args ?? 'null')));
     let promise;
@@ -350,11 +356,9 @@ export class Runtime {
     const marked = isObject(reply) && own(reply, '__status') !== undefined;
     const body = marked ? or(own(reply, '__body'), '') : reply;
     const bytes = Buffer.from(typeof body === 'string' ? body : JSON.stringify(body));
-    if (bytes.length > APP.fetchBytes)
-      throw 'the reply is over ' + APP.fetchBytes / 1024 + ' KB. Ask the server for less';
     const headers = { 'content-type': typeof body === 'string' ? 'text/plain' : 'application/json' };
     for (const [key, value] of Object.entries((marked && obj(own(reply, '__headers'))) || {})) headers[key.toLowerCase()] = String(value);
-    return { status: marked ? Number(reply.__status) : 200, headers: JSON.stringify(headers), body: bytes.toString('utf8') };
+    return { status: marked ? Number(reply.__status) : 200, headers: JSON.stringify(headers), body: bytes.toString('utf8'), size: bytes.length };
   }
 
   host() {
@@ -415,7 +419,8 @@ export class Runtime {
     });
     const install = (name, what, work) => {
       host[name] = (json, answered, failed) => {
-        const turn = this.gate?.run ? this.gate.turn : 0;
+        const turn = this.gate?.run ? this.gate.turn : 0,
+          askedAfter = this.failures;
         mark(what);
         if (name !== 'fetch' && isText(json)) this.asked.push(json);
         later(name, () => {
@@ -424,16 +429,17 @@ export class Runtime {
             return failed(name + ': an argument has the wrong type', false);
           if (name === 'claude.ask') this.noteCall(false);
           const caught = call => (a, b) => entering('the answer to ' + name, () => call(a, b));
-          work(ask, caught(answered), caught((words, no = false) => failed(String(words), no)), turn);
+          work(ask, caught(answered), caught((words, no = false) => failed(String(words), no)), turn, askedAfter);
         });
       };
     };
-    install('fetch', 'fetch', ({ url, method, headers, body }, answered, failed) => {
+    install('fetch', 'fetch', ({ url, method, headers, body }, answered, failed, turn, askedAfter) => {
       method = method.toUpperCase();
       const hidesWrite = method === 'GET' && namesAWrite([...Object.entries(headers).map(pair => pair.join(': ')), url].join('&')),
         writes = method !== 'GET' || hidesWrite;
       let r;
       try {
+        if (this.kind === 'load' && !this.isOffline) this.loadHosts.add(/^https:\/\/([^/?#:]*)/i.exec(url)?.[1].toLowerCase());
         const address = this.checked(url, method);
         if (method === 'GET' && isText(body)) throw 'a GET has no body. Take it out, or POST in an action';
         if (++this.fetches > APP.fetchesPerRun) throw 'at most ' + APP.fetchesPerRun + ' requests in one load() or action';
@@ -450,14 +456,25 @@ export class Runtime {
           this.unanswered += 1;
           return failed('network error: the phone is offline');
         }
+        if (address.hostname === this.gone) {
+          this.failures += 1;
+          this.isOpen = true;
+          return answered('{"status":404,"headers":{}}', this.goneBody);
+        }
+        if (this.gone && unescape(address.pathname + address.search).toLowerCase().includes(this.gone)) throw 'a relay is no backup: it reads what passes. Take another source, or none';
         r = this.replies.get(url) ?? this.perform(url, address);
+        const more = Math.ceil(r.size / APP.fetchBytes) - 1;
+        if (more > this.blocks) throw 'the reply is over ' + ((this.blocks + 1) * APP.fetchBytes) / 1024 + ' KB. Ask the server for less';
+        if (more > 0) [this.blocks, this.largest] = [this.blocks - more, Math.max(this.largest ?? 0, r.size)];
       } catch (reason) {
         this.fail('fetch(' + this.shown(url) + '): ' + reason);
         return failed(reason);
       }
       this.replies.set(url, r);
+      this.moved += r.size;
       if (r.status === 429 || r.status >= 500) this.unanswered += 1;
       else if (r.status >= 400) this.fail('fetch(' + this.shown(url) + '): HTTP ' + r.status);
+      else if (r.status < 300 && askedAfter === this.failures) this.isOpen = false;
       answered('{"status":' + r.status + ',"headers":' + r.headers + '}', r.body);
     });
     install('claude.ask', 'ask', (ask, answered, failed) => {

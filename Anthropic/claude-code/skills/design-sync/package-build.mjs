@@ -1025,7 +1025,7 @@ if (SKIP_DTS) {
   };
   try { walk(OUT); } catch { /* best-effort */ }
   for (const [p, sz] of big) {
-    console.error(`! [FILE_TOO_LARGE] ${p} is ${(sz / 1024 / 1024).toFixed(1)} MB \u2014 claude.ai/design doesn't take files over ${MAX / 1024 / 1024} MB, and an artifact doesn't take files over 15 MiB. If this file is over the limit where you'll publish, slim it NOW (before grading). Heavy dev-only deps (syntax highlighters, icons-as-code) usually don't belong in a preview or decorator bundle.`);
+    console.error(`! [FILE_TOO_LARGE] ${p} is ${(sz / 1024 / 1024).toFixed(1)} MB. claude.ai/design doesn't take files over ${MAX / 1024 / 1024} MB, and an artifact doesn't take files over 32 MiB. If this file is over the limit where you'll publish, slim it NOW (before grading). Heavy dev-only deps (syntax highlighters, icons-as-code) usually don't belong in a preview or decorator bundle.`);
   }
 }
 

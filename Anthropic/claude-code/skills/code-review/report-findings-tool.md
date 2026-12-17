@@ -64,6 +64,10 @@ Report code-review findings as a typed list so the host UI can render them. Use 
               "nit"
             ]
           },
+          "branch": {
+            "description": "Set ONLY when the review instructions ask for it",
+            "type": "string"
+          },
           "verdict": {
             "description": "Set when a verify pass ran; absent on inline-only reviews",
             "type": "string",

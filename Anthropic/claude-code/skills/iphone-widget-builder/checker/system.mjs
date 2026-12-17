@@ -7,7 +7,7 @@ export const SYSTEM = {
   words: [13, 15, 17, 20],
   numbers: [28, 34, 48],
   weights: ["regular", "medium", "semibold", "bold"],
-  sizesInFamily: { small: 4, medium: 4, large: 5, extraLarge: 5 },
+  sizesInFamily: { small: 4, medium: 4, large: 5, extraLarge: 5, extraWide: 5 },
   margin: 20,
   boxMargin: 16,
   partner: { 15: 13, 17: 15, 20: 15, 28: 15, 34: 15, 48: 15 },
@@ -338,7 +338,7 @@ function bottom(layout, family) {
     };
 }
 function largeRoom(texts, layout, family) {
-  const H = layout.size[1], shown = (layout.paint ?? []).filter((op) => Array.isArray(op.local) && !["clip", "unclip"].includes(op.op) && strength(op) >= 0.08), words = shown.filter((op) => op.op === "text").flatMap(lettersOf), boxes = shown.filter((op) => op.op !== "text").map(({ t, local: [x, y, w, h] }) => placed(t, [x, y, x + w, y + h])).filter((box) => box[3] - box[1] < H - 2), limit = { large: 64, extraLarge: 100 }[family];
+  const H = layout.size[1], shown = (layout.paint ?? []).filter((op) => Array.isArray(op.local) && !["clip", "unclip"].includes(op.op) && strength(op) >= 0.08), words = shown.filter((op) => op.op === "text").flatMap(lettersOf), boxes = shown.filter((op) => op.op !== "text").map(({ t, local: [x, y, w, h] }) => placed(t, [x, y, x + w, y + h])).filter((box) => box[3] - box[1] < H - 2), limit = { large: 64, extraLarge: 100, extraWide: 64 }[family];
   if (!limit || words.length < 4 || shown.some((op) => op.isPicture || op.op === "chart" && op.local[3] >= H - 2))
     return;
   const first = words.reduce((high, box) => box[1] < high[1] ? box : high), over = Math.min(first[1], ...boxes.filter((box) => box[0] < first[2]).map((box) => box[1])), under = H - Math.max(...[...words, ...boxes].map((box) => box[3])), last = texts.filter((t) => t.frame).reduce((low, t) => t.frame[1] > (low?.frame[1] ?? -1 / 0) ? t : low, undefined), more = "Fill the room with more data (the next days, history, a breakdown, more rows), not with gaps";

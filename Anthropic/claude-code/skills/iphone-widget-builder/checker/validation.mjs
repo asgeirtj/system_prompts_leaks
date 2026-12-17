@@ -1,7 +1,7 @@
 import { measure } from "../layout.mjs";
 import { svg } from "../picture.mjs";
 import { chars, unique } from "./values.mjs";
-import { LOCK_SCREEN, onReference, pixelsOf, sizesOf } from "./sizes.mjs";
+import { EXTRA_WIDE, LOCK_SCREEN, onReference, pixelsOf, sizesOf } from "./sizes.mjs";
 import { color, repaired, stronger } from "./contrast.mjs";
 import { clockTimesIn } from "./dates.mjs";
 import { ZONE } from "./limits.mjs";
@@ -48,6 +48,8 @@ export class Validation {
     this.runtime = runtime;
     this.report = new Report;
     this.sizes = sizesOf(input.screen, input.icons).map(onReference);
+    if (runtime.info.layouts.includes("extraWide"))
+      this.sizes.push({ ...EXTRA_WIDE, width: EXTRA_WIDE.width + (input.icons ? 10 : 0) });
     this.lockScreen = LOCK_SCREEN.filter((size) => runtime.info.layouts.includes(size.family));
     this.actions = new Set(runtime.info.actions);
     this.leftOut = runtime.info.leftOut ?? {};
@@ -162,7 +164,7 @@ export class Validation {
     });
   }
   addPicture(styled, size, scheme, more) {
-    const { pictures } = this.input, now = Date.now() + this.ahead, isLow = size.family !== "large" && size.family !== "extraLarge";
+    const { pictures } = this.input, now = Date.now() + this.ahead, isLow = !["large", "extraLarge", "extraWide"].includes(size.family);
     this.report.pictures.push(lazily({ family: size.family, scheme, ...more }, () => {
       const drawn = repaired(stronger(styled), scheme, true);
       return svg(this.layOut(drawn, size, { fits: true, now, hide: pictures.hide }), drawn, color, isLow ? 3 : 2, {

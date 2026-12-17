@@ -12,7 +12,7 @@ const POINTS = {
   bottomLeading: [0, 1],
   bottomTrailing: [1, 1]
 };
-const cornerOf = ([w, h]) => 0.17 * (h < 200 ? h : w / 2.13);
+const cornerOf = ([w, h]) => 0.17 * (h < 200 ? h : w > 2 * h ? h / 2.2 : w / 2.13);
 const LEAST_CORNER = 10;
 const SAME = [1, 0, 0, 1, 0, 0];
 const PALETTE = ["blue", "orange", "green", "pink", "purple", "teal", "yellow"];

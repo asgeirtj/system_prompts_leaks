@@ -38,7 +38,7 @@ is "file:line"):
     own_keys            true if a customer can bring its own key
     offers_zdr, required   the user's answers (true; false if not picked; null if not sure): they offer customers zero data
                         retention; profiles are required for them, in the cases the docs list
-    users_prompt        optional: true if the user said their end users can prompt the model
+    users_prompt        optional: true if the user said their end users can direct or prompt the model
     zdr_page            URL of the docs page on offering customers zero data retention, if a page you read links one, or "" for the eligibility page
     unread_docs         names of the docs pages that couldn't be fetched or lacked the section needed
     shipped             {"migrate", "backfill dry run", "backfill", "erasure": the command that ships, or null}
@@ -1737,7 +1737,7 @@ def report(plan, state, args):
     steps = ["Have an engineer review the diff%s." % (", starting with what failed or isn't checked yet: " + few(todo) if todo else "")] + [
              "If Anthropic hasn't told you that you need profiles, the docs say to ask your account team or, if you don't have one, "
              "Anthropic support: " + when] * (not plan["required"]) + [
-             "If your end users can't prompt the model, the docs say to ask your account team before you create any profiles: " + when
+             "If your end users can't direct or prompt the model, the docs say to ask your account team before you create any profiles: " + when
              ] * (plan.get("users_prompt") is not True) + [
              "Migrate, then deploy, and release anything listed above as release needed. Migrate command: " + ship("migrate"),
              "Repeat this check in a fresh copy of the code for each environment, with its key and host, on a throwaway database: python3 %s/profile_check.py dry, "

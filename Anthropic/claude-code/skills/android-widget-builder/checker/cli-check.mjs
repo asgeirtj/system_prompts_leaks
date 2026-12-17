@@ -42,6 +42,7 @@ export async function runChecks(argv, folder, { input, replies, raw }) {
     data: input.dataFile,
     needsUpdates: counts,
     holdsWords: isNew,
+    isOwned: !fs.existsSync(path.join(folder, '.new')),
     keepsLook: isChange,
     holdsMarks: isNew && before.rounds - (before.print === printOf(input, replies) ? 1 : 0) < 5,
     isNamed,

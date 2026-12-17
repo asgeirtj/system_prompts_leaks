@@ -1107,7 +1107,7 @@ def main(argv=None):
     n_think = sum(count_thinking(b) for v in convs.values() for _, b, _h in v)
     n_tokens = sum(estimate_input_tokens(b) for v in convs.values() for _, b, _h in v)
     problems = validate(convs)
-    # the plan uses prepare() so the "will be sent" count and the shaping notes match the live run exactly
+    # the plan calls prepare() so its shaping notes have the same text as the live run's
     plan = []
     for v in convs.values():
         for label, b, _h in v:

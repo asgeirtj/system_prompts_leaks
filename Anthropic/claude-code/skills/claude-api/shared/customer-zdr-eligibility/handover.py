@@ -108,7 +108,7 @@ STEPS = """1. **Accept the terms** (you)
    - Have an organization admin confirm that the workspace for other customers has standard data retention, and that the one for eligible customers doesn't. A wrong setting doesn't return an error. If the one for eligible customers has standard data retention, a request that works doesn't show that ZDR is on, so contact your account team. Check here: {retention}
    - Send one request through the workspace for eligible customers to a model that your terms cover. It returns an error until access is on. Don't turn on 30-day retention there to clear the error. If the error continues, contact your account team.
 6. **Mark each eligible customer** (you)
-   - A mark needs a user profile for that customer. If end users can't prompt the model, ask your account team before you create user profiles. If customers have none yet, /claude-api user-profiles adds them. Then run /claude-api customer-zdr-eligibility, ask it to add the profile IDs to the export, and come back to the guide, which exports and matches again.
+   - A mark needs a user profile for that customer. If end users can't direct or prompt the model, ask your account team before you create user profiles. If customers have none yet, /claude-api user-profiles adds them. Then run /claude-api customer-zdr-eligibility, ask it to add the profile IDs to the export, and come back to the guide, which exports and matches again.
    - The guide marks one customer as a try, then the rest. If marking fails, still load any decisions not yet loaded, and don't tell those customers that ZDR applies.
    - Send each marked customer's profile ID on their requests.
    - The script marks only customers found on a list from the API. Mark the others by hand, as the docs show.

@@ -5,7 +5,7 @@ import { walk } from "./node.mjs";
 import { placed, strength } from "./paint.mjs";
 import { DESIGN } from "./design-layout.mjs";
 const PAGES = "__page";
-const isLarge = (family) => family === "large" || family === "extraLarge";
+const isLarge = (family) => ["large", "extraLarge", "extraWide"].includes(family);
 const iconsIn = (node) => {
   const all = [];
   walk(node, (n) => {
@@ -177,7 +177,7 @@ function falseButton(tree, layout) {
 }
 const gaps = (outer, inner) => [inner[0] - outer[0], inner[1] - outer[1], outer[2] - inner[2], outer[3] - inner[3]];
 function platesAndWords(layout) {
-  const plates = [], words = [];
+  const plates = [], words = [], icons = [];
   for (const op of layout.paint ?? []) {
     if (!Array.isArray(op.local) || op.t?.[1] || op.t?.[2] || strength(op) < 0.08)
       continue;
@@ -185,10 +185,12 @@ function platesAndWords(layout) {
     if (op.op === "text")
       for (const line of op.truncated ? [] : op.lines)
         words.push({ text: line.text, size: op.font.size, box: placed(op.t, [line.x, line.y - op.font.size * 0.7, line.x + line.width, line.y]) });
+    else if (op.op === "symbol" && !op.isPart)
+      icons.push({ icon: op.name, box: placed(op.t, [x, y, x + width, y + height]) });
     else if ((op.op === "fill" || op.op === "stroke" && !op.trim) && ["rect", "rrect", "concentric", "capsule"].includes(op.shape))
       plates.push({ op, box: placed(op.t, [x, y, x + width, y + height]), isRound: op.shape === "capsule" || op.radius >= height / 2 });
   }
-  return { plates: plates.filter(({ box }) => box[3] - box[1] >= 16).slice(0, 200), words };
+  return { plates: plates.filter(({ box }) => box[3] - box[1] >= 16).slice(0, 200), words, icons };
 }
 const IF_ASKED = '. Only if the person asked for this frame: keep it, and add "frame": true to look.json';
 function stackedFrames({ plates, words }, [width, height] = []) {
@@ -237,21 +239,19 @@ function cardInCorner({ plates }, [width, height] = []) {
       return line("has a radius of " + Math.round(body.radius) + ". Give it", Math.min(across, down));
   }
 }
-function tightLabel({ plates, words }) {
-  const heightOf = ({ box }) => box[3] - box[1], low = plates.filter((plate) => heightOf(plate) <= 60);
-  const tight = words.find((w) => {
-    if (!/[\p{L}\p{M}]{3}|\p{Ideographic}|\p{sc=Hangul}/u.test(w.text))
-      return false;
-    const behind = low.filter((plate) => Math.min(...gaps(plate.box, w.box)) >= -0.5), least = Math.min(...behind.map(heightOf)), same = behind.filter((plate) => heightOf(plate) <= least + 12);
+function tightLabel({ plates, words, icons }) {
+  const heightOf = ({ box }) => box[3] - box[1], low = plates.filter((plate) => heightOf(plate) <= 60), marks = [...words.filter((w) => w.text.trim()), ...icons], isOn = (plate, mark) => Math.min(...gaps(plate.box, mark.box)) >= -0.5, isWord = (mark) => /[\p{L}\p{M}]{3}|\p{Ideographic}|\p{sc=Hangul}/u.test(mark.text ?? ""), isBeside = (a, b) => (a.box[2] <= b.box[0] || b.box[2] <= a.box[0]) && a.box[1] < b.box[3] && b.box[1] < a.box[3], counts = (mark, plate) => isWord(mark) ? plate.box[2] - plate.box[0] >= heightOf(plate) * 1.3 : (mark.icon ? marks : icons).some((other) => isBeside(mark, other) && isOn(plate, other));
+  const tight = marks.find((mark) => {
+    const behind = low.filter((plate) => isOn(plate, mark)), least = Math.min(...behind.map(heightOf)), same = behind.filter((plate) => heightOf(plate) <= least + 12);
     return same.length > 0 && same.every((plate) => {
-      const [left, , right] = gaps(plate.box, w.box);
-      return plate.box[2] - plate.box[0] >= heightOf(plate) * 1.3 && Math.min(left, right) < (plate.isRound ? 7.5 : 5.5);
+      const [left, , right] = gaps(plate.box, mark.box);
+      return Math.min(left, right) < (plate.isRound ? 7.5 : 5.5) && counts(mark, plate);
     });
   });
   if (tight)
     return {
       id: "S19",
-      text: quote(tight.text) + " almost touches the side of the shape behind it. Leave 12 pt at each side: a wider shape, no icon beside the words, " + (tight.size >= 14 ? "or type 1 or 2 pt smaller" : "or less tracking") + ". Keep the words"
+      text: (tight.icon ? "the icon " + quote(tight.icon) : quote(tight.text)) + " almost touches the side of the shape behind it. Leave 12 pt at each side: a wider shape, " + (isWord(tight) ? "no icon beside the words, " + (tight.size >= 14 ? "or type 1 or 2 pt smaller" : "or less tracking") + ". Keep the words" : "or in a tight grid no shape behind the cells")
     };
 }
 function refreshPlace(layout, reloads, family) {
@@ -325,7 +325,7 @@ export function principleLines(tree, facts, layout, family) {
       all.push(allTicked(node));
     if (rows.length < 2)
       continue;
-    if (family !== "extraLarge")
+    if (family !== "extraLarge" && family !== "extraWide")
       all.push(headWordInRows(loose, rows));
     all.push(denseRows(rows, family));
   }

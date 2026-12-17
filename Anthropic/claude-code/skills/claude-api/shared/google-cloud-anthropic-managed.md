@@ -31,6 +31,7 @@ First-time setup (a Marketplace subscription, two services to enable, and an Ant
 | Java | `com.anthropic:anthropic-java` plus `com.anthropic:anthropic-java-google-cloud`, both at the same latest version | `AnthropicOkHttpClient.builder().backend(GoogleCloudBackend.fromEnv()).build()` (from `com.anthropic.googlecloud.backends`) |
 | PHP | `composer require anthropic-ai/sdk google/auth` | `use Anthropic\GoogleCloud\Client;` -> `new Client()` |
 | Ruby | `gem install anthropic googleauth` | `Anthropic::GoogleCloudClient.new` |
+| Rust | `cargo add anthropic --features google-cloud` | `anthropic::platforms::google_cloud::Client::from_env()?` |
 | `ant` CLI | See `ant` CLI below | No client to construct |
 
 After construction, call the client as you would `Anthropic()` - `client.messages.create(...)`, `client.beta.sessions.*`, etc. Feature limits are in `shared/platform-availability.md`.
@@ -45,7 +46,7 @@ After construction, call the client as you would `Anthropic()` - `client.message
 | Workspace ID | `ANTHROPIC_GOOGLE_CLOUD_WORKSPACE_ID` | Required unless you set the base URL (`ANTHROPIC_GOOGLE_CLOUD_BASE_URL`): without either, the client raises an error. Organization-level routes (paths starting `/v1/organizations/`) and user profile routes (`/v1/user_profiles`) don't need it. Starts with `wrkspc_`. In the Claude Console, under Settings > Workspaces; a developer without Console access must ask someone who has it. |
 | Location | `ANTHROPIC_GOOGLE_CLOUD_LOCATION` | Defaults to `global`. Leave it there. |
 
-A value passed to the constructor wins over the environment: `project` and `workspace_id` in Python and Ruby, `project` and `workspaceId` in TypeScript and PHP, `Project` and `WorkspaceID` in Go, `.project()` and `.workspaceId()` on `GoogleCloudBackend.builder().fromEnv()` in Java, `Project` and `WorkspaceId` on `GoogleCloudClientOptions` in C#.
+A value passed to the constructor wins over the environment: `project` and `workspace_id` in Python and Ruby, `project` and `workspaceId` in TypeScript and PHP, `Project` and `WorkspaceID` in Go, `.project()` and `.workspaceId()` on `GoogleCloudBackend.builder().fromEnv()` in Java, `Project` and `WorkspaceId` on `GoogleCloudClientOptions` in C#, `.project()` and `.workspace_id()` on `google_cloud::ClientBuilder::from_env()` in Rust.
 
 **Never write the endpoint by hand in SDK code** - the client builds it from these values. For raw HTTP, take the URL from the docs page in `shared/live-sources.md`, send `Authorization: Bearer <Google access token>`, and send neither `x-api-key` nor `anthropic-workspace-id` (the workspace ID is in the URL).
 

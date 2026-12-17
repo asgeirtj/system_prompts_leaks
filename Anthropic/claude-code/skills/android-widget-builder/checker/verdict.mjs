@@ -24,6 +24,7 @@ export async function check(input, options = {}) {
   }
   const hosts = sorted(unique(input.hosts.map(h => h.toLowerCase())));
   if (nameProblem(input.name)) return hard('input', [nameProblem(input.name)], { head: 'name' });
+  if (input.reads !== undefined && input.connector && input.feed !== true) return hard('connector', ['"reads" counts only inside "connector", beside its "tools". Move it there'], { head: 'connector' });
   if (input.location === true) return hard('input', ['a widget gets no location. Take the key out, and the place from the request'], { head: 'location' });
   const textInput = inputOf(input),
     unfit = textInput === undefined ? undefined : inputProblem({ ...input, hosts });
@@ -42,7 +43,7 @@ export async function check(input, options = {}) {
     ) {
       return refuse(['send {"name": "...", "tools": ["..."]} with at least one tool, or null']);
     }
-    connector = { name: oneLine(c.name, 40), tools: sorted(unique(c.tools)) };
+    connector = { name: oneLine(c.name, 40), tools: sorted(unique(c.tools)), reads: Array.isArray(c.reads) ? c.reads : [] };
     if (!connector.name || chars(oneLine(c.name, 1000)).length > 40)
       return refuse(['"name" is the name of the connector as Claude\'s settings show it, 1 to 40 characters']);
     if (connector.tools.length > 24) return refuse(['at most 24 tools. List only those that the code calls']);

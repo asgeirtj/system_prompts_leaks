@@ -1,5 +1,5 @@
 export const APP = {
-  depth: 24, nodes: 400, rows: 100, rowNodes: 1600, codeBytes: 65536, savedBytes: 65536, jsonDepth: 128, fetchBytes: 524288, fetchesPerRun: 100,
+  depth: 24, nodes: 400, rows: 100, rowNodes: 1600, codeBytes: 65536, savedBytes: 65536, jsonDepth: 128, fetchBytes: 524288, sharedFetchBlocks: 3, fetchesPerRun: 100, bytesPerDay: 52428800,
   feedBytes: 16384, feedWait: 1800, connectorCalls: 8, connectorInput: 16384, connectorResult: 262144, smallestFont: 11, images: 8, args: 1024,
   shortReadBytes: 400, shortReadsPerRun: 24, writesPerRun: 8, askPrompt: 8000, askSystem: 4000,
 };

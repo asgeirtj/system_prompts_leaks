@@ -258,7 +258,7 @@ To stay short, the program leaves these things out:
 - **Server tools, the MCP connector and programmatic tool calling.** With them, add the cases of "With server tools in the request".
 - **This skill's defaults, such as the `thinking` parameter and `fallbacks`.** A response can have thinking blocks, so store each response's whole `content`, as the loop does. The loop prints only `text` blocks, so text that comes back as a `thinking` block isn't shown ("Show Claude's text to the user"). For `fallbacks`, see the paragraph on beta features under the SDK table.
 
-The tutorial has a program like this one in Python, TypeScript, C#, Go, Java, PHP and Ruby, in five parts that go in one file in order. It leaves out the same things. For another language, add `?sdk_languages=<name>` to the tutorial's URL (`typescript`, `csharp`, `go`, `java`, `php` or `ruby`), and start from that program. If your fetch tool summarizes pages, ask it for the code word for word. If the fetch fails, adapt this loop with the SDK table under it. Either way, if a quick tool fails or a slow tool can't start, answer the call with a `failed` result, as this loop does. Don't let the error end the loop. For your own tools, the tutorial's programs leave that step to you.
+The tutorial has a program like this one in Python, TypeScript, C#, Go, Java, PHP, Ruby and Rust, in five parts that go in one file in order. It leaves out the same things. For another language, add `?sdk_languages=<name>` to the tutorial's URL (`typescript`, `csharp`, `go`, `java`, `php`, `ruby` or `rust`), and start from that program. If your fetch tool summarizes pages, ask it for the code word for word. If the fetch fails or has no program in your language, adapt this loop with the SDK table under it. Either way, if a quick tool fails or a slow tool can't start, answer the call with a `failed` result, as this loop does. Don't let the error end the loop. For your own tools, the tutorial's programs leave that step to you.
 
 ```python
 import threading
@@ -404,7 +404,7 @@ finally:  # no request is sent here: the results matter if the conversation is s
     # To send the conversation again later, save messages here, even if the loop failed.
 ```
 
-The client, the wait tool and `status` in the other SDKs, as the tutorial's programs write them:
+The client, the wait tool and `status` in the other SDKs:
 
 | SDK | Client with 10 retries | Wait tool in `tools` | `status` on a `tool_result` |
 | --- | --- | --- | --- |
@@ -414,6 +414,7 @@ The client, the wait tool and `status` in the other SDKs, as the tutorial's prog
 | Java | `AnthropicOkHttpClient.builder().fromEnv().maxRetries(10).build()` | `ToolUnion.ofWaitTool20261101(WaitTool20261101.builder().maxWaitSeconds(600L).build())` | `.status(ToolResultBlockParam.Status.RUNNING)` on `ToolResultBlockParam.builder()` |
 | PHP | `new Client(requestOptions: ['maxRetries' => 10])` | `WaitTool20261101::with(maxWaitSeconds: 600)` (`Anthropic\Messages\WaitTool20261101`) | `status: Status::RUNNING` in `ToolResultBlockParam::with(...)` (`Anthropic\Messages\ToolResultBlockParam\Status`) |
 | Ruby | `Anthropic::Client.new(max_retries: 10)` | `{type: "wait_20261101", name: "wait", max_wait_seconds: 600}` | `status: "running"` |
+| Rust | `anthropic::ClientBuilder::from_env().max_retries(10).build()?` | `.add_tool(WaitTool20261101::new().max_wait_seconds(600))` | `call.result("...").status(ToolResultBlockParamStatus::Running)`; not `error_result()`, which sets `is_error` |
 
 A block can't have both `status` and `is_error`. If an SDK helper sets `is_error` for you, build the `tool_result` block yourself without the helper.
 

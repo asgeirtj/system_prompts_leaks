@@ -436,7 +436,7 @@ import { createReadStream } from "fs";
 const client = new Anthropic();
 
 // 1. Upload a file
-const uploaded = await client.beta.files.upload({
+const uploaded = await client.files.upload({
   file: await toFile(createReadStream("sales_data.csv"), undefined, {
     type: "text/csv",
   }),
@@ -479,10 +479,10 @@ for (const block of response.content) {
     if (result.type === "bash_code_execution_result" && result.content) {
       for (const fileRef of result.content) {
         if (fileRef.type === "bash_code_execution_output") {
-          const metadata = await client.beta.files.retrieveMetadata(
+          const metadata = await client.files.retrieveMetadata(
             fileRef.file_id,
           );
-          const downloadResponse = await client.beta.files.download(fileRef.file_id);
+          const downloadResponse = await client.files.download(fileRef.file_id);
           const fileBytes = Buffer.from(await downloadResponse.arrayBuffer());
           const safeName = path.basename(metadata.filename);
           if (!safeName || safeName === "." || safeName === "..") {

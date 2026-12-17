@@ -1,6 +1,6 @@
 import { plain, prefix } from "./values.mjs";
 const SOFT = new Set(["layout", "contrast", "reach", "design"]);
-const FAMILIES = ["small", "medium", "large", "extraLarge", "circular", "rectangular", "inline", "control"];
+const FAMILIES = ["small", "medium", "large", "extraLarge", "extraWide", "circular", "rectangular", "inline", "control"];
 const MOST_WORDS = 8;
 const noNumbers = (text) => text.replace(/\d+/g, "#");
 const noQuotesOrNumbers = (text) => noNumbers(text.replace(/"[^"]*"/g, '""'));

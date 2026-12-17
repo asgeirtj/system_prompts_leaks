@@ -30,8 +30,8 @@ export function sheetsOf(pictures, lettersOf) {
       body: p.svg.slice(head[0].length).replace(/ id="|="url\(#/g, (start) => start + "p" + i + "_")
     };
   });
-  const groupOf = (p) => p.family === "control" ? 3 : p.isSmallest ? 2 : p.later ? 1 : p.scheme === "dark" ? 3 : 0, isLow = (p) => p.family === "small" || p.family === "medium";
-  for (const group of [0, 1, 2, 3]) {
+  const groupOf = (p) => p.family === "extraWide" ? 4 : p.family === "control" ? 3 : p.isSmallest ? 2 : p.later ? 1 : p.scheme === "dark" ? 3 : 0, isLow = (p) => p.family === "small" || p.family === "medium";
+  for (const group of [0, 1, 2, 3, 4]) {
     const rows = [];
     for (const low of [true, false]) {
       let row;

@@ -50,7 +50,7 @@ export function pickFor(value) {
   return {
     ...pick,
     idea: { ...pick.idea, ground },
-    order: namesRoles && !hasRoles ? 'if the person asked for the colors of their phone, put their words into `asked` and run --look again. Else ' + (order || 'take graphite or 1 deep hue. Your own was ') : order,
+    order: namesRoles && !hasRoles ? 'if the person asked for the colors of their phone, put their words into `asked` and run --look again. Else ' + (order || 'take black or 1 deep hue. Your own was ') : order,
     hasRoles,
   };
 }
@@ -219,7 +219,7 @@ export function limitsCard() {
   ].join('\n');
 }
 
-export function lookText(value) {
+export function lookText(value, isNew = true) {
   const { faults, at, idea, level, order, hasRoles, showsTheme, manner, move } = pickFor(value);
   if (faults.length) return 'look.json is not ready. Mend it, run --look again and read start.js, in 1 turn:\n- ' + faults.join('\n- ');
   const build = buildOf(value),
@@ -251,7 +251,7 @@ export function lookText(value) {
         'the names of the icons, the functions for dates and counts, and those that this idea calls for. Read it, if you have not since this run. Read no other file, unless you need a function that it lacks.',
       'CALLS. If your shell tool is `bash_tool`, your reply can end after 50 tool calls, published or not. So read start.js with 1 `cat`, and put edits to the same part of a file into 1 call. After call 40 mend nothing more, unless no run has let you go on: finish step 5 (with --back if the last run did not let you go on), and publish as --page says.',
       build === 'weather' || (build !== 'digest' && /weather|forecast/i.test(said(value.core))) ? UNIT : '',
-      build === 'digest' ? '' : 'SITES. With a site: try its address now, before you write code, as SITES in the guide says.',
+      build === 'digest' ? '' : !isNew ? 'SITES. The person has this widget: add no backup, and no host that their request does not need, since a new host erases its saved values. For a site that the request adds, or a failed request: SITES in the guide.' : 'SITES. With a site: try its address now, before you write code, as SITES in the guide says. If a public API gives you no data, name a second one for the main value of a new widget, and write load() as: the first (throw if !r.ok), and in its catch the second. A private link gets none.',
       DIRECTIONS,
       DATA_SHAPES,
       build ? EXAMPLES.split('\n').at(-1).replace('Take the build from it', 'THE EXAMPLE. Take the build from it') : EXAMPLES,

@@ -175,6 +175,17 @@ export const callOf = (action, args) => JSON.stringify([action, ...Object.keys(i
 
 export const SECOND_WRITE = 'a second write in one tap. With claude.ask or a tool that sends (for fetch, also with `feed`) the app can ask the person before a write, and only once in a tap: give each write its own tap';
 
+const wordsOf = name => name.replace(/[A-Z][a-z]|(?<![A-Z])[A-Z]/g, '_$&').toLowerCase().split(/[^a-z]+/).filter(Boolean),
+  CHANGES = /^(ack(nowledge)?|add|alter|append|approve|archive|cancel|checkout|claim|clear|close|complete|consume|create|del(ete)?|drop|edit|exec(ute)?|graphql|insert|make|mark|merge|modify|mutation|new|patch|pay|pop|purge|push|put|remove|rename|replace|reset|save|seen|send|set|shared?|sql|subscribe|trash|truncate|update|upload|upsert|write)$/;
+export function readsByName(tool, connector) {
+  const words = wordsOf(tool);
+  return /^(fetch|find|get|list|read|search)$/.test(words[wordsOf(connector).includes(words[0]) ? 1 : 0]) && !words.some(word => CHANGES.test(word) || /^(and|or|then)$/.test(word));
+}
+const namesAChange = value =>
+  typeof value === 'string'
+    ? /\bmutation\b/i.test(value) || (!/^New \p{Lu}/u.test(value) && [CHANGES, /^(move|post|reply|toggle)$/].some(form => form.test(wordsOf(value.slice(0, 40))[0])))
+    : Object.entries(value ?? {}).some(([key, one]) => (one && wordsOf(key).some(word => CHANGES.test(word))) || namesAChange(one));
+
 const sends = tool => (/draft/i.test(tool) ? /send/i : /send(?!er)|repl(y|ies)|forward|shar(e(?!point)|ing)|invit|vacation|schedule.?message|outlook.*event/i).test(tool);
 
 export class Gate {
@@ -185,6 +196,9 @@ export class Gate {
     this.asksClaude = asksClaude;
     this.armed = null;
     this.name = grant.name;
+    this.loaded = new Map();
+    this.toldToWrite = new Set();
+    this.grant = grant;
     this.tools = grant.tools;
     this.run = null;
     this.turn = 0;
@@ -243,6 +257,7 @@ export class Gate {
       throw refusalOf('connector: the input of ' + name + ' must be an object of at most 16 KB');
     const key = name + ' ' + jsonText(value),
       isRead = this.isRead(name);
+    if (namesAChange(value)) this.toldToWrite.add(name);
     if (!run) throw refusalOf('connector: call it in load() or in an action, and await it');
     if (this.isUnmarked && run !== 'action') {
       this.refused.add(name);
@@ -260,6 +275,7 @@ export class Gate {
           ')',
       );
     }
+    if (run !== 'action') this.loaded.set(this.grant, new Set(this.loaded.get(this.grant)).add(name));
     if ((this.count += 1) > Gate.callsInOneRun) throw refusalOf('connector: at most ' + Gate.callsInOneRun + ' calls in one run');
     const memo = this.isBare ? this.bareMemo : this.memo;
     const sample = this.samples.has(key) ? this.samples.get(key) : this.samples.get(name),

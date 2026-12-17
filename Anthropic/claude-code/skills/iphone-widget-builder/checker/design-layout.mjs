@@ -1,7 +1,7 @@
 import { exact } from "../layout.mjs";
 import { n1, quote, rounded } from "./values.mjs";
 import { join, meet } from "./paint.mjs";
-export const LINE_LIMITS = { small: 7, medium: 9, large: 16, extraLarge: 24 };
+export const LINE_LIMITS = { small: 7, medium: 9, large: 16, extraLarge: 24, extraWide: 32 };
 export const DESIGN = {
   pieces: 6,
   controls: 2,

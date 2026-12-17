@@ -50,9 +50,9 @@ const RING = /\b(ring|arc|donut|dial|gauge)s?\b/i,
 
 const NO_HUE = /\b(?:dark|night|light|bright|pastel|minimal\w*|colou?rful|style)\b/giu,
   KNOWN = [
-    [/\b(water|rain|weather|forecast|swims?|sky)\b/i, ['sky', 'blue']],
-    [/\b(surf|tide|ocean|sea|beach)\b/i, ['ocean', 'sky']],
-    [/\b(plants|garden|golf|lawn|hikes?)\b/i, ['green', 'mint']],
+    [/\b(plants|garden|golf|lawn|hikes?)\b/i, ['deep green', 'light green']],
+    [/\b(surf|tide|ocean|sea|beach)\b/i, ['deep sky', 'light sky']],
+    [/\b(water|rain|weather|forecast|swims?|sky)\b/i, ['light sky', 'deep blue']],
   ];
 
 function paletteFor(value, idea, level, seed) {
@@ -63,10 +63,10 @@ function paletteFor(value, idea, level, seed) {
     byLot = level === 1 ? (lot < 5 ? 'light' : 'deep') : lot < (isQuiet ? 3 : 2) ? 'light' : lot < (isQuiet ? 7 : 6) ? 'deep' : 'bright',
     wish = /\b(not?|too|both)\b/i.test(asked) ? '' : asked,
     tone = /\b(dark|night)\b/i.test(wish) ? 'deep' : /\b(light|bright|pastel|colou?rful)\b/i.test(wish) ? (level === 1 ? 'light' : 'bright') : byLot,
-    fit = PALETTES.filter(p => level > 1 || (p.tone !== 'bright' && !['brick', 'violet', 'plum'].includes(p.name))),
+    fit = PALETTES.filter(p => level > 1 || (p.tone !== 'bright' && !/red|yellow|purple|pink/.test(p.name))),
     first = drawn(fit.filter(p => p.tone === tone), seed, 1)[0];
   if (level > 1) return known ? drawn(PALETTES.filter(p => known.includes(p.name)), seed, 1, p => p.tone === tone) : [first];
-  return [first, PALETTES.find(p => p.name === (first.name === 'graphite' ? 'blue' : 'graphite'))];
+  return [first, PALETTES.find(p => p.name === (first.name === 'black and orange' ? 'deep blue' : 'black and orange'))];
 }
 
 const codeOf = (name, palette) =>

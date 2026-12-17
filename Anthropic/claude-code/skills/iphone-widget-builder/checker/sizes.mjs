@@ -29,6 +29,7 @@ export function sizesOf(screen = [0, 0], icons) {
   ].map(([family, width, height]) => ({ family, width, height }));
 }
 export const REFERENCE = { small: [162, 162], medium: [342, 162], large: [342, 358], extraLarge: [342, 554] };
+export const EXTRA_WIDE = { family: "extraWide", width: 742, height: 358 };
 export const LOCK_SCREEN = [
   { family: "circular", width: 58, height: 58 },
   { family: "rectangular", width: 148, height: 58 },

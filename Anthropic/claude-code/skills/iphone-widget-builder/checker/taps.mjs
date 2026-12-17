@@ -138,10 +138,13 @@ async function walkFamily(v, family, lots) {
     }
   }
 }
+const leftOutKey = (family) => family === "extraWide" ? "large" : family;
 export function checkLeftOut(v) {
   for (const family of sorted(Object.keys(v.leftOut))) {
     const names = v.leftOut[family];
-    if (!v.families.includes(family))
+    if (family === "extraWide")
+      v.report.add("code", "take out the key extraWide: that of large holds for it", { head: "leftOut" });
+    else if (!v.families.includes(family))
       v.report.add("code", "'" + family + "' is not a family", { head: "leftOut" });
     for (const action of names)
       if (!v.actions.has(action))
@@ -158,7 +161,7 @@ export function checkItems(v) {
 }
 function lacking(v, family) {
   const everywhere = new Set([...v.ran, ...Object.values(v.reach).flatMap((set) => [...set])]);
-  return [...everywhere].filter((action) => !action.startsWith("__") && !v.reach[family]?.has(action) && !v.held[family]?.has(action) && !(own(v.leftOut, family) ?? []).includes(action));
+  return [...everywhere].filter((action) => !action.startsWith("__") && !v.reach[family]?.has(action) && !v.held[family]?.has(action) && !(own(v.leftOut, leftOutKey(family)) ?? []).includes(action));
 }
 function tapsIn(v, state, family) {
   const taps = [];
@@ -231,6 +234,6 @@ export function checkReach(v) {
     const missing = sorted(lacking(v, family));
     if (!missing.length)
       continue;
-    noteReach(v, family, "missing", missing.length, "no control for " + missing.join(", ") + ". Each family keeps what the person needs to go on: start again, retry, " + "next, the main action. Add a control, also if it shows only when it is needed. Name what this family can truly do without in " + "widget.leftOut = { " + family + ": [...] }");
+    noteReach(v, family, "missing", missing.length, "no control for " + missing.join(", ") + ". Each family keeps what the person needs to go on: start again, retry, " + "next, the main action. Add a control, also if it shows only when it is needed. Name what this family can truly do without in " + "widget.leftOut = { " + leftOutKey(family) + ": [...] }");
   }
 }

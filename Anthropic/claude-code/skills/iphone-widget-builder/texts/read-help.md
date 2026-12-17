@@ -1,4 +1,4 @@
 Read the rows above as a person who asked for this widget and checks it:  
 (1) each thing that the request names is there, in each family that has room for it; (2) each date, weekday, week and countdown is right by the clock of this check: work it out again, by code if it is not plain;  
-(3) numbers that belong together agree: a sum and its parts, a share and its bar, now between low and high, a change and its series, the same value in all 4 families; (4) it is plain what each number is: by its unit, a label, an icon or the drawing;  
+(3) numbers that belong together agree: a sum and its parts, a share and its bar, now between low and high, a change and its series, the same value in all families; (4) it is plain what each number is: by its unit, a label, an icon or the drawing;  
 (5) a bar or chart says the same as the number beside it; (6) after the taps the counts, sums, lists and marks still agree, and nothing is skipped or counted twice; (7) facts that you wrote into the code from memory (a chord, a formula, a verse, a date in history) are right: check each, and leave out what you are not sure of.

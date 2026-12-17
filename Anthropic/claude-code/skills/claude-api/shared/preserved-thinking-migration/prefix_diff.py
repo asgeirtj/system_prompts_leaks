@@ -1107,9 +1107,9 @@ def diff_pair(reqA, reqB, mint_models=None, compaction_requests=None, sent_betwe
                                          "messages, so their thinking fails the check" % (kept_at - 1, label, n - 1))
                 elif kept_at < n:
                     boundary_notes.append("the adopting request dropped messages[0..%d] of the earlier request, but the compaction request "
-                                          "(%s) carried messages[0..%d]: the summarized messages left behind the block are not rejected, "
-                                          "the model sees them twice (summary, then verbatim), and whether the thinking inside them still "
-                                          "verifies is not documented -- drop them" % (kept_at - 1, label, n - 1))
+                                          "(%s) carried messages[0..%d]: the summarized messages left behind the block can pass without an error, but "
+                                          "the model sees them twice (summary, then verbatim), and the thinking already in them and after them "
+                                          "fails the check, even if this pair shows MATCH -- drop them" % (kept_at - 1, label, n - 1))
                 if len(compaction_requests or []) > 1:
                     boundary_notes.append("%d compaction requests were pending; %s is the one whose messages tie to the dropped range"
                                           % (len(compaction_requests), label))
@@ -1149,7 +1149,7 @@ def diff_pair(reqA, reqB, mint_models=None, compaction_requests=None, sent_betwe
         elif j is None:
             A_msgs = B_msgs[:b_start]
             compaction_note = ("compared from the compaction block in messages[%d] of the later request, which the earlier request "
-                               "does not carry (it arrived in the reply): the check restarts there, so nothing before it is compared" % b_start)
+                               "does not carry (it arrived in the reply): the check restarts there, so no message before it is compared" % b_start)
         else:
             A_msgs = B_msgs[:b_start] + A_all[j:]
             compaction_note = ("compared from the compaction block in messages[%d] of the later request (messages[%d] of the earlier one): "
@@ -1322,7 +1322,7 @@ def diff_pair(reqA, reqB, mint_models=None, compaction_requests=None, sent_betwe
 
 def diff_compaction_request(prev, creq):
     """Check a captured compaction request (beta compact-2026-09-04) against the conversation turn before it. The API
-    verifies the kept turns' thinking only while the system prompt and the tools other than defer_loading ones match
+    verifies the kept turns' thinking only while the system prompt and tools (except unreferenced deferred ones) match
     the compaction request, so a summarizer prompt or a trimmed tool set on that request fails every kept block at
     adoption: reported as a mismatch here, where it is caused (a note when the request summarizes the whole turn, since
     nothing of it is kept). Its messages should be the first messages of the turn before it, or all of them plus the
@@ -1376,7 +1376,7 @@ def diff_compaction_request(prev, creq):
     result["verdict"] = "mismatch"
     result["notes"] = sys_notes + tool_notes + result["notes"] + [
         "the compaction request ran under a different %s than the conversation: the kept turns' thinking verifies only "
-        "while system and the non-deferred tools match the compaction request, so every kept block fails at adoption. Send "
+        "while system and tools (except deferred tools nothing has referenced) match the compaction request, so every kept block fails at adoption. Send "
         "the conversation's own system and tools on the compaction request, and put a summarization prompt in "
         "compaction.instructions" % " and ".join(("system prompt" if s == "system" else "tool set") for s in sections)]
     if sections == ["system"]:

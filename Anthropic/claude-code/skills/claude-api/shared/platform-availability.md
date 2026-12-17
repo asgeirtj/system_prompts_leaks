@@ -68,7 +68,7 @@ Before relying on a feature marked unconfirmed, check its page in `shared/live-s
 
 | Feature | Status here |
 |---|---|
-| OpenTelemetry tracing - API spans (destinations) | No |
+| OpenTelemetry tracing - API spans (destinations) | Only if the API tracing page in `shared/live-sources.md` names this platform (`shared/opentelemetry.md`) |
 | Fast mode | Yes on Claude Opus 5.5: set `speed: "fast"` on a plain Messages request, without the `fast-mode-2026-02-01` beta flag. In Managed Agents here, only Claude Opus 5.5 has it. Claude Opus 5 has it only on the Claude API (Messages and Managed Agents), not here. Claude Fable 5.2 and Claude Mythos 5.2: read the Fast Mode page in `shared/live-sources.md` before adding or removing `speed`. Other models are unconfirmed; Claude Opus 4.6 with `speed: "fast"` returns a 400 here |
 | Task budgets | unconfirmed: the docs don't name this platform |
 | Thinking block-binding controls | unconfirmed |

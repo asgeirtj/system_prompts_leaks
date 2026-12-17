@@ -125,7 +125,7 @@ function pickLook(where) {
   } catch (error) {
     console.log('note: no start.js (' + prefix(error.message, 300) + '). Read parts.js, kit.js and the nearest of the examples beside this guide');
   }
-  console.log(lookText(value));
+  console.log(lookText(value, fs.existsSync(path.join(where, NEW)) && !new Rounds(where, true).onFile.paged));
   return pickFor(value).faults.length ? 1 : 0;
 }
 

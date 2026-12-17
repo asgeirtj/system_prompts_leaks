@@ -164,7 +164,7 @@ The `ant` CLI exposes every API resource as a subcommand. It is the recommended 
 
 ---
 
-## Claude API SDK Repositories
+## Anthropic SDK Repositories
 
 Fetch these when a binding (class, method, namespace, field) isn't covered in the cached `{lang}/` skill files or in the managed-agents docs above. The SDKs include beta managed-agents support for `/v1/agents`, `/v1/sessions`, `/v1/environments`, and related resources - search the repo for `BetaManagedAgents`, `beta.agents`, `beta.sessions`, or the equivalent namespace for that language.
 
@@ -177,8 +177,9 @@ Fetch these when a binding (class, method, namespace, field) isn't covered in th
 | Ruby | `https://github.com/anthropics/anthropic-sdk-ruby` | "Extract beta managed-agents methods and parameter shapes (`client.beta.agents`, `client.beta.sessions`)" |
 | C# | `https://github.com/anthropics/anthropic-sdk-csharp` | "Extract beta managed-agents classes and method signatures (NuGet package, `BetaManagedAgents*` types)" |
 | PHP | `https://github.com/anthropics/anthropic-sdk-php` | "Extract beta managed-agents classes and method signatures (`$client->beta->agents`, `BetaManagedAgents*` params)" |
+| Rust | `https://github.com/anthropics/anthropic-sdk-rust` | "Extract method signatures from `api.md` (`client.beta().agents()`, `BetaManagedAgents*` types)" |
 
-Each SDK repo also ships runnable programs under `examples/` - including the refusal-fallback / `fallbacks` examples (client-side middleware registration, fallback state, server-side `fallbacks` param). Fetch those for exact per-language syntax instead of translating another language's example.
+Each SDK repo also ships runnable programs under `examples/` - including, except in Rust, the refusal-fallback / `fallbacks` examples (client-side middleware registration, fallback state, server-side `fallbacks` param). Fetch those for exact per-language syntax instead of translating another language's example.
 
 ### SDK major-version upgrade guides
 

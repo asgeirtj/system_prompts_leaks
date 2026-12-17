@@ -253,7 +253,6 @@ curl_setopt_array($ch, [
     CURLOPT_HTTPHEADER => [
         'x-api-key: ' . getenv('ANTHROPIC_API_KEY'),
         'anthropic-version: 2026-10-21',
-        'anthropic-beta: files-api-2025-04-14',
     ],
     CURLOPT_POSTFIELDS => ['file' => new CURLFile($csvPath, 'text/csv', 'data.csv')],
 ]);

@@ -352,6 +352,9 @@ export function ending(input, rows) {
     task && '- **To stop the task:** ask me, or delete it under "Scheduled" in Claude. It keeps running if you remove the widget from the Home screen, or if the widget stops, and still counts toward your plan.',
     'After a change of a widget that the person already has, leave out "Add it" and each line that this change does not alter (a new task, more runs or more answers alter them).',
     'Look at the names of your tools now, the deferred ones too. One with alarm_create_v0 in it means that the person is on the phone, so "Add it" stays as it is. Only with none, it starts with "open this chat in the newest Claude app on your phone (Android 12 or later), and", and after a change the first line is "- **Get it:** open this chat in Claude on your Android phone."',
+    'In Claude Duet or a task of it, with such a tool or none, take these in their place: "- **Add it:** open this widget from Artifacts in the newest Claude app (not Duet) on your phone (Android 12 or later), and ' +
+      taps.replace(/ on the card above.*/, '') +
+      '. No button yet? Go back and open it again. If this chat shows its card, use that." and "- **Get it:** open this widget from Artifacts in the Claude app (not Duet) on your Android phone. If this chat shows its card, use that."',
   ]
     .filter(Boolean)
     .join('\n');

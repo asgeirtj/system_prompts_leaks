@@ -4,7 +4,7 @@ import { nthText } from './input.mjs';
 import { lint, tapOf, walk } from './node.mjs';
 import { Runtime } from './runtime.mjs';
 import { laterDays } from './words.mjs';
-import { FORMS, isHit } from './connectors.mjs';
+import { FORMS, isHit, readsByName } from './connectors.mjs';
 import { cronOf, emptied } from './updates.mjs';
 import { render } from './render.mjs';
 
@@ -124,6 +124,23 @@ export async function drawConnectorStates(v) {
 }
 
 const MARKS_READS = /^(gmail|google |microsoft 365|notion|slack|linear|todoist|hubspot|atlassian|clickup|trello|airtable|sentry|monday)/i;
+
+export function checkListedReads(v) {
+  const { gate, canBeSteered } = v.runtime;
+  if (!gate || gate.unsampled || v.input.light || v.report.faults.some(fault => /^(load|render)$/.test(fault.kind))) return;
+  const isChange = v.input.holdsWords === false || v.input.isOwned;
+  for (const grant of [gate.grant]) {
+    const fits = tool => !canBeSteered && grant.tools.includes(tool) && readsByName(tool, grant.name) && !gate.toldToWrite.has(tool) && ((!gate.reads.size && isChange) || gate.reads.has(tool)),
+      listed = grant.reads ?? [],
+      wrong = listed.find(tool => !fits(tool)),
+      wanted = MARKS_READS.test(grant.name) ? [] : [...(gate.loaded.get(grant) ?? [])].filter(fits),
+      text = '"reads": ' + JSON.stringify([...new Set([...listed, ...wanted])]) + ' inside the connector ' + grant.name + ' in widget.json, beside its "tools"';
+    if (wrong !== undefined) v.report.add('connector', 'take ' + wrong + ' out of "reads". It is for listed tools with a sample, whose name and input only read, in a widget with no claude.ask and no feed', { head: 'connector' });
+    else if (wanted.every(tool => listed.includes(tool))) continue;
+    else if (v.input.holdsWords && !isChange) v.report.add('connector', 'write ' + text + '. If the person has this widget already, say that the phone asks for Allow again and drops the saved data', { head: 'connector' });
+    else v.report.notes.push('If the widget loads only by a tap and the person wants it to load by itself, write ' + text + '. The phone then asks for Allow again and drops the saved data');
+  }
+}
 
 const KNOWN_FORM = /^(gmail|google |notion|slack)/i;
 
@@ -278,6 +295,60 @@ export async function drawOffline(v) {
   await drawFailedLoad(v, isOffline => {
     v.runtime.isOffline = isOffline;
   });
+}
+
+export async function drawBackup(v) {
+  const { runtime } = v,
+    { storage, unanswered } = runtime,
+    asked = [...runtime.loadHosts],
+    notesOnly = v.input.holdsWords === false || v.input.isOwned,
+    asksNoOther = () => [...runtime.loadHosts].every(host => asked.includes(host)),
+    heard = () => ({ wrongValues: new Set(runtime.wrongValues), failedFetches: [...runtime.failedFetches], console: [...runtime.console], celsiusFor: runtime.celsiusFor }),
+    play = (gone, goneBody) => {
+      Object.assign(runtime, { gone, goneBody, loadHosts: new Set(), isOpen: false, storage: new Map([...storage].filter(([key]) => key === 'data')) });
+      return v.runLoad().catch(error => error);
+    },
+    withRoughTimes = data => JSON.stringify(data).replace(/(?<=(?<![\d.])\d{7})\d{6}(?!\d)|(?<=T\d\d:\d)[\d:.]+Z/g, '');
+  if (v.input.light || v.hasFaults) return;
+  let usual;
+  for (const gone of asked.length > 1 ? [undefined, ...asked] : asked) {
+    const label = gone ? ' when ' + gone + ' answers 404' : ' at a second load',
+      said = heard();
+    let state = await play(gone, notesOnly ? '' : '{"error":"not found"}');
+    const isLate = /timed out/.test(state?.message),
+      skips = gone && !notesOnly && !isLate && asksNoOther();
+    if (skips) state = await play(gone, '');
+    const saved = runtime.storage,
+      lines = runtime.failedFetches.slice(said.failedFetches.length),
+      left = { data: withRoughTimes([state, [...runtime.storage]]), fetches: runtime.fetches, failed: state instanceof Error || lines.length > 0 };
+    usual ??= left;
+    Object.assign(runtime, { gone: undefined, storage });
+    if (asksNoOther()) {
+      Object.assign(runtime, said);
+      if (isLate) return;
+      const samplesAnswer = !usual.failed && !said.failedFetches.length && runtime.unanswered === unanswered;
+      if (gone && runtime.loadHosts.has(gone) && !runtime.isOpen && samplesAnswer && left.data === usual.data && left.fetches <= usual.fetches)
+        v.report.notes.push('load() leaves the same data' + label + '. If that is a first source, see that its code ends well on its sample: a backup or a catch can hide that it throws or finds nothing. If it does end well, or this is only a backup, leave it');
+      continue;
+    }
+    if (skips) {
+      Object.assign(runtime, said);
+      return v.report.add('load', 'the backup is not asked if the 404 has a body, as most have. Ask it whenever !r.ok', { state: label });
+    }
+    const threw = state instanceof Error,
+      fault = threw ? state.message : runtime.isOpen && 'the phone takes a backup only if the code asks for it after each request to the first source has failed (Promise.allSettled waits for all), and it works';
+    if (notesOnly || (fault && !lines.length && (!threw || /^Error\b/.test(fault)))) {
+      Object.assign(runtime, said);
+      if (lines.length || fault) v.report.notes.push('load()' + label + ': ' + (lines[0] ?? fault).split('. ')[0]);
+    } else if (lines.length) runtime.failedFetches = [...said.failedFetches, ...lines.map(line => line.replace('): ', ')' + label + ': '))];
+    else if (fault) v.report.add('load', fault, { state: label });
+    else {
+      runtime.storage = new Map([...storage, ...saved]);
+      render(v, state, label);
+      runtime.storage = storage;
+    }
+    if (v.hasFaults || lines.length) return;
+  }
 }
 
 export async function drawFedStates(v) {

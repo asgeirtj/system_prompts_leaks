@@ -111,7 +111,7 @@ export async function writePage(argv, folder, { input, replies }) {
             : '') +
           'Then step 7. ' +
           said +
-          '\nOnly for a widget that the person already has: if this change adds a host or a tool, drops the feed, `input` or (with none of these and no connector) the last host, or adds or drops the connector or `claude.ask`, all saved values reset, so tell the person. If its old or new version has hosts, a connector, `claude.ask` or a feed, add the line: "- **Note:** if its card shows Allow or Update, the old version stays until you tap it." If the SKILL.md of its artifact names another skill, add the line: "- **Note:** if your phone no longer has it, ask for a new one." If they ask later for updates on a schedule, run `--updates` first: make a scheduled task for a widget only from what `--routine` prints.\n' +
+          '\nOnly for a widget that the person already has: if this change adds a host or a tool, drops the feed, `input` or (with none of these and no connector) the last host, or adds or drops the connector or `claude.ask`, all saved values reset, so tell the person. If its old or new version has hosts, a connector, `claude.ask` or a feed, add the line: "- **Note:** if it shows Allow or Update, the old version stays until you tap it." If the SKILL.md of its artifact names another skill, add the line: "- **Note:** if your phone no longer has it, ask for a new one." If they ask later for updates on a schedule, run `--updates` first: make a scheduled task for a widget only from what `--routine` prints.\n' +
           howToPublish(input.feed === true)),
   );
   if (store.failure) console.log('note: ' + store.failure);

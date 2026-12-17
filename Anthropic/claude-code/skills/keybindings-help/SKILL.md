@@ -157,6 +157,7 @@ Claude Code validates `~/.claude/keybindings.json` when it loads; warnings go to
 | `Autocomplete` | When autocomplete menu is visible |
 | `Confirmation` | When a confirmation/permission dialog is shown |
 | `HeldMessage` | When a message from another session waits for your approval |
+| `PermissionPrompt` | When you can report a permission prompt as unwanted, or allow a blocked command or site |
 | `Help` | When the help overlay is open |
 | `Transcript` | When viewing the transcript |
 | `HistorySearch` | When searching command history (ctrl+r) |
@@ -197,7 +198,6 @@ Claude Code validates `~/.claude/keybindings.json` when it loads; warnings go to
 | `app:toggleDiffPreSession` | (none) | Global |
 | `app:cycleDiffBase` | `ctrl+x b` | DiffPanel |
 | `app:closeSession` | (none) | Global |
-| `app:toggleTerminal` | (none) | Global |
 | `app:redraw` | (none) | Global |
 | `app:openArtifact` | `ctrl+]` | Global |
 | `history:search` | `ctrl+r` | Global |
@@ -236,6 +236,9 @@ Claude Code validates `~/.claude/keybindings.json` when it loads; warnings go to
 | `confirm:previousField` | (none) | Confirmation |
 | `confirm:cycleMode` | `shift+tab` | Confirmation |
 | `heldMessage:alwaysDeliver` | `ctrl+x a` | HeldMessage |
+| `permissionPrompt:reportUnwanted` | `ctrl+x ctrl+r`, `ctrl+x r` | PermissionPrompt |
+| `permissionPrompt:allowBlocked` | `ctrl+x y` | PermissionPrompt |
+| `permissionPrompt:allowBlockedOnce` | `ctrl+x o` | PermissionPrompt |
 | `confirm:toggle` | `space` | Confirmation |
 | `tabs:next` | `tab`, `right` | Tabs |
 | `tabs:previous` | `shift+tab`, `left` | Tabs |

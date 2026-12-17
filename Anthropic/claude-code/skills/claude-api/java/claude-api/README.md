@@ -207,7 +207,7 @@ DocumentBlockParam doc = DocumentBlockParam.builder()
     .build();
 ```
 
-For **Files API** document references, use the beta path and beta types - see `files-api.md`: `BetaRequestDocumentBlock.builder().source(BetaFileDocumentSource.builder().fileId(id).build())`.
+For **Files API** document references, see `files-api.md`: `DocumentBlockParam.builder().fileSource(id).build()`.
 
 ```java
 .addUserMessageOfContentBlockParams(List.of(

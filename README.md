@@ -31,13 +31,13 @@ Used as the definitive source in:
 | What | Date | Link |
 |------|------|------|
 | **Claude Science** | December&nbsp;17,&nbsp;2026 | [Claude Science system prompt and tools](Anthropic/claude-science/claude-science.md) · [Skills](Anthropic/claude-science/skills/) |
+| **Claude Duet** | December&nbsp;17,&nbsp;2026 | [Claude Duet system prompt](Anthropic/claude-duet/claude-duet.md) · [Thread Claude](Anthropic/claude-duet/claude-duet-thread.md) · [Morning brief](Anthropic/claude-duet/claude-duet-morning-brief.md) · [Check-in](Anthropic/claude-duet/claude-duet-check-in.md) · [Skills](Anthropic/claude-duet/skills/) |
 | **Claude in Chrome side panel** | December&nbsp;17,&nbsp;2026 | [Claude in Chrome side panel prompt and tools](Anthropic/claude-in-chrome/claude-in-chrome-side-panel.md) · [Website skills](Anthropic/claude-in-chrome/skills/) |
 | **Claude for Microsoft 365 skills** | December&nbsp;17,&nbsp;2026 | [Word skills](Anthropic/claude-for-microsoft-365/skills/word/) · [Excel](Anthropic/claude-for-microsoft-365/skills/excel/) · [PowerPoint](Anthropic/claude-for-microsoft-365/skills/powerpoint/) · [Outlook](Anthropic/claude-for-microsoft-365/skills/outlook/) |
 | **Claude widgets** | December&nbsp;15,&nbsp;2026 | [iPhone widget builder skill](Anthropic/claude-code/skills/iphone-widget-builder/SKILL.md) · [Android](Anthropic/claude-code/skills/android-widget-builder/SKILL.md) |
 | **OpenAI API tools** | December&nbsp;13,&nbsp;2026 | [OpenAI API tool prompts and definitions](OpenAI/tools) · [Persistent reasoning](OpenAI/Codex/persistent-mode-api.md) |
 | **GPT-6.3 Astra (Codex)** | December&nbsp;13,&nbsp;2026 | [GPT-6.3-Astra Codex system prompt](OpenAI/Codex/gpt-6.3-astra.md) · [Persistent mode](OpenAI/Codex/persistent-mode.md) |
 | **GPT-6.2 Astra and Sol (Codex)** | December&nbsp;13,&nbsp;2026 | [GPT-6.2-Astra Codex system prompt](OpenAI/Codex/gpt-6.2-astra.md) · [Sol](OpenAI/Codex/gpt-6.2-sol.md) |
-| **Claude Duet** | December&nbsp;11,&nbsp;2026 | [Claude Duet system prompt](Anthropic/claude-duet/claude-duet.md) · [Thread Claude](Anthropic/claude-duet/claude-duet-thread.md) · [Morning brief](Anthropic/claude-duet/claude-duet-morning-brief.md) · [Skills](Anthropic/claude-duet/skills/) |
 | **GLM-5.4 (chat.z.ai)** | December&nbsp;10,&nbsp;2026 | [GLM-5.4 system prompt](GLM/glm-5.4.md) · [Skills](GLM/skills/) |
 | **Gemini 4 Hydrogen, Neon and Carbon** | December&nbsp;9,&nbsp;2026 | [Gemini 4 system prompt](Google/gemini-4-hydrogen-neon-carbon.md) · [Skills](Google/skills/) |
 | **Antigravity subagents** | December&nbsp;7,&nbsp;2026 | [Antigravity subagent system prompts](Google/antigravity/agents/) |
@@ -115,7 +115,7 @@ Used as the definitive source in:
 
 | Product | Prompt | Captured |
 |---------|--------|----------|
-| **Claude Duet** | [Claude Duet system prompt](Anthropic/claude-duet/claude-duet.md) · [Thread Claude](Anthropic/claude-duet/claude-duet-thread.md) · [Morning brief](Anthropic/claude-duet/claude-duet-morning-brief.md) · [Skills](Anthropic/claude-duet/skills/) | December&nbsp;11,&nbsp;2026 |
+| **Claude Duet** | [Claude Duet system prompt](Anthropic/claude-duet/claude-duet.md) · [Thread Claude](Anthropic/claude-duet/claude-duet-thread.md) · [Morning brief](Anthropic/claude-duet/claude-duet-morning-brief.md) · [Check-in](Anthropic/claude-duet/claude-duet-check-in.md) · [Skills](Anthropic/claude-duet/skills/) | December&nbsp;17,&nbsp;2026 |
 | **Claude Tag (Slack)** | [Claude Tag channel-session system prompt](Anthropic/claude-tag.md) | November&nbsp;8,&nbsp;2026 |
 | **Claude Science** | [Claude Science system prompt and tools](Anthropic/claude-science/claude-science.md) · [Skills](Anthropic/claude-science/skills/) | December&nbsp;17,&nbsp;2026 |
 | Claude API tools | [Advisor](Anthropic/tools/advisor-tool.md) · [Bash](Anthropic/tools/bash-tool.md) · [Browser use](Anthropic/tools/browser-use-tool.md) · [Code execution](Anthropic/tools/code-execution-tool.md) · [Computer use](Anthropic/tools/computer-use-tool.md) · [Web fetch](Anthropic/tools/web-fetch-tool.md) · [Web search](Anthropic/tools/web-search-tool.md) | November&nbsp;20,&nbsp;2026 |

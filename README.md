@@ -91,7 +91,7 @@ Used as the definitive source in:
 | **Sonnet 5.5** | [Claude Code system prompt (Sonnet 5.5)](Anthropic/claude-code/claude-code-sonnet-5.5.md) | December&nbsp;20,&nbsp;2026 |
 | **Haiku 5.5** | [Claude Code system prompt (Haiku 5.5)](Anthropic/claude-code/claude-code-haiku-5.5.md) | December&nbsp;20,&nbsp;2026 |
 | Skills & prompts | [Claude Code skills](Anthropic/claude-code/skills) · [Other prompts](Anthropic/claude-code/prompts) | December&nbsp;20,&nbsp;2026 |
-| Subagents | [Claude Code subagent system prompts](Anthropic/claude-code/agents) | December&nbsp;17,&nbsp;2026 |
+| Subagents | [Claude Code subagent system prompts](Anthropic/claude-code/agents) | December&nbsp;18,&nbsp;2026 |
 | Claude Code for VS Code | [VS Code extension context prompt](Anthropic/claude-code/claude-code-for-vs-code.md) | November&nbsp;20,&nbsp;2026 |
 
 <details><summary>More</summary>

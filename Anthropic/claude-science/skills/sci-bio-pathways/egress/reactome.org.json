@@ -1,0 +1,20 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "reactome.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://reactome.org"
+    }
+  ],
+  "paths": {
+    "/ContentService/data/database/version": {
+      "get": {}
+    },
+    "/download/current/ReactomePathways.gmt.zip": {
+      "get": {}
+    }
+  }
+}

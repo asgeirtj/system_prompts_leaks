@@ -1,0 +1,282 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "export.arxiv.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://export.arxiv.org"
+    }
+  ],
+  "paths": {
+    "/api/query": {
+      "get": {
+        "parameters": [
+          {
+            "name": "search_query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 1000
+            }
+          },
+          {
+            "name": "id_list",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 2000,
+              "pattern": "^(([0-9]{4}\\.[0-9]{4,5}|[a-z][a-z-]*(\\.[A-Za-z-]+)?/[0-9]{7})(v[0-9]+)?(,([0-9]{4}\\.[0-9]{4,5}|[a-z][a-z-]*(\\.[A-Za-z-]+)?/[0-9]{7})(v[0-9]+)?)*)?$"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "max_results",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2000
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "relevance",
+                "lastUpdatedDate",
+                "submittedDate"
+              ]
+            }
+          },
+          {
+            "name": "sortOrder",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ascending",
+                "descending"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/": {
+      "get": {}
+    },
+    "/{path}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 400,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*(/[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*)*$"
+            },
+            "x-egress-slashes": true
+          }
+        ]
+      }
+    },
+    "/{a}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "a",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          }
+        ]
+      }
+    },
+    "/{a}/{b}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "a",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          },
+          {
+            "name": "b",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          }
+        ]
+      }
+    },
+    "/{a}/{b}/{c}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "a",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          },
+          {
+            "name": "b",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          },
+          {
+            "name": "c",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          }
+        ]
+      }
+    },
+    "/{a}/{b}/{c}/{d}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "a",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          },
+          {
+            "name": "b",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          },
+          {
+            "name": "c",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          },
+          {
+            "name": "d",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          }
+        ]
+      }
+    },
+    "/{a}/{b}/{c}/{d}/{e}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "a",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          },
+          {
+            "name": "b",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          },
+          {
+            "name": "c",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          },
+          {
+            "name": "d",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          },
+          {
+            "name": "e",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

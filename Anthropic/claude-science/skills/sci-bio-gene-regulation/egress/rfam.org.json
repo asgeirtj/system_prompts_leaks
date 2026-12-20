@@ -1,0 +1,221 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "rfam.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://rfam.org"
+    }
+  ],
+  "paths": {
+    "/family/{family}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "family",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    "/family/{family}/acc": {
+      "get": {
+        "parameters": [
+          {
+            "name": "family",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "text/plain"
+            }
+          }
+        ]
+      }
+    },
+    "/family/{family}/alignment": {
+      "get": {
+        "parameters": [
+          {
+            "name": "family",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "text/plain"
+            }
+          }
+        ]
+      }
+    },
+    "/family/{family}/alignment/fasta": {
+      "get": {
+        "parameters": [
+          {
+            "name": "family",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "text/plain"
+            }
+          }
+        ]
+      }
+    },
+    "/family/{family}/cm": {
+      "get": {
+        "parameters": [
+          {
+            "name": "family",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "text/plain"
+            }
+          }
+        ]
+      }
+    },
+    "/family/{family}/id": {
+      "get": {
+        "parameters": [
+          {
+            "name": "family",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "text/plain"
+            }
+          }
+        ]
+      }
+    },
+    "/family/{family}/regions": {
+      "get": {
+        "parameters": [
+          {
+            "name": "family",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "text/plain"
+            }
+          }
+        ]
+      }
+    },
+    "/family/{family}/structures": {
+      "get": {
+        "parameters": [
+          {
+            "name": "family",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    "/family/{family}/tree": {
+      "get": {
+        "parameters": [
+          {
+            "name": "family",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "text/plain"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

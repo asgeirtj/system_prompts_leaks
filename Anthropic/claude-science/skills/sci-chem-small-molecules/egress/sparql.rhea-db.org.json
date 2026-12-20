@@ -1,0 +1,179 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "sparql.rhea-db.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://sparql.rhea-db.org"
+    }
+  ],
+  "paths": {
+    "/sparql": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/rhea.reaction-participants"
+                  },
+                  {
+                    "$ref": "#/components/schemas/rhea.reaction-triples"
+                  },
+                  {
+                    "$ref": "#/components/schemas/rhea.reactions-by-chebi"
+                  },
+                  {
+                    "$ref": "#/components/schemas/rhea.reactions-by-chebi-count"
+                  },
+                  {
+                    "$ref": "#/components/schemas/rhea.reactions-by-ec"
+                  },
+                  {
+                    "$ref": "#/components/schemas/rhea.reactions-by-ec-count"
+                  },
+                  {
+                    "$ref": "#/components/schemas/rhea.reactions-by-text"
+                  },
+                  {
+                    "$ref": "#/components/schemas/rhea.reactions-by-text-count"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/x-www-form-urlencoded"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "rhea.reaction-participants": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "contentMediaType": "application/sparql-query",
+            "pattern": "^PREFIX rh: <http://rdf\\.rhea-db\\.org/>\\nPREFIX rdfs: <http://www\\.w3\\.org/2000/01/rdf-schema#>\\nSELECT \\?side \\?coefProp \\?cacc \\?cname WHERE \\{\\n  \\?r rh:accession \"(?:RHEA:[0-9]+)\" ; rh:side \\?side \\.\\n  \\?side \\?coefProp \\?part \\. \\?coefProp rdfs:subPropertyOf rh:contains \\.\\n  \\?part rh:compound \\?c \\. \\?c rh:accession \\?cacc \\.\\n  OPTIONAL \\{ \\?c rh:name \\?cname \\}\\n\\}$"
+          }
+        }
+      },
+      "rhea.reaction-triples": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "contentMediaType": "application/sparql-query",
+            "pattern": "^PREFIX rh: <http://rdf\\.rhea-db\\.org/>\\nPREFIX rdfs: <http://www\\.w3\\.org/2000/01/rdf-schema#>\\nSELECT \\?p \\?o WHERE \\{ \\?r rh:accession \"(?:RHEA:[0-9]+)\" \\. \\?r \\?p \\?o \\. \\}$"
+          }
+        }
+      },
+      "rhea.reactions-by-chebi": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "contentMediaType": "application/sparql-query",
+            "pattern": "^PREFIX rh: <http://rdf\\.rhea-db\\.org/>\\nPREFIX rdfs: <http://www\\.w3\\.org/2000/01/rdf-schema#>\\nSELECT DISTINCT \\?accession \\?equation \\?status WHERE \\{\\n  \\?r rdfs:subClassOf rh:Reaction ; rh:accession \\?accession ;\\n     rh:equation \\?equation ; rh:status \\?status ;\\n     rh:side/rh:contains/rh:compound \\?c \\.\\n  \\{ \\?c rh:chebi <http://purl\\.obolibrary\\.org/obo/CHEBI_(?:[0-9]+)> \\}\\n  UNION \\{ \\?c rh:reactivePart/rh:chebi <http://purl\\.obolibrary\\.org/obo/CHEBI_(?:[0-9]+)> \\}\\n  UNION \\{ \\?c rh:underlyingChebi <http://purl\\.obolibrary\\.org/obo/CHEBI_(?:[0-9]+)> \\}\\n\\} ORDER BY \\?accession LIMIT (?:(?:0|[1-9][0-9]{0,2}))$"
+          }
+        }
+      },
+      "rhea.reactions-by-chebi-count": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "contentMediaType": "application/sparql-query",
+            "pattern": "^PREFIX rh: <http://rdf\\.rhea-db\\.org/>\\nPREFIX rdfs: <http://www\\.w3\\.org/2000/01/rdf-schema#>\\nSELECT \\(COUNT\\(DISTINCT \\?accession\\) AS \\?n\\) WHERE \\{\\n  \\?r rdfs:subClassOf rh:Reaction ; rh:accession \\?accession ;\\n     rh:equation \\?equation ; rh:status \\?status ;\\n     rh:side/rh:contains/rh:compound \\?c \\.\\n  \\{ \\?c rh:chebi <http://purl\\.obolibrary\\.org/obo/CHEBI_(?:[0-9]+)> \\}\\n  UNION \\{ \\?c rh:reactivePart/rh:chebi <http://purl\\.obolibrary\\.org/obo/CHEBI_(?:[0-9]+)> \\}\\n  UNION \\{ \\?c rh:underlyingChebi <http://purl\\.obolibrary\\.org/obo/CHEBI_(?:[0-9]+)> \\}\\n\\}$"
+          }
+        }
+      },
+      "rhea.reactions-by-ec": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "contentMediaType": "application/sparql-query",
+            "pattern": "^PREFIX rh: <http://rdf\\.rhea-db\\.org/>\\nPREFIX rdfs: <http://www\\.w3\\.org/2000/01/rdf-schema#>\\nSELECT \\?accession \\?equation \\?status WHERE \\{\\n  \\?r rdfs:subClassOf rh:Reaction ; rh:accession \\?accession ;\\n     rh:equation \\?equation ; rh:status \\?status ;\\n     rh:ec <http://purl\\.uniprot\\.org/enzyme/(?:[0-9]+\\.[0-9]+\\.[0-9]+\\.n?[0-9]+)> \\.\\n\\} ORDER BY \\?accession LIMIT (?:(?:0|[1-9][0-9]{0,2}))$"
+          }
+        }
+      },
+      "rhea.reactions-by-ec-count": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "contentMediaType": "application/sparql-query",
+            "pattern": "^PREFIX rh: <http://rdf\\.rhea-db\\.org/>\\nPREFIX rdfs: <http://www\\.w3\\.org/2000/01/rdf-schema#>\\nSELECT \\(COUNT\\(DISTINCT \\?accession\\) AS \\?n\\) WHERE \\{\\n  \\?r rdfs:subClassOf rh:Reaction ; rh:accession \\?accession ;\\n     rh:equation \\?equation ; rh:status \\?status ;\\n     rh:ec <http://purl\\.uniprot\\.org/enzyme/(?:[0-9]+\\.[0-9]+\\.[0-9]+\\.n?[0-9]+)> \\.\\n\\}$"
+          }
+        }
+      },
+      "rhea.reactions-by-text": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "contentMediaType": "application/sparql-query",
+            "pattern": "^PREFIX rh: <http://rdf\\.rhea-db\\.org/>\\nPREFIX rdfs: <http://www\\.w3\\.org/2000/01/rdf-schema#>\\nSELECT \\?accession \\?equation \\?status WHERE \\{\\n  \\?r rdfs:subClassOf rh:Reaction ; rh:accession \\?accession ;\\n     rh:equation \\?equation ; rh:status \\?status \\.\\n  FILTER\\(CONTAINS\\(LCASE\\(STR\\(\\?equation\\)\\), \"(?:([^\"\\\\\\x00-\\x1fA-Z]|\\\\[\"\\\\nrt])*)\"\\)\\)\\n\\} ORDER BY \\?accession LIMIT (?:(?:0|[1-9][0-9]{0,2}))$"
+          }
+        }
+      },
+      "rhea.reactions-by-text-count": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "contentMediaType": "application/sparql-query",
+            "pattern": "^PREFIX rh: <http://rdf\\.rhea-db\\.org/>\\nPREFIX rdfs: <http://www\\.w3\\.org/2000/01/rdf-schema#>\\nSELECT \\(COUNT\\(DISTINCT \\?accession\\) AS \\?n\\) WHERE \\{\\n  \\?r rdfs:subClassOf rh:Reaction ; rh:accession \\?accession ;\\n     rh:equation \\?equation ; rh:status \\?status \\.\\n  FILTER\\(CONTAINS\\(LCASE\\(STR\\(\\?equation\\)\\), \"(?:([^\"\\\\\\x00-\\x1fA-Z]|\\\\[\"\\\\nrt])*)\"\\)\\)\\n\\}$"
+          }
+        }
+      }
+    }
+  }
+}

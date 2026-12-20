@@ -1,0 +1,334 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "api.openalex.org",
+    "version": "0.1",
+    "termsOfService": "https://openalex.org/OpenAlex_termsofservice.pdf"
+  },
+  "servers": [
+    {
+      "url": "https://api.openalex.org"
+    }
+  ],
+  "security": [
+    {
+      "openalex_key": []
+    }
+  ],
+  "paths": {
+    "/works": {
+      "get": {
+        "parameters": [
+          {
+            "name": "whole-query",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "$ref": "#/components/schemas/openalex.works.Query"
+            }
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        ]
+      }
+    },
+    "/works/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^([Ww][0-9]{1,15}|pmid:[0-9]{1,10}|pmcid:PMC[0-9]{1,10})$",
+              "maxLength": 20
+            }
+          },
+          {
+            "name": "select",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/openalex.Select"
+            }
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        ]
+      }
+    },
+    "/authors": {
+      "get": {
+        "parameters": [
+          {
+            "name": "whole-query",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "$ref": "#/components/schemas/openalex.Query"
+            }
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        ]
+      }
+    },
+    "/authors/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^([Aa][0-9]{1,15}|orcid:[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{3}[0-9Xx])$",
+              "maxLength": 25
+            }
+          },
+          {
+            "name": "select",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/openalex.Select"
+            }
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        ]
+      }
+    },
+    "/sources": {
+      "get": {
+        "parameters": [
+          {
+            "name": "whole-query",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "$ref": "#/components/schemas/openalex.Query"
+            }
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        ]
+      }
+    },
+    "/sources/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^([Ss][0-9]{1,15}|issn:[0-9]{4}-[0-9]{3}[0-9Xx])$",
+              "maxLength": 16
+            }
+          },
+          {
+            "name": "select",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/openalex.Select"
+            }
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "openalex_key": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "openalex.Select": {
+        "type": "string",
+        "pattern": "^[a-z_]+(,[a-z_]+)*$",
+        "maxLength": 600
+      },
+      "openalex.Query": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "search": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "filter": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "sort": {
+            "type": "string",
+            "pattern": "^[a-z_.]{1,60}(:(asc|desc))?(,[a-z_.]{1,60}(:(asc|desc))?){0,3}$",
+            "maxLength": 260
+          },
+          "select": {
+            "$ref": "#/components/schemas/openalex.Select"
+          },
+          "group_by": {
+            "type": "string",
+            "pattern": "^[a-z_.]{1,60}(:include_unknown)?$",
+            "maxLength": 76
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "per-page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "cursor": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/=*_-]{1,500}$",
+            "maxLength": 500
+          },
+          "sample": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          }
+        }
+      },
+      "openalex.works.Query": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "search": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "filter": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "sort": {
+            "type": "string",
+            "pattern": "^[a-z_.]{1,60}(:(asc|desc))?(,[a-z_.]{1,60}(:(asc|desc))?){0,3}$",
+            "maxLength": 260
+          },
+          "select": {
+            "$ref": "#/components/schemas/openalex.Select"
+          },
+          "group_by": {
+            "type": "string",
+            "pattern": "^[a-z_.]{1,60}(:include_unknown)?$",
+            "maxLength": 76
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "per-page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "cursor": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9+/=*_-]{1,500}$",
+            "maxLength": 500
+          },
+          "sample": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "seed": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "corpus": {
+            "enum": [
+              "core",
+              "expansion",
+              "all"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

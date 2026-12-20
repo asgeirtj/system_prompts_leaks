@@ -1,0 +1,214 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "www.rcsb.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://www.rcsb.org"
+    }
+  ],
+  "paths": {
+    "/": {
+      "get": {}
+    },
+    "/{path}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "path",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 400,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*(/[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*)*$"
+            },
+            "x-egress-slashes": true
+          }
+        ]
+      }
+    },
+    "/{a}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "a",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          }
+        ]
+      }
+    },
+    "/{a}/{b}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "a",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          },
+          {
+            "name": "b",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          }
+        ]
+      }
+    },
+    "/{a}/{b}/{c}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "a",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          },
+          {
+            "name": "b",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          },
+          {
+            "name": "c",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          }
+        ]
+      }
+    },
+    "/{a}/{b}/{c}/{d}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "a",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          },
+          {
+            "name": "b",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          },
+          {
+            "name": "c",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          },
+          {
+            "name": "d",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          }
+        ]
+      }
+    },
+    "/{a}/{b}/{c}/{d}/{e}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "a",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          },
+          {
+            "name": "b",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          },
+          {
+            "name": "c",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          },
+          {
+            "name": "d",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          },
+          {
+            "name": "e",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[A-Za-z0-9_@(][A-Za-z0-9._+~@,:()=-]*$"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

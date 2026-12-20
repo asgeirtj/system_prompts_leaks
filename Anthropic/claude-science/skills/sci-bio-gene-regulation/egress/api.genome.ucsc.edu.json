@@ -1,0 +1,243 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "api.genome.ucsc.edu",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://api.genome.ucsc.edu"
+    }
+  ],
+  "paths": {
+    "/getData/track": {
+      "get": {
+        "parameters": [
+          {
+            "name": "genome",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$",
+                  "minLength": 1
+                },
+                {
+                  "enum": [
+                    "hg38",
+                    "mm10",
+                    "ce11",
+                    "dm6",
+                    "danRer11",
+                    "sacCer3",
+                    "rn6",
+                    "araTha1",
+                    "spo2"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "name": "track",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$",
+                  "minLength": 1
+                },
+                {
+                  "const": "UniBind"
+                }
+              ]
+            }
+          },
+          {
+            "name": "chrom",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^chr[A-Za-z0-9_]{1,40}$"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^chr[A-Za-z0-9_]{1,40}$"
+                  },
+                  "maxItems": 10
+                }
+              ]
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999999999
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000000
+            }
+          },
+          {
+            "name": "maxItemsOutput",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(?:(?:0|[1-9][0-9]{0,5}))$"
+                },
+                {
+                  "const": "20000"
+                }
+              ]
+            }
+          },
+          {
+            "name": "hubUrl",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "https://unibind.uio.no/static/data/latest/UniBind_hubs_Robust/UCSC/hub.txt",
+                "https://unibind.uio.no/static/data/latest/UniBind_hubs_Permissive/UCSC/hub.txt"
+              ]
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "*/*"
+                },
+                {
+                  "const": "application/json"
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/list/chromosomes": {
+      "get": {
+        "parameters": [
+          {
+            "name": "genome",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$",
+              "minLength": 1
+            }
+          }
+        ]
+      }
+    },
+    "/list/tracks": {
+      "get": {
+        "parameters": [
+          {
+            "name": "genome",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "trackLeavesOnly",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "const": "1"
+            }
+          }
+        ]
+      }
+    },
+    "/getData/sequence": {
+      "get": {
+        "parameters": [
+          {
+            "name": "genome",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "chrom",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+            }
+          },
+          {
+            "name": "start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000000000
+            }
+          },
+          {
+            "name": "end",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2000000000
+            }
+          },
+          {
+            "name": "revComp",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

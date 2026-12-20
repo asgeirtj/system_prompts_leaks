@@ -1,0 +1,144 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "jun2026.archive.ensembl.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://jun2026.archive.ensembl.org"
+    }
+  ],
+  "paths": {
+    "/biomart/martservice": {
+      "get": {
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "attributes"
+                },
+                {
+                  "const": "datasets"
+                },
+                {
+                  "const": "filters"
+                },
+                {
+                  "const": "registry"
+                }
+              ]
+            }
+          },
+          {
+            "name": "dataset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_]+$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "mart",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_]{1,64}$"
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "contentMediaType": "application/xml",
+                  "maxLength": 1717,
+                  "pattern": "^<\\?xml version=\"1\\.0\" encoding=\"UTF-8\"\\?><!DOCTYPE Query><Query virtualSchemaName=\"default\" formatter=\"TSV\" header=\"[01]\" uniqueRows=\"1\" datasetConfigVersion=\"0\\.6\" completionStamp=\"1\"><Dataset name=\"[A-Za-z0-9_]+\" interface=\"default\">(<Attribute name=\"[A-Za-z0-9_]+\" />)+</Dataset></Query>$"
+                },
+                {
+                  "type": "string",
+                  "contentMediaType": "application/xml",
+                  "maxLength": 5832,
+                  "pattern": "^<\\?xml version=\"1\\.0\" encoding=\"UTF-8\"\\?><!DOCTYPE Query><Query virtualSchemaName=\"default\" formatter=\"TSV\" header=\"[01]\" uniqueRows=\"1\" datasetConfigVersion=\"0\\.6\" completionStamp=\"1\"><Dataset name=\"[A-Za-z0-9_]+\" interface=\"default\">(<Filter name=\"[A-Za-z0-9_]+\" (value=\"[A-Za-z0-9_.:-]+(,[A-Za-z0-9_.:-]+)*\"|excluded=\"[01]\") />)+(<Attribute name=\"[A-Za-z0-9_]+\" />)+</Dataset></Query>$"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ensembl-biomart.query-scan.post"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ensembl-biomart.query.post"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/x-www-form-urlencoded"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ensembl-biomart.query-scan.post": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "contentMediaType": "application/xml",
+            "maxLength": 1717,
+            "pattern": "^<\\?xml version=\"1\\.0\" encoding=\"UTF-8\"\\?><!DOCTYPE Query><Query virtualSchemaName=\"default\" formatter=\"TSV\" header=\"[01]\" uniqueRows=\"1\" datasetConfigVersion=\"0\\.6\" completionStamp=\"1\"><Dataset name=\"[A-Za-z0-9_]+\" interface=\"default\">(<Attribute name=\"[A-Za-z0-9_]+\" />)+</Dataset></Query>$"
+          }
+        }
+      },
+      "ensembl-biomart.query.post": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "contentMediaType": "application/xml",
+            "maxLength": 15000,
+            "pattern": "^<\\?xml version=\"1\\.0\" encoding=\"UTF-8\"\\?><!DOCTYPE Query><Query virtualSchemaName=\"default\" formatter=\"TSV\" header=\"[01]\" uniqueRows=\"1\" datasetConfigVersion=\"0\\.6\" completionStamp=\"1\"><Dataset name=\"[A-Za-z0-9_]+\" interface=\"default\">(<Filter name=\"[A-Za-z0-9_]+\" (value=\"[A-Za-z0-9_.:-]+(,[A-Za-z0-9_.:-]+)*\"|excluded=\"[01]\") />)+(<Attribute name=\"[A-Za-z0-9_]+\" />)+</Dataset></Query>$"
+          }
+        }
+      }
+    }
+  }
+}

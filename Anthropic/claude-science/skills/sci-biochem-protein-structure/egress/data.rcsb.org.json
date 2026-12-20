@@ -1,0 +1,205 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "data.rcsb.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://data.rcsb.org"
+    }
+  ],
+  "paths": {
+    "/rest/v1/core/chemcomp/{comp_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "comp_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9]{1,5}$"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    "/rest/v1/core/entry/{entry_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^([A-Za-z0-9]{4}|(AF|MA)_[A-Z0-9]{1,40})$"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    "/rest/v1/core/nonpolymer_entity/{entry_id}/{entity_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^([A-Za-z0-9]{4}|(AF|MA)_[A-Z0-9]{1,40})$"
+            }
+          },
+          {
+            "name": "entity_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    "/rest/v1/core/polymer_entity/{entry_id}/{entity_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^([A-Za-z0-9]{4}|(AF|MA)_[A-Z0-9]{1,40})$"
+            }
+          },
+          {
+            "name": "entity_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    "/rest/v1/core/assembly/{entry_id}/{assembly_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^([A-Za-z0-9]{4}|(AF|MA)_[A-Z0-9]{1,40})$"
+            }
+          },
+          {
+            "name": "assembly_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9]{1,10}$"
+            }
+          }
+        ]
+      }
+    },
+    "/rest/v1/core/polymer_entity_instance/{entry_id}/{asym_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^([A-Za-z0-9]{4}|(AF|MA)_[A-Z0-9]{1,40})$"
+            }
+          },
+          {
+            "name": "asym_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{1,10}$"
+            }
+          }
+        ]
+      }
+    },
+    "/rest/v1/core/uniprot/{entry_id}/{entity_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "entry_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^([A-Za-z0-9]{4}|(AF|MA)_[A-Z0-9]{1,40})$"
+            }
+          },
+          {
+            "name": "entity_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999
+            }
+          }
+        ]
+      }
+    }
+  }
+}

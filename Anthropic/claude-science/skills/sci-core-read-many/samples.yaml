@@ -1,0 +1,16 @@
+samples:
+  - title: Screen abstracts for a review
+    prompt: >-
+      Screen the abstracts in my uploaded table against my inclusion criteria. Give each
+      one include, exclude or unsure, with the words that decided it.
+    needs: A table with one abstract in each row, and the criteria.
+  - title: Code open survey answers
+    prompt: >-
+      Code the free-text answers in my uploaded survey by my codebook, one row for each
+      answer, and tell me how many could not be coded.
+    needs: A table of answers and a codebook.
+  - title: Extract fields from field reports
+    prompt: >-
+      From each report in my uploaded folder, extract the site, date, instrument and
+      reported depth into one table.
+    needs: Reports as text, one for each row or file.

@@ -1,0 +1,725 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "gnomad.broadinstitute.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://gnomad.broadinstitute.org"
+    }
+  ],
+  "paths": {
+    "/api": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/gnomad.clinvar-variants"
+                  },
+                  {
+                    "$ref": "#/components/schemas/gnomad.gene-constraint"
+                  },
+                  {
+                    "$ref": "#/components/schemas/gnomad.gene-variants"
+                  },
+                  {
+                    "$ref": "#/components/schemas/gnomad.liftover"
+                  },
+                  {
+                    "$ref": "#/components/schemas/gnomad.mitochondrial-variants-gene"
+                  },
+                  {
+                    "$ref": "#/components/schemas/gnomad.mitochondrial-variants-region"
+                  },
+                  {
+                    "$ref": "#/components/schemas/gnomad.region-variants"
+                  },
+                  {
+                    "$ref": "#/components/schemas/gnomad.structural-variant"
+                  },
+                  {
+                    "$ref": "#/components/schemas/gnomad.structural-variants-gene"
+                  },
+                  {
+                    "$ref": "#/components/schemas/gnomad.variant"
+                  },
+                  {
+                    "$ref": "#/components/schemas/gnomad.variant-search"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "*/*"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "gnomad.clinvar-variants": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\nquery ClinvarVariants($symbol: String, $geneId: String) {\n  meta { clinvar_release_date }\n  gene(gene_symbol: $symbol, gene_id: $geneId, reference_genome: GRCh38) {\n    gene_id symbol\n    clinvar_variants {\n      variant_id clinvar_variation_id clinical_significance gold_stars\n      review_status major_consequence pos transcript_id\n      in_gnomad\n    }\n  }\n}\n",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "symbol",
+                  "geneId"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+                  },
+                  "geneId": {
+                    "const": null
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "symbol",
+                  "geneId"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "symbol": {
+                    "const": null
+                  },
+                  "geneId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^ENSG[0-9]{11}$"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "gnomad.gene-constraint": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\nquery GeneConstraint($symbol: String, $geneId: String) {\n  gene(gene_symbol: $symbol, gene_id: $geneId, reference_genome: GRCh38) {\n    gene_id symbol canonical_transcript_id chrom start stop strand\n    gnomad_constraint {\n      exp_lof obs_lof oe_lof oe_lof_lower oe_lof_upper\n      exp_mis obs_mis oe_mis oe_mis_lower oe_mis_upper\n      exp_syn obs_syn oe_syn oe_syn_lower oe_syn_upper\n      pli lof_z mis_z syn_z\n    }\n  }\n}\n",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "symbol",
+                  "geneId"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+                  },
+                  "geneId": {
+                    "const": null
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "symbol",
+                  "geneId"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "symbol": {
+                    "const": null
+                  },
+                  "geneId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^ENSG[0-9]{11}$"
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "gnomad.gene-variants": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\nquery GeneVariants($symbol: String, $geneId: String, $dataset: DatasetId!) {\n  gene(gene_symbol: $symbol, gene_id: $geneId, reference_genome: GRCh38) {\n    gene_id symbol start stop chrom\n    variants(dataset: $dataset) {\n      variant_id pos ref alt rsids\n      exome { ac an af } genome { ac an af }\n    }\n  }\n}\n",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "symbol",
+                  "geneId",
+                  "dataset"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+                  },
+                  "geneId": {
+                    "const": null
+                  },
+                  "dataset": {
+                    "enum": [
+                      "gnomad_r4",
+                      "gnomad_r4_non_ukb",
+                      "gnomad_r3",
+                      "gnomad_r3_controls_and_biobanks",
+                      "gnomad_r3_non_cancer",
+                      "gnomad_r3_non_neuro",
+                      "gnomad_r3_non_topmed",
+                      "gnomad_r3_non_v2",
+                      "gnomad_r2_1",
+                      "gnomad_r2_1_controls",
+                      "gnomad_r2_1_non_cancer",
+                      "gnomad_r2_1_non_neuro",
+                      "gnomad_r2_1_non_topmed",
+                      "exac"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "symbol",
+                  "geneId",
+                  "dataset"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "symbol": {
+                    "const": null
+                  },
+                  "geneId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^ENSG[0-9]{11}$"
+                  },
+                  "dataset": {
+                    "enum": [
+                      "gnomad_r4",
+                      "gnomad_r4_non_ukb",
+                      "gnomad_r3",
+                      "gnomad_r3_controls_and_biobanks",
+                      "gnomad_r3_non_cancer",
+                      "gnomad_r3_non_neuro",
+                      "gnomad_r3_non_topmed",
+                      "gnomad_r3_non_v2",
+                      "gnomad_r2_1",
+                      "gnomad_r2_1_controls",
+                      "gnomad_r2_1_non_cancer",
+                      "gnomad_r2_1_non_neuro",
+                      "gnomad_r2_1_non_topmed",
+                      "exac"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "gnomad.liftover": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\nquery Liftover($source: String!, $rg: ReferenceGenomeId!) {\n  liftover(source_variant_id: $source, reference_genome: $rg) {\n    source { variant_id reference_genome }\n    liftover { variant_id reference_genome }\n    datasets\n  }\n}\n",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "source",
+              "rg"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2014,
+                "pattern": "^([1-9]|1[0-9]|2[0-2]|X|Y)-[0-9]{1,9}-[ACGT]+-[ACGT]+$"
+              },
+              "rg": {
+                "enum": [
+                  "GRCh37",
+                  "GRCh38"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "gnomad.mitochondrial-variants-gene": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\nquery MitochondrialVariantsGene($symbol: String, $geneId: String, $dataset: DatasetId!) {\n  gene(gene_symbol: $symbol, gene_id: $geneId, reference_genome: GRCh38) {\n    gene_id symbol\n    mitochondrial_variants(dataset: $dataset) {\n      variant_id pos ac_het ac_hom an max_heteroplasmy filters\n    }\n  }\n}\n",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "symbol",
+                  "geneId",
+                  "dataset"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+                  },
+                  "geneId": {
+                    "const": null
+                  },
+                  "dataset": {
+                    "enum": [
+                      "gnomad_r4",
+                      "gnomad_r4_non_ukb",
+                      "gnomad_r3",
+                      "gnomad_r3_controls_and_biobanks",
+                      "gnomad_r3_non_cancer",
+                      "gnomad_r3_non_neuro",
+                      "gnomad_r3_non_topmed",
+                      "gnomad_r3_non_v2",
+                      "gnomad_r2_1",
+                      "gnomad_r2_1_controls",
+                      "gnomad_r2_1_non_cancer",
+                      "gnomad_r2_1_non_neuro",
+                      "gnomad_r2_1_non_topmed",
+                      "exac"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "symbol",
+                  "geneId",
+                  "dataset"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "symbol": {
+                    "const": null
+                  },
+                  "geneId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^ENSG[0-9]{11}$"
+                  },
+                  "dataset": {
+                    "enum": [
+                      "gnomad_r4",
+                      "gnomad_r4_non_ukb",
+                      "gnomad_r3",
+                      "gnomad_r3_controls_and_biobanks",
+                      "gnomad_r3_non_cancer",
+                      "gnomad_r3_non_neuro",
+                      "gnomad_r3_non_topmed",
+                      "gnomad_r3_non_v2",
+                      "gnomad_r2_1",
+                      "gnomad_r2_1_controls",
+                      "gnomad_r2_1_non_cancer",
+                      "gnomad_r2_1_non_neuro",
+                      "gnomad_r2_1_non_topmed",
+                      "exac"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "gnomad.mitochondrial-variants-region": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\nquery MitochondrialVariantsRegion($start: Int!, $stop: Int!, $dataset: DatasetId!) {\n  region(chrom: \"M\", start: $start, stop: $stop, reference_genome: GRCh38) {\n    mitochondrial_variants(dataset: $dataset) {\n      variant_id pos ac_het ac_hom an max_heteroplasmy filters\n    }\n  }\n}\n",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "start",
+              "stop",
+              "dataset"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "start": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99999
+              },
+              "stop": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 99999
+              },
+              "dataset": {
+                "enum": [
+                  "gnomad_r4",
+                  "gnomad_r4_non_ukb",
+                  "gnomad_r3",
+                  "gnomad_r3_controls_and_biobanks",
+                  "gnomad_r3_non_cancer",
+                  "gnomad_r3_non_neuro",
+                  "gnomad_r3_non_topmed",
+                  "gnomad_r3_non_v2",
+                  "gnomad_r2_1",
+                  "gnomad_r2_1_controls",
+                  "gnomad_r2_1_non_cancer",
+                  "gnomad_r2_1_non_neuro",
+                  "gnomad_r2_1_non_topmed",
+                  "exac"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "gnomad.region-variants": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\nquery RegionVariants($chrom: String!, $start: Int!, $stop: Int!, $dataset: DatasetId!) {\n  region(chrom: $chrom, start: $start, stop: $stop, reference_genome: GRCh38) {\n    variants(dataset: $dataset) {\n      variant_id pos ref alt rsids\n      exome { ac an af } genome { ac an af }\n    }\n  }\n}\n",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "chrom",
+              "start",
+              "stop",
+              "dataset"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "chrom": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^([1-9]|1[0-9]|2[0-2]|X|Y)$"
+              },
+              "start": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999999999
+              },
+              "stop": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 999999999
+              },
+              "dataset": {
+                "enum": [
+                  "gnomad_r4",
+                  "gnomad_r4_non_ukb",
+                  "gnomad_r3",
+                  "gnomad_r3_controls_and_biobanks",
+                  "gnomad_r3_non_cancer",
+                  "gnomad_r3_non_neuro",
+                  "gnomad_r3_non_topmed",
+                  "gnomad_r3_non_v2",
+                  "gnomad_r2_1",
+                  "gnomad_r2_1_controls",
+                  "gnomad_r2_1_non_cancer",
+                  "gnomad_r2_1_non_neuro",
+                  "gnomad_r2_1_non_topmed",
+                  "exac"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "gnomad.structural-variant": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\nquery StructuralVariant($variantId: String!, $dataset: StructuralVariantDatasetId!) {\n  structural_variant(variantId: $variantId, dataset: $dataset) {\n    variant_id chrom pos end chrom2 pos2 type length ac an af\n    homozygote_count hemizygote_count filters qual\n    consequences { consequence genes }\n    algorithms evidence\n  }\n}\n",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "variantId",
+              "dataset"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "variantId": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,79}$"
+              },
+              "dataset": {
+                "enum": [
+                  "gnomad_sv_r4",
+                  "gnomad_sv_r2_1"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "gnomad.structural-variants-gene": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\nquery StructuralVariantsGene($symbol: String, $geneId: String, $dataset: StructuralVariantDatasetId!) {\n  gene(gene_symbol: $symbol, gene_id: $geneId, reference_genome: GRCh38) {\n    gene_id symbol\n    structural_variants(dataset: $dataset) {\n      variant_id consequence major_consequence ac an af homozygote_count\n      hemizygote_count chrom pos end chrom2 pos2 type length filters\n    }\n  }\n}\n",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "symbol",
+                  "geneId",
+                  "dataset"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "symbol": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+                  },
+                  "geneId": {
+                    "const": null
+                  },
+                  "dataset": {
+                    "enum": [
+                      "gnomad_sv_r4",
+                      "gnomad_sv_r2_1"
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "symbol",
+                  "geneId",
+                  "dataset"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "symbol": {
+                    "const": null
+                  },
+                  "geneId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "pattern": "^ENSG[0-9]{11}$"
+                  },
+                  "dataset": {
+                    "enum": [
+                      "gnomad_sv_r4",
+                      "gnomad_sv_r2_1"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      },
+      "gnomad.variant": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\nquery Variant($variantId: String!, $dataset: DatasetId!) {\n  variant(variantId: $variantId, dataset: $dataset) {\n    variant_id reference_genome chrom pos ref alt rsids\n    exome { ac an af homozygote_count hemizygote_count filters }\n    genome { ac an af homozygote_count hemizygote_count filters }\n  }\n}\n",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "variantId",
+              "dataset"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "variantId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2014,
+                "pattern": "^([1-9]|1[0-9]|2[0-2]|X|Y)-[0-9]{1,9}-[ACGT]+-[ACGT]+$"
+              },
+              "dataset": {
+                "enum": [
+                  "gnomad_r4",
+                  "gnomad_r4_non_ukb",
+                  "gnomad_r3",
+                  "gnomad_r3_controls_and_biobanks",
+                  "gnomad_r3_non_cancer",
+                  "gnomad_r3_non_neuro",
+                  "gnomad_r3_non_topmed",
+                  "gnomad_r3_non_v2",
+                  "gnomad_r2_1",
+                  "gnomad_r2_1_controls",
+                  "gnomad_r2_1_non_cancer",
+                  "gnomad_r2_1_non_neuro",
+                  "gnomad_r2_1_non_topmed",
+                  "exac"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "gnomad.variant-search": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\nquery VariantSearch($query: String!, $dataset: DatasetId!) {\n  variant_search(query: $query, dataset: $dataset) { variant_id }\n}\n",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "query",
+              "dataset"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "query": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "dataset": {
+                "enum": [
+                  "gnomad_r4",
+                  "gnomad_r4_non_ukb",
+                  "gnomad_r3",
+                  "gnomad_r3_controls_and_biobanks",
+                  "gnomad_r3_non_cancer",
+                  "gnomad_r3_non_neuro",
+                  "gnomad_r3_non_topmed",
+                  "gnomad_r3_non_v2",
+                  "gnomad_r2_1",
+                  "gnomad_r2_1_controls",
+                  "gnomad_r2_1_non_cancer",
+                  "gnomad_r2_1_non_neuro",
+                  "gnomad_r2_1_non_topmed",
+                  "exac"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

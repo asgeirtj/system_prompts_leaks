@@ -1,0 +1,69 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "www.antibodyregistry.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://www.antibodyregistry.org"
+    }
+  ],
+  "paths": {
+    "/api/antibodies/{ab_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "ab_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999999999999
+            }
+          }
+        ]
+      }
+    },
+    "/api/datainfo": {
+      "get": {}
+    },
+    "/api/fts-antibodies": {
+      "get": {
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "files.rcsb.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://files.rcsb.org"
+    }
+  ],
+  "paths": {
+    "/download/{file}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9][A-Za-z0-9]{3}(\\.(cif|pdb)(\\.gz)?|\\.pdb[1-9][0-9]?(\\.gz)?|-assembly[1-9][0-9]?\\.cif(\\.gz)?)$"
+            }
+          }
+        ]
+      }
+    },
+    "/ligands/download/{file}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9]{1,5}(_(ideal|model)\\.sdf|\\.cif)$"
+            }
+          }
+        ]
+      }
+    },
+    "/view/{file}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9][A-Za-z0-9]{3}(\\.(cif|pdb)(\\.gz)?|\\.pdb[1-9][0-9]?(\\.gz)?|-assembly[1-9][0-9]?\\.cif(\\.gz)?)$"
+            }
+          }
+        ]
+      }
+    },
+    "/ligands/view/{file}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9]{1,5}(_(ideal|model)\\.sdf|\\.cif)$"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

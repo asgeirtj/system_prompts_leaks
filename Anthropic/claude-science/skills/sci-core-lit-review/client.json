@@ -1,0 +1,36 @@
+{
+  "sites": {
+    "Crossref": {
+      "host": "api.crossref.org",
+      "pace": 0.25,
+      "timeout": 15,
+      "attempts": 2,
+      "backoff": 2,
+      "retry_on": [429, 503]
+    },
+    "Crossref search": {
+      "host": "api.crossref.org",
+      "pace": 1.1,
+      "timeout": 35,
+      "attempts": 2,
+      "backoff": 2,
+      "retry_on": [429, 503]
+    },
+    "OpenAlex": {
+      "host": "api.openalex.org",
+      "pace": 0.25,
+      "timeout": 30,
+      "attempts": 2,
+      "backoff": 2,
+      "retry_on": [429, 503]
+    },
+    "arXiv": {
+      "host": "export.arxiv.org",
+      "pace": 3,
+      "timeout": 30,
+      "attempts": 3,
+      "backoff": 3,
+      "retry_after_cap": 60
+    }
+  }
+}

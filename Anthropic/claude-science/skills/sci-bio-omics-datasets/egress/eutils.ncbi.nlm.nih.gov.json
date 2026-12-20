@@ -1,0 +1,1188 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "eutils.ncbi.nlm.nih.gov",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://eutils.ncbi.nlm.nih.gov"
+    }
+  ],
+  "paths": {
+    "/entrez/eutils/esearch.fcgi": {
+      "get": {
+        "parameters": [
+          {
+            "name": "tool",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+            }
+          },
+          {
+            "name": "db",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "gds",
+                "pubmed",
+                "pmc",
+                "gene",
+                "protein",
+                "nuccore",
+                "nucleotide",
+                "clinvar",
+                "snp",
+                "taxonomy",
+                "sra",
+                "bioproject",
+                "assembly",
+                "biosample",
+                "cdd",
+                "dbvar",
+                "geoprofiles",
+                "gtr",
+                "ipg",
+                "medgen",
+                "mesh",
+                "nlmcatalog",
+                "structure"
+              ]
+            }
+          },
+          {
+            "name": "term",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            }
+          },
+          {
+            "name": "retmode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "xml"
+              ]
+            }
+          },
+          {
+            "name": "retmax",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 254
+            }
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "*/*"
+              ]
+            }
+          },
+          {
+            "name": "retstart",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "rettype",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "uilist",
+                "count"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z_ +-]{1,40}$"
+            }
+          },
+          {
+            "name": "field",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+            }
+          },
+          {
+            "name": "datetype",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "pdat",
+                "edat",
+                "mdat"
+              ]
+            }
+          },
+          {
+            "name": "mindate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9/]{4,10}$"
+            }
+          },
+          {
+            "name": "maxdate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9/]{4,10}$"
+            }
+          },
+          {
+            "name": "reldate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "idtype",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "const": "acc"
+            }
+          }
+        ]
+      },
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "db",
+                  "term"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "tool": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+                  },
+                  "db": {
+                    "enum": [
+                      "gds",
+                      "pubmed",
+                      "pmc",
+                      "gene",
+                      "protein",
+                      "nuccore",
+                      "nucleotide",
+                      "clinvar",
+                      "snp",
+                      "taxonomy",
+                      "sra",
+                      "bioproject",
+                      "assembly",
+                      "biosample",
+                      "cdd",
+                      "dbvar",
+                      "geoprofiles",
+                      "gtr",
+                      "ipg",
+                      "medgen",
+                      "mesh",
+                      "nlmcatalog",
+                      "structure"
+                    ]
+                  },
+                  "term": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                  },
+                  "retmode": {
+                    "enum": [
+                      "json",
+                      "xml"
+                    ]
+                  },
+                  "retmax": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000
+                  },
+                  "email": {
+                    "type": "string",
+                    "maxLength": 254
+                  },
+                  "retstart": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "rettype": {
+                    "enum": [
+                      "uilist",
+                      "count"
+                    ]
+                  },
+                  "sort": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z_ +-]{1,40}$"
+                  },
+                  "field": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+                  },
+                  "datetype": {
+                    "enum": [
+                      "pdat",
+                      "edat",
+                      "mdat"
+                    ]
+                  },
+                  "mindate": {
+                    "type": "string",
+                    "pattern": "^[0-9/]{4,10}$"
+                  },
+                  "maxdate": {
+                    "type": "string",
+                    "pattern": "^[0-9/]{4,10}$"
+                  },
+                  "reldate": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000
+                  },
+                  "idtype": {
+                    "const": "acc"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/entrez/eutils/esummary.fcgi": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ncbi-eutils.esummary-gds"
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "db"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "tool": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+                      },
+                      "email": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,180}$",
+                        "maxLength": 254
+                      },
+                      "db": {
+                        "enum": [
+                          "gds",
+                          "pubmed",
+                          "pmc",
+                          "gene",
+                          "protein",
+                          "nuccore",
+                          "nucleotide",
+                          "clinvar",
+                          "snp",
+                          "taxonomy",
+                          "sra",
+                          "bioproject",
+                          "assembly",
+                          "biosample",
+                          "cdd",
+                          "dbvar",
+                          "geoprofiles",
+                          "gtr",
+                          "ipg",
+                          "medgen",
+                          "mesh",
+                          "nlmcatalog",
+                          "structure"
+                        ]
+                      },
+                      "id": {
+                        "type": "string",
+                        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.,:-]*$",
+                        "maxLength": 13000
+                      },
+                      "retmode": {
+                        "enum": [
+                          "json",
+                          "xml"
+                        ]
+                      },
+                      "version": {
+                        "enum": [
+                          "1.0",
+                          "2.0"
+                        ]
+                      },
+                      "retstart": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 1000000
+                      },
+                      "retmax": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "maximum": 10000
+                      },
+                      "report": {
+                        "const": "full"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/x-www-form-urlencoded"
+            }
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        ]
+      },
+      "get": {
+        "parameters": [
+          {
+            "name": "tool",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+            }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,180}$",
+              "maxLength": 254
+            }
+          },
+          {
+            "name": "db",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "gds",
+                "pubmed",
+                "pmc",
+                "gene",
+                "protein",
+                "nuccore",
+                "nucleotide",
+                "clinvar",
+                "snp",
+                "taxonomy",
+                "sra",
+                "bioproject",
+                "assembly",
+                "biosample",
+                "cdd",
+                "dbvar",
+                "geoprofiles",
+                "gtr",
+                "ipg",
+                "medgen",
+                "mesh",
+                "nlmcatalog",
+                "structure"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.,:-]*$",
+              "maxLength": 4000
+            }
+          },
+          {
+            "name": "retmode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "xml"
+              ]
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "1.0",
+                "2.0"
+              ]
+            }
+          },
+          {
+            "name": "retstart",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "retmax",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "report",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "const": "full"
+            }
+          }
+        ]
+      }
+    },
+    "/entrez/eutils/efetch.fcgi": {
+      "get": {
+        "parameters": [
+          {
+            "name": "tool",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+            }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,180}$",
+              "maxLength": 254
+            }
+          },
+          {
+            "name": "db",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "gds",
+                "pubmed",
+                "pmc",
+                "gene",
+                "protein",
+                "nuccore",
+                "nucleotide",
+                "clinvar",
+                "snp",
+                "taxonomy",
+                "sra",
+                "bioproject",
+                "assembly",
+                "biosample",
+                "cdd",
+                "dbvar",
+                "geoprofiles",
+                "gtr",
+                "ipg",
+                "medgen",
+                "mesh",
+                "nlmcatalog",
+                "structure"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.,:-]*$",
+              "maxLength": 4000
+            }
+          },
+          {
+            "name": "rettype",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+            }
+          },
+          {
+            "name": "retmode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "text",
+                "xml",
+                "json",
+                "asn.1"
+              ]
+            }
+          },
+          {
+            "name": "strand",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "1",
+                "2"
+              ]
+            }
+          },
+          {
+            "name": "seq_start",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000000
+            }
+          },
+          {
+            "name": "seq_stop",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000000
+            }
+          },
+          {
+            "name": "retstart",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "retmax",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "idtype",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "const": "acc"
+            }
+          }
+        ]
+      },
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "db"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "tool": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+                  },
+                  "email": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,180}$",
+                    "maxLength": 254
+                  },
+                  "db": {
+                    "enum": [
+                      "gds",
+                      "pubmed",
+                      "pmc",
+                      "gene",
+                      "protein",
+                      "nuccore",
+                      "nucleotide",
+                      "clinvar",
+                      "snp",
+                      "taxonomy",
+                      "sra",
+                      "bioproject",
+                      "assembly",
+                      "biosample",
+                      "cdd",
+                      "dbvar",
+                      "geoprofiles",
+                      "gtr",
+                      "ipg",
+                      "medgen",
+                      "mesh",
+                      "nlmcatalog",
+                      "structure"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.,:-]*$",
+                    "maxLength": 13000
+                  },
+                  "rettype": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+                  },
+                  "retmode": {
+                    "enum": [
+                      "text",
+                      "xml",
+                      "json",
+                      "asn.1"
+                    ]
+                  },
+                  "strand": {
+                    "enum": [
+                      "1",
+                      "2"
+                    ]
+                  },
+                  "seq_start": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000
+                  },
+                  "seq_stop": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000000
+                  },
+                  "retstart": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 1000000
+                  },
+                  "retmax": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 10000
+                  },
+                  "idtype": {
+                    "const": "acc"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/entrez/eutils/elink.fcgi": {
+      "get": {
+        "parameters": [
+          {
+            "name": "tool",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+            }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,180}$",
+              "maxLength": 254
+            }
+          },
+          {
+            "name": "dbfrom",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "gds",
+                "pubmed",
+                "pmc",
+                "gene",
+                "protein",
+                "nuccore",
+                "nucleotide",
+                "clinvar",
+                "snp",
+                "taxonomy",
+                "sra",
+                "bioproject",
+                "assembly",
+                "biosample",
+                "cdd",
+                "dbvar",
+                "geoprofiles",
+                "gtr",
+                "ipg",
+                "medgen",
+                "mesh",
+                "nlmcatalog",
+                "structure"
+              ]
+            }
+          },
+          {
+            "name": "db",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "gds",
+                "pubmed",
+                "pmc",
+                "gene",
+                "protein",
+                "nuccore",
+                "nucleotide",
+                "clinvar",
+                "snp",
+                "taxonomy",
+                "sra",
+                "bioproject",
+                "assembly",
+                "biosample",
+                "cdd",
+                "dbvar",
+                "geoprofiles",
+                "gtr",
+                "ipg",
+                "medgen",
+                "mesh",
+                "nlmcatalog",
+                "structure"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "maxItems": 500,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9_.,:-]*$",
+                "maxLength": 4000
+              }
+            }
+          },
+          {
+            "name": "cmd",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "neighbor",
+                "neighbor_score",
+                "acheck",
+                "ncheck",
+                "llinks",
+                "prlinks"
+              ]
+            }
+          },
+          {
+            "name": "linkname",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+            }
+          },
+          {
+            "name": "retmode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "xml"
+              ]
+            }
+          }
+        ]
+      },
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "x-max-body-bytes": 32768,
+              "schema": {
+                "type": "object",
+                "required": [
+                  "dbfrom"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "tool": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+                  },
+                  "email": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,180}$",
+                    "maxLength": 254
+                  },
+                  "dbfrom": {
+                    "enum": [
+                      "gds",
+                      "pubmed",
+                      "pmc",
+                      "gene",
+                      "protein",
+                      "nuccore",
+                      "nucleotide",
+                      "clinvar",
+                      "snp",
+                      "taxonomy",
+                      "sra",
+                      "bioproject",
+                      "assembly",
+                      "biosample",
+                      "cdd",
+                      "dbvar",
+                      "geoprofiles",
+                      "gtr",
+                      "ipg",
+                      "medgen",
+                      "mesh",
+                      "nlmcatalog",
+                      "structure"
+                    ]
+                  },
+                  "db": {
+                    "enum": [
+                      "gds",
+                      "pubmed",
+                      "pmc",
+                      "gene",
+                      "protein",
+                      "nuccore",
+                      "nucleotide",
+                      "clinvar",
+                      "snp",
+                      "taxonomy",
+                      "sra",
+                      "bioproject",
+                      "assembly",
+                      "biosample",
+                      "cdd",
+                      "dbvar",
+                      "geoprofiles",
+                      "gtr",
+                      "ipg",
+                      "medgen",
+                      "mesh",
+                      "nlmcatalog",
+                      "structure"
+                    ]
+                  },
+                  "id": {
+                    "type": "array",
+                    "maxItems": 500,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.,:-]*$",
+                      "maxLength": 4000
+                    }
+                  },
+                  "cmd": {
+                    "enum": [
+                      "neighbor",
+                      "neighbor_score",
+                      "acheck",
+                      "ncheck",
+                      "llinks",
+                      "prlinks"
+                    ]
+                  },
+                  "linkname": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+                  },
+                  "retmode": {
+                    "enum": [
+                      "json",
+                      "xml"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/eutils/dtd/{date}/{file}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "date",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{8}$"
+            }
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_-]{1,60}\\.dtd$"
+            }
+          }
+        ]
+      }
+    },
+    "/entrez/eutils/einfo.fcgi": {
+      "get": {
+        "parameters": [
+          {
+            "name": "tool",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+            }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,180}$",
+              "maxLength": 254
+            }
+          },
+          {
+            "name": "db",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "gds",
+                "pubmed",
+                "pmc",
+                "gene",
+                "protein",
+                "nuccore",
+                "nucleotide",
+                "clinvar",
+                "snp",
+                "taxonomy",
+                "sra",
+                "bioproject",
+                "assembly",
+                "biosample",
+                "cdd",
+                "dbvar",
+                "geoprofiles",
+                "gtr",
+                "ipg",
+                "medgen",
+                "mesh",
+                "nlmcatalog",
+                "structure"
+              ]
+            }
+          },
+          {
+            "name": "retmode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "xml"
+              ]
+            }
+          },
+          {
+            "name": "version",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "1.0",
+                "2.0"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ncbi-eutils.esummary-gds": {
+        "type": "object",
+        "required": [
+          "tool",
+          "db",
+          "id",
+          "retmode",
+          "version"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "tool": {
+            "enum": [
+              "geo-meta",
+              "ClaudeScience-omics-archives"
+            ]
+          },
+          "email": {
+            "type": "string",
+            "maxLength": 254
+          },
+          "db": {
+            "const": "gds"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^(?:(?:(?:[0-9]{1,12})(?:,(?:[0-9]{1,12}))*))$",
+            "maxLength": 13000
+          },
+          "retmode": {
+            "const": "json"
+          },
+          "version": {
+            "const": "2.0"
+          }
+        }
+      }
+    }
+  }
+}

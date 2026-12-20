@@ -1,0 +1,337 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ftp.ebi.ac.uk",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://ftp.ebi.ac.uk"
+    }
+  ],
+  "paths": {
+    "/biostudies/fire/{prefix}/{tail}/{accession}/{file}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "prefix",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E-[A-Z]{4}-$"
+            }
+          },
+          {
+            "name": "tail",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{3}$"
+            }
+          },
+          {
+            "name": "accession",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E-[A-Z]{4}-[0-9]{1,9}$"
+            }
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_. -]*(/[A-Za-z0-9][A-Za-z0-9_. -]*)*$",
+              "maxLength": 300
+            },
+            "x-egress-slashes": true
+          }
+        ]
+      }
+    },
+    "/biostudies/fire/{prefix}/{tail}/{accession}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "prefix",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E-[A-Z]{4}-$"
+            }
+          },
+          {
+            "name": "tail",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{3}$"
+            }
+          },
+          {
+            "name": "accession",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E-[A-Z]{4}-[0-9]{1,9}$"
+            }
+          }
+        ]
+      }
+    },
+    "/pub/databases/{archive}/{file}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "archive",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "gencode",
+                "GO",
+                "Pfam",
+                "gwas"
+              ]
+            }
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "x-egress-slashes": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]*(/[A-Za-z0-9][A-Za-z0-9_.+-]*)*$",
+              "maxLength": 300
+            }
+          }
+        ]
+      }
+    },
+    "/pub/databases/{archive}/{a}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "archive",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "gencode",
+                "GO",
+                "Pfam",
+                "gwas"
+              ]
+            }
+          },
+          {
+            "name": "a",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]*$",
+              "maxLength": 120
+            }
+          }
+        ]
+      }
+    },
+    "/pub/databases/{archive}/{a}/{b}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "archive",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "gencode",
+                "GO",
+                "Pfam",
+                "gwas"
+              ]
+            }
+          },
+          {
+            "name": "a",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]*$",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "b",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]*$",
+              "maxLength": 120
+            }
+          }
+        ]
+      }
+    },
+    "/pub/databases/{archive}/{a}/{b}/{c}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "archive",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "gencode",
+                "GO",
+                "Pfam",
+                "gwas"
+              ]
+            }
+          },
+          {
+            "name": "a",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]*$",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "b",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]*$",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "c",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]*$",
+              "maxLength": 120
+            }
+          }
+        ]
+      }
+    },
+    "/pub/databases/{archive}/{a}/{b}/{c}/{d}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "archive",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "gencode",
+                "GO",
+                "Pfam",
+                "gwas"
+              ]
+            }
+          },
+          {
+            "name": "a",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]*$",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "b",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]*$",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "c",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]*$",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "d",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]*$",
+              "maxLength": 120
+            }
+          }
+        ]
+      }
+    },
+    "/pub/databases/microarray/data/atlas/experiments/{accession}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "accession",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E-[A-Z]{4}-[0-9]{1,9}$"
+            }
+          }
+        ]
+      }
+    },
+    "/pub/databases/microarray/data/atlas/experiments/{accession}/{file}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "accession",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E-[A-Z]{4}-[0-9]{1,9}$"
+            }
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^E-[A-Z]{4}-[0-9][A-Za-z0-9_.-]*$",
+              "maxLength": 120
+            }
+          }
+        ]
+      }
+    }
+  }
+}

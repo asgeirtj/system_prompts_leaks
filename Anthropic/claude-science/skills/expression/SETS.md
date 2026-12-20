@@ -1,0 +1,3 @@
+# Gene sets
+
+`human.sets.tsv` and `mouse.sets.tsv` come from the Molecular Signatures Database (MSigDB) v2024.1, © 2004-2025 Broad Institute, Inc., Massachusetts Institute of Technology, and Regents of the University of California, under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/) ([terms](https://www.gsea-msigdb.org/gsea/msigdb_license_terms.jsp)). They hold the Hallmark collections (H and MH) and, for human, the Reactome sets of 15 to 300 genes (C2:CP:REACTOME). Changed: each set's address is left out. No KEGG or BioCarta set is included.

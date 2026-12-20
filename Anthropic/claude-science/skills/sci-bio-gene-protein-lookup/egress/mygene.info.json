@@ -1,0 +1,202 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "mygene.info",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://mygene.info"
+    }
+  ],
+  "paths": {
+    "/v3/query": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/mygene.query"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/x-www-form-urlencoded"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "*/*"
+              ]
+            }
+          }
+        ]
+      },
+      "get": {
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          },
+          {
+            "name": "species",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9,]{1,100}$"
+            }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.,]+$",
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "scopes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.,]+$",
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          }
+        ]
+      }
+    },
+    "/v3/query/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    "/v3/gene/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9]{1,30}$"
+            }
+          },
+          {
+            "name": "fields",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9_.,]+$",
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "species",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9,]{1,100}$"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "mygene.query": {
+        "type": "object",
+        "required": [
+          "q",
+          "scopes",
+          "fields",
+          "species"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "q": {
+            "type": "string",
+            "pattern": "^(?:(?:(?:[A-Za-z0-9][A-Za-z0-9_.:-]*)(?:,(?:[A-Za-z0-9][A-Za-z0-9_.:-]*))*))$",
+            "maxLength": 65000
+          },
+          "scopes": {
+            "type": "string",
+            "pattern": "^(?:(?:(?:[A-Za-z_][A-Za-z0-9_.-]{0,59})(?:,(?:[A-Za-z_][A-Za-z0-9_.-]{0,59})){0,9}))$",
+            "maxLength": 610
+          },
+          "fields": {
+            "type": "string",
+            "pattern": "^(?:(?:(?:[A-Za-z_][A-Za-z0-9_.-]{0,59})(?:,(?:[A-Za-z_][A-Za-z0-9_.-]{0,59}))*))$",
+            "maxLength": 1830,
+            "anyOf": [
+              {
+                "description": "Must hold as well as the pattern above: at most 30 items.",
+                "type": "string",
+                "pattern": "^[^,]*(?:,[^,]*){0,29}$"
+              }
+            ]
+          },
+          "species": {
+            "type": "string",
+            "pattern": "^([A-Za-z][A-Za-z _-]{0,39}|[0-9]{1,9})$"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,341 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "api.platform.opentargets.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://api.platform.opentargets.org"
+    }
+  ],
+  "paths": {
+    "/api/v4/graphql": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/opentargets.disease-associatedtargets"
+                  },
+                  {
+                    "$ref": "#/components/schemas/opentargets.disease-drugandclinicalcandidates"
+                  },
+                  {
+                    "$ref": "#/components/schemas/opentargets.drug"
+                  },
+                  {
+                    "$ref": "#/components/schemas/opentargets.graphql"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "opentargets.disease-associatedtargets": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "query($id: String!, $size: Int!) {\n  disease(efoId: $id) {\n    id name\n    associatedTargets(page: {size: $size, index: 0}) {\n      count\n      rows { score target { id approvedSymbol } }\n    }\n  }\n}",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "id",
+              "size"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[A-Za-z][A-Za-z0-9]{0,19}_[A-Za-z0-9]{1,20}$"
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500
+              }
+            }
+          }
+        }
+      },
+      "opentargets.disease-drugandclinicalcandidates": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "query($id: String!) {\n  disease(efoId: $id) {\n    id name\n    drugAndClinicalCandidates {\n      count\n      rows { id maxClinicalStage drug { id name drugType } }\n    }\n  }\n}",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^[A-Za-z][A-Za-z0-9]{0,19}_[A-Za-z0-9]{1,20}$"
+              }
+            }
+          }
+        }
+      },
+      "opentargets.drug": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "query($id: String!) {\n  drug(chemblId: $id) {\n    id name drugType maximumClinicalStage\n    mechanismsOfAction {\n      rows { mechanismOfAction actionType targets { id approvedSymbol } }\n    }\n  }\n}",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "^CHEMBL[0-9]{1,10}$"
+              }
+            }
+          }
+        }
+      },
+      "opentargets.graphql": {
+        "type": "object",
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000,
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "type": "object",
+            "maxProperties": 50,
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                },
+                {
+                  "type": "number",
+                  "minimum": -1000000000000,
+                  "maximum": 1000000000000
+                },
+                {
+                  "enum": [
+                    true,
+                    false,
+                    null
+                  ]
+                },
+                {
+                  "type": "array",
+                  "maxItems": 200,
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000
+                      },
+                      {
+                        "type": "number",
+                        "minimum": -1000000000000,
+                        "maximum": 1000000000000
+                      },
+                      {
+                        "enum": [
+                          true,
+                          false,
+                          null
+                        ]
+                      },
+                      {
+                        "type": "array",
+                        "maxItems": 200,
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -1000000000000,
+                              "maximum": 1000000000000
+                            },
+                            {
+                              "enum": [
+                                true,
+                                false,
+                                null
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "maxProperties": 50,
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -1000000000000,
+                              "maximum": 1000000000000
+                            },
+                            {
+                              "enum": [
+                                true,
+                                false,
+                                null
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "type": "object",
+                  "maxProperties": 50,
+                  "additionalProperties": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 2000
+                      },
+                      {
+                        "type": "number",
+                        "minimum": -1000000000000,
+                        "maximum": 1000000000000
+                      },
+                      {
+                        "enum": [
+                          true,
+                          false,
+                          null
+                        ]
+                      },
+                      {
+                        "type": "array",
+                        "maxItems": 200,
+                        "items": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -1000000000000,
+                              "maximum": 1000000000000
+                            },
+                            {
+                              "enum": [
+                                true,
+                                false,
+                                null
+                              ]
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "maxProperties": 50,
+                        "additionalProperties": {
+                          "anyOf": [
+                            {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 2000
+                            },
+                            {
+                              "type": "number",
+                              "minimum": -1000000000000,
+                              "maximum": 1000000000000
+                            },
+                            {
+                              "enum": [
+                                true,
+                                false,
+                                null
+                              ]
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            },
+            "properties": {
+              "id": {
+                "type": "string",
+                "maxLength": 500
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

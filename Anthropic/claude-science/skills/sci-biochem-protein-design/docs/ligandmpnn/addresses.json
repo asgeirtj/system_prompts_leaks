@@ -1,0 +1,19 @@
+{
+  "about": "Every address that the LigandMPNN page names by a title. The pages themselves hold none: a command takes its address from \"commands\", by the name that stands in it between angle brackets, and \"sites\" gives each site's host by the title the pages use, for telling a person which host the network settings have to allow.",
+  "sites": {
+    "GitHub": "github.com",
+    "the Institute for Protein Design's file server": "files.ipd.uw.edu",
+    "PyPI": "pypi.org",
+    "PyPI's file host": "files.pythonhosted.org",
+    "PyTorch's own package index": "download.pytorch.org",
+    "PyTorch's file host": "download-r2.pytorch.org"
+  },
+  "pages": {
+    "PyPI's page for a package": "https://pypi.org/simple/<package>/",
+    "the page for torch on PyTorch's own package index": "https://download.pytorch.org/whl/cpu/torch/"
+  },
+  "commands": {
+    "LIGANDMPNN_REPO": "https://github.com/dauparas/LigandMPNN.git",
+    "TORCH_CPU_INDEX": "https://download.pytorch.org/whl/cpu"
+  }
+}

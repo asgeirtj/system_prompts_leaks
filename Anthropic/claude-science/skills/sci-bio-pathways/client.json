@@ -1,0 +1,40 @@
+{
+  "sites": {
+    "Complex Portal": {
+      "host": "www.ebi.ac.uk",
+      "pace": 0.5,
+      "timeout": 60,
+      "attempts": 5,
+      "backoff": 2,
+      "backoff_cap": 30,
+      "retry_after_cap": 60
+    },
+    "IntAct": {
+      "host": "www.ebi.ac.uk",
+      "pace": 0.5,
+      "timeout": 60,
+      "attempts": 5,
+      "backoff": 2,
+      "backoff_cap": 30,
+      "honour_retry_after": false
+    },
+    "Reactome": {
+      "host": "reactome.org",
+      "pace": 0.34,
+      "timeout": 60,
+      "attempts": 4,
+      "backoff": 1,
+      "backoff_cap": 60,
+      "honour_retry_after": false
+    },
+    "STRING": {
+      "host": "version-12-0.string-db.org",
+      "pace": 0.34,
+      "timeout": 60,
+      "attempts": 4,
+      "backoff": 1,
+      "backoff_cap": 30,
+      "honour_retry_after": false
+    }
+  }
+}

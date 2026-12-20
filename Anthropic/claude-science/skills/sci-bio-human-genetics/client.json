@@ -1,0 +1,73 @@
+{
+  "sites": {
+    "BioBank Japan PheWeb": {
+      "host": "pheweb.jp",
+      "pace": 0.5,
+      "timeout": 30,
+      "attempts": 4,
+      "backoff": 2,
+      "backoff_cap": 8,
+      "retry_after_cap": 5
+    },
+    "ClinGen Gene Validity and Dosage Sensitivity": {
+      "host": "search.clinicalgenome.org",
+      "pace": 0.5,
+      "timeout": 180,
+      "attempts": 5,
+      "backoff": 1,
+      "backoff_cap": 30,
+      "retry_after_cap": 60
+    },
+    "ClinGen Clinical Actionability": {
+      "host": "actionability.clinicalgenome.org",
+      "pace": 0.5,
+      "timeout": 180,
+      "attempts": 5,
+      "backoff": 1,
+      "backoff_cap": 30,
+      "retry_after_cap": 60
+    },
+    "ClinGen Evidence Repository": {
+      "host": "erepo.genome.network",
+      "pace": 0.5,
+      "timeout": 180,
+      "attempts": 5,
+      "backoff": 1,
+      "backoff_cap": 30,
+      "retry_after_cap": 60
+    },
+    "FinnGen R12 PheWeb": {
+      "host": "r12.finngen.fi",
+      "pace": 0.5,
+      "timeout": 30,
+      "attempts": 4,
+      "backoff": 2,
+      "backoff_cap": 8,
+      "retry_after_cap": 5
+    },
+    "gnomAD": {
+      "host": "gnomad.broadinstitute.org",
+      "pace": 6,
+      "timeout": 60,
+      "attempts": 3,
+      "backoff": 1,
+      "backoff_cap": 2,
+      "retry_after_cap": 10,
+      "retry_on": [
+        500,
+        502,
+        503,
+        504
+      ]
+    },
+    "GWAS Catalog": {
+      "host": "www.ebi.ac.uk",
+      "pace": 0.5,
+      "timeout": 90,
+      "attempts": 4,
+      "backoff": 2,
+      "backoff_cap": 8,
+      "retry_after_cap": 5
+    }
+  }
+}

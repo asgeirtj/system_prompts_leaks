@@ -1,0 +1,8 @@
+# Third-party software this skill's code and pages use, for people to read. No step of this skill installs from this file.
+# After each package: its licence identifiers and those of all it brings, for CPython 3.12 on Linux x86-64, read 2026-11-11. Words that are not SPDX identifiers are quoted from a package's own metadata or files, or say what it leaves unstated. "(unread)" marks a licence taken from this skill's pages or another's word, not from a package; "not-known:<name>" marks a part nobody could read; "dependencies not read" marks a package whose own requirements could not be read, so what it brings is not listed. Parts built into a wheel can carry licences not named here. This is not legal advice.
+
+matplotlib  # 0BSD, Apache-2.0, Apache-2.0 OR BSD-2-Clause, Bitstream-Charter, BSD-3-Clause, CC0-1.0, FTL OR GPL-2.0-or-later, MIT, MIT-CMU, MIT-Modern-Variant, OFL-1.1, Qhull, Zlib, Apache (version not stated), BaKoMa Fonts Licence, BSD (variant not stated), BSD-style license for gist/yorick colormaps., Dual License, Python Software Foundation License
+pillow  # MIT-CMU
+
+# Not installed from this file: what a remote job installs, a clone, model weights, a program on the machine outside pip, or software a page only names:
+# named: jsonschema  # MIT, PSF-2.0

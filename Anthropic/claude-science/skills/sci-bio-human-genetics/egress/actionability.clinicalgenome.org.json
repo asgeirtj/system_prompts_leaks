@@ -1,0 +1,47 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "actionability.clinicalgenome.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://actionability.clinicalgenome.org"
+    }
+  ],
+  "paths": {
+    "/ac/{context}/api/summ": {
+      "get": {
+        "parameters": [
+          {
+            "name": "context",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "Adult",
+                "Pediatric"
+              ]
+            }
+          },
+          {
+            "name": "flavor",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "flat"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

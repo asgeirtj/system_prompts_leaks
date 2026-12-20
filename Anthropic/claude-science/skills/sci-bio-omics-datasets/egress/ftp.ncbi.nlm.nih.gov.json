@@ -1,0 +1,642 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "ftp.ncbi.nlm.nih.gov",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://ftp.ncbi.nlm.nih.gov"
+    }
+  ],
+  "paths": {
+    "/geo/samples/{stub}/{accession}/suppl/{file}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "stub",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GSM[0-9]{0,6}nnn$"
+            }
+          },
+          {
+            "name": "accession",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GSM[0-9]{1,9}$"
+            }
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GSM[0-9]{1,9}[A-Za-z0-9_.+-]{0,200}$",
+              "maxLength": 220
+            }
+          }
+        ]
+      }
+    },
+    "/geo/series/{stub}/{accession}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "stub",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GSE[0-9]{0,6}nnn$"
+            }
+          },
+          {
+            "name": "accession",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GSE[0-9]{1,9}$"
+            }
+          }
+        ]
+      }
+    },
+    "/geo/series/{stub}/{accession}/matrix/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "stub",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GSE[0-9]{0,6}nnn$"
+            }
+          },
+          {
+            "name": "accession",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GSE[0-9]{1,9}$"
+            }
+          }
+        ]
+      }
+    },
+    "/geo/series/{stub}/{accession}/matrix/{file}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "stub",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GSE[0-9]{0,6}nnn$"
+            }
+          },
+          {
+            "name": "accession",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GSE[0-9]{1,9}$"
+            }
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GSE[0-9]{1,9}(-GPL[0-9]{1,9})?_series_matrix\\.txt\\.gz$"
+            }
+          }
+        ]
+      }
+    },
+    "/geo/series/{stub}/{accession}/suppl/{file}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "stub",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GSE[0-9]{0,6}nnn$"
+            }
+          },
+          {
+            "name": "accession",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GSE[0-9]{1,9}$"
+            }
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(GSE[0-9]{1,9}[A-Za-z0-9_.+-]{0,200}|filelist\\.txt)$",
+              "maxLength": 220
+            }
+          }
+        ]
+      }
+    },
+    "/geo/series/{stub}/{accession}/suppl/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "stub",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GSE[0-9]{0,6}nnn$"
+            }
+          },
+          {
+            "name": "accession",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GSE[0-9]{1,9}$"
+            }
+          }
+        ]
+      }
+    },
+    "/geo/series/{stub}/{accession}/soft/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "stub",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GSE[0-9]{0,6}nnn$"
+            }
+          },
+          {
+            "name": "accession",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GSE[0-9]{1,9}$"
+            }
+          }
+        ]
+      }
+    },
+    "/geo/series/{stub}/{accession}/soft/{file}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "stub",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GSE[0-9]{0,6}nnn$"
+            }
+          },
+          {
+            "name": "accession",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GSE[0-9]{1,9}$"
+            }
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GSE[0-9]{1,9}_family\\.soft\\.gz$"
+            }
+          }
+        ]
+      }
+    },
+    "/geo/samples/{stub}/{accession}/suppl/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "stub",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GSM[0-9]{0,6}nnn$"
+            }
+          },
+          {
+            "name": "accession",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GSM[0-9]{1,9}$"
+            }
+          }
+        ]
+      }
+    },
+    "/geo/{kind}/{stub}/{accession}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(series|platforms|datasets)$"
+            }
+          },
+          {
+            "name": "stub",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(GSE|GPL|GDS)[0-9]{0,6}nnn$"
+            }
+          },
+          {
+            "name": "accession",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(GSE|GPL|GDS)[0-9]{1,9}$"
+            }
+          }
+        ]
+      }
+    },
+    "/geo/{kind}/{stub}/{accession}/{folder}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(series|platforms|datasets)$"
+            }
+          },
+          {
+            "name": "stub",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(GSE|GPL|GDS)[0-9]{0,6}nnn$"
+            }
+          },
+          {
+            "name": "accession",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(GSE|GPL|GDS)[0-9]{1,9}$"
+            }
+          },
+          {
+            "name": "folder",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(annot|miniml|soft|suppl)$"
+            }
+          }
+        ]
+      }
+    },
+    "/geo/{kind}/{stub}/{accession}/{folder}/{file}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(series|platforms|datasets)$"
+            }
+          },
+          {
+            "name": "stub",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(GSE|GPL|GDS)[0-9]{0,6}nnn$"
+            }
+          },
+          {
+            "name": "accession",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(GSE|GPL|GDS)[0-9]{1,9}$"
+            }
+          },
+          {
+            "name": "folder",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(annot|miniml|soft|suppl)$"
+            }
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(GSE|GPL|GDS)[0-9][A-Za-z0-9_.+-]*$",
+              "maxLength": 220
+            }
+          }
+        ]
+      }
+    },
+    "/genomes/{file}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "x-egress-slashes": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]*(/[A-Za-z0-9][A-Za-z0-9_.+-]*)*$",
+              "maxLength": 300
+            }
+          }
+        ]
+      }
+    },
+    "/genomes/all/{prefix}/{a}/{b}/{c}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "prefix",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GC[AF]$"
+            }
+          },
+          {
+            "name": "a",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{3}$"
+            }
+          },
+          {
+            "name": "b",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{3}$"
+            }
+          },
+          {
+            "name": "c",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{3}$"
+            }
+          }
+        ]
+      }
+    },
+    "/genomes/all/{prefix}/{a}/{b}/{c}/{assembly}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "prefix",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^GC[AF]$"
+            }
+          },
+          {
+            "name": "a",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{3}$"
+            }
+          },
+          {
+            "name": "b",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{3}$"
+            }
+          },
+          {
+            "name": "c",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{3}$"
+            }
+          },
+          {
+            "name": "assembly",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]*$",
+              "maxLength": 120
+            }
+          }
+        ]
+      }
+    },
+    "/genomes/{source}/{group}/{species}/{folder}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "source",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(refseq|genbank)$"
+            }
+          },
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z_]{1,30}$"
+            }
+          },
+          {
+            "name": "species",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]*$",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "folder",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z_]{1,30}$"
+            }
+          }
+        ]
+      }
+    },
+    "/gene/DATA/": {
+      "get": {
+        "parameters": []
+      }
+    },
+    "/gene/DATA/{file}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "x-egress-slashes": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]*(/[A-Za-z0-9][A-Za-z0-9_.+-]*)*$",
+              "maxLength": 300
+            }
+          }
+        ]
+      }
+    },
+    "/pub/{archive}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "archive",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(clinvar|taxonomy)$"
+            }
+          }
+        ]
+      }
+    },
+    "/pub/{archive}/{folder}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "archive",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(clinvar|taxonomy)$"
+            }
+          },
+          {
+            "name": "folder",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]*$",
+              "maxLength": 120
+            }
+          }
+        ]
+      }
+    },
+    "/pub/{archive}/{file}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "archive",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(clinvar|taxonomy)$"
+            }
+          },
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "x-egress-slashes": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]*(/[A-Za-z0-9][A-Za-z0-9_.+-]*)*$",
+              "maxLength": 300
+            }
+          }
+        ]
+      }
+    },
+    "/pub/pmc/PMC-ids.csv.gz": {
+      "get": {
+        "parameters": []
+      }
+    }
+  }
+}

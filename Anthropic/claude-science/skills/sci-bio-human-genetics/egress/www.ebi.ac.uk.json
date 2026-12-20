@@ -1,0 +1,290 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "www.ebi.ac.uk",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://www.ebi.ac.uk"
+    }
+  ],
+  "paths": {
+    "/gwas/rest/api/v2/associations": {
+      "get": {
+        "parameters": [
+          {
+            "name": "size",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(?:(?:0|[1-9][0-9]{0,2}))$"
+                },
+                {
+                  "const": "1"
+                }
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(?:(?:0|[1-9][0-9]{0,0}))$"
+                },
+                {
+                  "const": "0"
+                }
+              ]
+            }
+          },
+          {
+            "name": "rs_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^rs[0-9]{1,12}$"
+            }
+          },
+          {
+            "name": "mapped_gene",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,39}$"
+            }
+          },
+          {
+            "name": "efo_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9]{1,15}_[A-Za-z0-9]{1,20}$"
+            }
+          },
+          {
+            "name": "efo_trait",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][ -~]*$",
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "const": "p_value"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "const": "asc"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    "/gwas/rest/api/v2/efo-traits": {
+      "get": {
+        "parameters": [
+          {
+            "name": "whole-query",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "$ref": "#/components/schemas/gwas-catalog.efo-traits.Query"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    "/gwas/rest/api/v2/single-nucleotide-polymorphisms/{rs_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "rs_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^rs[0-9]{1,12}$"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    "/gwas/rest/api/v2/studies": {
+      "get": {
+        "parameters": [
+          {
+            "name": "size",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(?:(?:0|[1-9][0-9]{0,2}))$"
+                },
+                {
+                  "const": "1"
+                }
+              ]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(?:(?:0|[1-9][0-9]{0,0}))$"
+                },
+                {
+                  "const": "0"
+                }
+              ]
+            }
+          },
+          {
+            "name": "efo_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9]{1,15}_[A-Za-z0-9]{1,20}$"
+            }
+          },
+          {
+            "name": "efo_trait",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][ -~]*$",
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "pubmed_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,9}$"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    "/gwas/rest/api/v2/studies/{accession_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "accession_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^GCST[0-9]{1,12}$"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "gwas-catalog.efo-traits.Query": {
+        "type": "object",
+        "required": [
+          "size",
+          "page",
+          "trait"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "trait": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "pattern": "^[A-Za-z0-9][ -~]*$"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 500
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 7
+          }
+        }
+      }
+    }
+  }
+}

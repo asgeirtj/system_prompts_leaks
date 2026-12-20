@@ -1,0 +1,76 @@
+{
+  "sites": {
+    "BindingDB": {
+      "host": "bindingdb.org",
+      "pace": 0.6,
+      "timeout": 30,
+      "attempts": 4,
+      "backoff": 2,
+      "backoff_cap": 8,
+      "retry_after_cap": 10
+    },
+    "ChEBI": {
+      "host": "www.ebi.ac.uk",
+      "pace": 0.55,
+      "timeout": 15,
+      "attempts": 4,
+      "backoff": 2,
+      "backoff_cap": 8,
+      "retry_after_cap": 10
+    },
+    "PubChem": {
+      "host": "pubchem.ncbi.nlm.nih.gov",
+      "pace": 0.5,
+      "timeout": 15,
+      "attempts": 4,
+      "backoff": 2,
+      "backoff_cap": 8,
+      "retry_after_cap": 10,
+      "retry_on": [
+        429,
+        500,
+        502,
+        504
+      ]
+    },
+    "Rhea": {
+      "host": "sparql.rhea-db.org",
+      "pace": 0.6,
+      "timeout": 20,
+      "attempts": 4,
+      "backoff": 2,
+      "backoff_cap": 8,
+      "retry_after_cap": 10
+    },
+    "CartBlanche22": {
+      "host": "cartblanche22.docking.org",
+      "pace": 1,
+      "timeout": 30,
+      "attempts": 3,
+      "backoff": 2,
+      "backoff_cap": 4,
+      "retry_after_cap": 60,
+      "retry_on": [
+        429,
+        502,
+        503,
+        504
+      ]
+    },
+    "ZINC22's file repository": {
+      "host": "files.docking.org",
+      "pace": 1,
+      "timeout": 30,
+      "attempts": 3,
+      "backoff": 2,
+      "backoff_cap": 4,
+      "retry_after_cap": 60,
+      "retry_on": [
+        429,
+        502,
+        503,
+        504
+      ]
+    }
+  }
+}

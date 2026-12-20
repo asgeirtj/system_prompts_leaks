@@ -1,0 +1,354 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "api.crossref.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://api.crossref.org"
+    }
+  ],
+  "paths": {
+    "/works/{doi}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "doi",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 215,
+              "pattern": "^[!-$&-.0-\\[\\]-~]*(/((\\.*[!\"$&-*,\\-0-9<->@-\\[\\]-~]|[;?#])[!-$&-.0-\\[\\]-~]*)?)*$",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 100,
+                  "pattern": "^10\\.[0-9]{4,96}/[^\\x00-\\x20\\x7f\\\\\\x{A0}\\x{1680}\\x{2000}-\\x{200A}\\x{2028}\\x{2029}\\x{202F}\\x{205F}\\x{3000}\\x{FEFF}]{0,92}$"
+                },
+                {
+                  "type": "string",
+                  "maxLength": 215,
+                  "pattern": "^10\\.[0-9]{4,9}/[-._;()/:<>\\[\\]A-Za-z0-9]{1,200}$"
+                }
+              ]
+            },
+            "x-egress-slashes": true
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          },
+          {
+            "name": "mailto",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,180}$",
+              "maxLength": 254
+            }
+          }
+        ]
+      }
+    },
+    "/works": {
+      "get": {
+        "parameters": [
+          {
+            "name": "whole-query",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "$ref": "#/components/schemas/crossref.works.Query"
+            }
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        ]
+      }
+    },
+    "/{kind}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "journals",
+                "funders",
+                "members"
+              ]
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "filter",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "rows",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            }
+          },
+          {
+            "name": "mailto",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,180}$",
+              "maxLength": 254
+            }
+          }
+        ]
+      }
+    },
+    "/{kind}/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "journals",
+                "funders",
+                "members",
+                "prefixes"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^([0-9]{4}-?[0-9]{3}[0-9Xx]|[0-9]{1,12}|10\\.[0-9]{4,9})$"
+            }
+          },
+          {
+            "name": "mailto",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,180}$",
+              "maxLength": 254
+            }
+          }
+        ]
+      }
+    },
+    "/{kind}/{id}/works": {
+      "get": {
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "journals",
+                "funders",
+                "members",
+                "prefixes"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^([0-9]{4}-?[0-9]{3}[0-9Xx]|[0-9]{1,12}|10\\.[0-9]{4,9})$"
+            }
+          },
+          {
+            "name": "whole-query",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "$ref": "#/components/schemas/crossref.works.Query"
+            }
+          }
+        ]
+      }
+    },
+    "/funders/10.13039/{id}/works": {
+      "get": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,12}$"
+            }
+          },
+          {
+            "name": "whole-query",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "$ref": "#/components/schemas/crossref.works.Query"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "crossref.works.Query": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "query.bibliographic": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "query.title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "query.author": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "query.container-title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "filter": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "select": {
+            "type": "string",
+            "pattern": "^[A-Za-z-]+(,[A-Za-z-]+)*$",
+            "maxLength": 600
+          },
+          "sort": {
+            "type": "string",
+            "pattern": "^[a-z-]{1,40}$"
+          },
+          "order": {
+            "enum": [
+              "asc",
+              "desc"
+            ]
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000
+          },
+          "cursor": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "mailto": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,180}$",
+            "maxLength": 254
+          },
+          "facet": {
+            "type": "string",
+            "pattern": "^[a-z-]+:(\\*|[0-9]+)(,[a-z-]+:(\\*|[0-9]+))*$",
+            "maxLength": 200
+          }
+        }
+      }
+    }
+  }
+}

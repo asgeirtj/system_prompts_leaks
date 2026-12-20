@@ -1,0 +1,14 @@
+samples:
+  - title: Find the original CRISPR-Cas9 paper
+    prompt: >-
+      Which paper first showed that Cas9 can be programmed with a single guide RNA to
+      cut a chosen DNA sequence? Give me the citation with its DOI.
+  - title: Assess the ego-depletion claim
+    prompt: >-
+      Has the claim held up that using self-control on one task leaves people worse at
+      a second, unrelated task? Tell me which results replicated and which did not.
+  - title: Compare battery-ageing models
+    prompt: >-
+      On the published comparisons, how do equivalent-circuit, single-particle and
+      data-driven models compare for predicting the capacity fade of lithium-ion cells?
+      Recommend one for about a hundred cells cycled at three temperatures.

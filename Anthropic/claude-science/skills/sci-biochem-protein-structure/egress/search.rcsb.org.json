@@ -1,0 +1,525 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "search.rcsb.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://search.rcsb.org"
+    }
+  ],
+  "paths": {
+    "/rcsbsearch/v2/query": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/rcsb-search.query"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "rcsb-search.query": {
+        "type": "object",
+        "required": [
+          "query",
+          "return_type",
+          "request_options"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "oneOf": [
+              {
+                "type": "object",
+                "required": [
+                  "type",
+                  "service",
+                  "parameters"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "const": "terminal"
+                  },
+                  "service": {
+                    "const": "full_text"
+                  },
+                  "parameters": {
+                    "type": "object",
+                    "required": [
+                      "value"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "value": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 500
+                      }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "type",
+                  "service",
+                  "parameters"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "const": "terminal"
+                  },
+                  "service": {
+                    "const": "text"
+                  },
+                  "parameters": {
+                    "oneOf": [
+                      {
+                        "type": "object",
+                        "required": [
+                          "attribute",
+                          "operator",
+                          "value"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "attribute": {
+                            "const": "rcsb_entity_source_organism.taxonomy_lineage.name"
+                          },
+                          "operator": {
+                            "const": "exact_match"
+                          },
+                          "value": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 120
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "attribute",
+                          "operator",
+                          "value"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "attribute": {
+                            "const": "rcsb_entity_source_organism.ncbi_taxonomy_id"
+                          },
+                          "operator": {
+                            "const": "equals"
+                          },
+                          "value": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 99999999
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "attribute",
+                          "operator",
+                          "value"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "attribute": {
+                            "const": "exptl.method"
+                          },
+                          "operator": {
+                            "const": "exact_match"
+                          },
+                          "value": {
+                            "enum": [
+                              "X-RAY DIFFRACTION",
+                              "ELECTRON MICROSCOPY",
+                              "SOLUTION NMR",
+                              "SOLID-STATE NMR",
+                              "NEUTRON DIFFRACTION",
+                              "ELECTRON CRYSTALLOGRAPHY",
+                              "FIBER DIFFRACTION",
+                              "POWDER DIFFRACTION",
+                              "SOLUTION SCATTERING",
+                              "EPR",
+                              "INFRARED SPECTROSCOPY",
+                              "FLUORESCENCE TRANSFER",
+                              "THEORETICAL MODEL"
+                            ]
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "attribute",
+                          "operator",
+                          "value"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "attribute": {
+                            "const": "rcsb_entry_info.resolution_combined"
+                          },
+                          "operator": {
+                            "const": "less_or_equal"
+                          },
+                          "value": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "required": [
+                          "attribute",
+                          "operator",
+                          "value"
+                        ],
+                        "additionalProperties": false,
+                        "properties": {
+                          "attribute": {
+                            "const": "rcsb_nonpolymer_entity_container_identifiers.nonpolymer_comp_id"
+                          },
+                          "operator": {
+                            "const": "exact_match"
+                          },
+                          "value": {
+                            "type": "string",
+                            "minLength": 1,
+                            "pattern": "^[A-Z0-9]{1,5}$"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "required": [
+                  "type",
+                  "logical_operator",
+                  "nodes"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "type": {
+                    "const": "group"
+                  },
+                  "logical_operator": {
+                    "const": "and"
+                  },
+                  "nodes": {
+                    "type": "array",
+                    "minItems": 2,
+                    "maxItems": 8,
+                    "items": {
+                      "oneOf": [
+                        {
+                          "type": "object",
+                          "required": [
+                            "type",
+                            "service",
+                            "parameters"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "type": {
+                              "const": "terminal"
+                            },
+                            "service": {
+                              "const": "full_text"
+                            },
+                            "parameters": {
+                              "type": "object",
+                              "required": [
+                                "value"
+                              ],
+                              "additionalProperties": false,
+                              "properties": {
+                                "value": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 500
+                                }
+                              }
+                            }
+                          }
+                        },
+                        {
+                          "type": "object",
+                          "required": [
+                            "type",
+                            "service",
+                            "parameters"
+                          ],
+                          "additionalProperties": false,
+                          "properties": {
+                            "type": {
+                              "const": "terminal"
+                            },
+                            "service": {
+                              "const": "text"
+                            },
+                            "parameters": {
+                              "oneOf": [
+                                {
+                                  "type": "object",
+                                  "required": [
+                                    "attribute",
+                                    "operator",
+                                    "value"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "attribute": {
+                                      "const": "rcsb_entity_source_organism.taxonomy_lineage.name"
+                                    },
+                                    "operator": {
+                                      "const": "exact_match"
+                                    },
+                                    "value": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 120
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "object",
+                                  "required": [
+                                    "attribute",
+                                    "operator",
+                                    "value"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "attribute": {
+                                      "const": "rcsb_entity_source_organism.ncbi_taxonomy_id"
+                                    },
+                                    "operator": {
+                                      "const": "equals"
+                                    },
+                                    "value": {
+                                      "type": "integer",
+                                      "minimum": 1,
+                                      "maximum": 99999999
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "object",
+                                  "required": [
+                                    "attribute",
+                                    "operator",
+                                    "value"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "attribute": {
+                                      "const": "rcsb_polymer_entity_container_identifiers.reference_sequence_identifiers.database_accession"
+                                    },
+                                    "operator": {
+                                      "const": "exact_match"
+                                    },
+                                    "value": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "pattern": "^[A-Za-z0-9]{1,15}(-[0-9]{1,3})?$"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "object",
+                                  "required": [
+                                    "attribute",
+                                    "operator",
+                                    "value"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "attribute": {
+                                      "const": "rcsb_polymer_entity_container_identifiers.reference_sequence_identifiers.database_name"
+                                    },
+                                    "operator": {
+                                      "const": "exact_match"
+                                    },
+                                    "value": {
+                                      "const": "UniProt"
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "object",
+                                  "required": [
+                                    "attribute",
+                                    "operator",
+                                    "value"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "attribute": {
+                                      "const": "exptl.method"
+                                    },
+                                    "operator": {
+                                      "const": "exact_match"
+                                    },
+                                    "value": {
+                                      "enum": [
+                                        "X-RAY DIFFRACTION",
+                                        "ELECTRON MICROSCOPY",
+                                        "SOLUTION NMR",
+                                        "SOLID-STATE NMR",
+                                        "NEUTRON DIFFRACTION",
+                                        "ELECTRON CRYSTALLOGRAPHY",
+                                        "FIBER DIFFRACTION",
+                                        "POWDER DIFFRACTION",
+                                        "SOLUTION SCATTERING",
+                                        "EPR",
+                                        "INFRARED SPECTROSCOPY",
+                                        "FLUORESCENCE TRANSFER",
+                                        "THEORETICAL MODEL"
+                                      ]
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "object",
+                                  "required": [
+                                    "attribute",
+                                    "operator",
+                                    "value"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "attribute": {
+                                      "const": "rcsb_entry_info.resolution_combined"
+                                    },
+                                    "operator": {
+                                      "const": "less_or_equal"
+                                    },
+                                    "value": {
+                                      "type": "number",
+                                      "minimum": 0,
+                                      "maximum": 100
+                                    }
+                                  }
+                                },
+                                {
+                                  "type": "object",
+                                  "required": [
+                                    "attribute",
+                                    "operator",
+                                    "value"
+                                  ],
+                                  "additionalProperties": false,
+                                  "properties": {
+                                    "attribute": {
+                                      "const": "rcsb_nonpolymer_entity_container_identifiers.nonpolymer_comp_id"
+                                    },
+                                    "operator": {
+                                      "const": "exact_match"
+                                    },
+                                    "value": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "pattern": "^[A-Z0-9]{1,5}$"
+                                    }
+                                  }
+                                }
+                              ]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "return_type": {
+            "const": "entry"
+          },
+          "request_options": {
+            "type": "object",
+            "required": [
+              "paginate",
+              "results_content_type"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "paginate": {
+                "type": "object",
+                "required": [
+                  "start",
+                  "rows"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "start": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 999
+                  },
+                  "rows": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                  }
+                }
+              },
+              "results_content_type": {
+                "enum": [
+                  [
+                    "experimental"
+                  ],
+                  [
+                    "experimental",
+                    "computational"
+                  ]
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

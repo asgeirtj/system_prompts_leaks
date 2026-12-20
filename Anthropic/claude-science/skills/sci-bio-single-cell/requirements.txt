@@ -1,0 +1,20 @@
+# What the scvi-tools skill installs: the versions its text was written and run against. pip resolved, installed and ran
+# them on CPU on 2026-10-17, on Linux x86_64 with Python 3.12. constraints.txt, beside this file, pins all they bring.
+# On Linux, install with the lines scvi_check() returns: constraints.txt asks for PyTorch's CPU build, which pip on this file alone won't find.
+# After each package: its licence identifiers and those of all it brings, for CPython 3.12 on Linux x86-64, read 2026-11-11. Words that are not SPDX identifiers are quoted from a package's own metadata or files, or say what it leaves unstated. "(unread)" marks a licence taken from this skill's pages or another's word, not from a package; "not-known:<name>" marks a part nobody could read; "dependencies not read" marks a package whose own requirements could not be read, so what it brings is not listed. Parts built into a wheel can carry licences not named here. This is not legal advice.
+-c constraints.txt
+
+anndata==0.11.4  # BSD-3-Clause (unread), dependencies not read
+igraph==0.11.9  # MIT, GPL (version not stated)
+leidenalg==0.10.2  # GPL-3.0-or-later, MIT, GPL (version not stated)
+# Under 3: anndata 0.11 cannot write a frame that pandas 3 made.
+pandas==2.3.3  # 0BSD, Apache-2.0, BSD-3-Clause, CC0-1.0, MIT, Zlib, Apache (version not stated), BSD (variant not stated), Dual License
+scanpy==1.11.5  # 0BSD, Apache-2.0, Apache-2.0 OR BSD-2-Clause, Apache-2.0 WITH LLVM-exception, Bitstream-Charter, BSD-2-Clause, BSD-3-Clause, BSD-3-Clause-Open-MPI, CC0-1.0, FTL OR GPL-2.0-or-later, GPL-3.0-or-later WITH GCC-exception-3.1, LGPL-2.1-or-later, MIT, MIT-CMU, MIT-Modern-Variant, MPL-2.0, OFL-1.1, PSF-2.0, Qhull, Zlib, Apache (version not stated), BaKoMa Fonts Licence, BSD (variant not stated), BSD-style license for gist/yorick colormaps., Dual License, Python Software Foundation License
+scvi-tools==1.4.2  # BSD-3-Clause (unread), dependencies not read
+torch==2.14.1  # Apache-2.0, Apache-2.0 WITH LLVM-exception (unread), BSD-2-Clause (unread), BSD-3-Clause, BSL-1.0 (unread), MIT, PSF-2.0, BSD (variant not stated)
+
+# Not installed from this file: what a remote job installs, a clone, model weights, a program on the machine outside pip, or software a page only names:
+# program: python3-pip  # not-known
+# program: python3-venv  # not-known
+# named: hdf5plugin==7.1.0  # not-known:hdf5plugin, dependencies not read
+# named: zarr<3  # 0BSD, Apache-2.0, BSD-2-Clause, BSD-3-Clause, CC0-1.0, MIT, Zlib

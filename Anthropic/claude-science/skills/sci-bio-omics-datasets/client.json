@@ -1,0 +1,87 @@
+{
+  "sites": {
+    "ArrayExpress": {
+      "host": "www.ebi.ac.uk",
+      "pace": 0.51,
+      "timeout": 60,
+      "attempts": 5,
+      "backoff": 1,
+      "backoff_cap": 60,
+      "retry_after_cap": 60
+    },
+    "ArrayExpress's file service": {
+      "host": "www.ebi.ac.uk",
+      "pace": 0.51,
+      "timeout": 60,
+      "deadline": 3600,
+      "attempts": 5,
+      "backoff": 1,
+      "backoff_cap": 60,
+      "retry_after_cap": 60
+    },
+    "EBI's file server": {
+      "host": "ftp.ebi.ac.uk",
+      "pace": 0.51,
+      "timeout": 60,
+      "attempts": 5,
+      "backoff": 1,
+      "backoff_cap": 60,
+      "retry_after_cap": 60
+    },
+    "MetaboLights": {
+      "host": "www.ebi.ac.uk",
+      "pace": 0.5,
+      "timeout": 120,
+      "attempts": 5,
+      "backoff": 1,
+      "backoff_cap": 60,
+      "honour_retry_after": false
+    },
+    "MGnify": {
+      "host": "www.ebi.ac.uk",
+      "pace": 0.5,
+      "timeout": 60,
+      "attempts": 5,
+      "backoff": 1,
+      "backoff_cap": 60,
+      "retry_after_cap": 60
+    },
+    "NCBI E-utilities": {
+      "host": "eutils.ncbi.nlm.nih.gov",
+      "pace": 0.7,
+      "timeout": 120,
+      "attempts": 5,
+      "backoff": 1,
+      "backoff_cap": 30,
+      "retry_after_cap": 30
+    },
+    "GEO": {
+      "host": "www.ncbi.nlm.nih.gov",
+      "pace": 0.7,
+      "timeout": 120,
+      "attempts": 5,
+      "backoff": 1,
+      "backoff_cap": 30,
+      "retry_after_cap": 30
+    },
+    "NCBI's file server": {
+      "host": "ftp.ncbi.nlm.nih.gov",
+      "pace": 0.7,
+      "timeout": 120,
+      "deadline": 3600,
+      "attempts": 5,
+      "backoff": 1,
+      "backoff_cap": 30,
+      "retry_after_cap": 30
+    },
+    "PRIDE": {
+      "host": "www.ebi.ac.uk",
+      "pace": 0.55,
+      "timeout": 30,
+      "attempts": 5,
+      "backoff": 1,
+      "backoff_cap": 60,
+      "honour_retry_after": false
+    }
+  }
+}

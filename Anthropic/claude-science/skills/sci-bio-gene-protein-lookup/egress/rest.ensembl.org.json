@@ -1,0 +1,1045 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "rest.ensembl.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://rest.ensembl.org"
+    }
+  ],
+  "paths": {
+    "/homology/id/{species}/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "species",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_]{0,59}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(([Ee][Nn][Ss][A-Za-z]{0,10}[GTPERgtper][0-9]{6,15}|[Ll][Rr][Gg]_[0-9]{1,6})(\\.[0-9]{1,3})?|FB(gn|tr|pp)[0-9]{7}|WBGene[0-9]{8}|[A-Z0-9]{2,8}\\.[0-9]{1,2}[a-z]?(\\.[0-9]{1,2})?|Y[A-P][LR][0-9]{3}[WC](-[A-Z])?(_mRNA)?)$"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "condensed",
+                "full"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "orthologues",
+                "paralogues",
+                "projections"
+              ]
+            }
+          },
+          {
+            "name": "target_species",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,63}$"
+            }
+          },
+          {
+            "name": "target_taxon",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99999999
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/plain",
+                "text/x-fasta",
+                "text/x-gff3",
+                "text/xml",
+                "text/x-seqxml+xml"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/lookup/id/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(([Ee][Nn][Ss][A-Za-z]{0,10}[GTPERgtper][0-9]{6,15}|[Ll][Rr][Gg]_[0-9]{1,6})(\\.[0-9]{1,3})?|FB(gn|tr|pp)[0-9]{7}|WBGene[0-9]{8}|[A-Z0-9]{2,8}\\.[0-9]{1,2}[a-z]?(\\.[0-9]{1,2})?|Y[A-P][LR][0-9]{3}[WC](-[A-Z])?(_mRNA)?)$",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/plain",
+                "text/x-fasta",
+                "text/x-gff3",
+                "text/xml",
+                "text/x-seqxml+xml"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/lookup/symbol/{species}/{symbol}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "species",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_]{0,59}$"
+            }
+          },
+          {
+            "name": "symbol",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:()-]{0,39}$",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/plain",
+                "text/x-fasta",
+                "text/x-gff3",
+                "text/xml",
+                "text/x-seqxml+xml"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/overlap/region/{species}/{region}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "species",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_]{0,59}$"
+            }
+          },
+          {
+            "name": "region",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.]{0,39}:[0-9]{1,10}(-|\\.\\.)[0-9]{1,10}(:(1|-1))?$",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "feature",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "gene",
+                "transcript",
+                "exon",
+                "cds",
+                "regulatory",
+                "motif",
+                "repeat",
+                "variation",
+                "structural_variation",
+                "band",
+                "simple",
+                "misc"
+              ]
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/plain",
+                "text/x-fasta",
+                "text/x-gff3",
+                "text/xml",
+                "text/x-seqxml+xml"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/sequence/id/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(([Ee][Nn][Ss][A-Za-z]{0,10}[GTPERgtper][0-9]{6,15}|[Ll][Rr][Gg]_[0-9]{1,6})(\\.[0-9]{1,3})?|FB(gn|tr|pp)[0-9]{7}|WBGene[0-9]{8}|[A-Z0-9]{2,8}\\.[0-9]{1,2}[a-z]?(\\.[0-9]{1,2})?|Y[A-P][LR][0-9]{3}[WC](-[A-Z])?(_mRNA)?)$",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "genomic",
+                "cdna",
+                "cds",
+                "protein"
+              ]
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/plain",
+                "text/x-fasta",
+                "text/x-gff3",
+                "text/xml",
+                "text/x-seqxml+xml"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/sequence/region/{species}/{region}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "species",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_]{0,59}$"
+            }
+          },
+          {
+            "name": "region",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.]{0,39}:[0-9]{1,10}(-|\\.\\.)[0-9]{1,10}(:(1|-1))?$",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/plain",
+                "text/x-fasta",
+                "text/x-gff3",
+                "text/xml",
+                "text/x-seqxml+xml"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/vep/{species}/id/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "species",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_]{0,59}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_]{0,39}$"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/plain",
+                "text/x-fasta",
+                "text/x-gff3",
+                "text/xml",
+                "text/x-seqxml+xml"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/vep/{species}/region/{region}/{allele}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "species",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_]{0,59}$"
+            }
+          },
+          {
+            "name": "region",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.]{0,39}:[0-9]{1,10}-[0-9]{1,10}(:(1|-1))?$"
+            }
+          },
+          {
+            "name": "allele",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^([ACGT]{1,100}|-)$",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/plain",
+                "text/x-fasta",
+                "text/x-gff3",
+                "text/xml",
+                "text/x-seqxml+xml"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/xrefs/id/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(([Ee][Nn][Ss][A-Za-z]{0,10}[GTPERgtper][0-9]{6,15}|[Ll][Rr][Gg]_[0-9]{1,6})(\\.[0-9]{1,3})?|FB(gn|tr|pp)[0-9]{7}|WBGene[0-9]{8}|[A-Z0-9]{2,8}\\.[0-9]{1,2}[a-z]?(\\.[0-9]{1,2})?|Y[A-P][LR][0-9]{3}[WC](-[A-Z])?(_mRNA)?)$",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "external_db",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.\\/-]{0,63}$"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/plain",
+                "text/x-fasta",
+                "text/x-gff3",
+                "text/xml",
+                "text/x-seqxml+xml"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/homology/symbol/{species}/{symbol}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "species",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_]{0,59}$"
+            }
+          },
+          {
+            "name": "symbol",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:()-]{0,39}$",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "condensed",
+                "full"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "orthologues",
+                "paralogues",
+                "projections"
+              ]
+            }
+          },
+          {
+            "name": "target_species",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]{1,63}$"
+            }
+          },
+          {
+            "name": "target_taxon",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 99999999
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/plain",
+                "text/x-fasta",
+                "text/x-gff3",
+                "text/xml",
+                "text/x-seqxml+xml"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/overlap/id/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(([Ee][Nn][Ss][A-Za-z]{0,10}[GTPERgtper][0-9]{6,15}|[Ll][Rr][Gg]_[0-9]{1,6})(\\.[0-9]{1,3})?|FB(gn|tr|pp)[0-9]{7}|WBGene[0-9]{8}|[A-Z0-9]{2,8}\\.[0-9]{1,2}[a-z]?(\\.[0-9]{1,2})?|Y[A-P][LR][0-9]{3}[WC](-[A-Z])?(_mRNA)?)$",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "feature",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "gene",
+                "transcript",
+                "exon",
+                "cds",
+                "regulatory",
+                "motif",
+                "repeat",
+                "variation",
+                "structural_variation",
+                "band",
+                "simple",
+                "misc"
+              ]
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/plain",
+                "text/x-fasta",
+                "text/x-gff3",
+                "text/xml",
+                "text/x-seqxml+xml"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/variation/{species}/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "species",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_]{0,59}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{1,10}[0-9]{1,12}$"
+            }
+          },
+          {
+            "name": "pops",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "genotypes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "phenotypes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/plain",
+                "text/x-fasta",
+                "text/x-gff3",
+                "text/xml",
+                "text/x-seqxml+xml"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/xrefs/symbol/{species}/{symbol}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "species",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_]{0,59}$"
+            }
+          },
+          {
+            "name": "symbol",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:()-]{0,39}$",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "external_db",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.\\/-]{0,63}$"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/plain",
+                "text/x-fasta",
+                "text/x-gff3",
+                "text/xml",
+                "text/x-seqxml+xml"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/map/{species}/{from}/{region}/{to}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "species",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_]{0,59}$"
+            }
+          },
+          {
+            "name": "from",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+            }
+          },
+          {
+            "name": "region",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.]{0,39}:[0-9]{1,10}(-|\\.\\.)[0-9]{1,10}(:(1|-1))?$",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "to",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/plain",
+                "text/x-fasta",
+                "text/x-gff3",
+                "text/xml",
+                "text/x-seqxml+xml"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/phenotype/gene/{species}/{gene}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "species",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_]{0,59}$"
+            }
+          },
+          {
+            "name": "gene",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:()-]{0,39}$"
+            }
+          },
+          {
+            "name": "include_associated",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "include_overlap",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "include_pubmed_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/plain",
+                "text/x-fasta",
+                "text/x-gff3",
+                "text/xml",
+                "text/x-seqxml+xml"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/ld/{species}/{id}/{population}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "species",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_]{0,59}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^rs[0-9]{1,12}$"
+            }
+          },
+          {
+            "name": "population",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,59}$"
+            }
+          },
+          {
+            "name": "r2",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          {
+            "name": "d_prime",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          {
+            "name": "window_size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 500
+            }
+          },
+          {
+            "name": "attribs",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "text/plain",
+                "text/x-fasta",
+                "text/x-gff3",
+                "text/xml",
+                "text/x-seqxml+xml"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  }
+}

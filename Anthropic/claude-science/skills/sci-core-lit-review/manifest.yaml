@@ -1,0 +1,45 @@
+kind: workflow
+endpoints:
+  - host: api.crossref.org
+    purpose: DOI metadata and retraction flags; which agency registered a DOI; free-text citation to DOI; searches by author, title, journal, ORCID iD or years; a paper's reference list
+    sends: [identifiers, query-terms]
+  - host: doi.org
+    purpose: HEAD request to check that a DOI unknown to Crossref is registered
+    sends: [identifiers]
+    required: conditional
+    condition: only when the Crossref lookup misses or fails for a DOI
+  - host: api.openalex.org
+    purpose: by-DOI record of a paper, which lists its free copies; search of papers; the papers that one cites and that cite it
+    sends: [identifiers, query-terms]
+    required: conditional
+    condition: in SKILL.md's rule 2, through the chat's fetch tool with no key; from search_openalex and expand_citations, with the key the user saved in claude.ai, which is added outside the chat
+  - host: export.arxiv.org
+    purpose: arXiv records and searches, and a paper's PDF
+    sends: [identifiers, query-terms]
+    required: conditional
+    condition: only when code searches arXiv, or looks up or opens an arXiv paper
+    min_interval_s: 3
+runs_on:
+  - venue: kernel
+third_party:
+  # Crossref metadata-retrieval documentation (carries the metadata licence
+  # statement); verified 2026-06-30
+  - kind: service
+    name: Crossref
+    info_url: https://www.crossref.org/documentation/retrieve-metadata/
+    privacy_url: https://www.crossref.org/operations-and-sustainability/privacy/
+  - kind: service
+    name: OpenAlex
+    terms_url: https://openalex.org/OpenAlex_termsofservice.pdf
+    privacy_url: https://openalex.org/OpenAlex_privacy_policy.pdf
+  - kind: service
+    name: DOI resolver (doi.org)
+    provider: DOI Foundation
+    info_url: https://www.doi.org/
+  - kind: service
+    name: arXiv
+    terms_url: https://info.arxiv.org/help/api/tou.html
+    privacy_url: https://info.arxiv.org/help/policies/privacy_policy.html
+license:
+  commercial_use: "yes"
+last_verified: "2026-09-04"

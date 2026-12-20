@@ -1,0 +1,42 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "search.clinicalgenome.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://search.clinicalgenome.org"
+    }
+  ],
+  "paths": {
+    "/api/dosage": {
+      "get": {
+        "parameters": [
+          {
+            "name": "accept",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    "/api/validity": {
+      "get": {
+        "parameters": [
+          {
+            "name": "accept",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

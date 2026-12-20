@@ -1,0 +1,1400 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "www.cbioportal.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://www.cbioportal.org"
+    }
+  ],
+  "paths": {
+    "/api/molecular-profiles/{molecular_profile_id}/discrete-copy-number/fetch": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/cbioportal.discrete-copy-number-fetch"
+                  },
+                  {
+                    "$ref": "#/components/schemas/cbioportal.discrete-copy-number-fetch-summary"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "molecular_profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$"
+            }
+          },
+          {
+            "name": "discreteCopyNumberEventType",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "HOMDEL_AND_AMP",
+                    "HOMDEL",
+                    "AMP",
+                    "GAIN",
+                    "HETLOSS",
+                    "DIPLOID",
+                    "ALL"
+                  ]
+                },
+                {
+                  "enum": [
+                    "ALL",
+                    "AMP",
+                    "DIPLOID",
+                    "GAIN",
+                    "HETLOSS",
+                    "HOMDEL",
+                    "HOMDEL_AND_AMP"
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "name": "projection",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "META"
+                },
+                {
+                  "const": "SUMMARY"
+                }
+              ]
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "const": "10000000"
+            }
+          },
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "const": "0"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "*/*"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/genes/{gene_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "gene_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Z0-9][A-Z0-9_-]{0,39}$"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "*/*"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/molecular-profiles/fetch": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/cbioportal.molecular-profiles-fetch"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "projection",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "SUMMARY"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "*/*"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/molecular-profiles/{molecular_profile_id}/mutations/fetch": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/cbioportal.mutations-fetch"
+                  },
+                  {
+                    "$ref": "#/components/schemas/cbioportal.mutations-fetch-summary"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "molecular_profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$"
+            }
+          },
+          {
+            "name": "projection",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "META"
+                },
+                {
+                  "const": "SUMMARY"
+                }
+              ]
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "const": "10000000"
+            }
+          },
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "const": "0"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "*/*"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/sample-lists/fetch": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/cbioportal.sample-lists-fetch"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "projection",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "SUMMARY"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "*/*"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/studies": {
+      "get": {
+        "parameters": [
+          {
+            "name": "projection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "META",
+                "SUMMARY",
+                "DETAILED",
+                "ID"
+              ]
+            }
+          },
+          {
+            "name": "keyword",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000000
+            }
+          },
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "*/*"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/studies/fetch": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/cbioportal.studies-fetch"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "projection",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "DETAILED"
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "*/*"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/studies/{study_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
+            }
+          },
+          {
+            "name": "projection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "META",
+                "SUMMARY",
+                "DETAILED",
+                "ID"
+              ]
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "*/*"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/studies/{study_id}/clinical-attributes": {
+      "get": {
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
+            }
+          },
+          {
+            "name": "projection",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "META"
+                },
+                {
+                  "const": "SUMMARY"
+                }
+              ]
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "const": "10000000"
+            }
+          },
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "const": "0"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "*/*"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/studies/{study_id}/molecular-profiles": {
+      "get": {
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
+            }
+          },
+          {
+            "name": "projection",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "SUMMARY"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "*/*"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/studies/{study_id}/patients": {
+      "get": {
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
+            }
+          },
+          {
+            "name": "projection",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "META"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "*/*"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/studies/{study_id}/samples": {
+      "get": {
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
+            }
+          },
+          {
+            "name": "projection",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "META"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "application/json",
+                "*/*"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/studies/{study_id}/{list}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "maxLength": 150
+            }
+          },
+          {
+            "name": "list",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "clinical-data",
+                "clinical-events",
+                "clinical-attributes",
+                "molecular-profiles",
+                "sample-lists",
+                "samples",
+                "patients"
+              ]
+            }
+          },
+          {
+            "name": "clinicalDataType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "SAMPLE",
+                "PATIENT"
+              ]
+            }
+          },
+          {
+            "name": "attributeId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9_]+$",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "projection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ID",
+                "SUMMARY",
+                "DETAILED",
+                "META"
+              ]
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000000
+            }
+          },
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{1,40}$"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/studies/{study_id}/{level}/{id}/{list}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "maxLength": 150
+            }
+          },
+          {
+            "name": "level",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "patients",
+                "samples"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+              "maxLength": 64
+            }
+          },
+          {
+            "name": "list",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "clinical-data",
+                "clinical-events"
+              ]
+            }
+          },
+          {
+            "name": "attributeId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9_]+$",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "projection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ID",
+                "SUMMARY",
+                "DETAILED",
+                "META"
+              ]
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000000
+            }
+          },
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{1,40}$"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/studies/{study_id}/clinical-data/fetch": {
+      "post": {
+        "parameters": [
+          {
+            "name": "study_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "maxLength": 150
+            }
+          },
+          {
+            "name": "clinicalDataType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "SAMPLE",
+                "PATIENT"
+              ]
+            }
+          },
+          {
+            "name": "projection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ID",
+                "SUMMARY",
+                "DETAILED",
+                "META"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "x-max-body-bytes": 262144,
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "ids": {
+                    "type": "array",
+                    "maxItems": 12000,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+                      "maxLength": 64
+                    }
+                  },
+                  "attributeIds": {
+                    "type": "array",
+                    "maxItems": 200,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Z0-9_]+$",
+                      "maxLength": 100
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/molecular-profiles/{molecular_profile_id}/{data}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "molecular_profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "maxLength": 150
+            }
+          },
+          {
+            "name": "data",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "molecular-data",
+                "mutations",
+                "discrete-copy-number"
+              ]
+            }
+          },
+          {
+            "name": "sampleListId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "maxLength": 150
+            }
+          },
+          {
+            "name": "entrezGeneId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999999999
+            }
+          },
+          {
+            "name": "discreteCopyNumberEventType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "HOMDEL_AND_AMP",
+                "HOMDEL",
+                "AMP",
+                "GAIN",
+                "HETLOSS",
+                "DIPLOID",
+                "ALL"
+              ]
+            }
+          },
+          {
+            "name": "projection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ID",
+                "SUMMARY",
+                "DETAILED",
+                "META"
+              ]
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000000
+            }
+          },
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{1,40}$"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/molecular-profiles/{molecular_profile_id}/{data}/fetch": {
+      "post": {
+        "parameters": [
+          {
+            "name": "molecular_profile_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "maxLength": 150
+            }
+          },
+          {
+            "name": "data",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "molecular-data",
+                "mutations",
+                "discrete-copy-number"
+              ]
+            }
+          },
+          {
+            "name": "discreteCopyNumberEventType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "HOMDEL_AND_AMP",
+                "HOMDEL",
+                "AMP",
+                "GAIN",
+                "HETLOSS",
+                "DIPLOID",
+                "ALL"
+              ]
+            }
+          },
+          {
+            "name": "projection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ID",
+                "SUMMARY",
+                "DETAILED",
+                "META"
+              ]
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000000
+            }
+          },
+          {
+            "name": "pageNumber",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "sortBy",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{1,40}$"
+            }
+          },
+          {
+            "name": "direction",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ASC",
+                "DESC"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "x-max-body-bytes": 262144,
+              "schema": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "sampleListId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+                    "maxLength": 150
+                  },
+                  "sampleIds": {
+                    "type": "array",
+                    "maxItems": 12000,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+                      "maxLength": 64
+                    }
+                  },
+                  "entrezGeneIds": {
+                    "type": "array",
+                    "maxItems": 2000,
+                    "items": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 999999999
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/sample-lists/{sample_list_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "sample_list_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "maxLength": 150
+            }
+          }
+        ]
+      }
+    },
+    "/api/sample-lists/{sample_list_id}/sample-ids": {
+      "get": {
+        "parameters": [
+          {
+            "name": "sample_list_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*$",
+              "maxLength": 150
+            }
+          }
+        ]
+      }
+    },
+    "/api/{version}/api-docs": {
+      "get": {
+        "parameters": [
+          {
+            "name": "version",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "v2",
+                "v3"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/api/genes/fetch": {
+      "post": {
+        "parameters": [
+          {
+            "name": "geneIdType",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ENTREZ_GENE_ID",
+                "HUGO_GENE_SYMBOL"
+              ]
+            }
+          },
+          {
+            "name": "projection",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "ID",
+                "SUMMARY",
+                "DETAILED",
+                "META"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "maxItems": 2000,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+                  "maxLength": 40
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "cbioportal.discrete-copy-number-fetch": {
+        "type": "object",
+        "required": [
+          "sampleListId",
+          "entrezGeneIds"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "sampleListId": {
+            "type": "string",
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_-]{0,99})_all$"
+          },
+          "entrezGeneIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999999999
+            }
+          }
+        }
+      },
+      "cbioportal.discrete-copy-number-fetch-summary": {
+        "type": "object",
+        "required": [
+          "sampleListId",
+          "entrezGeneIds"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "sampleListId": {
+            "type": "string",
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_-]{0,99})_all$"
+          },
+          "entrezGeneIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999999999
+            }
+          }
+        }
+      },
+      "cbioportal.molecular-profiles-fetch": {
+        "type": "object",
+        "required": [
+          "studyIds"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "studyIds": {
+            "type": "array",
+            "maxItems": 12,
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
+            },
+            "minItems": 1
+          }
+        }
+      },
+      "cbioportal.mutations-fetch": {
+        "type": "object",
+        "required": [
+          "sampleListId",
+          "entrezGeneIds"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "sampleListId": {
+            "type": "string",
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_-]{0,99})_all$"
+          },
+          "entrezGeneIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999999999
+            }
+          }
+        }
+      },
+      "cbioportal.mutations-fetch-summary": {
+        "type": "object",
+        "required": [
+          "sampleListId",
+          "entrezGeneIds"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "sampleListId": {
+            "type": "string",
+            "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_-]{0,99})_all$"
+          },
+          "entrezGeneIds": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999999999
+            }
+          }
+        }
+      },
+      "cbioportal.sample-lists-fetch": {
+        "type": "array",
+        "maxItems": 12,
+        "items": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9_-]{0,99})_all$"
+        },
+        "minItems": 1
+      },
+      "cbioportal.studies-fetch": {
+        "type": "array",
+        "minItems": 1,
+        "maxItems": 12,
+        "items": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$"
+        }
+      }
+    }
+  }
+}

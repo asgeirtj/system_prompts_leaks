@@ -1,0 +1,19 @@
+samples:
+  - title: Compose the YAP1 knockdown figure
+    prompt: >-
+      Compose Figure 2 from my uploaded CSV files of dose-response, qPCR and
+      colony-formation data to show that YAP1 knockdown sensitises KRAS-mutant HCT116
+      cells to trametinib. Make it six panels and 180 mm wide.
+    needs: Uploaded CSV files holding the data behind each panel.
+  - title: Rebuild a soil-warming figure
+    prompt: >-
+      Rebuild my uploaded seven-panel soil-warming figure, using the uploaded CSV files
+      behind its panels, so that it makes one claim: warming the soil by 4 °C raises
+      microbial respiration only in the first two years. Keep it 183 mm wide.
+    needs: An uploaded PNG of the figure and the CSV files behind its panels.
+  - title: Build a battery-ageing report figure
+    prompt: >-
+      From my uploaded parquet tables, make a five-panel report figure, 174 mm wide,
+      showing that cells with NMC811 cathodes lose capacity faster when cycled at 45 °C
+      than at 25 °C. Open with a schematic of the cell and the cycling protocol.
+    needs: Uploaded parquet files holding the data behind each panel.

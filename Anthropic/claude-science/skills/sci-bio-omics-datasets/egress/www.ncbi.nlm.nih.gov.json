@@ -1,0 +1,171 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "www.ncbi.nlm.nih.gov",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://www.ncbi.nlm.nih.gov"
+    }
+  ],
+  "paths": {
+    "/geo/query/acc.cgi": {
+      "get": {
+        "parameters": [
+          {
+            "name": "acc",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(GSE|GSM|GPL|GDS)[0-9]+$",
+              "maxLength": 12
+            }
+          },
+          {
+            "name": "targ",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "gsm",
+                "self",
+                "gpl",
+                "all",
+                "gse"
+              ]
+            }
+          },
+          {
+            "name": "form",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "text",
+                "html",
+                "xml"
+              ]
+            }
+          },
+          {
+            "name": "view",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "brief",
+                "quick",
+                "full",
+                "data"
+              ]
+            }
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "enum": [
+                "text/plain",
+                "*/*"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/geo/download/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "acc",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(GSE|GSM|GPL)[0-9]{1,9}$"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "const": "file"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "const": "rnaseq_counts"
+            }
+          },
+          {
+            "name": "file",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]*$",
+              "maxLength": 220
+            }
+          }
+        ]
+      }
+    },
+    "/geo/download": {
+      "get": {
+        "parameters": [
+          {
+            "name": "acc",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(GSE|GSM|GPL)[0-9]{1,9}$"
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "const": "file"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "const": "rnaseq_counts"
+            }
+          },
+          {
+            "name": "file",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]*$",
+              "maxLength": 220
+            }
+          }
+        ]
+      }
+    }
+  }
+}

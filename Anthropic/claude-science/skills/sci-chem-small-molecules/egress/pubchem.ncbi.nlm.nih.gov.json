@@ -1,0 +1,1047 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "pubchem.ncbi.nlm.nih.gov",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://pubchem.ncbi.nlm.nih.gov"
+    }
+  ],
+  "paths": {
+    "/rest/pug/compound/cid/{cid}/assaysummary/JSON": {
+      "get": {
+        "parameters": [
+          {
+            "name": "cid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999999999999
+            }
+          },
+          {
+            "name": "tool",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "bio-tools-pubchem-compounds",
+                "ClaudeScience-chemistry"
+              ]
+            }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 254
+            }
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        ]
+      }
+    },
+    "/rest/pug/compound/cid/{cid}/SDF": {
+      "get": {
+        "parameters": [
+          {
+            "name": "cid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999999999999
+            }
+          },
+          {
+            "name": "record_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "2d",
+                "3d"
+              ]
+            }
+          },
+          {
+            "name": "tool",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "bio-tools-pubchem-compounds",
+                "ClaudeScience-chemistry"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/rest/pug/compound/cid/cids/JSON": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/pubchem.compound-cid-cids"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tool",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "bio-tools-pubchem-compounds",
+                "ClaudeScience-chemistry"
+              ]
+            }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 254
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/x-www-form-urlencoded"
+            }
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        ]
+      }
+    },
+    "/rest/pug/compound/cid/property/{property_list}/JSON": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/pubchem.compound-cid-property"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "property_list",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "const": "MolecularFormula,MolecularWeight,SMILES,ConnectivitySMILES,InChI,InChIKey,IUPACName,XLogP,ExactMass,TPSA,Charge,HBondDonorCount,HBondAcceptorCount,RotatableBondCount,HeavyAtomCount"
+            }
+          },
+          {
+            "name": "tool",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "bio-tools-pubchem-compounds",
+                "ClaudeScience-chemistry"
+              ]
+            }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 254
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/x-www-form-urlencoded"
+            }
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        ]
+      }
+    },
+    "/rest/pug/compound/cid/synonyms/JSON": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/pubchem.compound-cid-synonyms"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tool",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "bio-tools-pubchem-compounds",
+                "ClaudeScience-chemistry"
+              ]
+            }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 254
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/x-www-form-urlencoded"
+            }
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        ]
+      }
+    },
+    "/rest/pug/compound/fastsimilarity_2d/smiles/cids/JSON": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/pubchem.compound-fastsimilarity_2d-smiles-cids"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tool",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "bio-tools-pubchem-compounds",
+                "ClaudeScience-chemistry"
+              ]
+            }
+          },
+          {
+            "name": "Threshold",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "MaxRecords",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 254
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/x-www-form-urlencoded"
+            }
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        ]
+      }
+    },
+    "/rest/pug/compound/inchikey/cids/JSON": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/pubchem.compound-inchikey-cids"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tool",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "bio-tools-pubchem-compounds",
+                "ClaudeScience-chemistry"
+              ]
+            }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 254
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/x-www-form-urlencoded"
+            }
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        ]
+      }
+    },
+    "/rest/pug/compound/name/cids/JSON": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/pubchem.compound-name-cids"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tool",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "bio-tools-pubchem-compounds",
+                "ClaudeScience-chemistry"
+              ]
+            }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 254
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/x-www-form-urlencoded"
+            }
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        ]
+      }
+    },
+    "/rest/pug/compound/smiles/cids/JSON": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/pubchem.compound-smiles-cids"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "tool",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "enum": [
+                "bio-tools-pubchem-compounds",
+                "ClaudeScience-chemistry"
+              ]
+            }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 254
+            }
+          },
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/x-www-form-urlencoded"
+            }
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        ]
+      }
+    },
+    "/rest/pug_view/data/compound/{cid}/JSON": {
+      "get": {
+        "parameters": [
+          {
+            "name": "cid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999999999999
+            }
+          },
+          {
+            "name": "tool",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+            }
+          },
+          {
+            "name": "heading",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9 ,()/&-]{0,99}$"
+            }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 254
+            }
+          },
+          {
+            "name": "user-agent",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            }
+          }
+        ]
+      }
+    },
+    "/rest/pug/compound/{namespace}/{id}/property/{properties}/{output}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "name",
+                "cid",
+                "inchikey"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9(\\[][A-Za-z0-9 ,.()\\[\\]'+_-]{0,199}$"
+            }
+          },
+          {
+            "name": "properties",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9]+(,[A-Za-z0-9]+)*$",
+              "maxLength": 600
+            }
+          },
+          {
+            "name": "output",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "JSON",
+                "json",
+                "XML",
+                "xml",
+                "CSV",
+                "csv",
+                "TXT",
+                "txt"
+              ]
+            }
+          },
+          {
+            "name": "tool",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+            }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,180}$",
+              "maxLength": 254
+            }
+          }
+        ]
+      }
+    },
+    "/rest/pug/compound/{namespace}/{id}/cids/{output}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "name",
+                "cid",
+                "inchikey"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9(\\[][A-Za-z0-9 ,.()\\[\\]'+_-]{0,199}$"
+            }
+          },
+          {
+            "name": "output",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "JSON",
+                "json",
+                "XML",
+                "xml",
+                "CSV",
+                "csv",
+                "TXT",
+                "txt"
+              ]
+            }
+          },
+          {
+            "name": "tool",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+            }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,180}$",
+              "maxLength": 254
+            }
+          }
+        ]
+      }
+    },
+    "/rest/pug/compound/{namespace}/{id}/synonyms/{output}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "name",
+                "cid",
+                "inchikey"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9(\\[][A-Za-z0-9 ,.()\\[\\]'+_-]{0,199}$"
+            }
+          },
+          {
+            "name": "output",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "JSON",
+                "json",
+                "XML",
+                "xml",
+                "CSV",
+                "csv",
+                "TXT",
+                "txt"
+              ]
+            }
+          },
+          {
+            "name": "tool",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+            }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,180}$",
+              "maxLength": 254
+            }
+          }
+        ]
+      }
+    },
+    "/rest/pug/compound/{namespace}/{id}/description/{output}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "name",
+                "cid",
+                "inchikey"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9(\\[][A-Za-z0-9 ,.()\\[\\]'+_-]{0,199}$"
+            }
+          },
+          {
+            "name": "output",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "JSON",
+                "json",
+                "XML",
+                "xml",
+                "CSV",
+                "csv",
+                "TXT",
+                "txt"
+              ]
+            }
+          },
+          {
+            "name": "tool",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+            }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,180}$",
+              "maxLength": 254
+            }
+          }
+        ]
+      }
+    },
+    "/rest/pug/compound/{namespace}/{id}/{output}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "namespace",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "name",
+                "cid",
+                "inchikey"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9(\\[][A-Za-z0-9 ,.()\\[\\]'+_-]{0,199}$"
+            }
+          },
+          {
+            "name": "output",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "JSON",
+                "json",
+                "XML",
+                "xml",
+                "SDF",
+                "sdf"
+              ]
+            }
+          },
+          {
+            "name": "record_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "2d",
+                "3d"
+              ]
+            }
+          },
+          {
+            "name": "tool",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+            }
+          },
+          {
+            "name": "email",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,180}$",
+              "maxLength": 254
+            }
+          }
+        ]
+      }
+    },
+    "/rest/pug/compound/cid/{cid}/xrefs/{kinds}/{output}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "cid",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999999999999
+            }
+          },
+          {
+            "name": "kinds",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(RegistryID|RN|PubMedID|MMDBID|ProteinGI|NucleotideGI|TaxonomyID|MIMID|GeneID|ProbeID|PatentID|SourceName|SourceCategory|SBURL|DBURL)(,(RegistryID|RN|PubMedID|MMDBID|ProteinGI|NucleotideGI|TaxonomyID|MIMID|GeneID|ProbeID|PatentID|SourceName|SourceCategory|SBURL|DBURL))*$",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "output",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "JSON",
+                "json",
+                "XML",
+                "xml",
+                "CSV",
+                "csv",
+                "TXT",
+                "txt"
+              ]
+            }
+          },
+          {
+            "name": "tool",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "pubchem.compound-cid-cids": {
+        "type": "object",
+        "required": [
+          "cid"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "cid": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[1-9][0-9]{0,11}$"
+          }
+        }
+      },
+      "pubchem.compound-cid-property": {
+        "type": "object",
+        "required": [
+          "cid"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "cid": {
+            "type": "string",
+            "pattern": "^(?:(?:(?:[1-9][0-9]{0,11})(?:,(?:[1-9][0-9]{0,11})){0,50}(?:,(?:[1-9][0-9]{0,11})){0,49}))$",
+            "maxLength": 1300
+          }
+        }
+      },
+      "pubchem.compound-cid-synonyms": {
+        "type": "object",
+        "required": [
+          "cid"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "cid": {
+            "type": "string",
+            "pattern": "^(?:(?:(?:[1-9][0-9]{0,11})(?:,(?:[1-9][0-9]{0,11})){0,49}))$",
+            "maxLength": 650
+          }
+        }
+      },
+      "pubchem.compound-fastsimilarity_2d-smiles-cids": {
+        "type": "object",
+        "required": [
+          "smiles"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "smiles": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "^[A-Za-z0-9@+\\-\\[\\]()=#$:/\\\\.%*~]+$"
+          }
+        }
+      },
+      "pubchem.compound-inchikey-cids": {
+        "type": "object",
+        "required": [
+          "inchikey"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "inchikey": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Z]{14}-[A-Z]{10}-[A-Z]$"
+          }
+        }
+      },
+      "pubchem.compound-name-cids": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      },
+      "pubchem.compound-smiles-cids": {
+        "type": "object",
+        "required": [
+          "smiles"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "smiles": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": "^[A-Za-z0-9@+\\-\\[\\]()=#$:/\\\\.%*~]+$"
+          }
+        }
+      }
+    }
+  }
+}

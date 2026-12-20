@@ -1,0 +1,70 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "www.proteinatlas.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://www.proteinatlas.org"
+    }
+  ],
+  "paths": {
+    "/{ensg}.json": {
+      "get": {
+        "parameters": [
+          {
+            "name": "ensg",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^ENSG[0-9]{11}$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/search_download.php": {
+      "get": {
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "json"
+            }
+          },
+          {
+            "name": "columns",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(?:g|gs|eg|gd|up|chr|chrp|scl|scml|ab|pc|pe|di)(?:,(?:g|gs|eg|gd|up|chr|chrp|scl|scml|ab|pc|pe|di)){0,12}$"
+            }
+          },
+          {
+            "name": "compress",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "no"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+samples:
+  - title: Finalise a luciferase reporter plot
+    prompt: >-
+      Draw the publication-quality version of the NF-κB luciferase reporter result in my
+      uploaded CSV: fold induction over vehicle for each treatment, with every
+      biological replicate shown.
+    needs: An uploaded CSV file.
+  - title: Save loss curves as PDF
+    prompt: >-
+      Plot validation loss against training step from my uploaded CSV of several runs
+      per model, with one mean line per model and its individual runs faint behind it.
+      Save the figure as a PDF for our group report.
+    needs: An uploaded CSV file.
+  - title: Re-render a UMAP for publication
+    prompt: >-
+      My quick UMAP is going into the paper. Re-render it to publication standard from
+      my uploaded CSV of coordinates and cluster labels, with colours distinguishable in
+      deuteranopia.
+    needs: An uploaded CSV file.

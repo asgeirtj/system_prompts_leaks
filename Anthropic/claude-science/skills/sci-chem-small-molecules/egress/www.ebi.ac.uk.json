@@ -1,0 +1,2107 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "www.ebi.ac.uk",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://www.ebi.ac.uk"
+    }
+  ],
+  "paths": {
+    "/chebi/backend/api/public/compound/{chebi_num}/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "chebi_num",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 99999999
+            }
+          }
+        ]
+      }
+    },
+    "/chebi/backend/api/public/es_search/": {
+      "get": {
+        "parameters": [
+          {
+            "name": "term",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          }
+        ]
+      }
+    },
+    "/chembl/api/data/{resource}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "resource",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(molecule|target|activity|assay|mechanism|drug_indication|document|drug|molecule_form|cell_line|tissue)(\\.json)?$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "xml"
+              ]
+            }
+          },
+          {
+            "name": "molecule_chembl_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}$"
+            }
+          },
+          {
+            "name": "target_chembl_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}$"
+            }
+          },
+          {
+            "name": "assay_chembl_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}$"
+            }
+          },
+          {
+            "name": "standard_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "IC50",
+                "Ki",
+                "Kd",
+                "EC50",
+                "AC50",
+                "Potency",
+                "Inhibition",
+                "GI50",
+                "MIC",
+                "ED50",
+                "CC50"
+              ]
+            }
+          },
+          {
+            "name": "pchembl_value__isnull",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "true",
+                "false"
+              ]
+            }
+          },
+          {
+            "name": "pchembl_value__gte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9.]{1,8}$"
+            }
+          },
+          {
+            "name": "pref_name__iexact",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "max_phase",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9.]{1,4}$"
+            }
+          }
+        ]
+      }
+    },
+    "/chembl/api/data/{molecule}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "molecule",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "molecule",
+                "molecule.json"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "xml"
+              ]
+            }
+          },
+          {
+            "name": "only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^((atc_classifications|availability_type|biotherapeutic|black_box_warning|chemical_probe|chirality|cross_references|dosed_ingredient|first_approval|first_in_class|helm_notation|inorganic_flag|max_phase|molecule_chembl_id|molecule_hierarchy|molecule_properties|molecule_properties__alogp|molecule_properties__aromatic_rings|molecule_properties__full_molformula|molecule_properties__full_mwt|molecule_properties__hba|molecule_properties__hbd|molecule_properties__heavy_atoms|molecule_properties__mw_freebase|molecule_properties__num_ro5_violations|molecule_properties__psa|molecule_properties__qed_weighted|molecule_properties__ro3_pass|molecule_properties__rtb|molecule_structures|molecule_structures__canonical_smiles|molecule_structures__standard_inchi|molecule_structures__standard_inchi_key|molecule_synonyms|molecule_type|natural_product|oral|orphan|parenteral|polymer_flag|pref_name|prodrug|score|structure_type|therapeutic_flag|topical|usan_stem|usan_stem_definition|usan_substem|usan_year|withdrawn_flag)(,|$))+$",
+              "maxLength": 600
+            }
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "first_approval",
+                "max_phase",
+                "molecule_chembl_id",
+                "pref_name",
+                "molecule_properties__alogp",
+                "molecule_properties__aromatic_rings",
+                "molecule_properties__full_mwt",
+                "molecule_properties__hba",
+                "molecule_properties__hbd",
+                "molecule_properties__heavy_atoms",
+                "molecule_properties__mw_freebase",
+                "molecule_properties__num_ro5_violations",
+                "molecule_properties__psa",
+                "molecule_properties__qed_weighted",
+                "molecule_properties__rtb",
+                "-first_approval",
+                "-max_phase",
+                "-molecule_chembl_id",
+                "-pref_name",
+                "-molecule_properties__alogp",
+                "-molecule_properties__aromatic_rings",
+                "-molecule_properties__full_mwt",
+                "-molecule_properties__hba",
+                "-molecule_properties__hbd",
+                "-molecule_properties__heavy_atoms",
+                "-molecule_properties__mw_freebase",
+                "-molecule_properties__num_ro5_violations",
+                "-molecule_properties__psa",
+                "-molecule_properties__qed_weighted",
+                "-molecule_properties__rtb"
+              ]
+            }
+          },
+          {
+            "name": "molecule_chembl_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}$"
+            }
+          },
+          {
+            "name": "pref_name__iexact",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "max_phase",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9.]{1,4}$"
+            }
+          },
+          {
+            "name": "molecule_chembl_id__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}(,CHEMBL[0-9]{1,10})*$",
+              "maxLength": 2000
+            }
+          },
+          {
+            "name": "max_phase__gte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9.]{1,4}$",
+              "maxLength": 4
+            }
+          },
+          {
+            "name": "first_approval__gte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2100
+            }
+          },
+          {
+            "name": "first_approval__lte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2100
+            }
+          },
+          {
+            "name": "molecule_properties__mw_freebase__lte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^-?[0-9]{1,9}(\\.[0-9]{1,6})?$",
+              "maxLength": 17
+            }
+          },
+          {
+            "name": "molecule_properties__mw_freebase__gte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^-?[0-9]{1,9}(\\.[0-9]{1,6})?$",
+              "maxLength": 17
+            }
+          },
+          {
+            "name": "molecule_properties__num_ro5_violations",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 4
+            }
+          },
+          {
+            "name": "molecule_synonyms__molecule_synonym__iexact",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9(][A-Za-z0-9 ,'()+.-]*$",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "molecule_structures__standard_inchi_key",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{14}-[A-Z]{10}-[A-Z]$",
+              "maxLength": 27
+            }
+          },
+          {
+            "name": "molecule_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "Small molecule",
+                "Protein",
+                "Antibody",
+                "Antibody drug conjugate",
+                "Oligonucleotide",
+                "Oligosaccharide",
+                "Enzyme",
+                "Cell",
+                "Gene",
+                "Unknown"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/chembl/api/data/{target}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "target",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "target",
+                "target.json"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "xml"
+              ]
+            }
+          },
+          {
+            "name": "only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^((cross_references|organism|pref_name|score|species_group_flag|target_chembl_id|target_components|target_type|tax_id)(,|$))+$",
+              "maxLength": 600
+            }
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "organism",
+                "pref_name",
+                "target_chembl_id",
+                "target_type",
+                "-organism",
+                "-pref_name",
+                "-target_chembl_id",
+                "-target_type"
+              ]
+            }
+          },
+          {
+            "name": "target_chembl_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}$"
+            }
+          },
+          {
+            "name": "pref_name__iexact",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "target_chembl_id__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}(,CHEMBL[0-9]{1,10})*$",
+              "maxLength": 2000
+            }
+          },
+          {
+            "name": "target_components__accession",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^([OPQ][0-9][A-Z0-9]{3}[0-9]|[A-NR-Z][0-9]([A-Z][A-Z0-9]{2}[0-9]){1,2})$",
+              "maxLength": 10
+            }
+          },
+          {
+            "name": "target_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "SINGLE PROTEIN",
+                "PROTEIN COMPLEX",
+                "PROTEIN FAMILY",
+                "PROTEIN COMPLEX GROUP",
+                "PROTEIN-PROTEIN INTERACTION",
+                "SELECTIVITY GROUP",
+                "ORGANISM",
+                "CELL-LINE",
+                "TISSUE",
+                "NUCLEIC-ACID"
+              ]
+            }
+          },
+          {
+            "name": "organism",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "Homo sapiens",
+                "Mus musculus",
+                "Rattus norvegicus",
+                "Canis lupus familiaris",
+                "Macaca fascicularis",
+                "Macaca mulatta",
+                "Cavia porcellus",
+                "Oryctolagus cuniculus",
+                "Bos taurus",
+                "Sus scrofa",
+                "Danio rerio",
+                "Escherichia coli",
+                "Staphylococcus aureus",
+                "Mycobacterium tuberculosis",
+                "Pseudomonas aeruginosa",
+                "Plasmodium falciparum",
+                "Saccharomyces cerevisiae",
+                "Candida albicans",
+                "Human immunodeficiency virus 1",
+                "Severe acute respiratory syndrome coronavirus 2"
+              ]
+            }
+          },
+          {
+            "name": "target_components__target_component_synonyms__component_synonym__iexact",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9-]{0,14}$",
+              "maxLength": 15
+            }
+          }
+        ]
+      }
+    },
+    "/chembl/api/data/{activity}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "activity",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "activity",
+                "activity.json"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "xml"
+              ]
+            }
+          },
+          {
+            "name": "only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^((action_type|activity_comment|activity_id|activity_properties|assay_chembl_id|assay_description|assay_type|assay_variant_accession|assay_variant_mutation|bao_endpoint|bao_format|bao_label|canonical_smiles|data_validity_comment|data_validity_description|document_chembl_id|document_journal|document_year|ligand_efficiency|modality|molecule_chembl_id|molecule_pref_name|parent_molecule_chembl_id|pchembl_value|potential_duplicate|qudt_units|record_id|relation|src_id|standard_flag|standard_relation|standard_text_value|standard_type|standard_units|standard_upper_value|standard_value|target_chembl_id|target_organism|target_pref_name|target_tax_id|text_value|toid|type|units|uo_units|upper_value|value)(,|$))+$",
+              "maxLength": 600
+            }
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "activity_id",
+                "assay_chembl_id",
+                "document_chembl_id",
+                "document_year",
+                "molecule_chembl_id",
+                "pchembl_value",
+                "standard_type",
+                "standard_value",
+                "target_chembl_id",
+                "-activity_id",
+                "-assay_chembl_id",
+                "-document_chembl_id",
+                "-document_year",
+                "-molecule_chembl_id",
+                "-pchembl_value",
+                "-standard_type",
+                "-standard_value",
+                "-target_chembl_id"
+              ]
+            }
+          },
+          {
+            "name": "molecule_chembl_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}$"
+            }
+          },
+          {
+            "name": "target_chembl_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}$"
+            }
+          },
+          {
+            "name": "assay_chembl_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}$"
+            }
+          },
+          {
+            "name": "standard_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "IC50",
+                "Ki",
+                "Kd",
+                "EC50",
+                "AC50",
+                "Potency",
+                "Inhibition",
+                "GI50",
+                "MIC",
+                "ED50",
+                "CC50",
+                "Activity",
+                "CL",
+                "T1/2",
+                "AUC",
+                "Cmax",
+                "Tmax",
+                "Vdss",
+                "F",
+                "Fu",
+                "PPB",
+                "Papp",
+                "Solubility",
+                "LogP",
+                "LogD",
+                "pKa",
+                "XC50",
+                "IC90",
+                "EC90",
+                "MIC50",
+                "MIC90",
+                "LC50",
+                "LD50",
+                "TGI",
+                "Kb",
+                "Km",
+                "Emax",
+                "Efficacy",
+                "Ratio IC50"
+              ]
+            }
+          },
+          {
+            "name": "pchembl_value__isnull",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "true",
+                "false",
+                "True",
+                "False"
+              ]
+            }
+          },
+          {
+            "name": "pchembl_value__gte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9.]{1,8}$"
+            }
+          },
+          {
+            "name": "document_chembl_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}$",
+              "maxLength": 16
+            }
+          },
+          {
+            "name": "parent_molecule_chembl_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}$",
+              "maxLength": 16
+            }
+          },
+          {
+            "name": "molecule_chembl_id__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}(,CHEMBL[0-9]{1,10})*$",
+              "maxLength": 2000
+            }
+          },
+          {
+            "name": "target_chembl_id__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}(,CHEMBL[0-9]{1,10})*$",
+              "maxLength": 2000
+            }
+          },
+          {
+            "name": "assay_chembl_id__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}(,CHEMBL[0-9]{1,10})*$",
+              "maxLength": 2000
+            }
+          },
+          {
+            "name": "document_chembl_id__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}(,CHEMBL[0-9]{1,10})*$",
+              "maxLength": 2000
+            }
+          },
+          {
+            "name": "parent_molecule_chembl_id__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}(,CHEMBL[0-9]{1,10})*$",
+              "maxLength": 2000
+            }
+          },
+          {
+            "name": "standard_type__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(IC50|Ki|Kd|EC50|AC50|Potency|Inhibition|GI50|MIC|ED50|CC50|Activity|CL|T1/2|AUC|Cmax|Tmax|Vdss|F|Fu|PPB|Papp|Solubility|LogP|LogD|pKa|XC50|IC90|EC90|MIC50|MIC90|LC50|LD50|TGI|Kb|Km|Emax|Efficacy|Ratio IC50)(,(IC50|Ki|Kd|EC50|AC50|Potency|Inhibition|GI50|MIC|ED50|CC50|Activity|CL|T1/2|AUC|Cmax|Tmax|Vdss|F|Fu|PPB|Papp|Solubility|LogP|LogD|pKa|XC50|IC90|EC90|MIC50|MIC90|LC50|LD50|TGI|Kb|Km|Emax|Efficacy|Ratio IC50))*$",
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "standard_units",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "nM",
+                "uM",
+                "mM",
+                "pM",
+                "%",
+                "ug.mL-1",
+                "ng.mL-1",
+                "mg.kg-1",
+                "hr",
+                "min",
+                "mL.min-1.kg-1",
+                "L.kg-1"
+              ]
+            }
+          },
+          {
+            "name": "standard_relation",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "=",
+                "<",
+                ">",
+                "<=",
+                ">=",
+                "~"
+              ]
+            }
+          },
+          {
+            "name": "standard_value__isnull",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "true",
+                "false",
+                "True",
+                "False"
+              ]
+            }
+          },
+          {
+            "name": "standard_value__lt",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^-?[0-9]{1,9}(\\.[0-9]{1,6})?$",
+              "maxLength": 17
+            }
+          },
+          {
+            "name": "standard_value__lte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^-?[0-9]{1,9}(\\.[0-9]{1,6})?$",
+              "maxLength": 17
+            }
+          },
+          {
+            "name": "standard_value__gt",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^-?[0-9]{1,9}(\\.[0-9]{1,6})?$",
+              "maxLength": 17
+            }
+          },
+          {
+            "name": "standard_value__gte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^-?[0-9]{1,9}(\\.[0-9]{1,6})?$",
+              "maxLength": 17
+            }
+          },
+          {
+            "name": "pchembl_value__lt",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^-?[0-9]{1,9}(\\.[0-9]{1,6})?$",
+              "maxLength": 17
+            }
+          },
+          {
+            "name": "pchembl_value__lte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^-?[0-9]{1,9}(\\.[0-9]{1,6})?$",
+              "maxLength": 17
+            }
+          },
+          {
+            "name": "pchembl_value__gt",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^-?[0-9]{1,9}(\\.[0-9]{1,6})?$",
+              "maxLength": 17
+            }
+          },
+          {
+            "name": "assay_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "A",
+                "B",
+                "F",
+                "P",
+                "T",
+                "U"
+              ]
+            }
+          },
+          {
+            "name": "assay_type__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[ABFPTU](,[ABFPTU])*$",
+              "maxLength": 11
+            }
+          },
+          {
+            "name": "document_year",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2100
+            }
+          },
+          {
+            "name": "document_year__gte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2100
+            }
+          },
+          {
+            "name": "document_year__lte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2100
+            }
+          },
+          {
+            "name": "target_tax_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9999999
+            }
+          },
+          {
+            "name": "data_validity_comment__isnull",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "true",
+                "false",
+                "True",
+                "False"
+              ]
+            }
+          },
+          {
+            "name": "potential_duplicate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "target_organism",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "Homo sapiens",
+                "Mus musculus",
+                "Rattus norvegicus",
+                "Canis lupus familiaris",
+                "Macaca fascicularis",
+                "Macaca mulatta",
+                "Cavia porcellus",
+                "Oryctolagus cuniculus",
+                "Bos taurus",
+                "Sus scrofa",
+                "Danio rerio",
+                "Escherichia coli",
+                "Staphylococcus aureus",
+                "Mycobacterium tuberculosis",
+                "Pseudomonas aeruginosa",
+                "Plasmodium falciparum",
+                "Saccharomyces cerevisiae",
+                "Candida albicans",
+                "Human immunodeficiency virus 1",
+                "Severe acute respiratory syndrome coronavirus 2"
+              ]
+            }
+          },
+          {
+            "name": "standard_relation__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(=|<|>|<=|>=|~)(,(=|<|>|<=|>=|~)){0,5}$",
+              "maxLength": 17
+            }
+          }
+        ]
+      }
+    },
+    "/chembl/api/data/{assay}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "assay",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "assay",
+                "assay.json"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "xml"
+              ]
+            }
+          },
+          {
+            "name": "only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^((aidx|assay_category|assay_cell_type|assay_chembl_id|assay_classifications|assay_group|assay_organism|assay_parameters|assay_strain|assay_subcellular_fraction|assay_tax_id|assay_test_type|assay_tissue|assay_type|assay_type_description|bao_format|bao_label|cell_chembl_id|confidence_description|confidence_score|description|document_chembl_id|relationship_description|relationship_type|score|src_assay_id|src_id|target_chembl_id|tissue_chembl_id|variant_sequence)(,|$))+$",
+              "maxLength": 600
+            }
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "assay_chembl_id",
+                "confidence_score",
+                "document_chembl_id",
+                "target_chembl_id",
+                "-assay_chembl_id",
+                "-confidence_score",
+                "-document_chembl_id",
+                "-target_chembl_id"
+              ]
+            }
+          },
+          {
+            "name": "target_chembl_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}$"
+            }
+          },
+          {
+            "name": "assay_chembl_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}$"
+            }
+          },
+          {
+            "name": "document_chembl_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}$",
+              "maxLength": 16
+            }
+          },
+          {
+            "name": "target_chembl_id__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}(,CHEMBL[0-9]{1,10})*$",
+              "maxLength": 2000
+            }
+          },
+          {
+            "name": "assay_chembl_id__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}(,CHEMBL[0-9]{1,10})*$",
+              "maxLength": 2000
+            }
+          },
+          {
+            "name": "document_chembl_id__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}(,CHEMBL[0-9]{1,10})*$",
+              "maxLength": 2000
+            }
+          },
+          {
+            "name": "assay_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "A",
+                "B",
+                "F",
+                "P",
+                "T",
+                "U"
+              ]
+            }
+          },
+          {
+            "name": "assay_type__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[ABFPTU](,[ABFPTU])*$",
+              "maxLength": 11
+            }
+          },
+          {
+            "name": "relationship_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "D",
+                "H",
+                "M",
+                "N",
+                "S",
+                "U"
+              ]
+            }
+          },
+          {
+            "name": "src_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 999
+            }
+          },
+          {
+            "name": "confidence_score",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9
+            }
+          },
+          {
+            "name": "confidence_score__gte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9
+            }
+          }
+        ]
+      }
+    },
+    "/chembl/api/data/{mechanism}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "mechanism",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "mechanism",
+                "mechanism.json"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "xml"
+              ]
+            }
+          },
+          {
+            "name": "only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^((action_type|binding_site_comment|direct_interaction|disease_efficacy|max_phase|mec_id|mechanism_comment|mechanism_of_action|mechanism_refs|molecular_mechanism|molecule_chembl_id|parent_molecule_chembl_id|record_id|selectivity_comment|site_id|target_chembl_id|variant_sequence)(,|$))+$",
+              "maxLength": 600
+            }
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "max_phase",
+                "molecule_chembl_id",
+                "target_chembl_id",
+                "-max_phase",
+                "-molecule_chembl_id",
+                "-target_chembl_id"
+              ]
+            }
+          },
+          {
+            "name": "molecule_chembl_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}$"
+            }
+          },
+          {
+            "name": "target_chembl_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}$"
+            }
+          },
+          {
+            "name": "max_phase",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9.]{1,4}$"
+            }
+          },
+          {
+            "name": "parent_molecule_chembl_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}$",
+              "maxLength": 16
+            }
+          },
+          {
+            "name": "molecule_chembl_id__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}(,CHEMBL[0-9]{1,10})*$",
+              "maxLength": 2000
+            }
+          },
+          {
+            "name": "target_chembl_id__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}(,CHEMBL[0-9]{1,10})*$",
+              "maxLength": 2000
+            }
+          },
+          {
+            "name": "parent_molecule_chembl_id__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}(,CHEMBL[0-9]{1,10})*$",
+              "maxLength": 2000
+            }
+          },
+          {
+            "name": "max_phase__gte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9.]{1,4}$",
+              "maxLength": 4
+            }
+          }
+        ]
+      }
+    },
+    "/chembl/api/data/{drug_indication}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "drug_indication",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "drug_indication",
+                "drug_indication.json"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "xml"
+              ]
+            }
+          },
+          {
+            "name": "only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^((drugind_id|efo_id|efo_term|indication_refs|max_phase_for_ind|mesh_heading|mesh_id|molecule_chembl_id|parent_molecule_chembl_id)(,|$))+$",
+              "maxLength": 600
+            }
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "max_phase_for_ind",
+                "molecule_chembl_id",
+                "-max_phase_for_ind",
+                "-molecule_chembl_id"
+              ]
+            }
+          },
+          {
+            "name": "molecule_chembl_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}$"
+            }
+          },
+          {
+            "name": "parent_molecule_chembl_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}$",
+              "maxLength": 16
+            }
+          },
+          {
+            "name": "molecule_chembl_id__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}(,CHEMBL[0-9]{1,10})*$",
+              "maxLength": 2000
+            }
+          },
+          {
+            "name": "parent_molecule_chembl_id__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}(,CHEMBL[0-9]{1,10})*$",
+              "maxLength": 2000
+            }
+          },
+          {
+            "name": "max_phase_for_ind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^-?[0-9.]{1,4}$",
+              "maxLength": 5
+            }
+          }
+        ]
+      }
+    },
+    "/chembl/api/data/{document}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "document",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "document",
+                "document.json"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "xml"
+              ]
+            }
+          },
+          {
+            "name": "only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^((abstract|authors|doc_type|document_chembl_id|doi|first_page|issue|journal|journal_full_title|last_page|patent_id|pubmed_id|score|src_id|title|volume|year)(,|$))+$",
+              "maxLength": 600
+            }
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "document_chembl_id",
+                "year",
+                "-document_chembl_id",
+                "-year"
+              ]
+            }
+          },
+          {
+            "name": "document_chembl_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}$",
+              "maxLength": 16
+            }
+          },
+          {
+            "name": "document_chembl_id__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}(,CHEMBL[0-9]{1,10})*$",
+              "maxLength": 2000
+            }
+          }
+        ]
+      }
+    },
+    "/chembl/api/data/{drug}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "drug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "drug",
+                "drug.json"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "xml"
+              ]
+            }
+          },
+          {
+            "name": "only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^((applicants|atc_code_description|availability_type|biotherapeutic|black_box|black_box_warning|chirality|drug_type|first_approval|first_in_class|helm_notation|max_phase|molecule_chembl_id|molecule_properties|molecule_properties__alogp|molecule_properties__aromatic_rings|molecule_properties__full_molformula|molecule_properties__full_mwt|molecule_properties__hba|molecule_properties__hbd|molecule_properties__heavy_atoms|molecule_properties__mw_freebase|molecule_properties__num_ro5_violations|molecule_properties__psa|molecule_properties__qed_weighted|molecule_properties__ro3_pass|molecule_properties__rtb|molecule_structures|molecule_structures__canonical_smiles|molecule_structures__standard_inchi|molecule_structures__standard_inchi_key|molecule_synonyms|oral|parenteral|prodrug|research_codes|synonyms|topical|usan_stem|usan_stem_definition|usan_year|withdrawn_flag)(,|$))+$",
+              "maxLength": 600
+            }
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "first_approval",
+                "max_phase",
+                "molecule_chembl_id",
+                "-first_approval",
+                "-max_phase",
+                "-molecule_chembl_id"
+              ]
+            }
+          },
+          {
+            "name": "molecule_chembl_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}$"
+            }
+          },
+          {
+            "name": "max_phase",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9.]{1,4}$"
+            }
+          },
+          {
+            "name": "molecule_chembl_id__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}(,CHEMBL[0-9]{1,10})*$",
+              "maxLength": 2000
+            }
+          },
+          {
+            "name": "max_phase__gte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9.]{1,4}$",
+              "maxLength": 4
+            }
+          },
+          {
+            "name": "first_approval__gte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2100
+            }
+          },
+          {
+            "name": "first_approval__lte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1900,
+              "maximum": 2100
+            }
+          },
+          {
+            "name": "molecule_synonyms__molecule_synonym__iexact",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9(][A-Za-z0-9 ,'()+.-]*$",
+              "maxLength": 100
+            }
+          }
+        ]
+      }
+    },
+    "/chembl/api/data/{molecule_form}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "molecule_form",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "molecule_form",
+                "molecule_form.json"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "xml"
+              ]
+            }
+          },
+          {
+            "name": "only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^((is_parent|molecule_chembl_id|parent_chembl_id)(,|$))+$",
+              "maxLength": 600
+            }
+          },
+          {
+            "name": "molecule_chembl_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}$"
+            }
+          },
+          {
+            "name": "molecule_chembl_id__in",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^CHEMBL[0-9]{1,10}(,CHEMBL[0-9]{1,10})*$",
+              "maxLength": 2000
+            }
+          }
+        ]
+      }
+    },
+    "/chembl/api/data/{cell_line}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "cell_line",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "cell_line",
+                "cell_line.json"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "xml"
+              ]
+            }
+          },
+          {
+            "name": "only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^((cell_chembl_id|cell_description|cell_id|cell_name|cell_source_organism|cell_source_tissue|cellosaurus_id|clo_id|efo_id)(,|$))+$",
+              "maxLength": 600
+            }
+          }
+        ]
+      }
+    },
+    "/chembl/api/data/{tissue}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "tissue",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "tissue",
+                "tissue.json"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "xml"
+              ]
+            }
+          },
+          {
+            "name": "only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^((bto_id|caloha_id|efo_id|pref_name|tissue_chembl_id|uberon_id)(,|$))+$",
+              "maxLength": 600
+            }
+          },
+          {
+            "name": "order_by",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "pref_name",
+                "-pref_name"
+              ]
+            }
+          },
+          {
+            "name": "pref_name__iexact",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ]
+      }
+    },
+    "/chembl/api/data/{resource}/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "resource",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(molecule|target|activity|assay|mechanism|drug_indication|document|drug|molecule_form|cell_line|tissue)$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^((CHEMBL[0-9]{1,10}|[A-Z]{14}-[A-Z]{10}-[A-Z])(\\.json|\\.xml)?|search(\\.json)?)$"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "json",
+                "xml"
+              ]
+            }
+          },
+          {
+            "name": "only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^(((assay|cell|document|molecule|parent|parent_molecule|target|tissue)_chembl_id|activity_(comment|id|properties)|assay_(category|cell_type|classifications|description|group|organism|parameters|strain|subcellular_fraction|tax_id|test_type|tissue|type|type_description|variant_accession|variant_mutation)|bao_(endpoint|format|label)|cell_(description|id|name|source_organism|source_tissue)|confidence_(description|score)|data_validity_(comment|description)|document_(journal|year)|(bto|caloha|cellosaurus|clo|drugind|efo|mec|mesh|patent|pubmed|record|site|src|src_assay|tax|uberon)_id|mechanism_(comment|of_action|refs)|molecule_(hierarchy|pref_name|synonyms|type)|molecule_properties(__(alogp|aromatic_rings|full_molformula|full_mwt|hba|hbd|heavy_atoms|mw_freebase|num_ro5_violations|psa|qed_weighted|ro3_pass|rtb))?|molecule_structures(__(canonical_smiles|standard_inchi|standard_inchi_key))?|relationship_(description|type)|standard_(flag|relation|text_value|type|units|upper_value|value)|target_(components|organism|pref_name|tax_id|type)|(inorganic|polymer|species_group|therapeutic|withdrawn)_flag|usan_(stem|stem_definition|substem|year)|(binding_site|selectivity)_comment|abstract|action_type|aidx|applicants|atc_classifications?|authors|availability_type|biotherapeutic|black_box_warning|canonical_smiles|chemical_probe|chirality|cross_references|description|development_phase|direct_interaction|disease_efficacy|doc_type|doi|drug_type|efo_term|first_(approval|in_class|page)|helm_notation|indication_(class|refs)|is_parent|issue|journal(_full_title)?|last_page|ligand_efficiency|max_phase|max_phase_for_ind|mesh_heading|molecular_mechanism|natural_product|oral|organism|orphan|parenteral|pchembl_value|potential_duplicate|pref_name|prodrug|atc_code_description|black_box|dosed_ingredient|modality|qudt_units|toid|uo_units|variant_sequence|relation|research_codes|score|structure_type|synonyms|text_value|title|topical|type|units|upper_value|value|volume|year)(,|$))+$",
+              "maxLength": 600
+            }
+          }
+        ]
+      }
+    }
+  }
+}

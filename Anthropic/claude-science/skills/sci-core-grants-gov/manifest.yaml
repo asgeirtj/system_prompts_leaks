@@ -1,0 +1,22 @@
+kind: resource
+icon_site: grants.gov
+operations:
+  - name: search_grants
+    method: POST
+    path: "/v1/api/search2 (JSON body: keyword, oppNum, cfda, agencies, oppStatuses, eligibilities, fundingCategories, fundingInstruments, rows, startRecordNum, sortBy)"
+    sends: [query-terms]
+    upstream: Grants.gov
+endpoints:
+  - host: api.grants.gov
+    purpose: "Grants.gov search2 API (POST-only): funding opportunity search and facets"
+    sends: [query-terms]
+    min_interval_s: 0.5
+runs_on:
+  - venue: kernel
+third_party:
+  - kind: service
+    name: Grants.gov
+    terms_url: "https://www.grants.gov/api/terms-conditions"
+license:
+  commercial_use: "yes"
+last_verified: "2026-09-07"

@@ -1,0 +1,187 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "cartblanche22.docking.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://cartblanche22.docking.org"
+    }
+  ],
+  "paths": {
+    "/catitems.txt": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/cartblanche22.catitems"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/x-www-form-urlencoded"
+            }
+          }
+        ]
+      }
+    },
+    "/search/result/{task}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "task",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+              "minLength": 1
+            }
+          }
+        ]
+      }
+    },
+    "/smiles.txt": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/cartblanche22.smiles"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/x-www-form-urlencoded"
+            }
+          }
+        ]
+      }
+    },
+    "/substances.txt": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/cartblanche22.substances"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/x-www-form-urlencoded"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "cartblanche22.catitems": {
+        "type": "object",
+        "required": [
+          "supplier_codes",
+          "output_fields"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "supplier_codes": {
+            "type": "string",
+            "pattern": "^(?:(?:(?:[A-Za-z0-9][A-Za-z0-9_.-]{0,63})(?:,(?:[A-Za-z0-9][A-Za-z0-9_.-]{0,63}))*))$",
+            "maxLength": 6500,
+            "anyOf": [
+              {
+                "description": "Must hold as well as the pattern above: at most 100 items.",
+                "type": "string",
+                "pattern": "^[^,]*(?:,[^,]*){0,99}$"
+              }
+            ]
+          },
+          "output_fields": {
+            "const": "zinc_id,smiles,supplier_code,catalogs,tranche_name"
+          }
+        }
+      },
+      "cartblanche22.smiles": {
+        "type": "object",
+        "required": [
+          "smiles",
+          "dist",
+          "adist",
+          "output_fields"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "smiles": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "^[!-~]{1,500}$"
+          },
+          "dist": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "adist": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10
+          },
+          "output_fields": {
+            "const": "zinc_id,smiles,tranche_name,catalogs"
+          }
+        }
+      },
+      "cartblanche22.substances": {
+        "type": "object",
+        "required": [
+          "zinc_ids",
+          "output_fields"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "zinc_ids": {
+            "type": "string",
+            "pattern": "^(?:(?:(?:[Zz][Ii][Nn][Cc](?:[A-Za-z][0-9]{1,19}|[0-9]{1,20}))(?:,(?:[Zz][Ii][Nn][Cc](?:[A-Za-z][0-9]{1,19}|[0-9]{1,20})))*))$",
+            "maxLength": 2500,
+            "anyOf": [
+              {
+                "description": "Must hold as well as the pattern above: at most 100 items.",
+                "type": "string",
+                "pattern": "^[^,]*(?:,[^,]*){0,99}$"
+              }
+            ]
+          },
+          "output_fields": {
+            "const": "zinc_id,smiles,tranche_name,catalogs"
+          }
+        }
+      }
+    }
+  }
+}

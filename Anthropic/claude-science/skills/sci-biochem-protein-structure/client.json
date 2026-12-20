@@ -1,0 +1,49 @@
+{
+  "sites": {
+    "AlphaFold DB": {
+      "host": "alphafold.ebi.ac.uk",
+      "pace": 0.5,
+      "timeout": 20,
+      "attempts": 4,
+      "backoff": 2,
+      "backoff_cap": 8,
+      "retry_after_cap": 10
+    },
+    "EMDB": {
+      "host": "www.ebi.ac.uk",
+      "pace": 0.5,
+      "timeout": 60,
+      "attempts": 4,
+      "backoff": 1,
+      "backoff_cap": 8,
+      "honour_retry_after": false
+    },
+    "RCSB PDB Search API": {
+      "host": "search.rcsb.org",
+      "pace": 0.5,
+      "timeout": 20,
+      "attempts": 4,
+      "backoff": 2,
+      "backoff_cap": 8,
+      "retry_after_cap": 10
+    },
+    "RCSB PDB Data API": {
+      "host": "data.rcsb.org",
+      "pace": 0.5,
+      "timeout": 20,
+      "attempts": 4,
+      "backoff": 2,
+      "backoff_cap": 8,
+      "retry_after_cap": 10
+    },
+    "RCSB PDB Files": {
+      "host": "files.rcsb.org",
+      "pace": 0.5,
+      "timeout": 60,
+      "attempts": 4,
+      "backoff": 2,
+      "backoff_cap": 8,
+      "retry_after_cap": 10
+    }
+  }
+}

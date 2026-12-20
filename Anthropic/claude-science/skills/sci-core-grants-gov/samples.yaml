@@ -1,0 +1,22 @@
+samples:
+  - title: Find open NIH funding calls
+    prompt: >-
+      Find open or forecasted NIH funding opportunities on antimicrobial resistance and
+      list them with their close dates, earliest first.
+    calls:
+      - call: 'search_grants(keyword="antimicrobial resistance", agencies=["HHS-NIH11"], max_records=20)'
+        expect: records.0.number
+  - title: Check the NIH parent R01
+    prompt: >-
+      Is NIH's parent announcement for R01 research project grants still open? Give its
+      opportunity number, status and close date.
+    calls:
+      - call: 'search_grants(keyword="Parent R01", agencies=["HHS-NIH11"], max_records=20)'
+        expect: facets.oppStatusOptions.0.value
+  - title: Count single-cell funding calls
+    prompt: >-
+      How many open federal funding opportunities mention single-cell sequencing, and
+      which agencies post the most of them?
+    calls:
+      - call: 'search_grants(keyword="single-cell sequencing", opportunity_statuses=["posted"], count_only=True)'
+        expect: facets.oppStatusOptions.0.value

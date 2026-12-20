@@ -1,0 +1,19 @@
+samples:
+  - title: Check the Figure 1 hook
+    prompt: >-
+      Read my uploaded manuscript and figure deck on pericyte loss in the aged mouse
+      brain as a handling editor would. Does Figure 1 work as a hook, and, if not, what
+      should it show instead?
+    needs: An uploaded manuscript and one PDF of all current figures.
+  - title: Find misplaced and missing panels
+    prompt: >-
+      Review my uploaded figure deck against my manuscript on a CRISPR screen for
+      ferroptosis regulators. Which panels sit in the wrong figure, which are missing,
+      and which should be cut? Give the reasons as a table.
+    needs: An uploaded manuscript and one PDF of all current figures.
+  - title: Order a paper's figures
+    prompt: >-
+      My uploaded manuscript and figure deck describe a single-cell atlas of zebrafish
+      fin regeneration. In what order should the figures go? Give each figure's role in
+      the story in one line, and say which belong in the supplement.
+    needs: An uploaded manuscript and one PDF of all current figures.

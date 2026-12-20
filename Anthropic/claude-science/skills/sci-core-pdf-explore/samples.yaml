@@ -1,0 +1,19 @@
+samples:
+  - title: Compare endpoint definition and result
+    prompt: >-
+      In my uploaded trial report, compare how the primary endpoint is defined in the
+      Methods, reported in the Results and interpreted in the Discussion. Flag any
+      change in definition, population or time point, with page numbers.
+    needs: An uploaded PDF.
+  - title: Read a Kaplan-Meier figure
+    prompt: >-
+      Find the Kaplan-Meier figure for overall survival in my uploaded paper and read
+      off the hazard ratio with its confidence interval and the numbers at risk in each
+      arm at 12 months. Tell me which page and panel you read them from.
+    needs: An uploaded PDF.
+  - title: List every accession number
+    prompt: >-
+      List every GEO, SRA, ArrayExpress and PDB accession number in my uploaded paper,
+      supplementary appendices included, as a table giving the repository and page of
+      each.
+    needs: An uploaded PDF.

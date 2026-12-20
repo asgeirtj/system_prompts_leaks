@@ -1,0 +1,139 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "erepo.genome.network",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://erepo.genome.network"
+    }
+  ],
+  "paths": {
+    "/evrepo/api/classifications": {
+      "get": {
+        "parameters": [
+          {
+            "name": "matchMode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "exact"
+            }
+          },
+          {
+            "name": "matchLimit",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "none"
+            }
+          },
+          {
+            "name": "gene",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+            }
+          },
+          {
+            "name": "caid",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^CA[0-9]{1,12}$"
+            }
+          },
+          {
+            "name": "hgvs",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9_.()-]{1,60}:[A-Za-z0-9_.>()*=?+\\[\\];-]{1,200}( \\(p\\.[A-Za-z0-9_.>()*=?-]{1,80}\\))?$"
+            }
+          },
+          {
+            "name": "whole-query",
+            "in": "query",
+            "required": false,
+            "style": "form",
+            "explode": true,
+            "schema": {
+              "$ref": "#/components/schemas/clingen-erepo.classifications.Query"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "clingen-erepo.classifications.Query": {
+        "type": "object",
+        "required": [
+          "matchMode",
+          "matchLimit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "gene": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+          },
+          "caid": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^CA[0-9]{1,12}$"
+          },
+          "hgvs": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9_.()-]{1,60}:[A-Za-z0-9_.>()*=?+\\[\\];-]{1,200}( \\(p\\.[A-Za-z0-9_.>()*=?-]{1,80}\\))?$"
+          },
+          "matchMode": {
+            "const": "exact"
+          },
+          "matchLimit": {
+            "const": "none"
+          }
+        },
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "gene"
+            ]
+          },
+          {
+            "type": "object",
+            "required": [
+              "caid"
+            ]
+          },
+          {
+            "type": "object",
+            "required": [
+              "hgvs"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

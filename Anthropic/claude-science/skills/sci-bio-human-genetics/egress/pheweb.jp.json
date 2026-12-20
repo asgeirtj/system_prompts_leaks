@@ -1,0 +1,77 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "pheweb.jp",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://pheweb.jp"
+    }
+  ],
+  "paths": {
+    "/api/autocomplete": {
+      "get": {
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    "/pheno/{phenocode}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "phenocode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,79}$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/variant/{variant}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "variant",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 2014,
+              "pattern": "^([1-9]|1[0-9]|2[0-2]|X|Y)-[0-9]{1,9}-[ACGT]+-[ACGT]+$"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

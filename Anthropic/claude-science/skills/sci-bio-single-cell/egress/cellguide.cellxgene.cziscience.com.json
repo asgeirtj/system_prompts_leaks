@@ -1,0 +1,164 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "cellguide.cellxgene.cziscience.com",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://cellguide.cellxgene.cziscience.com"
+    }
+  ],
+  "paths": {
+    "/{snapshot}/canonical_marker_genes/{cell_id}.json": {
+      "get": {
+        "parameters": [
+          {
+            "name": "snapshot",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            }
+          },
+          {
+            "name": "cell_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^CL_[0-9]{7}$"
+            }
+          }
+        ]
+      }
+    },
+    "/{snapshot}/celltype_metadata.json": {
+      "get": {
+        "parameters": [
+          {
+            "name": "snapshot",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            }
+          }
+        ]
+      }
+    },
+    "/{snapshot}/ontology_tree/NCBITaxon_9606/celltype_to_tissue_mapping.json": {
+      "get": {
+        "parameters": [
+          {
+            "name": "snapshot",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            }
+          }
+        ]
+      }
+    },
+    "/{snapshot}/computational_marker_genes/{cell_id}.json": {
+      "get": {
+        "parameters": [
+          {
+            "name": "snapshot",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            }
+          },
+          {
+            "name": "cell_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^CL_[0-9]{7}$"
+            }
+          }
+        ]
+      }
+    },
+    "/gpt_descriptions/{cell_id}.json": {
+      "get": {
+        "parameters": [
+          {
+            "name": "cell_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^CL_[0-9]{7}$"
+            }
+          }
+        ]
+      }
+    },
+    "/latest_snapshot_identifier": {
+      "get": {}
+    },
+    "/{snapshot}/source_collections/{cell_id}.json": {
+      "get": {
+        "parameters": [
+          {
+            "name": "snapshot",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            }
+          },
+          {
+            "name": "cell_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^CL_[0-9]{7}$"
+            }
+          }
+        ]
+      }
+    },
+    "/{snapshot}/tissue_metadata.json": {
+      "get": {
+        "parameters": [
+          {
+            "name": "snapshot",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,20}$"
+            }
+          }
+        ]
+      }
+    },
+    "/validated_descriptions/{cell_id}.json": {
+      "get": {
+        "parameters": [
+          {
+            "name": "cell_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^CL_[0-9]{7}$"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

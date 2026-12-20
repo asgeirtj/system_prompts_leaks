@@ -1,0 +1,464 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "version-12-0.string-db.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://version-12-0.string-db.org"
+    }
+  ],
+  "paths": {
+    "/api/json/get_string_ids": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/string.get_string_ids"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/x-www-form-urlencoded"
+            }
+          }
+        ]
+      }
+    },
+    "/api/json/homology": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/string.homology"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/x-www-form-urlencoded"
+            }
+          }
+        ]
+      }
+    },
+    "/api/json/homology_best": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/string.homology_best"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/x-www-form-urlencoded"
+            }
+          }
+        ]
+      }
+    },
+    "/api/tsv/network": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/string.network"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/x-www-form-urlencoded"
+            }
+          }
+        ]
+      }
+    },
+    "/api/json/version": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/string.version"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/x-www-form-urlencoded"
+            }
+          }
+        ]
+      }
+    },
+    "/api/{format}/{method}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "format",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "json",
+                "tsv",
+                "tsv-no-header",
+                "image",
+                "highres_image",
+                "svg"
+              ]
+            }
+          },
+          {
+            "name": "method",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "get_string_ids",
+                "network",
+                "interaction_partners",
+                "homology",
+                "homology_best",
+                "enrichment",
+                "functional_annotation",
+                "ppi_enrichment",
+                "version"
+              ]
+            }
+          },
+          {
+            "name": "identifiers",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9]([A-Za-z0-9_.:()\\r\\n-]|%0[aAdD])*$",
+              "maxLength": 6000
+            }
+          },
+          {
+            "name": "species",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9999999
+            }
+          },
+          {
+            "name": "species_b",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 9999999
+            }
+          },
+          {
+            "name": "required_score",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "echo_query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "network_type",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "functional",
+                "physical"
+              ]
+            }
+          },
+          {
+            "name": "network_flavor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "evidence",
+                "confidence",
+                "actions"
+              ]
+            }
+          },
+          {
+            "name": "add_nodes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "add_color_nodes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "add_white_nodes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "show_query_node_labels",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "hide_disconnected_nodes",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "0",
+                "1"
+              ]
+            }
+          },
+          {
+            "name": "caller_identity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,59}$"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "string.get_string_ids": {
+        "type": "object",
+        "required": [
+          "identifiers",
+          "species",
+          "limit",
+          "echo_query",
+          "caller_identity"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "identifiers": {
+            "type": "string",
+            "pattern": "^(?:(?:(?:[A-Za-z0-9][A-Za-z0-9_.:()-]*)(?:\\r(?:[A-Za-z0-9][A-Za-z0-9_.:()-]*))*))$",
+            "maxLength": 30500
+          },
+          "species": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999999
+          },
+          "limit": {
+            "const": "1"
+          },
+          "echo_query": {
+            "const": "1"
+          },
+          "caller_identity": {
+            "enum": [
+              "bio-tools-string-network",
+              "ClaudeScience-protein-annotation"
+            ]
+          }
+        }
+      },
+      "string.homology": {
+        "type": "object",
+        "required": [
+          "identifiers",
+          "species",
+          "caller_identity"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "identifiers": {
+            "type": "string",
+            "pattern": "^(?:(?:(?:[0-9]{1,8}\\.[A-Za-z0-9][A-Za-z0-9_.-]*)(?:\\r(?:[0-9]{1,8}\\.[A-Za-z0-9][A-Za-z0-9_.-]*))*))$",
+            "maxLength": 37000
+          },
+          "species": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999999
+          },
+          "caller_identity": {
+            "enum": [
+              "bio-tools-string-network",
+              "ClaudeScience-protein-annotation"
+            ]
+          }
+        }
+      },
+      "string.homology_best": {
+        "type": "object",
+        "required": [
+          "identifiers",
+          "species",
+          "caller_identity"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "identifiers": {
+            "type": "string",
+            "pattern": "^(?:(?:(?:[0-9]{1,8}\\.[A-Za-z0-9][A-Za-z0-9_.-]*)(?:\\r(?:[0-9]{1,8}\\.[A-Za-z0-9][A-Za-z0-9_.-]*))*))$",
+            "maxLength": 37000
+          },
+          "species": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999999
+          },
+          "species_b": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999999
+          },
+          "caller_identity": {
+            "enum": [
+              "bio-tools-string-network",
+              "ClaudeScience-protein-annotation"
+            ]
+          }
+        }
+      },
+      "string.network": {
+        "type": "object",
+        "required": [
+          "identifiers",
+          "species",
+          "required_score",
+          "caller_identity"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "identifiers": {
+            "type": "string",
+            "pattern": "^(?:(?:(?:[0-9]{1,8}\\.[A-Za-z0-9][A-Za-z0-9_.-]*)(?:\\r(?:[0-9]{1,8}\\.[A-Za-z0-9][A-Za-z0-9_.-]*))*))$",
+            "maxLength": 37000
+          },
+          "species": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999999
+          },
+          "required_score": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "caller_identity": {
+            "enum": [
+              "bio-tools-string-network",
+              "ClaudeScience-protein-annotation"
+            ]
+          }
+        }
+      },
+      "string.version": {
+        "type": "object",
+        "required": [
+          "caller_identity"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "caller_identity": {
+            "enum": [
+              "bio-tools-string-network",
+              "ClaudeScience-protein-annotation"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

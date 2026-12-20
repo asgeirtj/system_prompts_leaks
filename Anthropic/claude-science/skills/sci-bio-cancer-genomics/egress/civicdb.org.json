@@ -1,0 +1,824 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "civicdb.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://civicdb.org"
+    }
+  ],
+  "paths": {
+    "/api/graphql": {
+      "post": {
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/civic.assertion"
+                  },
+                  {
+                    "$ref": "#/components/schemas/civic.assertions"
+                  },
+                  {
+                    "$ref": "#/components/schemas/civic.diseases"
+                  },
+                  {
+                    "$ref": "#/components/schemas/civic.evidenceitem"
+                  },
+                  {
+                    "$ref": "#/components/schemas/civic.evidenceitems"
+                  },
+                  {
+                    "$ref": "#/components/schemas/civic.genes"
+                  },
+                  {
+                    "$ref": "#/components/schemas/civic.molecularprofile"
+                  },
+                  {
+                    "$ref": "#/components/schemas/civic.molecularprofiles"
+                  },
+                  {
+                    "$ref": "#/components/schemas/civic.therapies"
+                  },
+                  {
+                    "$ref": "#/components/schemas/civic.variant"
+                  },
+                  {
+                    "$ref": "#/components/schemas/civic.variants-by-gene"
+                  },
+                  {
+                    "$ref": "#/components/schemas/civic.variants-by-name"
+                  },
+                  {
+                    "$ref": "#/components/schemas/civic.variants-by-name-in-gene"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "content-type",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "civic.assertion": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\n        query Single($id: Int!) {\n          node: assertion(id: $id) { \n  id\n  name\n  status\n  assertionType\n  assertionDirection\n  significance\n  ampLevel\n  summary\n  description\n  link\n  variantOrigin\n  therapyInteractionType\n  regulatoryApproval\n  fdaCompanionTest\n  nccnGuideline { id name }\n  nccnGuidelineVersion\n  acmgCodes { id code }\n  clingenCodes { id code }\n  disease { id name doid displayName }\n  therapies { id name ncitId }\n  molecularProfile { id name }\n  phenotypes { id hpoId name }\n  evidenceItemsCount\n }\n        }",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000000
+              }
+            }
+          }
+        }
+      },
+      "civic.assertions": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "contentMediaType": "application/graphql",
+            "pattern": "^\\n        query Paged\\(\\$first: Int, \\$after: String(?:(, \\$f_diseaseName: String)?(, \\$f_therapyName: String)?(, \\$f_assertionType: EvidenceType)?(, \\$f_assertionDirection: EvidenceDirection)?(, \\$f_significance: AssertionSignificance)?(, \\$f_ampLevel: AmpLevel)?(, \\$f_status: EvidenceStatusFilter)?(, \\$f_molecularProfileName: String)?(, \\$f_molecularProfileId: Int)?(, \\$f_variantId: Int)?(, \\$f_variantName: String)?(, \\$f_diseaseId: Int)?(, \\$f_therapyId: Int)?(, \\$f_phenotypeId: Int)?(, \\$f_evidenceId: Int)?(, \\$f_summary: String)?), \\$sb: AssertionSort\\) \\{\\n          conn: assertions\\(first: \\$first, after: \\$after(?:(, diseaseName: \\$f_diseaseName)?(, therapyName: \\$f_therapyName)?(, assertionType: \\$f_assertionType)?(, assertionDirection: \\$f_assertionDirection)?(, significance: \\$f_significance)?(, ampLevel: \\$f_ampLevel)?(, status: \\$f_status)?(, molecularProfileName: \\$f_molecularProfileName)?(, molecularProfileId: \\$f_molecularProfileId)?(, variantId: \\$f_variantId)?(, variantName: \\$f_variantName)?(, diseaseId: \\$f_diseaseId)?(, therapyId: \\$f_therapyId)?(, phenotypeId: \\$f_phenotypeId)?(, evidenceId: \\$f_evidenceId)?(, summary: \\$f_summary)?), sortBy: \\$sb\\) \\{\\n            totalCount\\n            pageInfo \\{ hasNextPage endCursor \\}\\n            nodes \\{ (?:\\n  id\\n  name\\n  status\\n  assertionType\\n  assertionDirection\\n  significance\\n  ampLevel\\n  summary\\n  description\\n  link\\n  variantOrigin\\n  therapyInteractionType\\n  regulatoryApproval\\n  fdaCompanionTest\\n  nccnGuideline \\{ id name \\}\\n  nccnGuidelineVersion\\n  acmgCodes \\{ id code \\}\\n  clingenCodes \\{ id code \\}\\n  disease \\{ id name doid displayName \\}\\n  therapies \\{ id name ncitId \\}\\n  molecularProfile \\{ id name \\}\\n  phenotypes \\{ id hpoId name \\}\\n  evidenceItemsCount\\n) \\}\\n          \\}\\n        \\}$"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "sb",
+              "first",
+              "after"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "f_diseaseName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "f_therapyName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "f_assertionType": {
+                "enum": [
+                  "PREDICTIVE",
+                  "PROGNOSTIC",
+                  "DIAGNOSTIC",
+                  "PREDISPOSING",
+                  "ONCOGENIC"
+                ]
+              },
+              "f_assertionDirection": {
+                "enum": [
+                  "SUPPORTS",
+                  "DOES_NOT_SUPPORT"
+                ]
+              },
+              "f_significance": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,49}$"
+              },
+              "f_ampLevel": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,49}$"
+              },
+              "f_status": {
+                "enum": [
+                  "ACCEPTED",
+                  "SUBMITTED",
+                  "REJECTED",
+                  "ALL"
+                ]
+              },
+              "f_molecularProfileName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "f_molecularProfileId": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000000
+              },
+              "f_variantId": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000000
+              },
+              "f_variantName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "f_diseaseId": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000000
+              },
+              "f_therapyId": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000000
+              },
+              "f_phenotypeId": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000000
+              },
+              "f_evidenceId": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000000
+              },
+              "f_summary": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "sb": {
+                "type": "object",
+                "required": [
+                  "column",
+                  "direction"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "column": {
+                    "const": "ID"
+                  },
+                  "direction": {
+                    "const": "ASC"
+                  }
+                }
+              },
+              "first": {
+                "const": 100
+              },
+              "after": {
+                "anyOf": [
+                  {
+                    "const": null
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "civic.diseases": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\n        query Paged($first: Int, $after: String, $name: String) {\n          conn: diseases(first: $first, after: $after, name: $name) {\n            totalCount\n            pageInfo { hasNextPage endCursor }\n            nodes { \n  id\n  name\n  displayName\n  doid\n  diseaseUrl\n  diseaseAliases\n  link\n }\n          }\n        }",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "name",
+              "first",
+              "after"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "first": {
+                "const": 100
+              },
+              "after": {
+                "anyOf": [
+                  {
+                    "const": null
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "civic.evidenceitem": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\n        query Single($id: Int!) {\n          node: evidenceItem(id: $id) { \n  id\n  name\n  status\n  evidenceLevel\n  evidenceType\n  evidenceDirection\n  significance\n  evidenceRating\n  variantOrigin\n  therapyInteractionType\n  description\n  link\n  disease { id name doid displayName }\n  therapies { id name ncitId }\n  molecularProfile { id name }\n  source { id sourceType citationId citation }\n  phenotypes { id hpoId name }\n }\n        }",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000000
+              }
+            }
+          }
+        }
+      },
+      "civic.evidenceitems": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "type": "string",
+            "contentMediaType": "application/graphql",
+            "pattern": "^\\n        query Paged\\(\\$first: Int, \\$after: String(?:(, \\$f_diseaseName: String)?(, \\$f_therapyName: String)?(, \\$f_evidenceLevel: EvidenceLevel)?(, \\$f_evidenceType: EvidenceType)?(, \\$f_evidenceDirection: EvidenceDirection)?(, \\$f_significance: EvidenceSignificance)?(, \\$f_variantOrigin: VariantOrigin)?(, \\$f_evidenceRating: Int)?(, \\$f_status: EvidenceStatusFilter)?(, \\$f_molecularProfileName: String)?(, \\$f_molecularProfileId: Int)?(, \\$f_variantId: Int)?(, \\$f_diseaseId: Int)?(, \\$f_therapyId: Int)?(, \\$f_phenotypeId: Int)?(, \\$f_sourceId: Int)?(, \\$f_assertionId: Int)?), \\$sb: EvidenceSort\\) \\{\\n          conn: evidenceItems\\(first: \\$first, after: \\$after(?:(, diseaseName: \\$f_diseaseName)?(, therapyName: \\$f_therapyName)?(, evidenceLevel: \\$f_evidenceLevel)?(, evidenceType: \\$f_evidenceType)?(, evidenceDirection: \\$f_evidenceDirection)?(, significance: \\$f_significance)?(, variantOrigin: \\$f_variantOrigin)?(, evidenceRating: \\$f_evidenceRating)?(, status: \\$f_status)?(, molecularProfileName: \\$f_molecularProfileName)?(, molecularProfileId: \\$f_molecularProfileId)?(, variantId: \\$f_variantId)?(, diseaseId: \\$f_diseaseId)?(, therapyId: \\$f_therapyId)?(, phenotypeId: \\$f_phenotypeId)?(, sourceId: \\$f_sourceId)?(, assertionId: \\$f_assertionId)?), sortBy: \\$sb\\) \\{\\n            totalCount\\n            pageInfo \\{ hasNextPage endCursor \\}\\n            nodes \\{ (?:\\n  id\\n  name\\n  status\\n  evidenceLevel\\n  evidenceType\\n  evidenceDirection\\n  significance\\n  evidenceRating\\n  variantOrigin\\n  therapyInteractionType\\n  description\\n  link\\n  disease \\{ id name doid displayName \\}\\n  therapies \\{ id name ncitId \\}\\n  molecularProfile \\{ id name \\}\\n  source \\{ id sourceType citationId citation \\}\\n  phenotypes \\{ id hpoId name \\}\\n) \\}\\n          \\}\\n        \\}$"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "sb",
+              "first",
+              "after"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "f_diseaseName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "f_therapyName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "f_evidenceLevel": {
+                "enum": [
+                  "A",
+                  "B",
+                  "C",
+                  "D",
+                  "E"
+                ]
+              },
+              "f_evidenceType": {
+                "enum": [
+                  "PREDICTIVE",
+                  "PROGNOSTIC",
+                  "DIAGNOSTIC",
+                  "PREDISPOSING",
+                  "ONCOGENIC",
+                  "FUNCTIONAL"
+                ]
+              },
+              "f_evidenceDirection": {
+                "enum": [
+                  "SUPPORTS",
+                  "DOES_NOT_SUPPORT"
+                ]
+              },
+              "f_significance": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,49}$"
+              },
+              "f_variantOrigin": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9_]{0,49}$"
+              },
+              "f_evidenceRating": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 10
+              },
+              "f_status": {
+                "enum": [
+                  "ACCEPTED",
+                  "SUBMITTED",
+                  "REJECTED",
+                  "ALL"
+                ]
+              },
+              "f_molecularProfileName": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "f_molecularProfileId": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000000
+              },
+              "f_variantId": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000000
+              },
+              "f_diseaseId": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000000
+              },
+              "f_therapyId": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000000
+              },
+              "f_phenotypeId": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000000
+              },
+              "f_sourceId": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000000
+              },
+              "f_assertionId": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000000
+              },
+              "sb": {
+                "type": "object",
+                "required": [
+                  "column",
+                  "direction"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "column": {
+                    "const": "ID"
+                  },
+                  "direction": {
+                    "const": "ASC"
+                  }
+                }
+              },
+              "first": {
+                "const": 100
+              },
+              "after": {
+                "anyOf": [
+                  {
+                    "const": null
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "civic.genes": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\n        query Paged($first: Int, $after: String, $sym: [String!]) {\n          conn: genes(first: $first, after: $after, entrezSymbols: $sym) {\n            totalCount\n            pageInfo { hasNextPage endCursor }\n            nodes { \n  id\n  name\n  entrezId\n  fullName\n  featureAliases\n  description\n  link\n }\n          }\n        }",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "sym",
+              "first",
+              "after"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "sym": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,39}$"
+                }
+              },
+              "first": {
+                "const": 100
+              },
+              "after": {
+                "anyOf": [
+                  {
+                    "const": null
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "civic.molecularprofile": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\n        query Single($id: Int!) {\n          node: molecularProfile(id: $id) { \n  id\n  name\n  rawName\n  link\n  description\n  molecularProfileScore\n  isComplex\n  isMultiVariant\n  molecularProfileAliases\n  variants { id name feature { id name } }\n  evidenceCountsByStatus { acceptedCount submittedCount rejectedCount }\n }\n        }",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000000
+              }
+            }
+          }
+        }
+      },
+      "civic.molecularprofiles": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\n        query Paged($first: Int, $after: String, $name: String) {\n          conn: molecularProfiles(first: $first, after: $after, name: $name) {\n            totalCount\n            pageInfo { hasNextPage endCursor }\n            nodes { \n  id\n  name\n  rawName\n  link\n  description\n  molecularProfileScore\n  isComplex\n  isMultiVariant\n  molecularProfileAliases\n  variants { id name feature { id name } }\n  evidenceCountsByStatus { acceptedCount submittedCount rejectedCount }\n }\n          }\n        }",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "name",
+              "first",
+              "after"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "first": {
+                "const": 100
+              },
+              "after": {
+                "anyOf": [
+                  {
+                    "const": null
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "civic.therapies": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\n        query Paged($first: Int, $after: String, $name: String) {\n          conn: therapies(first: $first, after: $after, name: $name) {\n            totalCount\n            pageInfo { hasNextPage endCursor }\n            nodes { \n  id\n  name\n  ncitId\n  therapyUrl\n  therapyAliases\n  link\n }\n          }\n        }",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "name",
+              "first",
+              "after"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "first": {
+                "const": 100
+              },
+              "after": {
+                "anyOf": [
+                  {
+                    "const": null
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "civic.variant": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\n        query Single($id: Int!) {\n          node: variant(id: $id) { \n  id\n  name\n  link\n  variantAliases\n  variantTypes { id name soid }\n  feature { id name }\n  singleVariantMolecularProfileId\n  ... on GeneVariant {\n    alleleRegistryId\n    clinvarIds\n    hgvsDescriptions\n    coordinates {\n      chromosome\n      start\n      stop\n      referenceBases\n      variantBases\n      referenceBuild\n      ensemblVersion\n      representativeTranscript\n    }\n  }\n }\n        }",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10000000
+              }
+            }
+          }
+        }
+      },
+      "civic.variants-by-gene": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\n        query Paged($first: Int, $after: String, $gid: Int) {\n          conn: variants(first: $first, after: $after, geneId: $gid) {\n            totalCount\n            pageInfo { hasNextPage endCursor }\n            nodes { \n  id\n  name\n  link\n  variantAliases\n  variantTypes { id name soid }\n  feature { id name }\n  singleVariantMolecularProfileId\n  ... on GeneVariant {\n    alleleRegistryId\n    clinvarIds\n    hgvsDescriptions\n    coordinates {\n      chromosome\n      start\n      stop\n      referenceBases\n      variantBases\n      referenceBuild\n      ensemblVersion\n      representativeTranscript\n    }\n  }\n }\n          }\n        }",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "gid",
+              "first",
+              "after"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "gid": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "first": {
+                "const": 100
+              },
+              "after": {
+                "anyOf": [
+                  {
+                    "const": null
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "civic.variants-by-name": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\n        query Paged($first: Int, $after: String, $name: String) {\n          conn: variants(first: $first, after: $after, name: $name) {\n            totalCount\n            pageInfo { hasNextPage endCursor }\n            nodes { \n  id\n  name\n  link\n  variantAliases\n  variantTypes { id name soid }\n  feature { id name }\n  singleVariantMolecularProfileId\n  ... on GeneVariant {\n    alleleRegistryId\n    clinvarIds\n    hgvsDescriptions\n    coordinates {\n      chromosome\n      start\n      stop\n      referenceBases\n      variantBases\n      referenceBuild\n      ensemblVersion\n      representativeTranscript\n    }\n  }\n }\n          }\n        }",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "name",
+              "first",
+              "after"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "first": {
+                "const": 100
+              },
+              "after": {
+                "anyOf": [
+                  {
+                    "const": null
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                ]
+              }
+            }
+          }
+        }
+      },
+      "civic.variants-by-name-in-gene": {
+        "type": "object",
+        "required": [
+          "query",
+          "variables"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "query": {
+            "const": "\n        query Paged($first: Int, $after: String, $name: String, $gid: Int) {\n          conn: variants(first: $first, after: $after, name: $name, geneId: $gid) {\n            totalCount\n            pageInfo { hasNextPage endCursor }\n            nodes { \n  id\n  name\n  link\n  variantAliases\n  variantTypes { id name soid }\n  feature { id name }\n  singleVariantMolecularProfileId\n  ... on GeneVariant {\n    alleleRegistryId\n    clinvarIds\n    hgvsDescriptions\n    coordinates {\n      chromosome\n      start\n      stop\n      referenceBases\n      variantBases\n      referenceBuild\n      ensemblVersion\n      representativeTranscript\n    }\n  }\n }\n          }\n        }",
+            "contentMediaType": "application/graphql"
+          },
+          "variables": {
+            "type": "object",
+            "required": [
+              "name",
+              "gid",
+              "first",
+              "after"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 200
+              },
+              "gid": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 2147483647
+              },
+              "first": {
+                "const": 100
+              },
+              "after": {
+                "anyOf": [
+                  {
+                    "const": null
+                  },
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 256
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,226 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "www.ebi.ac.uk",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://www.ebi.ac.uk"
+    }
+  ],
+  "paths": {
+    "/emdb/api/analysis/{emdb_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "emdb_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^EMD-[0-9]+$",
+              "maxLength": 12
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    "/emdb/api/entry/{emdb_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "emdb_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^EMD-[0-9]+$",
+              "maxLength": 12
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    "/emdb/api/facet/{query}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "query",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.:\"\\[\\]()*,+-]{0,499}$"
+            }
+          },
+          {
+            "name": "field",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "current_status"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    "/emdb/api/search/{query}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "query",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.:\"\\[\\]()*,+-]{0,499}$"
+            }
+          },
+          {
+            "name": "rows",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "200"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "fl",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "emdb_id,title,resolution,structure_determination_method,fitted_pdbs,current_status,release_date"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "text/csv"
+            }
+          }
+        ]
+      }
+    },
+    "/pdbe/api/mappings/{kind}/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "uniprot",
+                "best_structures",
+                "pfam",
+                "interpro",
+                "cath",
+                "scop",
+                "go",
+                "ec",
+                "uniprot_segments",
+                "isoforms"
+              ]
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9]{4,10}(-[0-9]+)?$"
+            }
+          }
+        ]
+      }
+    },
+    "/pdbe/api/pdb/entry/{kind}/{pdb_id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "summary",
+                "molecules",
+                "experiment",
+                "publications",
+                "ligand_monomers",
+                "assembly",
+                "secondary_structure",
+                "observed_residues_ratio",
+                "related_publications"
+              ]
+            }
+          },
+          {
+            "name": "pdb_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9][A-Za-z0-9]{3}$"
+            }
+          }
+        ]
+      }
+    },
+    "/pdbe/entry-files/download/{file}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^([0-9][A-Za-z0-9]{3}(_updated)?\\.cif(\\.gz)?|pdb[0-9][A-Za-z0-9]{3}\\.ent(\\.gz)?)$"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

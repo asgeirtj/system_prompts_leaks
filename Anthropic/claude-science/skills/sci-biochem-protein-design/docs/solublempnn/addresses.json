@@ -1,0 +1,20 @@
+{
+  "about": "Every address that the SolubleMPNN page names by a title. The pages themselves hold none: a command takes its address from \"commands\", by the name that stands in it between angle brackets, and \"sites\" gives each site's host by the title the pages use, for telling a person which host the network settings have to allow.",
+  "sites": {
+    "GitHub": "github.com",
+    "GitHub's archive host": "codeload.github.com",
+    "PyPI": "pypi.org",
+    "PyPI's file host": "files.pythonhosted.org",
+    "PyTorch's own package index": "download.pytorch.org",
+    "PyTorch's file host": "download-r2.pytorch.org"
+  },
+  "pages": {
+    "the pinned commit as an archive": "https://github.com/dauparas/ProteinMPNN/archive/8907e6671bfbfc92303b5f79c4b5e6ce47cdef57.zip",
+    "PyPI's page for a package": "https://pypi.org/simple/<package>/",
+    "the page for torch on PyTorch's own package index": "https://download.pytorch.org/whl/cpu/torch/"
+  },
+  "commands": {
+    "PROTEINMPNN_REPO": "https://github.com/dauparas/ProteinMPNN.git",
+    "TORCH_CPU_INDEX": "https://download.pytorch.org/whl/cpu"
+  }
+}

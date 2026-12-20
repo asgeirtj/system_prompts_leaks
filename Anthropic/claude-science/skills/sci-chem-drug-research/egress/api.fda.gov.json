@@ -1,0 +1,455 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "api.fda.gov",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://api.fda.gov"
+    }
+  ],
+  "paths": {
+    "/drug/label.json": {
+      "get": {
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^openfda\\.(substance_name|generic_name|brand_name|route|product_type)(\\.exact)?:\"([^\"\\\\]|\\\\\")+\"( AND openfda\\.(substance_name|generic_name|brand_name|route|product_type)(\\.exact)?:\"([^\"\\\\]|\\\\\")+\"){0,4}$",
+                  "maxLength": 2000
+                },
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000,
+                  "oneOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^openfda\\.(substance_name|generic_name|brand_name|route|product_type)(\\.exact)?:\"([^\"\\\\]|\\\\\")+\"( AND openfda\\.(substance_name|generic_name|brand_name|route|product_type)(\\.exact)?:\"([^\"\\\\]|\\\\\")+\"){0,4}$",
+                      "maxLength": 2000
+                    },
+                    {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2000
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 25000
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "const": "set_id:asc"
+            }
+          }
+        ]
+      }
+    },
+    "/drug/drugsfda.json": {
+      "get": {
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^(?:(?:0|[1-9][0-9]{0,3}))$"
+                },
+                {
+                  "const": "1000"
+                },
+                {
+                  "const": "1"
+                }
+              ]
+            }
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)*$",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\(?(products\\.brand_name|openfda\\.generic_name|products\\.active_ingredients\\.name|sponsor_name|products\\.marketing_status|products\\.dosage_form|products\\.route|openfda\\.pharm_class_(epc|moa|cs|pe)):\"[^\"]*\"( (AND|OR) (products\\.brand_name|openfda\\.generic_name|products\\.active_ingredients\\.name|sponsor_name|products\\.marketing_status|products\\.dosage_form|products\\.route|openfda\\.pharm_class_(epc|moa|cs|pe)):\"[^\"]*\")*\\)?$",
+                  "maxLength": 2000
+                },
+                {
+                  "type": "string",
+                  "maxLength": 2000,
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^application_number:\"(?:(NDA|ANDA|BLA)[0-9]{6})\"$"
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^(submissions\\.submission_status_date:\\[[0-9]{8} TO [0-9]{8}\\]|((products\\.brand_name|openfda\\.generic_name|products\\.active_ingredients\\.name|sponsor_name|products\\.marketing_status|products\\.dosage_form|products\\.route|openfda\\.pharm_class_(epc|moa|cs|pe)):\"[^\"]*\"( AND (products\\.brand_name|openfda\\.generic_name|products\\.active_ingredients\\.name|sponsor_name|products\\.marketing_status|products\\.dosage_form|products\\.route|openfda\\.pharm_class_(epc|moa|cs|pe)):\"[^\"]*\")*|\\((products\\.brand_name|openfda\\.generic_name|products\\.active_ingredients\\.name|sponsor_name|products\\.marketing_status|products\\.dosage_form|products\\.route|openfda\\.pharm_class_(epc|moa|cs|pe)):\"[^\"]*\"( OR (products\\.brand_name|openfda\\.generic_name|products\\.active_ingredients\\.name|sponsor_name|products\\.marketing_status|products\\.dosage_form|products\\.route|openfda\\.pharm_class_(epc|moa|cs|pe)):\"[^\"]*\")+\\))( AND submissions\\.submission_status_date:\\[[0-9]{8} TO [0-9]{8}\\])?)$",
+                      "maxLength": 2000
+                    },
+                    {
+                      "type": "string",
+                      "pattern": "^products\\.active_ingredients\\.name:\"(?:[^\"]*)\"$"
+                    }
+                  ]
+                },
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                }
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "const": "application_number:asc"
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "0",
+                    "1000",
+                    "2000",
+                    "3000",
+                    "4000",
+                    "5000",
+                    "6000",
+                    "7000",
+                    "8000",
+                    "9000",
+                    "10000",
+                    "11000",
+                    "12000",
+                    "13000",
+                    "14000",
+                    "15000",
+                    "16000",
+                    "17000",
+                    "18000",
+                    "19000",
+                    "20000",
+                    "21000",
+                    "22000",
+                    "23000",
+                    "24000",
+                    "25000"
+                  ]
+                },
+                {
+                  "enum": [
+                    "0",
+                    "1000",
+                    "2000",
+                    "3000",
+                    "4000",
+                    "5000",
+                    "6000",
+                    "7000",
+                    "8000",
+                    "9000",
+                    "10000",
+                    "11000",
+                    "12000",
+                    "13000",
+                    "14000",
+                    "15000",
+                    "16000",
+                    "17000",
+                    "18000",
+                    "19000",
+                    "20000",
+                    "21000",
+                    "22000",
+                    "23000",
+                    "24000",
+                    "25000"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "/drug/event.json": {
+      "get": {
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)*(\\.exact)?$",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)*(\\.exact)?:(asc|desc)$",
+              "maxLength": 90
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 25000
+            }
+          }
+        ]
+      }
+    },
+    "/drug/enforcement.json": {
+      "get": {
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)*(\\.exact)?$",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)*(\\.exact)?:(asc|desc)$",
+              "maxLength": 90
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 25000
+            }
+          }
+        ]
+      }
+    },
+    "/drug/ndc.json": {
+      "get": {
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)*(\\.exact)?$",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)*(\\.exact)?:(asc|desc)$",
+              "maxLength": 90
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 25000
+            }
+          }
+        ]
+      }
+    },
+    "/drug/shortages.json": {
+      "get": {
+        "parameters": [
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          },
+          {
+            "name": "count",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)*(\\.exact)?$",
+              "maxLength": 80
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*(\\.[a-z0-9_]+)*(\\.exact)?:(asc|desc)$",
+              "maxLength": 90
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000
+            }
+          },
+          {
+            "name": "skip",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 25000
+            }
+          }
+        ]
+      }
+    }
+  }
+}

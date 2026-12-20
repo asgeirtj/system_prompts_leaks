@@ -1,0 +1,279 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "www.alliancegenome.org",
+    "version": "0.1"
+  },
+  "servers": [
+    {
+      "url": "https://www.alliancegenome.org"
+    }
+  ],
+  "paths": {
+    "/api/disease/{id}/genes": {
+      "get": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^DOID:[0-9]{1,8}$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    "/api/gene/{id}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(AGRKB:[0-9]{9,18}|FB:FBgn[0-9]{7}|WB:WBGene[0-9]{8}|SGD:S[0-9]{9}|(MGI|RGD|HGNC):[0-9]{1,9}|ZFIN:ZDB-[A-Z_]{1,20}-[0-9]{6}-[0-9]{1,6}|Xenbase:XB-GENE-[0-9]{1,9}|RefSeq:YP_[0-9]{9})$"
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    "/api/gene/{id}/alleles": {
+      "get": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(AGRKB:[0-9]{9,18}|FB:FBgn[0-9]{7}|WB:WBGene[0-9]{8}|SGD:S[0-9]{9}|(MGI|RGD|HGNC):[0-9]{1,9}|ZFIN:ZDB-[A-Z_]{1,20}-[0-9]{6}-[0-9]{1,6}|Xenbase:XB-GENE-[0-9]{1,9}|RefSeq:YP_[0-9]{9})$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    "/api/gene/{id}/models": {
+      "get": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(AGRKB:[0-9]{9,18}|FB:FBgn[0-9]{7}|WB:WBGene[0-9]{8}|SGD:S[0-9]{9}|(MGI|RGD|HGNC):[0-9]{1,9}|ZFIN:ZDB-[A-Z_]{1,20}-[0-9]{6}-[0-9]{1,6}|Xenbase:XB-GENE-[0-9]{1,9}|RefSeq:YP_[0-9]{9})$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    "/api/gene/{id}/phenotypes": {
+      "get": {
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^(AGRKB:[0-9]{9,18}|FB:FBgn[0-9]{7}|WB:WBGene[0-9]{8}|SGD:S[0-9]{9}|(MGI|RGD|HGNC):[0-9]{1,9}|ZFIN:ZDB-[A-Z_]{1,20}-[0-9]{6}-[0-9]{1,6}|Xenbase:XB-GENE-[0-9]{1,9}|RefSeq:YP_[0-9]{9})$"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    },
+    "/api/search": {
+      "get": {
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "const": "gene_search_result"
+            }
+          },
+          {
+            "name": "species",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "Caenorhabditis elegans",
+                "Danio rerio",
+                "Drosophila melanogaster",
+                "Homo sapiens",
+                "Mus musculus",
+                "Rattus norvegicus",
+                "Saccharomyces cerevisiae",
+                "Xenopus laevis",
+                "Xenopus tropicalis"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 5000
+            }
+          },
+          {
+            "name": "accept",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "const": "application/json"
+            }
+          }
+        ]
+      }
+    }
+  }
+}

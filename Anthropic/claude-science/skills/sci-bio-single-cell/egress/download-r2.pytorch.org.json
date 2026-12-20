@@ -1,0 +1,31 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "download-r2.pytorch.org",
+    "version": "0.3"
+  },
+  "servers": [
+    {
+      "url": "https://download-r2.pytorch.org"
+    }
+  ],
+  "paths": {
+    "/whl/{file}": {
+      "get": {
+        "parameters": [
+          {
+            "name": "file",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "maxLength": 320,
+              "pattern": "^([A-Za-z0-9][A-Za-z0-9._+-]*/)*[A-Za-z0-9][A-Za-z0-9._+-]*\\.whl(\\.metadata)?$"
+            },
+            "x-egress-slashes": true
+          }
+        ]
+      }
+    }
+  }
+}

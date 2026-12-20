@@ -22,7 +22,7 @@ export const BUGS = new Set(['G2', 'G7', 'G21']);
 
 const SPOKEN = new Set(['G24', 'G25', 'G26', 'G27']);
 
-export const FIRM = new Set([...SPOKEN, 'S13', 'S17']);
+export const FIRM = new Set([...SPOKEN, 'S13', 'S17', 'T23']);
 
 export const SLIPS = new Set(['G33', 'G34']);
 

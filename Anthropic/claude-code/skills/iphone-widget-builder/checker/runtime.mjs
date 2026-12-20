@@ -123,11 +123,17 @@ export class Runtime {
     this.answer = undefined;
     this.isOffline = false;
     this.pending = 0;
-    const sandbox = Object.create(null);
-    sandbox.__host = this.host();
+    this.canvas = options.CanvasHost && new options.CanvasHost;
+    this.paintingMs = 0;
+    const sandbox = this.canvas && vm.constants?.DONT_CONTEXTIFY || Object.create(null);
     this.context = vm.createContext(sandbox, { codeGeneration: { strings: false, wasm: false } });
+    this.context.__host = { ...this.host(), ...this.canvas?.functions };
     this.evaluate(SHIM, "host.js");
+    if (this.canvas)
+      this.evaluate(this.canvas.beforePrelude, "prelude.js");
     this.evaluate(PRELUDE, "prelude.js");
+    if (this.canvas)
+      this.evaluate(this.canvas.afterPrelude, "host.js");
     this.wasRead = this.evaluate(READ, "host.js");
     this.loaded = new Set;
     this.evaluate(AS_IOS, "host.js");
@@ -222,17 +228,23 @@ export class Runtime {
     return value;
   }
   timeline(state, ctx, onlyFirst = false) {
-    const text = this.callSync("__timeline", [state, JSON.stringify(ctx), onlyFirst]);
+    const began = performance.now();
+    const whole = this.callSync("__timeline", [state, JSON.stringify(ctx), onlyFirst, this.canvas?.timelineCharacters]);
+    const text = this.canvas ? whole.replace(/"ops":"[^"\\]*"/g, "") : whole, recordings = [];
+    if (this.canvas)
+      this.paintingMs += performance.now() - began;
     if (jsonDepth(text) > SWIFT.Limits.treeDepth)
       throw new Failure("render returned over " + SWIFT.Limits.treeDepth + " levels. Give a view only what it draws");
     if (text.length > 400000 && !this.options.long)
       throw new Failure("the pictures of this family (all entries of its timeline) have " + text.length + " characters as text. At most 400,000, or the iPhone ends the widget for its memory: give `timeline` fewer entries (4 to 6 a day are enough, but for a clock face), use `Dots` for many small marks, and fewer stops in a gradient");
     let entries;
     try {
-      entries = JSON.parse(text).map((entry) => {
+      entries = JSON.parse(whole).map((entry) => {
         if (typeof entry.date !== "number")
           throw new Error;
         const tree = decodeNode(entry.tree);
+        recordings.push(...entry.drawings ?? []);
+        this.canvas?.take(tree, recordings);
         tree.props.__canvas = 1;
         return { date: entry.date, tree };
       });

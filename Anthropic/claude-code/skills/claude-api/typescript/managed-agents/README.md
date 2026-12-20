@@ -250,6 +250,38 @@ loop: for await (const event of stream) {
 
 ---
 
+## Run Custom Tools with the Session Tool Runner
+
+The SDK runs allowed custom tool calls for you, sends their results and reconnects. It doesn't send confirmations or show you the agent's messages, so run it beside your event loop. Here that is `followSession`, which you write from Stream Events above. It sends the `user.message` and must reconnect until the turn is over (`shared/managed-agents-client-patterns.md` Pattern 1), because the runner stops when it returns. **Extend its `ask` branch to `agent.custom_tool_use`**, and leave running the tool to the runner.
+
+Use the latest SDK: an older runner can run a denied call. For its limits, and when to write the loop yourself, see `shared/managed-agents-tools.md` -> Custom Tools.
+
+```typescript
+import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { z } from "zod/v4";
+
+const runTests = betaZodTool({
+  name: "run_tests", // named as on the agent
+  description: "Run the test suite",
+  inputSchema: z.object({ test_path: z.string() }),
+  run: async () => "All 42 tests passed.",
+});
+
+// maxIdleMs: 0 means no idle timeout.
+const runner = client.beta.sessions.events.toolRunner(session.id, { tools: [runTests], maxIdleMs: 0 });
+async function runTools() {
+  for await (const call of runner) if (call.isError) console.error(`${call.name} failed`);
+}
+const stop = new AbortController(); // followSession passes the signal to its requests
+try {
+  await Promise.all([runTools(), followSession(stop.signal).finally(() => runner.abort())]);
+} finally {
+  stop.abort();
+}
+```
+
+---
+
 ## Provide Custom Tool Result
 
 ```typescript
@@ -347,7 +379,7 @@ This example doesn't handle dropped streams or restarts, and it stops on a tool 
 
 ## Reference: Custom Tool Loop
 
-Start from this loop for a client that real users depend on. It keeps each call's state from the session's own events, so it can reconnect or restart, answers calls side by side, and retries failed sends. It takes the first processed `user.tool_confirmation` for a call as the decision, whoever sent it, so another client or an earlier run of this process can approve, and an allow ends a prompt that is still open. A script that can use an API key, a Claude API access token or a self-hosted worker's cloud credentials can approve its own call this way, so keep those out of its reach (`shared/managed-agents-async-tools.md` -> Scripts can answer calls too). If you can't, record your user's answer before you send it, and run an `ask` call only if that record allows it. A tool that was running when the process died runs again, so make your tools safe to repeat.
+Start from this loop for a client that real users depend on, if a call can need approval or take over 325 seconds. It keeps each call's state from the session's own events, so it can reconnect or restart, answers calls side by side, and retries failed sends. It takes the first processed `user.tool_confirmation` for a call as the decision, whoever sent it, so another client or an earlier run of this process can approve, and an allow ends a prompt that is still open. A script that can use an API key, a Claude API access token or a self-hosted worker's cloud credentials can approve its own call this way, so keep those out of its reach (`shared/managed-agents-async-tools.md` -> Scripts can answer calls too). If you can't, record your user's answer before you send it, and run an `ask` call only if that record allows it. A tool that was running when the process died runs again, so make your tools safe to repeat.
 
 Here `callTool` and `approvedByUser` also take an `AbortSignal`, and should stop when it aborts. The loop needs `@anthropic-ai/sdk` 1.19.0 or later, the first version with permission policies on custom tools. Send the `user.message` before you start the loop. When it starts, the loop reads the history, and ends at once if the last turn there is over.
 

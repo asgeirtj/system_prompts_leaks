@@ -2,7 +2,7 @@ import { MOST, nthText } from './input.mjs';
 import { HELP } from './look.mjs';
 import { isIn } from './node.mjs';
 import { Runtime } from './runtime.mjs';
-import { sizesOf } from './sizes.mjs';
+import { CELLS, sizesOf } from './sizes.mjs';
 
 const WORDS = /system \+ " ([^"]+) "/.exec(HELP)[1];
 
@@ -82,7 +82,7 @@ async function faultOf(v, runtime, offer) {
     keeps = one => holdsWord(JSON.stringify(one));
 
   const look = async (state, isPlain) => {
-    const lacks = ['usual', 'least', ...(isPlain ? [] : ['flat'])].flatMap(cells => (v.sizes = sizesOf(cells)).map(size => [size.family, lackIn(layOut(state, size), isPlain)])).filter(([, lack]) => lack),
+    const lacks = Object.keys(CELLS).filter(cells => !isPlain || cells !== 'flat').flatMap(cells => (v.sizes = sizesOf(cells)).map(size => [size.family, lackIn(layOut(state, size), isPlain)])).filter(([, lack]) => lack),
       [, wide] = (v.sizes = sizesOf());
     if (lacks.length) return { lack: lacks[0][1], families: v.families.filter(family => lacks.some(([one]) => one === family)) };
     if (isPlain) return {};

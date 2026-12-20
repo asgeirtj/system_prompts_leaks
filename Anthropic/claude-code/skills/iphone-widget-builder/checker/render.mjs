@@ -8,12 +8,13 @@ import { asRoot } from "./styling.mjs";
 import { DAY } from "./dates.mjs";
 import { designFacts, designProblems } from "./design.mjs";
 import { tightAfterTap } from "./principles.mjs";
-import { spokenProblems } from "./spoken.mjs";
+import { invisibleButton, spokenProblems } from "./spoken.mjs";
 import { tintedProblems } from "./tinted.mjs";
 import { brokenLines, faintWords, marginOf } from "./broken.mjs";
-import { SIZED, SLOW, ZONE } from "./limits.mjs";
+import { SIZED, SLOW, SLOW_PAINTED, ZONE } from "./limits.mjs";
 import { overList, ownSums, spillShows, stillDots, timerClocks, wordsAfterLive, wordsOn, wrongLines } from "./words.mjs";
 import { isLive } from "./updates.mjs";
+import * as painted from "./painted.mjs";
 import { checkControl } from "./control.mjs";
 import { checkLockScreen } from "./lock-screen.mjs";
 import { Fault, onWords } from "./fault.mjs";
@@ -61,6 +62,8 @@ class Drawing {
     this.tree = this.entries[0]?.tree;
     if (!this.tree)
       return;
+    if (v.runtime.canvas)
+      painted.checkCanvases(this);
     if (this.family === "control")
       return checkControl(this);
     if (v.lockScreen.includes(this.size))
@@ -73,7 +76,8 @@ class Drawing {
     if (v.input.pictures && this.isFirst && this.layout)
       for (const scheme of v.input.pictures.schemes)
         v.addPicture(this.styled, this.size, scheme);
-    this.checkFaintWords();
+    if (!v.runtime.canvas)
+      this.checkFaintWords();
     this.checkMargins();
     this.checkDesign();
     this.checkSpoken();
@@ -114,10 +118,11 @@ class Drawing {
   }
   draw() {
     const cpu = process.cpuUsage(), formats = this.v.runtime.formats();
-    this.entries = this.only ? [this.only] : this.v.timeline(this.state, this.family);
+    const { runtime } = this.v, slow = runtime.canvas ? SLOW_PAINTED : SLOW, onlyFirst = !this.isFirst && runtime.paintingMs > 1500;
+    this.entries = this.only ? [this.only] : runtime.timeline(this.state, this.v.context(this.family), onlyFirst);
     const used = process.cpuUsage(cpu), ms = (used.user + used.system) / 1000 + this.v.runtime.sparedMs(formats);
-    if (ms > SLOW && !this.v.report.faults.some((fault) => fault.id === "slow")) {
-      this.fails(Math.round(ms) + " ms of work for one timeline. At most " + SLOW + ": make each Intl.DateTimeFormat and each list one time, at the top of the file, not in render() or in a loop, and give `timeline` fewer entries", "slow");
+    if (ms > slow && !this.v.report.faults.some((fault) => fault.id === "slow")) {
+      this.fails(Math.round(ms) + " ms of work for one timeline. At most " + slow + ": make each Intl.DateTimeFormat and each list one time, at the top of the file, not in render() or in a loop, and give `timeline` fewer entries", "slow");
     }
   }
   checkTrees() {
@@ -281,11 +286,11 @@ class Drawing {
   checkSpoken() {
     const { v, family, tapped } = this, { design, location, connector, feed, code } = v.input;
     (this.look.trees ??= {})[family] = this.tree;
-    if (!design || design === "sized" || !(this.isFirst || tapped))
+    if ((v.runtime.canvas ? v.input.light : !design || design === "sized") || !(this.isFirst || tapped))
       return;
     const more = { before: this.before?.trees?.[family], tap: tapped, code: location || connector || feed ? code : undefined };
     const tight = tapped && this.layout ? tightAfterTap(this.layout) : [];
-    for (const p of [...spokenProblems(this.tree, more), ...tintedProblems(this.tree, more.before), ...tight])
+    for (const p of [...spokenProblems(this.tree, more), ...invisibleButton(this.tree), ...tintedProblems(this.tree, more.before), ...tight])
       if (!v.weak.some((old) => old.id === p.id && old.family === family))
         v.weak.push({ ...p, family });
   }
@@ -306,6 +311,8 @@ class Drawing {
     if (moved)
       all.push(moved);
     for (const p of all) {
+      if (v.runtime.canvas && p.subject === "List room")
+        continue;
       const looksBroken = () => / over | corner$/.test(p.subject) || / spill$/.test(p.subject) && p.tall >= 10 && p.wide <= 1 && !p.isClipped && spillShows(m, p.path);
       const hint = (p.subject === "height" || p.subject === "width") && p.amount <= 2 * m.inset && m.inset > 0 ? ". If you compute sizes from ctx." + p.subject + ": the room is ctx." + p.subject + " - " + 2 * m.inset + ", since the margins take " + m.inset + " pt at each side" : "";
       v.note(this.family + " " + p.subject, p.amount, this.faultOf(p.isCut ? "cut" : looksBroken() ? "broken" : "layout", p.text + hint), v.input.profiles[i].ios);

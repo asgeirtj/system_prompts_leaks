@@ -7,7 +7,7 @@
 ## Installation
 
 ```bash
-composer require "anthropic-ai/sdk" "guzzlehttp/guzzle:^7"
+composer require "anthropic-ai/sdk" "guzzlehttp/guzzle"
 ```
 
 The examples on this page need PHP SDK 1.0.0+; earlier versions require a `type:` argument on most `::with()` calls.
@@ -223,7 +223,21 @@ $stream->close();
 
 ## Provide Custom Tool Result
 
-> Note: The PHP managed-agents bindings for `user.custom_tool_result` are not yet documented in this skill or in the apps source examples. Refer to `shared/managed-agents-events.md` for the wire format and the `anthropic-ai/sdk` PHP repository for the corresponding params.
+Check the event's `evaluated_permission` first: confirm an `ask` before running the tool, and never run or answer a `deny` (`shared/managed-agents-tools.md` -> Custom Tools).
+
+```php
+// $event is the agent.custom_tool_use event
+$client->beta->sessions->events->send(
+    $session->id,
+    events: [
+        [
+            'type' => 'user.custom_tool_result',
+            'customToolUseID' => $event->id,
+            'content' => [['type' => 'text', 'text' => 'All 42 tests passed.']],
+        ],
+    ],
+);
+```
 
 ---
 
@@ -239,24 +253,14 @@ foreach ($client->beta->sessions->events->list($session->id)->pagingEachItem() a
 
 ## Upload a File
 
-> Note: **PHP file upload:** The PHP SDK's beta managed-agents file upload binding is not shown in the apps source examples; the canonical PHP example uses raw cURL against `POST /v1/files`. If your codebase prefers the SDK, fetch the `anthropic-ai/sdk` PHP repository for the latest binding before writing code.
-
 ```php
 use Anthropic\Beta\Sessions\BetaManagedAgentsFileResourceParams;
+use Anthropic\Core\FileParam;
 
-// Raw cURL upload (canonical example from the apps source)
 $csvPath = 'data.csv';
-$ch = curl_init('https://api.anthropic.com/v1/files');
-curl_setopt_array($ch, [
-    CURLOPT_RETURNTRANSFER => true,
-    CURLOPT_POST => true,
-    CURLOPT_HTTPHEADER => [
-        'x-api-key: ' . getenv('ANTHROPIC_API_KEY'),
-        'anthropic-version: 2026-10-21',
-    ],
-    CURLOPT_POSTFIELDS => ['file' => new CURLFile($csvPath, 'text/csv', 'data.csv')],
-]);
-$file = json_decode(curl_exec($ch));
+$file = $client->files->upload(
+    file: FileParam::fromResource(fopen($csvPath, 'r'), contentType: 'text/csv'),
+);
 echo "File ID: {$file->id}\n";
 
 // Mount in a session
@@ -287,6 +291,7 @@ echo "{$resource->id}\n"; // "sesrsc_01ABC..."
 // List resources on the session
 $listed = $client->beta->sessions->resources->list($session->id);
 foreach ($listed->data as $entry) {
+    if ($entry->type === 'memory_store') continue; // has no id
     echo "{$entry->id} {$entry->type}\n";
 }
 
@@ -327,6 +332,12 @@ $client->beta->environments->delete($environment->id);
 // Delete a session
 $client->beta->sessions->delete($session->id);
 ```
+
+---
+
+## Verify a Webhook
+
+`$client->beta->webhooks->unwrap(file_get_contents('php://input'), getallheaders())` checks the signature against `ANTHROPIC_WEBHOOK_SIGNING_KEY` and returns the typed event, or throws `Anthropic\Core\Exceptions\WebhookException`. See `shared/managed-agents-webhooks.md`.
 
 ---
 

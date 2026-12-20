@@ -2,7 +2,7 @@
 
 The Files API uploads files for use in Messages API requests. Reference files via `file_id` in content blocks, avoiding re-uploads across multiple API calls.
 
-The Files API is out of beta: use `client.files` with no beta header. This needs an SDK at or above the release listed in `shared/beta-header-migration.md`, which also says how to move older code off `files-api-2025-04-14`.
+The Files API is out of beta: use `client.files` with no beta header. This needs SDK 0.124.0 or later. `shared/beta-header-migration.md` says how to move older code off `files-api-2025-04-14`.
 
 ## Key Facts
 

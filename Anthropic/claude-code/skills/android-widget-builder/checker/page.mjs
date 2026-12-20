@@ -107,7 +107,16 @@ function inline(svg, i, own) {
       const [, mark, words] = /^([\u200E\u200F]?)([^]*?)[\u200B\u2060]*$/.exec(unescaped(text)),
         shown = blank(words, own.after, '0');
       return (shown === zeroed(words) ? tag : tag.replace(/ textLength="[^"]*" lengthAdjust="\w+"/, '')) + mark + plain(shown);
-    });
+    })
+    .replace(/(<text [^>]*>)[\u200E\u200F]?([^<]+)<\/text>/g, (all, tag, text) => (own !== undefined && DOTS.test(text) ? barFor(tag, text) : all));
+}
+
+const DOTS = /^[\s…]*\u2043[\s\u2043…]*$/;
+
+function barFor(tag, dots) {
+  const [x, y, size, width = dots.length * size * 0.45] = ['x', 'y', 'font-size', 'textLength'].map(name => new RegExp(' ' + name + '="([^"]*)"').exec(tag)?.[1]),
+    box = { x, y: y - size * 0.72, width, height: size * 0.72, rx: size * 0.2 };
+  return '<rect' + Object.entries(box).map(([name, value]) => ' ' + name + '="' + Number(value).toFixed(1) + '"').join('') + tag.match(/ fill[\w-]*="[^"]*"/g).join('') + ' opacity=".25"/>';
 }
 
 const DEVICE_FONTS = { Georgia: 'ui-serif', '"DejaVu Sans Mono"': 'ui-monospace' };
@@ -200,7 +209,7 @@ function isOwn(line, { pieces, all, whole, words }) {
 
 function dotsFor(line) {
   const { length } = chars(line.trim());
-  return length < 3 ? '•' : length < 6 ? '•••' : '•••••• '.repeat((length + 1) / 7).trimEnd();
+  return length < 3 ? '\u2043' : length < 6 ? '\u2043\u2043\u2043' : '\u2043\u2043\u2043\u2043\u2043\u2043 '.repeat((length + 1) / 7).trimEnd();
 }
 
 const blank = (text, own, digit) =>

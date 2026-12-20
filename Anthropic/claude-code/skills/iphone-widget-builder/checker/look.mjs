@@ -10,7 +10,7 @@ import { DESIGN, LINE_LIMITS } from "./design-layout.mjs";
 import { SYSTEM } from "./system.mjs";
 import { ASKS_FIRST } from "./config.mjs";
 import { Gate } from "./connectors.mjs";
-import { ASK_TRIES, FACE_PARTS, FACE_REACH, FACE_RELOAD, LEAST_POLL, LEAST_STEP } from "./updates.mjs";
+import { ASK_TRIES, FACE_PARTS, FACE_REACH, FACE_RELOAD, FEED_RELOAD, LEAST_POLL, LEAST_STEP } from "./updates.mjs";
 export const EDGES = text("edges");
 const CRAFT = text("craft");
 const THEME = text("theme");
@@ -173,10 +173,10 @@ function functionsOf(text) {
   return all;
 }
 export const CONNECTOR = text("connector", { asksFirst: ASKS_FIRST, callsInOneRun: Gate.callsInOneRun });
-export const UPDATES = text("updates", { leastStep: LEAST_STEP, leastPoll: LEAST_POLL, askTries: ASK_TRIES });
+export const UPDATES = text("updates", { leastStep: LEAST_STEP, leastPoll: LEAST_POLL, askTries: ASK_TRIES, feedReload: FEED_RELOAD });
 export const CLOCK_FACE = text("clock-face", { faceReach: FACE_REACH, faceReload: FACE_RELOAD, faceParts: FACE_PARTS });
 const lead = 5 + Math.floor(Math.random() * 25);
-export const ROUTINE = text("routine", { asksFirst: ASKS_FIRST, lead, minute: 60 - lead });
+export const ROUTINE = text("routine", { asksFirst: ASKS_FIRST, lead, minute: 60 - lead, feedReload: FEED_RELOAD, faceReload: FACE_RELOAD });
 export const SMART_STACK = text("smart-stack");
 const BUILDS = EXAMPLES.split(`
 `).map((line) => /^  (\w+)\.js: /.exec(line)?.[1]).filter(Boolean);

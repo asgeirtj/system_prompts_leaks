@@ -13,21 +13,21 @@ m.display_name       # "Claude Opus 4.8"
 m.max_input_tokens   # context window (int)
 m.max_tokens         # max output tokens (int)
 
-# capabilities is an untyped nested dict - bracket access, check ["supported"] at the leaf
-caps = m.capabilities
-caps["image_input"]["supported"]                       # vision
-caps["thinking"]["types"]["adaptive"]["supported"]     # adaptive thinking
-caps["effort"]["max"]["supported"]                     # effort: max (also low/medium/high)
-caps["structured_outputs"]["supported"]
-caps["context_management"]["compact_20260112"]["supported"]
+# capabilities is a typed object, or None - check .supported at the leaf
+if caps := m.capabilities:
+    caps.image_input.supported                 # vision
+    caps.thinking.types.adaptive.supported     # adaptive thinking
+    caps.effort.max.supported                  # effort: max (also low/medium/high)
+    caps.structured_outputs.supported
+    caps.context_management.supported
 
 # filter across all models - iterate the page object directly (auto-paginates); do NOT use .data
 [m for m in client.models.list()
- if m.capabilities["thinking"]["types"]["adaptive"]["supported"]
- and m.max_input_tokens >= 200_000]
+ if m.capabilities and m.capabilities.thinking.types.adaptive.supported
+ and (m.max_input_tokens or 0) >= 200_000]
 ```
 
-Top-level fields (`id`, `display_name`, `max_input_tokens`, `max_tokens`) are typed attributes. `capabilities` is a dict - use bracket access, not attribute access. The API returns the full capability tree for every model with `supported: true/false` at each leaf, so bracket chains are safe without `.get()` guards. TypeScript SDK: same method names, also auto-paginates on iteration.
+Every field is a typed attribute, `capabilities` included: bracket access raises `TypeError`. Some entries, such as `context_management.compact_20260112`, can be `None`. TypeScript SDK: same method names, also auto-paginates on iteration.
 
 ### Raw HTTP
 

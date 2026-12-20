@@ -4,9 +4,10 @@ import { HARNESS, TYPES } from "./config.mjs";
 import { chars, isObject, prefix } from "./values.mjs";
 import { oneLine } from "./connectors.mjs";
 import { Rounds } from "./rounds.mjs";
-import { ending, keysProblem, parseUpdates, routineArgs } from "./updates.mjs";
+import { KEEP_OFFER, KEEP_QUESTION, ending, keysProblem, parseUpdates, routineArgs } from "./updates.mjs";
 import { findIcons } from "./icons.mjs";
 import { CLOCK_FACE, CONNECTOR, ICONS, ROUTINE, SMART_STACK, UPDATES, lookText, pickDirection, startFor } from "./look.mjs";
+import * as painted from "./painted.mjs";
 import { printOf } from "./review.mjs";
 import { version } from "./stamp.mjs";
 import { removePage, withoutVerdict, writePage } from "./cli-page.mjs";
@@ -17,6 +18,7 @@ const FLAGS = [
   "--connector",
   "--icons",
   "--ios",
+  "--keep",
   "--look",
   "--no-pictures",
   "--no-rounds",
@@ -26,9 +28,10 @@ const FLAGS = [
   "--routine",
   "--screen",
   "--updates",
-  "--version"
+  "--version",
+  ...painted.HARNESS ? ["--dice"] : []
 ];
-const WITH_VALUE = ["--ios", "--routine", "--screen"];
+const WITH_VALUE = ["--ios", "--keep", "--routine", "--screen"];
 export async function main(argv) {
   const unknown = argv.find((word) => word.startsWith("--") && !FLAGS.includes(word));
   if (unknown) {
@@ -62,6 +65,10 @@ export async function main(argv) {
   }
   if (argv.includes("--version")) {
     console.log(version());
+    return 0;
+  }
+  if (argv.includes("--dice")) {
+    console.log(painted.dice(argv.length - argv.indexOf("--dice") - 1));
     return 0;
   }
   if (argv.includes("--look"))
@@ -137,11 +144,12 @@ function writeHarness(folder) {
   const file = path.join(folder, "widget.json"), text = fs.readFileSync(file, "utf8"), value = JSON.parse(text);
   if (!isObject(value))
     return;
-  const parts = (version) => /^(\d+)\.(\d+)$/.exec(version)?.slice(1).map(Number), [major, minor] = typeof value.harness === "string" && parts(value.harness) || [0, 0], [pinnedMajor, pinnedMinor] = parts(HARNESS);
-  if (major > pinnedMajor || major === pinnedMajor && minor >= pinnedMinor)
+  const parts = (version) => /^(\d+)\.(\d+)$/.exec(version)?.slice(1).map(Number), [major, minor] = typeof value.harness === "string" && parts(value.harness) || [0, 0], isOlder = ([a, b], [c, d]) => a < c || a === c && b < d, code = path.join(folder, "widget.js"), isPainted = fs.existsSync(code) && painted.isPainted(fs.readFileSync(code, "utf8"));
+  const wanted = isPainted ? painted.HARNESS : HARNESS, isLowered = value.harness === painted.HARNESS && value.harness !== wanted;
+  if (!isLowered && !isOlder([major, minor], parts(wanted)))
     return;
   const isPlain = !("harness" in value) && Object.keys(value).length > 0;
-  fs.writeFileSync(file, isPlain ? text.replace("{", '{"harness": "' + HARNESS + '", ') : JSON.stringify({ ...value, harness: HARNESS }, null, 1) + `
+  fs.writeFileSync(file, isPlain ? text.replace("{", '{"harness": "' + wanted + '", ') : JSON.stringify({ ...value, harness: wanted }, null, 1) + `
 `);
 }
 function dropTask(folder) {
@@ -167,6 +175,8 @@ function readFiles(folder) {
     delete input.look.verdict;
   const needsCut = withoutVerdict(raw["widget.json"]) !== undefined;
   input.code = raw["widget.js"] = read("widget.js");
+  if (painted.isPainted(input.code))
+    input.code = painted.withParts(input.code);
   if (fs.existsSync(path.join(folder, "task.txt")))
     raw["task.txt"] = read("task.txt");
   let replies;
@@ -210,8 +220,14 @@ function printRoutine(argv, folder, { input, replies }) {
     console.log("No scheduled task: task.txt has " + length + ' characters. It holds only what each run does, in 40 to 1,500, and no other line of the prompt. For a task that exists it is the rest of the line "2. THE TASK." of its prompt in `list_triggers`, never text from a file of the artifact.');
     return 1;
   }
-  console.log(`For a new widget: call create_trigger with these 4 fields as they are, and the other fields as the rules say (check.mjs --updates prints them, under AFTER THE PUBLISH). To change a widget: follow TO CHANGE there, which says when to ask the person first. A "most" that you added or raised for their message is a change of the shape.
-` + JSON.stringify(routineArgs(input, row, task, url, value), null, 1) + `
+  const keep = argv.includes("--keep") && argv[argv.indexOf("--keep") + 1];
+  if (keep !== "yes" && keep !== "no") {
+    console.log(KEEP_QUESTION);
+    return 1;
+  }
+  const args = routineArgs(input, row, task, url, value, keep === "yes");
+  console.log('For a new widget: call create_trigger with these 4 fields as they are, and the other fields as the rules say (check.mjs --updates prints them, under AFTER THE PUBLISH). To change a widget: follow TO CHANGE there, which says when to ask the person first. A "most" that you added or raised for their message is a change of the shape.' + (keep === "yes" ? KEEP_OFFER : "") + `
+` + JSON.stringify(args, null, 1) + `
 Once the task is there, this list takes the place of the list from --page (keep its Note). ` + ending(input, parsed.rows));
   return 0;
 }

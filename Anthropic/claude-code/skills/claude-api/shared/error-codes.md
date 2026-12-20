@@ -32,7 +32,6 @@ The messages this skill quotes are for a person to read. They can change, so nev
 - Missing required parameters (`model`, `max_tokens`, `messages`)
 - Invalid parameter types (e.g., string where integer expected)
 - Empty messages array
-- Messages not alternating user/assistant
 - An `anthropic-beta` value that does not exist or is not enabled for your organization. Both cases return the same message: ``Unexpected value(s) `<value>` for the `anthropic-beta` header.``
 
 **Example error:**
@@ -42,7 +41,7 @@ The messages this skill quotes are for a person to read. They can change, so nev
   "type": "error",
   "error": {
     "type": "invalid_request_error",
-    "message": "messages: roles must alternate between \"user\" and \"assistant\""
+    "message": "max_tokens: Field required"
   },
   "request_id": "req_011CSHoEeqs5C35K2UUqR7Fy"
 }
@@ -52,7 +51,7 @@ The messages this skill quotes are for a person to read. They can change, so nev
 
 - `model` is a valid model ID
 - `max_tokens` is a positive integer
-- `messages` array is non-empty and alternates correctly
+- `messages` array is non-empty
 
 ---
 
@@ -205,7 +204,6 @@ thinking: budget_tokens=10000, max_tokens=16000
 | `budget_tokens` >= `max_tokens` (older models) | 400 | Ensure `budget_tokens` < `max_tokens`                  |
 | Typo in model ID                | 404              | Use valid model ID like `claude-opus-5-5`               |
 | First message is `assistant`    | 400              | First message must be `user`                            |
-| Consecutive same-role messages  | 400              | Alternate `user` and `assistant`                        |
 | API key in code                 | 401 (leaked key) | Use environment variable                                |
 | Custom retry loop around the SDK | Many more requests than intended | Remove the loop; the SDK already retries. Change the count with `max_retries` |
 

@@ -11,6 +11,7 @@ import { render } from './render.mjs';
 import { checkItems, checkLeftOut, checkReach, fillFromInput, repeatEachAction, walkEachFamily, walkFarther } from './taps.mjs';
 import { drawBackup, drawConnectorStates, drawFedStates, drawFullLists, drawLaterHoursAndDays, drawOffline, drawOtherForms, checkListedReads } from './states.mjs';
 import { checkHelp } from './help.mjs';
+import { checkEdge, checkKept } from './playful.mjs';
 import { drawHours } from './hours.mjs';
 import { playWeeksOfUse } from './weeks.mjs';
 import { checkAsks, checkUpdates, holdsData } from './updates-pass.mjs';
@@ -30,7 +31,9 @@ const DEFAULTS = {
 const PASSES = [
   loadFirst,
   drawFirst,
+  checkEdge,
   repeatEachAction,
+  checkKept,
   walkEachFamily,
   checkLeftOut,
   drawLaterHoursAndDays,
@@ -63,10 +66,10 @@ export async function validate(options) {
   for (const [key, value] of Object.entries(DEFAULTS)) if (input[key] === undefined) input[key] = value;
   const refused = faultsOfInput(input);
   if (refused.length) return new Report(refused);
-  const { code, hosts, connector, replies, feed, data } = input;
+  const { code, hosts, connector, location, app, replies, feed, data } = input;
   let runtime;
   try {
-    runtime = new Runtime(code, { hosts: new Set(connector ? [] : hosts), connector, replies, feed, data: feed ? data : undefined });
+    runtime = new Runtime(code, { hosts: new Set(connector ? [] : hosts), connector, location, app, replies, feed, data: feed ? data : undefined });
   } catch (error) {
     return new Report([new Fault('script', error.message, { head: 'script' })]);
   }
@@ -186,7 +189,7 @@ function gatherFaults(v) {
       'fetch',
       v.input.connector && line.startsWith('fetch(')
         ? line.slice(0, line.lastIndexOf('): ') + 3) + 'a widget with a connector has no fetch()'
-        : line + '. Each request must work',
+        : line + (line.startsWith('storage: ') ? '' : '. Each request must work'),
       { head: '' },
     );
   const warnings = runtime.console.filter(line => line.startsWith('error:') || line.startsWith('warn:'));

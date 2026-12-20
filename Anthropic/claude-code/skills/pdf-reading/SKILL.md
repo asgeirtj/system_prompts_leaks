@@ -198,34 +198,45 @@ compliance documents.
 ```bash
 # List all attachments
 pdfdetach -list document.pdf
-
-# Extract all attachments to a directory
-mkdir -p /tmp/attachments
-pdfdetach -saveall -o /tmp/attachments/ document.pdf
-
-# Extract a specific attachment by number (1-based index from -list output)
-pdfdetach -save 1 -o /tmp/attachment.pdf document.pdf
 ```
 
-In Python:
+An attachment's name comes from the PDF's author and can be a path, so
+saving a file under that name can overwrite any file. Use `pdfdetach`
+only to list. Save attachments with this code, which writes to a new
+folder under numbered, cleaned names such as `1_budget.xlsx`. Keep those
+names when you copy or deliver the files.
+
 ```python
-import os
-from pypdf import PdfReader
+import re, tempfile
+from pathlib import Path
+import pikepdf
 
-reader = PdfReader("document.pdf")
-for name, content_list in reader.attachments.items():
-    safe_name = os.path.basename(name)  # sanitize — name comes from the PDF
-    for content in content_list:
-        with open(f"/tmp/{safe_name}", "wb") as f:
-            f.write(content)
+pdf = pikepdf.open("document.pdf")
+files = [file.obj for file in pdf.attachments.values()]
+files += [note.FS for page in pdf.pages for note in page.get("/Annots", [])
+          if isinstance(note, pikepdf.Dictionary) and "/FS" in note]
+
+folder = Path(tempfile.mkdtemp())
+for number, file in enumerate(files, 1):
+    try:
+        name = re.sub(r"[^\w.-]", "_", str(file.get("/UF", file.get("/F", ""))))[-60:]
+        data = file.EF.get("/UF", file.EF.get("/F")).read_bytes()
+    except Exception as error:
+        print(number, "skipped:", type(error).__name__)
+        continue
+    (folder / f"{number}_{name}").write_bytes(data)
+    print(folder / f"{number}_{name}")
 ```
+
+If `pikepdf` is missing, read the files with pypdf
+(`PdfReader(...).attachment_list`) and name them in the same way.
 
 **Two attachment mechanisms exist in PDFs:** page-level file annotation
 attachments (shown as paperclip icons in viewers) and document-level
-embedded files (in the EmbeddedFiles name tree). Both `pdfdetach` and
-pypdf handle the common cases. Rich media assets (3D, video) embedded
-as annotations may not appear in the attachment list — use PyMuPDF to
-iterate page annotations for those.
+embedded files (in the EmbeddedFiles name tree). The code above reads
+both. Rich media assets (3D, video) embedded as annotations may not
+appear in the attachment list — use PyMuPDF to iterate page annotations
+for those.
 
 ### Extracting form field data
 
@@ -266,8 +277,8 @@ skills directory as this file).
 
 PDFs can occasionally embed audio, video, or 3D models. Check
 `pdfdetach -list` first — if the media appears as an attachment,
-extract with `pdfdetach -saveall`. If not, it may be a Rich Media
-annotation (harder to extract; requires PyMuPDF to iterate page
+save it as in "Extracting file attachments". If not, it may be a Rich
+Media annotation (harder to extract; requires PyMuPDF to iterate page
 annotations). This is very rare in practice. Most PDF viewers outside
 Adobe Acrobat do not support media playback.
 
@@ -296,7 +307,7 @@ even when the font is technically embedded.
 | Extract tables | pdfplumber | `page.extract_tables()` |
 | See page visually | pdftoppm | `pdftoppm -jpeg -r 150 -f N -l N` |
 | Extract images | pdfimages | `pdfimages -png input.pdf prefix` |
-| Extract attachments | pdfdetach | `pdfdetach -saveall -o /tmp/` |
+| Extract attachments | pikepdf | See "Extracting file attachments" |
 | Read form fields | pypdf | `reader.get_fields()` |
 | OCR scanned PDFs | pytesseract | Convert to image first |
 

@@ -84,4 +84,4 @@ SDK fallback if the user asks (on either platform above, with its client from `s
 
 > Warning: **Never emit `agents.create()` and `sessions.create()` in the same unguarded block** - that teaches creating a new agent per run, the #1 anti-pattern. Single-script requests: wrap creation in `if not os.getenv("AGENT_ID"):`.
 
-Pull exact syntax from `{lang}/managed-agents/README.md` for your detected language (cURL and C#: use `curl/managed-agents.md` as the wire-level reference). Don't invent field names.
+Pull exact syntax from `{lang}/managed-agents/README.md` for your detected language (cURL: use `curl/managed-agents.md` as the wire-level reference). Don't invent field names.

@@ -11,7 +11,7 @@ import { icons } from './fonts.mjs';
 import { TYPES } from './config.mjs';
 import { lettersHash, printOf, saysNone } from './review.mjs';
 
-export async function writePage(argv, folder, { input, replies }) {
+export async function writePage(argv, folder, { input, replies, shown: drawnFrom = replies }) {
   const counts = !argv.includes('--no-rounds'),
     store = new Rounds(folder, counts),
     rounds = store.onFile,
@@ -72,10 +72,10 @@ export async function writePage(argv, folder, { input, replies }) {
   let hides = replies !== undefined || input.dataFile !== undefined;
   const answerFile = path.join(folder, 'answer.txt'),
     answer = !hides && fs.statSync(answerFile, { throwIfNoEntry: false })?.isFile() && fs.readFileSync(answerFile, 'utf8').trim();
-  let drawn = await picturesOf(input, replies, hides, answer || FILLER);
+  let drawn = drawnFrom === null ? {} : await picturesOf(input, drawnFrom, hides, answer || FILLER);
   if (!hides && drawn.asks && (!answer || drawn.fault)) {
     console.log('note: the pictures hide the answer of Claude' + (answer ? ', since answer.txt gives ' + quote(drawn.fault.line, 120) : '') + '. Before you publish: ' + ANSWER_HELP + ' Change no other file, and run --page again, 1 time.');
-    drawn = await picturesOf(input, replies, (hides = true), FILLER);
+    drawn = await picturesOf(input, drawnFrom, (hides = true), FILLER);
   }
   const shown = [String(input.name ?? ''), drawn.pictures ?? [], hides ? input.code : undefined];
   if (drawn.asks && !hides) {
@@ -90,6 +90,7 @@ export async function writePage(argv, folder, { input, replies }) {
     rows.filter(row => row.kind !== 'routine'),
   );
   store.keep({ sentFor: [], refusals: 0, paged: print });
+  fs.rmSync(path.join(folder, 'before.js'), { force: true });
   console.log(
     'Wrote ' +
       file +

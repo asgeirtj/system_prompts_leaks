@@ -279,7 +279,7 @@ ant beta:memory-stores:memories create --memory-store-id "$STORE_ID" --path /pre
 content: "@./agents/daily-brief/data/preferences.md"
 YAML
 ant beta:memory-stores:memories list --memory-store-id "$STORE_ID" --view full    # read it back: the file's text, not its path
-FILE_ID=$(ant beta:files upload --file "agents/daily-brief/data/style-guide.md" --transform id -r)   # then list it under the deployment's resources, or pass --resource to sessions create
+FILE_ID=$(ant files upload --file "agents/daily-brief/data/style-guide.md" --transform id -r)   # then list it under the deployment's resources, or pass --resource to sessions create
 ```
 
 **Don't spend a run on something a check would have caught.** Before the first run, confirm all three and say so in one line:

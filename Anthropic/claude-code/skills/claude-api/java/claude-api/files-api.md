@@ -2,7 +2,7 @@
 
 ## Files API
 
-> **Out of beta.** Use `client.files()` with no beta header. This needs an SDK at or above the release listed in `shared/beta-header-migration.md`, which also says how to move older code off `files-api-2025-04-14`.
+> **Out of beta.** Use `client.files()` with no beta header. This needs SDK 2.56.0 or later. `shared/beta-header-migration.md` says how to move older code off `files-api-2025-04-14`.
 
 Under `client.files()`. This sample references the file from a message.
 

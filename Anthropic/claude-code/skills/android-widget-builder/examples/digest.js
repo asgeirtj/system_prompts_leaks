@@ -5,16 +5,20 @@
 // task.txt: Read the unread mails of the last 24 hours in the inbox with Gmail's search_threads (query: is:unread in:inbox newer_than:1d, 30 at the most). Pick the 5 at the most that need the person to act or to know today. Leave out newsletters, receipts and notices. headline: the morning in 6 words or less. For each pick, title: what it is about, in the person's language, and note: who wrote, and what they want. With no such mail: headline All quiet, and no points.
 // data.json, published as the 4th file, true items only, worded as long as there is room, since these lengths are the runs' limits: {"at": "2026-11-15T14:52:07Z", "headline": "...", "points": [{"title": "...", "note": "..."}, ... 5 at the most]}
 // look: {"level":2,"idea":"What in my mail needs me today","hero":"The run's headline at 20 under a count of points in the accent","verdict":"the run's own headline / All quiet","archetype":"headline","palette":"lavender","type":"default, count 17 over headline bold 20 (15 where a long one would not show whole), rows 15 over 15, or 13 over 13 where 2 would not fit"}
-const M = Modifier, P = ColorProvider, { Normal, SemiBold } = FontWeight, DAY = 86400000;
+const M = Modifier, P = ColorProvider, { Normal, SemiBold } = FontWeight, HOUR = 3600000, DAY = 24 * HOUR;
 const K = { ground: P("#DCD5FF", "#282263"), ink: P("#231E63", "#FFFFFF"), soft: P("#5A5592", "#C0BFD2"), accent: P("#4036C9", "#C3BAFF") };
 // SYSTEM. K: the colors. E = edge(ctx).
 const edge = ctx => (ctx.width < 150 || ctx.height < 130 ? 16 : 20);
 const say = (text, size, weight, color, m = M, more) => Text(String(text), m, { fontSize: size, fontWeight: weight, color, letterSpacing: 0, maxLines: 1, overflow: TextOverflow.Ellipsis, ...(more?.maxLines > 1 && size < 20 ? { lineHeight: size * 1.3 } : {}), ...more });
 const fits = (room, pitch, ctx) => Math.max(1, Math.floor(room / (pitch * Math.min(ctx.fontScale, 1.2)) + (ctx.fontScale > 1 ? 0.15 : 0)));   // how many rows show whole in about this room. pitch: 36 to 40 for 1 line, 48 to 52 for 2. These have room for large text
 const text = v => (typeof v === "string" ? v.trim() : "");
+// AGE. WAIT: the longest time between 2 runs (weekdays only: 3 days). Old after 2 waits and 1 hour, since the phone learns of a run with nothing new only at its hourly check.
+const WAIT = DAY, OLD = 2 * WAIT + HOUR, stepOf = age => (age < 2 * DAY ? HOUR : DAY);
+const sayAge = age => (age < OLD ? "" : Math.floor(age / stepOf(age)) + (age < 2 * DAY ? " hours" : " days"));
+const nextAge = age => Math.max(DAY, age < OLD ? OLD : (Math.floor(age / stepOf(age)) + 1) * stepOf(age));   // the age at which the words change next. Not under 1 day: a phone that slept would call good data old
 
 widget = {
-  initialState: { at: 0, headline: "", points: [] }, refreshMinutes: 30,
+  initialState: { at: 0, headline: "", points: [] }, refreshMinutes: 60,
   // The phone puts the newest data.json into the storage under "data", also with the app closed, and then runs load(). A run can write less than the sample, so each level of the data is tested and cut.
   async load(ctx) {
     const d = storage.get("data", null), at = d && typeof d.at === "string" ? Date.parse(d.at) : NaN;
@@ -22,11 +26,13 @@ widget = {
     ctx.state.headline = d ? text(d.headline) : "";
     ctx.state.points = (d && Array.isArray(d.points) ? d.points : []).filter(p => p && text(p.title)).slice(0, 5).map(p => ({ title: text(p.title), note: text(p.note) }));
   },
+  // The phone keeps entries for 1 day.
+  timeline(ctx) { const at = ctx.state.at + nextAge(ctx.now - ctx.state.at); return ctx.state.at && at - ctx.now <= DAY ? [{ at, state: {} }] : []; },
   render(ctx) {
     const W = ctx.width, H = ctx.height, f = ctx.size, s = ctx.state, n = s.points.length, E = edge(ctx), wide = f === "wide", large = f === "large";
-    // The label: the count in the accent, after 2 missed runs (the task runs each day) with its age before it. The headline under it is the hero.
-    const age = Math.floor((ctx.now - s.at) / DAY), old = s.at > 0 && age >= 2;
-    const count = !s.at ? "Brief" : (old ? (W < 300 ? "Old · " : age + " days old · ") : "") + n + (n === 1 ? " point" : " points");
+    // The label: the count in the accent, after 2 missed runs with its age before it. The headline under it is the hero.
+    const age = sayAge(ctx.now - s.at), old = s.at > 0 && age !== "";
+    const count = !s.at ? "Brief" : (old ? (W < 300 ? "Old · " : age + " old · ") : "") + n + (n === 1 ? " point" : " points");
     const head = !s.at ? "Soon" : s.headline || "All quiet", lh = z => Math.round(z * 1.34);
     const lines = (v, z, room, most) => Math.min(most, Math.ceil(String(v).length * 0.52 * z * ctx.fontScale / room));
     // Type: label, headline and rows one step apart; one step smaller in small and in low cells. In wide the headline column widens, then drops to 15, until the headline shows whole.

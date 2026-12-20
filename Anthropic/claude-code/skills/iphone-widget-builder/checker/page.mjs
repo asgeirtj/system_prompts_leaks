@@ -34,7 +34,7 @@ export function preview(name, pictures = [], code) {
         width: Number(width),
         height: Number(height),
         src: "data:image/svg+xml;base64," + Buffer.from(svg).toString("base64"),
-        alt: [...svg.matchAll(/>([^<]+)<\/text>/g)].map(([, words]) => unescaped(words)).filter((words) => !words.startsWith("•")).join(" ")
+        alt: [...svg.matchAll(/>([^<]+)<\/text>/g)].map(([, words]) => unescaped(words)).join(" ")
       };
     })
   });
@@ -69,7 +69,11 @@ function control(pictures, own) {
 }
 const noteOf = (own) => own === undefined ? "The pictures show sample values." : "The pictures hide the words and numbers of its data.";
 function inline(svg, i, own) {
-  return svg.replace(/^<svg [^>]* viewBox="0 0 ([\d.]+) ([\d.]+)">/, '<svg width="$1" height="$2" viewBox="0 0 $1 $2">').replace(/ id="|="url\(#/g, (start) => start + "p" + i + "_").replace(/font-family='(Inter|Nunito|Georgia|"DejaVu Sans Mono")/g, (all, first) => "font-family='" + DEVICE_FONTS[first] + ", " + first).replace(/>([^<]+)(<\/(?:text|title)>)/g, (all, text, end) => own === undefined ? all : ">" + (end === "</title>" && zeroOf(text) || plain(blank(unescaped(text), own))) + end).replace(/ x="([-\d.]+)"( y="[-\d.]+") textLength="([\d.]+)" lengthAdjust="\w+"(?=[^>]*>\u2022{1,2}<)/g, (all, x, y, width) => own === undefined ? all : ' x="' + Math.round(Number(x) + width / 2 - 0.25) + '"' + y + ' text-anchor="middle"');
+  return svg.replace(/^<svg [^>]* viewBox="0 0 ([\d.]+) ([\d.]+)">/, '<svg width="$1" height="$2" viewBox="0 0 $1 $2">').replace(/ id="|="url\(#/g, (start) => start + "p" + i + "_").replace(/font-family='(Inter|Nunito|Georgia|"DejaVu Sans Mono")/g, (all, first) => "font-family='" + DEVICE_FONTS[first] + ", " + first).replace(/>([^<]+)(<\/(?:text|title)>)/g, (all, text, end) => own === undefined ? all : ">" + (end === "</title>" && zeroOf(text) || plain(blank(unescaped(text), own))) + end).replace(/<text [^>]*? x="([-\d.]+)" y="([-\d.]+)" textLength="([\d.]+)"[^>]*? font-size="([\d.]+)"[^>]*? (fill=[^>]*)>(\u2022[\u2022\u2026 ]*)<\/text>/g, (all, x, y, width, size, paint, dots) => own === undefined ? all : bar([x, y, width, size].map(Number), paint, dots));
+}
+function bar([x, baseline, width, size], paint, dots) {
+  const isShort = dots.length <= 2, middle = isShort ? Math.round(x + width / 2 - 0.25) : x + width / 2, length = isShort ? dots.length * size / 2 : width, box = { x: middle - length / 2, y: baseline - size * 0.75, width: length, height: size * 0.8, rx: size * 0.2 };
+  return "<rect " + Object.entries(box).map(([name, value]) => name + '="' + value.toFixed(2) + '" ').join("") + paint + ' opacity=".25"/>';
 }
 const DEVICE_FONTS = { Inter: "system-ui", Nunito: "ui-rounded", Georgia: "ui-serif", '"DejaVu Sans Mono"': "ui-monospace" };
 const zeroOf = (name) => /^(number(?:circle|square)?)(?:zero|one|two|three|four|five|six|seven|eight|nine)$/.exec(name.toLowerCase().replaceAll("-", ""))?.[1].concat("zero");
@@ -158,6 +162,8 @@ function blank(whole, own, dots = () => "•".repeat(8)) {
 export function hiderOf(code) {
   const own = ownOf(code).before, known = new Map;
   const hidden = (line) => {
+    if (/^[\u2022 ]+$/.test(line))
+      return line.replaceAll("•", "·");
     if (!known.has(line))
       known.set(line, blank(line, own, (text) => dotsFor(chars(text.trim()).length)));
     return known.get(line);

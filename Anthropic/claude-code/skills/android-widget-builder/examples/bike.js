@@ -37,8 +37,8 @@ widget = {
     const mph = ctx.units.system !== "metric", wind = r => Math.round(mph ? r.wind / 1.609 : r.wind) + (mph ? " mph" : " km/h"), h12 = ctx.units.hours === 12;
     const wide = f === "wide", side = wide ? W / 2 : W, two = W < 290, col = wide ? (W - 2 * E - 16) / 2 : W - 2 * E, flat = wide && H < 130, boxed = col >= 150 && H >= 180, lbl = W < 150 || flat ? 13 : 15, metas = ok && (f === "large" || (f === "tall" && !low) || (wide && !flat));
     // The top row: the question, and Refresh at the end.
-    const again = IconButton(M.size(32), { onClick: action("refresh") }, Icon("arrowClockwise", M.size(20), { tint: K.soft, contentDescription: "Refresh" })), question = say("Bike " + (ctx.state.day || "today").toLowerCase() + "?", lbl, FontWeight.Normal, K.soft, M.weight(1), { maxLines: 2 });
-    const topRow = Row(M.fillMaxWidth(), { verticalAlignment: Alignment.CenterVertically },
+    const again = IconButton(M.size(20).requiredSize(32), { onClick: action("refresh") }, Icon("arrowClockwise", M.size(20), { tint: K.soft, contentDescription: "Refresh" })), question = say("Bike " + (ctx.state.day || "today").toLowerCase() + "?", lbl, FontWeight.Normal, K.soft, M.weight(1), { maxLines: 2 });
+    const topRow = Row(M.fillMaxWidth(), { verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(8) },
 question, f === "small" && ok ? null : again);
     const verdictLine = H < 180 ? say(verdict, 28, FontWeight.Bold, K.ink) : hero(K, verdict, side - 2 * E), why1 = say(says, 15, FontWeight.Normal, K.soft, M, { maxLines: 2 });
     // The day's chance of rain, 1 thin bar an hour from 7 to 19. The 2 rides are lit.
@@ -61,8 +61,8 @@ question, f === "small" && ok ? null : again);
       Column(M.weight(1), question, ok ? verdictLine : why1), Column(M.weight(1), { verticalArrangement: Arrangement.spacedBy(4) }, (ok ? rides : RIDES).map(ride)), again));   // flat: Refresh at the end
     if (wide) return Surface({ color: K.ground, contentColor: K.ink }, Column(page, topRow,
       Row(M.fillMaxWidth().weight(1), { horizontalArrangement: Arrangement.spacedBy(16) },
-        Column(M.weight(1).fillMaxHeight(), verdictLine, low ? null : why1, !ok || low || H < 180 || says.length * 7.5 > col ? null : H >= 260 ? bars(M.weight(1).padding({ top: 8 }), col) : Column(M.weight(1), { verticalArrangement: Arrangement.spacedBy(4, Alignment.Bottom) }, road(col, true), ends(true))), box(M.weight(1).fillMaxHeight().padding({ top: 4 })))));
-    const chart = ok && H >= 340;
+        Column(M.weight(1).fillMaxHeight(), verdictLine, low ? null : why1, !ok || low || H < 180 || says.length * 7.5 > col ? null : H >= 260 ? bars(M.weight(1).padding({ top: 8 }), col) : Column(M.weight(1), { verticalArrangement: Arrangement.spacedBy(4, Alignment.Bottom) }, road(col, true), ends(true))), box(M.weight(1).fillMaxHeight().padding({ top: 8 })))));
+    const chart = ok && H >= (W < 180 ? 380 : 340);
     return Surface({ color: K.ground, contentColor: K.ink }, Column(page, topRow, verdictLine, f === "small" && ok ? null : why1,
       chart ? bars(M.weight(1).padding({ vertical: 12 }), W - 2 * E) : H >= (ok ? 190 : 280) ? Column(M.weight(1), { verticalArrangement: Arrangement.Center }, road(W - 2 * E)) : Spacer(M.weight(1)), box(M.fillMaxWidth())));
   },

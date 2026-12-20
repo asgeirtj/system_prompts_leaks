@@ -59,7 +59,7 @@ fmt.Println(environment.ID) // env_...
 
 ## Create an Agent (required first step)
 
-> Warning: **A session needs an agent that already exists.** `Model`/`System`/`Tools` are set on the agent object; a session can override them for that session only, with the `agent_with_overrides` form of `agent` (`shared/managed-agents-core.md` § Override agent configuration for a session). Always start with `Beta.Agents.New()` - the session takes `Agent: anthropic.BetaSessionNewParamsAgentUnion{OfString: anthropic.String(agent.ID)}` (or the typed `OfBetaManagedAgentsAgents` variant when you need a specific version).
+> Warning: **A session needs an agent that already exists.** `Model`/`System`/`Tools` are set on the agent object; a session can override them for that session only, with the `agent_with_overrides` form of `agent` (`shared/managed-agents-core.md` § Override agent configuration for a session). Always start with `Beta.Agents.New()` - the session takes `Agent: anthropic.BetaSessionNewParamsAgentUnion{OfString: anthropic.String(agent.ID)}` (or the typed `OfBetaManagedAgentsAgent` variant when you need a specific version; Go SDK 2.16.0 and earlier name that field `OfBetaManagedAgentsAgents`).
 
 ### Minimal
 
@@ -94,7 +94,7 @@ if err != nil {
 // 2. Start a session
 session, err := client.Beta.Sessions.New(ctx, anthropic.BetaSessionNewParams{
     Agent: anthropic.BetaSessionNewParamsAgentUnion{
-        OfBetaManagedAgentsAgents: &anthropic.BetaManagedAgentsAgentParams{
+        OfBetaManagedAgentsAgent: &anthropic.BetaManagedAgentsAgentParams{
             ID:      agent.ID,
             Version: anthropic.Int(agent.Version),
         },
@@ -276,9 +276,52 @@ if err := stream.Err(); err != nil {
 
 ---
 
+## Run Custom Tools with the Session Tool Runner
+
+The SDK runs allowed custom tool calls for you, sends their results and reconnects. It doesn't send confirmations or show you the agent's messages, so run it beside your event loop. Here that is `followSession`, which you write from Stream Events above. It sends the `user.message` and must reconnect until the turn is over (`shared/managed-agents-client-patterns.md` Pattern 1), because the runner stops when it returns. Keep its `ask` branch, and leave running the tool to the runner.
+
+Use the latest SDK: an older runner can run a denied call. For its limits, and when to write the loop yourself, see `shared/managed-agents-tools.md` -> Custom Tools.
+
+```go
+runCtx, stop := context.WithCancel(ctx)
+go func() {
+    defer stop()
+    followSession(runCtx)
+}()
+
+runner := client.Beta.Sessions.Events.NewToolRunner(runCtx, session.ID, anthropic.SessionToolRunnerOptions{
+    Tools:   []anthropic.BetaTool{runTests},  // from toolrunner.NewBetaToolFromJSONSchema, named as on the agent
+    MaxIdle: anthropic.Ptr(time.Duration(0)), // no idle timeout
+})
+defer runner.Close()
+for _, err := range runner.All() {
+    if err != nil && !errors.Is(err, anthropic.ErrSessionTerminated) {
+        panic(err)
+    }
+}
+```
+
+---
+
 ## Provide Custom Tool Result
 
-> Note: The Go managed-agents bindings for `user.custom_tool_result` are not yet documented in this skill or in the apps source examples. Refer to `shared/managed-agents-events.md` for the wire format and the `github.com/anthropics/anthropic-sdk-go` repository for the corresponding Go params types.
+Check the event's `evaluated_permission` first: confirm an `ask` before running the tool, and never run or answer a `deny` (`shared/managed-agents-tools.md` -> Custom Tools).
+
+```go
+_, err = client.Beta.Sessions.Events.Send(ctx, session.ID, anthropic.BetaSessionEventSendParams{
+    Events: []anthropic.BetaManagedAgentsEventParamsUnion{{
+        OfUserCustomToolResult: &anthropic.BetaManagedAgentsUserCustomToolResultEventParams{
+            CustomToolUseID: "sevt_abc123", // ID of the agent.custom_tool_use event
+            Content: []anthropic.BetaManagedAgentsUserCustomToolResultEventParamsContentUnion{{
+                OfText: &anthropic.BetaManagedAgentsTextBlockParam{Text: "All 42 tests passed."},
+            }},
+        },
+    }},
+})
+if err != nil {
+    panic(err)
+}
+```
 
 ---
 
@@ -295,6 +338,13 @@ if err := iter.Err(); err != nil {
     panic(err)
 }
 ```
+
+---
+
+## Live Previews and Webhooks
+
+- **Live previews** (`shared/managed-agents-events.md`): the SDK assembles the deltas. Open the stream with `EventDeltas: []anthropic.BetaManagedAgentsDeltaType{"agent.message"}`, declare `var acc anthropic.BetaManagedAgentsEventAccumulator` and call `acc.Accumulate(event)` on every event. On an `event_delta`, `acc.AgentMessageText(event.EventID)` is the text so far.
+- **Webhooks** (`shared/managed-agents-webhooks.md`): `event, err := client.Beta.Webhooks.Unwrap(rawBody, r.Header)` verifies the signature with `ANTHROPIC_WEBHOOK_SIGNING_KEY` and parses the event. Switch on `event.Data.Type`.
 
 ---
 
@@ -371,7 +421,41 @@ if _, err := client.Beta.Sessions.Resources.Delete(ctx, resource.ID, anthropic.B
 
 ## List and Download Session Files
 
-> Note: Listing and downloading files an agent wrote during a session is not yet documented for Go in this skill or in the apps source examples. See `shared/managed-agents-events.md` and the `github.com/anthropics/anthropic-sdk-go` repository for the `Beta.Files.List` and `Beta.Files.Download` Go params types.
+```go
+// The agent or the uploader chose each filename, so save by file ID.
+outDir := filepath.Join("session_files", session.ID)
+if err := os.MkdirAll(outDir, 0o755); err != nil {
+    panic(err)
+}
+files := client.Beta.Files.ListAutoPaging(ctx, anthropic.BetaFileListParams{
+    ScopeID: anthropic.String(session.ID),
+    Betas:   []anthropic.AnthropicBeta{anthropic.AnthropicBetaManagedAgents2026_04_01},
+})
+for files.Next() {
+    f := files.Current()
+    if !f.Downloadable { // Download fails with a 400 on these
+        continue
+    }
+    resp, err := client.Files.Download(ctx, f.ID, anthropic.FileDownloadParams{})
+    if err != nil {
+        panic(err)
+    }
+    data, err := io.ReadAll(resp.Body)
+    resp.Body.Close()
+    if err != nil {
+        panic(err)
+    }
+    if err := os.WriteFile(filepath.Join(outDir, f.ID), data, 0o644); err != nil {
+        panic(err)
+    }
+    fmt.Printf("%s %q\n", f.ID, f.Filename)
+}
+if err := files.Err(); err != nil {
+    panic(err)
+}
+```
+
+Output files can take a few seconds to be listed after the session goes idle, so retry if one is missing (`shared/managed-agents-environments.md` -> Session outputs).
 
 ---
 
@@ -452,7 +536,7 @@ if err != nil {
 // Session attaches vault(s) containing credentials for those MCP server URLs
 session, err := client.Beta.Sessions.New(ctx, anthropic.BetaSessionNewParams{
     Agent: anthropic.BetaSessionNewParamsAgentUnion{
-        OfBetaManagedAgentsAgents: &anthropic.BetaManagedAgentsAgentParams{
+        OfBetaManagedAgentsAgent: &anthropic.BetaManagedAgentsAgentParams{
             ID:      agent.ID,
             Version: anthropic.Int(agent.Version),
         },

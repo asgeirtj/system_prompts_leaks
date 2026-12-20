@@ -10,7 +10,7 @@
 <dependency>
     <groupId>com.anthropic</groupId>
     <artifactId>anthropic-java</artifactId>
-    <version>3.19.0</version>
+    <version>3.24.0</version>
 </dependency>
 ```
 
@@ -224,7 +224,19 @@ try (var stream = client.beta().sessions().events().streamStreaming(session.id()
 
 ## Provide Custom Tool Result
 
-> Note: The Java managed-agents bindings for `user.custom_tool_result` are not yet documented in this skill or in the apps source examples. Refer to `shared/managed-agents-events.md` for the wire format and the `anthropic-java` repository for the corresponding params types.
+Check the event's `evaluated_permission` first: confirm an `ask` before running the tool, and never run or answer a `deny` (`shared/managed-agents-tools.md` -> Custom Tools).
+
+```java
+import com.anthropic.models.beta.sessions.events.BetaManagedAgentsUserCustomToolResultEventParams;
+import com.anthropic.models.beta.sessions.events.EventSendParams;
+
+client.beta().sessions().events().send(session.id(), EventSendParams.builder()
+    .addEvent(BetaManagedAgentsUserCustomToolResultEventParams.builder()
+        .customToolUseId("sevt_abc123") // the agent.custom_tool_use event's id
+        .addTextContent("All 42 tests passed.")
+        .build())
+    .build());
+```
 
 ---
 
@@ -300,7 +312,28 @@ client.beta().sessions().resources().delete(resource.id(), ResourceDeleteParams.
 
 ## List and Download Session Files
 
-> Note: Listing and downloading files an agent wrote during a session is not yet documented for Java in this skill or in the apps source examples. See `shared/managed-agents-events.md` and the `anthropic-java` repository for the file list/download bindings.
+```java
+import com.anthropic.models.beta.files.FileListParams;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
+
+var outDir = Files.createDirectories(Path.of("session_files", session.id()));
+var page = client.beta().files().list(FileListParams.builder()
+    .scopeId(session.id())
+    .addBeta("managed-agents-2026-04-01")
+    .build());
+for (var entry : page.autoPager()) {
+    if (!entry.downloadable().orElse(false)) continue; // the list also holds the files you mounted
+    // The agent or the uploader chose entry.filename(), so save by file ID.
+    try (var download = client.files().download(entry.id())) {
+        Files.copy(download.body(), outDir.resolve(entry.id()), StandardCopyOption.REPLACE_EXISTING);
+    }
+    System.out.println(entry.id() + " " + entry.filename());
+}
+```
+
+Output files can take a few seconds to be listed after the session goes idle (`shared/managed-agents-environments.md` -> Session outputs).
 
 ---
 
@@ -321,6 +354,22 @@ client.beta().environments().delete(environment.id());
 
 // Delete a session
 client.beta().sessions().delete(session.id());
+```
+
+---
+
+## Verify a Webhook
+
+`unwrap` checks the signature and timestamp and parses the event, or throws `AnthropicWebhookException`. A client built with `fromEnv()` reads the secret from `ANTHROPIC_WEBHOOK_SIGNING_KEY`. Event types and retries are in `shared/managed-agents-webhooks.md`.
+
+```java
+import com.anthropic.core.UnwrapWebhookParams;
+import com.anthropic.core.http.Headers;
+
+var webhookEvent = client.beta().webhooks().unwrap(UnwrapWebhookParams.builder()
+    .body(rawBody) // the request body as received, not re-serialized
+    .headers(Headers.builder().putAll(requestHeaders).build()) // Map<String, List<String>>
+    .build());
 ```
 
 ---
@@ -452,16 +501,16 @@ Multiple repositories on the same session:
 import java.util.List;
 
 var resources = List.of(
-    BetaManagedAgentsGitHubRepositoryResourceParams.builder()
+    SessionCreateParams.Resource.ofGitHubRepository(BetaManagedAgentsGitHubRepositoryResourceParams.builder()
         .url("https://github.com/org/frontend")
         .mountPath("/workspace/frontend")
         .authorizationToken("ghp_your_github_token")
-        .build(),
-    BetaManagedAgentsGitHubRepositoryResourceParams.builder()
+        .build()),
+    SessionCreateParams.Resource.ofGitHubRepository(BetaManagedAgentsGitHubRepositoryResourceParams.builder()
         .url("https://github.com/org/backend")
         .mountPath("/workspace/backend")
         .authorizationToken("ghp_your_github_token")
-        .build());
+        .build()));
 ```
 
 Rotating a repository's authorization token:

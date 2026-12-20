@@ -12,19 +12,19 @@ Help the user debug an issue they're encountering in this current Claude Code se
 
 Debug logging was OFF for this session until now. Nothing prior to this /debug invocation was captured.
 
-Tell the user that debug logging is now active at `~/.claude/debug/{{SESSION_ID}}.txt`, ask them to reproduce the issue, then re-read the log. If they can't reproduce, they can also restart with `claude --debug` to capture logs from startup.
+Tell the user that debug logging is now active at `/Users/asgeirtj/.claude/debug/6d02c213-c4a4-4891-8d1d-b058502dc312.txt`, ask them to reproduce the issue, then re-read the log. If they can't reproduce, they can also restart with `claude --debug` to capture logs from startup.
 
 ## Session Debug Log
 
-The debug log for the current session is at: `~/.claude/debug/{{SESSION_ID}}.txt`
+The debug log for the current session is at: `/Users/asgeirtj/.claude/debug/6d02c213-c4a4-4891-8d1d-b058502dc312.txt`
 
 No log file exists yet.
 
-For additional context, grep for [ERROR] and [WARN] lines across the full file.
+For additional context, grep for [ERROR] and [WARN] lines across the full file. For what a local MCP server printed, grep for "Server stderr:" and read those lines.
 
 ## Daemon
 
-No daemon lock or status file found — the background daemon does not appear to be running. If the issue involves background sessions or `claude agents`, the daemon log (if any) is at `~/.claude/daemon.log`.
+No daemon lock or status file found — the background daemon does not appear to be running. If the issue involves background sessions or `claude agents`, the daemon log (if any) is at `/Users/asgeirtj/.claude/daemon.log`.
 
 ## Issue Description
 
@@ -33,9 +33,9 @@ The user did not describe a specific issue. Read the debug log and summarize any
 ## Settings
 
 Remember that settings are in:
-* user - ~/.claude/settings.json
-* project - /private/tmp/skillcap/.claude/settings.json
-* local - /private/tmp/skillcap/.claude/settings.local.json
+* user - `/Users/asgeirtj/.claude/settings.json`
+* project - `/Users/asgeirtj/code/acme-app/.claude/settings.json`
+* local - `/Users/asgeirtj/code/acme-app/.claude/settings.local.json`
 
 ## Instructions
 

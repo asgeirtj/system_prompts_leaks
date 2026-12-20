@@ -2,7 +2,7 @@
 
 ## Files API
 
-> **Out of beta.** Use `client.Files` with no beta header. This needs an SDK at or above the release listed in `shared/beta-header-migration.md`, which also says how to move older code off `files-api-2025-04-14`.
+> **Out of beta.** Use `client.Files` with no beta header. This needs SDK 1.65.0 or later. `shared/beta-header-migration.md` says how to move older code off `files-api-2025-04-14`.
 
 Under `client.Files`. Method is **`Upload`** (NOT `New`/`Create`), params struct is `FileUploadParams`. The `File` field takes an `io.Reader`; use `anthropic.File()` to attach a filename + content-type for the multipart encoding.
 

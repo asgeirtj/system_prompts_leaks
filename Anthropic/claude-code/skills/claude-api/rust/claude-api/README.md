@@ -1,6 +1,6 @@
 # Claude API - Rust
 
-> **Note:** The Rust SDK is in beta, so a minor release (0.1 to 0.2) can change its interface. For anything not shown here (images, files, pagination, timeouts), fetch `https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/rust.md`. Once the crate is installed, its source is under `~/.cargo/registry/src/`: `api.md` lists every method, and `examples/` has complete programs, such as `batches.rs`.
+> **Note:** The Rust SDK is in beta, so a minor release (0.1 to 0.2) can change its interface. For anything not shown in these Rust pages, such as timeouts, fetch `https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/rust.md`. Once the crate is installed, its source is under `~/.cargo/registry/src/`: `api.md` lists every method, and `examples/` has complete programs.
 
 The SDK lacks some helpers that the rest of this skill recommends:
 
@@ -53,6 +53,9 @@ The other Rust examples use `client`, `params`, `message` and the imports from t
 - To pass an `Option` to the setter of a nullable field, import `anthropic::OptionExt` and call `.or_unset()` (`None` leaves the field out) or `.or_null()` (`None` sends `null`, which often clears a stored value).
 - To continue a conversation: `params.add_message(message).add_message(MessageParam::user("..."))`. Don't add a reply that is empty, refused or cut off in a tool call.
 - To count tokens: `client.messages().count_tokens(MessageCountTokensParams::from(&params))`.
+- The SDK base64-encodes images and PDFs: `MessageParam::user([ImageBlockParam::from_bytes(bytes, Base64ImageSourceMediaType::Png).into(), ContentBlockParam::text("...")])`. For a PDF, use `DocumentBlockParam::from_pdf_bytes(bytes)`.
+- Awaiting a `list()` call gives one page. To have the SDK fetch them all, call `.auto_pager()` instead of `.await`, and loop on `try_next().await?`.
+- For tests, the SDK has a mock (`cargo add --dev anthropic --features test-util`). Create `let api = anthropic::transport::mock::MockHttpClient::new()`, queue a reply with `api.push_message(Message::mock("Hi"))`, and pass `api.client()` to your code.
 - If your key isn't scoped to one workspace, set `.workspace_id("wrkspc_...")` on each request's params, or build the client with `anthropic::ClientBuilder::from_env().default_header("anthropic-workspace-id", id).build()?` (the Admin API refuses that header).
 
 ---

@@ -1,0 +1,14 @@
+the widget gets 1 character, with a face that follows the data. It replaces your 4 ideas, and wins over the guide and the notes below on layout, type, color and faces: full colors and a large drawing are right here. No person.  
+CHOOSE. Unless they named one, think of 5 things or animals of this subject's world with a simple outline, and take the one that tells the subject with the words covered. A blob, a robot, a star or a plain smiley fits each subject, so it comes last. A private matter (a cycle, weight, mood, sobriety) takes one that gives nothing away and hints at no body (no balloon, no pig). It stays calm or happy. If the widget has a character already, take another. Fix its 3 to 5 colors and the 2 or 3 parts by which all know it (a stem, a lid, ears, wings, a handle, a hat). The level, from other subjects:
+- Bread in the oven: a round loaf with 3 slashes, that rises and browns.
+- Rain today: a plump cloud in boots, that opens an umbrella.
+- Steps: a small dog on a lead, whose ears fly.
+- Unread mail: a mailbox with a flag, whose mouth fills with letters.
+
+MOOD. 3 or 4 moods of faceOf(), from the widget's own values: far, near, met; none, some, many; on time, late; day, night. 1 more part moves, fills or changes color with the data. It is kind: sad or cross only for a chore that waits, never for a body, money, a team's loss or news. At 0 it is calm or happy. It sleeps only between 10 PM and 6 AM, or where nothing runs now. It tells nothing false.
+
+BUILD, by the parts in start.js, with no offsets: it must fit each cell and give way to larger text.
+- The same character in each size, LARGE: never an icon in a corner. Small: so close that its body is the ground, and 2 of its known parts show, one along an edge by a band() of 16 to 30. The hero stands on its forehead, the face under it (40 high or more). A face on a bare color is too little. Wide: whole, on floor(), 2 fifths of the width and 2 thirds of the height; beside a list that leaves less, take the close look, with the face under the hero and the list on a card. Tall and large: it looks over the card with the rows or chart, paws on the rim, a third of the height. A cell under 160 high may keep only floor() and colors.
+- Draw it in 120 x 120 units from 5 to 12 rects, ovals, blades and short forms, even left and right, with faceOf() low on the body and 45 to 55 wide. Flat colors, 1 darker twin for a side or rim, 1 shine. No gradient, blur or shadow, no emoji or Icon as its body, no scene: at most 2 small props.
+- Ground: 1 full color that sets it off; sky blue only for sky or water. Words stand on 1 flat color, clear of the drawing. Its eyes are dark on a light or middle tone. As the ground of small, a light body takes a middle tone of its hue at night, not a deep one.
+- Whole and in full color at 0. Refresh keeps the top end corner.

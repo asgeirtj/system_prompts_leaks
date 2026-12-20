@@ -38,7 +38,7 @@ widget = {
     const note = say(ctx.loadError || ctx.state.failed ? "No rates now" : "Getting rates", 20, FontWeight.Bold, K.ink, M, { maxLines: 2 });
     const coin = (c, d) => Box(M.size(d).background(K.accent, CircleShape), { contentAlignment: Alignment.Center }, say(SIGN[c], d >= 44 ? 28 : d >= 28 ? 15 : 13, FontWeight.Bold, K.onAccent));   // the currency's sign; its code stands beside it
     // The head: 1 top row (subject, refresh), the hero, and a line of code, change and day.
-    const listW = Math.round(90 * ctx.fontScale), headW = side ? Math.round((W - 2 * E - 16) / 2) : flat ? W - 2 * E - 12 - listW : W - 2 * E, narrow = headW < 150, bare = headW < 120;
+    const listW = Math.round(90 * ctx.fontScale), headW = side ? Math.round((W - 2 * E - 16) / 2) : flat ? W - 2 * E - 12 - listW : W - 2 * E, narrow = headW < 150, bare = headW < 130;
     const top = Row(M.fillMaxWidth(), { verticalAlignment: middle }, label(K, W < 170 ? "1 USD" : "1 US dollar", null, M.weight(1)), small && a ? null : refresh);
     const cw = a && !flat && headW >= 200 ? 44 : 0, big = a ? Row({ horizontalArrangement: gap(12), verticalAlignment: middle }, cw ? coin(a.code, cw) : null, hero(K, four.format(a.now), headW - (cw ? cw + 12 : 0))) : note;
     const facts = a && Row({ horizontalArrangement: gap(8), verticalAlignment: middle }, cw || flat || headW < 180 ? null : coin(a.code, 24), say(a.code, 15, Medium, K.soft), headW < 120 || flat ? mark(a, K.accent) : change(a, K.accent), narrow ? null : say(day, 15, Normal, K.soft));

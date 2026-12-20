@@ -24,7 +24,7 @@ export function refusal(url, hosts) {
   return undefined;
 }
 
-const ESPN = '. For a team ask /teams/<id> (nextEvent, record), and /scoreboard/<event id> for 1 game. For a league ask /scoreboard?dates=YYYYMMDD, 1 day at a time, for a few days';
+const ESPN = '. For a team ask /teams/<id> (nextEvent, record), and /scoreboard/<event id> for 1 game. For a league ask /scoreboard?dates=YYYYMMDD, 1 day at a time, 3 days at most';
 const RATES = 'api.frankfurter.dev/v2/rates?base=USD&quotes=EUR,EGP, which sends [{date, base, quote, rate}]';
 const IN_V1 = /^(AUD|BRL|CAD|CHF|CNY|CZK|DKK|EUR|GBP|HKD|HUF|IDR|ILS|INR|ISK|JPY|KRW|MXN|MYR|NOK|NZD|PHP|PLN|RON|SEK|SGD|THB|TRY|USD|ZAR)$/i;
 const ELSE = '. Take another source, or leave it out and tell the person';
@@ -42,6 +42,12 @@ export function endOf(url) {
   const address = (url.hostname.replace(/\.+$/, '') + url.pathname + url.search).toLowerCase(),
     lacking = /^api\.frankfurter\.dev\/v1\/(latest|[\d-]+\.\.)/.test(address) && ['base', 'symbols', 'from', 'to'].flatMap(key => url.searchParams.get(key)?.split(',') ?? []).find(code => /^[a-z]{3}$/i.test(code) && !IN_V1.test(code));
   return lacking ? 'v1 has no ' + lacking + '. Use ' + RATES : ENDED.find(([form]) => form.test(address))?.[1];
+}
+const PLACEHOLDER =
+  /^your([_-][\w-]+|name|site|domain|server|host|company)(?=\.)|^([\w-]{2,}\.)+example\.(com|net)(?=\/)|(?<=[/=])((your|paste|insert)[_-]([\w-]*[_-])?(id|url|link|host|domain|server|here)\b|replace[_-]?(me|with)(?![a-z]))|(?<=\/)(sheet|script|deployment|file)[_-]?id(?=[/?]|$)(?!\/\d)|(?<=^[^?]*)<\w+>|placeholder(?!\.)|(?<!x)x{6,40}(?!x)/;
+export function hasPlaceholder(url, code) {
+  const found = PLACEHOLDER.exec((url.hostname + url.pathname + url.search).toLowerCase().replaceAll('%3c', '<').replaceAll('%3e', '>'));
+  return found !== null && code.toLowerCase().includes(found[0]);
 }
 export const isInAMend = words => ENDED.some(([, mend]) => mend.includes(words));
 

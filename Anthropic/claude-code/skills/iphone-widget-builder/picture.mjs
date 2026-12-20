@@ -1110,7 +1110,7 @@ export function phosphorOf(icons, name) {
   const key = name.toLowerCase().replaceAll("-", ""), alias = name.includes("-") ? undefined : icons.aliases.get(key), row = icons.drawings.get(alias ? alias[1].replaceAll("-", "") : key);
   return row && { row, flag: alias?.[2] };
 }
-export function svg(m, root, colorOf, zoom = 2, { scheme = "light", icons, widthOf } = {}) {
+export function svg(m, root, colorOf, zoom = 2, { scheme = "light", icons, widthOf, imageOf } = {}) {
   const [W, H] = m.size, resolve = scheme === "dark" ? (v) => colorOf(raised(v), scheme) : colorOf, defs = [], body = [];
   const css = (c) => "rgb(" + [c.r, c.g, c.b].map((x) => Math.round(x * 255)).join(",") + ")";
   const tone = toneBy(resolve, scheme), tintFor = tintsOf(m, root, tone);
@@ -1163,6 +1163,10 @@ export function svg(m, root, colorOf, zoom = 2, { scheme = "light", icons, width
   };
   const matrix = (t) => t.every((v, i) => v === SAME[i]) ? undefined : "matrix(" + t.map((v) => Math.round(v * 1e4) / 1e4).join(" ") + ")";
   const draw = (op) => {
+    if (op.drawing && imageOf) {
+      const [x, y, width, height] = op.local;
+      return tag("image", { x, y, width, height, preserveAspectRatio: "none", href: imageOf(op.drawing, zoom) });
+    }
     if (op.op === "fill")
       return outline(op, paint(op.style, "fill", boxOf(op)));
     if (op.op === "stroke") {

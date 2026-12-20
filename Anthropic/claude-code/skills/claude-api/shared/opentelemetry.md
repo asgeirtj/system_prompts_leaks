@@ -86,7 +86,7 @@ Tracing is in the released SDKs for Python, TypeScript, C#, Go, Java, PHP and Ru
 | C# | `dotnet add package Anthropic` |
 | Go | `go get github.com/anthropics/anthropic-sdk-go/v2@latest` |
 | Java | `com.anthropic:anthropic-java` at the latest version |
-| PHP | `composer require "anthropic-ai/sdk" "guzzlehttp/guzzle:^7"` |
+| PHP | `composer require "anthropic-ai/sdk" "guzzlehttp/guzzle"` |
 | Ruby | `bundle add anthropic` (or `bundle update anthropic` if the Gemfile already lists it) |
 
 If the project is on an older major version of its SDK, the latest release is a new major version that sends API version `2026-10-21` (in Go it also has a new `/v2` import path), so follow `shared/api-version-migration.md` for that upgrade.

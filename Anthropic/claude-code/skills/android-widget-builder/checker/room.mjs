@@ -1,4 +1,5 @@
 import { Runtime } from './runtime.mjs';
+import { CELLS } from './sizes.mjs';
 import { DATA_LIMIT } from './updates.mjs';
 import { validate } from './validate.mjs';
 import { Validation } from './validation.mjs';
@@ -21,7 +22,7 @@ export async function fullDay({ code, hosts, input: textInput, dataFile }, repli
       runtime.isClosed = true;
     }
     const faults = [];
-    for (const cells of ['least', 'flat']) faults.push(...(await validate({ ...options, cells, light: true })).faults);
+    for (const cells of Object.keys(CELLS)) faults.push(...(await validate({ ...options, cells, light: true })).faults);
     return { shows, faults: faults.filter(fault => !fault.isSoft && !fault.line.includes('the same key')).length };
   };
   let before;

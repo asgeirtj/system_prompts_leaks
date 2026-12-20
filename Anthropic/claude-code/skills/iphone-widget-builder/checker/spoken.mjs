@@ -55,6 +55,19 @@ function controlsOf(tree) {
   })(tree);
   return all;
 }
+const isBlank = (n) => n.type === "Button" && labelOf(n) === undefined && (n.props.style ?? "plain") === "plain" && !n.props.background && !n.props.border && n.children.length > 0 && n.children.every((child) => bool(child.props.hidden) === true);
+const firstBlank = (n) => bool(n.props.hidden) === true ? undefined : isBlank(n) ? n : n.children.map(firstBlank).find(Boolean);
+export function invisibleButton(tree) {
+  const blank = firstBlank(tree);
+  if (!blank)
+    return [];
+  return [
+    {
+      id: "G31",
+      text: "the button for " + quote(str(blank.props.action) ?? "", 24) + " is invisible but still takes taps: only its content is `hidden`. If it cannot act now, move `hidden` to the Button itself (it is then drawn dim). If it should take taps (an empty cell), give the Button a `label`"
+    }
+  ];
+}
 function withoutLostLabels(n, code, lost) {
   const label = isSilent(n) ? undefined : labelOf(n), isLost = label !== undefined && !['"', "'", "`"].some((mark) => code.includes(mark + label + mark));
   if (isLost)

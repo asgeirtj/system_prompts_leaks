@@ -8,8 +8,8 @@ import { MARGINS, ROOM } from './limits.mjs';
 import { DESIGN, LINE_LIMITS } from './design-layout.mjs';
 import { SYSTEM } from './system.mjs';
 import { namesDoses } from './dates.mjs';
-import { SAID, colorsFor, craftFor, isSilent, kitFor, pickDirection, said, sparksFor, toolsFor, wordsIn } from './pick.mjs';
-import { ASKS_FIRST } from './config.mjs';
+import { colorsFor, craftFor, isSilent, kitFor, pickDirection, PLAYS, ROOM_NOTES, SAID, said, sparksFor, toolsFor, wordsIn } from './pick.mjs';
+import { ASKS_FIRST, } from './config.mjs';
 import { Gate } from './connectors.mjs';
 import { FACE_PARTS, FACE_REACH, FACE_RELOAD, LEAST_POLL, LEAST_STEP, SCAM_RULE } from './updates.mjs';
 
@@ -82,6 +82,7 @@ export const CONNECTOR = text('connector', { asksFirst: ASKS_FIRST, callsInOneRu
 
 export const HELP = skillFile('parts.js', parts => /^\/\/ HELP\.[^]*?(?=\n\n)/m.exec(parts)[0]);
 
+
 export const UPDATES = text('updates', { leastStep: LEAST_STEP, leastPoll: LEAST_POLL });
 export const CLOCK_FACE = text('clock-face', { faceReach: FACE_REACH, faceReload: FACE_RELOAD, faceParts: FACE_PARTS });
 
@@ -100,9 +101,10 @@ const UNIT =
 
 const buildOf = value => BUILDS.find(name => typeof value.build === 'string' && new RegExp('\\b' + name + '\\b', 'i').test(value.build));
 
-export function startFor(value) {
+export function startFor(value, isNew = true) {
   const pick = pickFor(value),
-    { faults, idea, manner } = pick;
+    { faults, idea, manner, play } = pick,
+    isBuilt = play && !isNew;
   if (faults.length) return undefined;
   const beside = name => fs.readFileSync(path.join(ROOT, name), 'utf8');
   const parts = functionsOf(beside('parts.js')),
@@ -115,13 +117,14 @@ export function startFor(value) {
   const mayAsk = count('claude answer reply summary question') || /claude|\bai\b|\bask|answer|\brepl(y|ies)|\bsorts?\b|\bsum(s|mar)|question/i.test(request);
   const wanted = new Set([
     ...parts.slice(0, at('line') + 1).map(f => f.name),
-    'glyph',
-    ...(manner && !pick.showsTheme ? [] : ['symbol', ...parts.filter(f => f.name === pick.move).map(f => f.name)]),
+    ...(play ? PLAYS[play].drawn : ['glyph']),
+    ...(isBuilt ? PLAYS[play].more : []),
+    ...(play || (manner && !pick.showsTheme) ? [] : ['symbol', ...parts.filter(f => f.name === pick.move).map(f => f.name)]),
     ...(hasMoon ? ['moon'] : []),
     ...(hasWeather ? ['skyGlyph'] : []),
     ...(mayAsk ? ['askWithHelp', 'helpView'] : []),
-    ...toolsFor(idea, manner).flatMap(k => [k.fn, ...(k.says.match(/\w+/g) ?? []).filter(word => ['seg7w', 'halo', 'blob'].includes(word))]),
-    ...parts.slice(at('DAY'), hasMoon ? undefined : at('moonPhase')).map(f => f.name),
+    ...toolsFor(idea, manner && !play).flatMap(k => [k.fn, ...(k.says.match(/\w+/g) ?? []).filter(word => ['seg7w', 'halo', 'blob'].includes(word))]),
+    ...(isBuilt ? [] : parts.slice(at('DAY'), hasMoon ? undefined : at('moonPhase')).map(f => f.name)),
   ]);
   for (const name of wanted)
     for (const other of all)
@@ -137,7 +140,7 @@ export function startFor(value) {
     nameOf = line => /^  (\w+): /.exec(line)?.[1],
     isNoneNamed = !lines.some(line => nameOf(line) && named(nameOf(line)));
   symbols.text = '// All in parts.js: ' + lines.map(nameOf).filter(Boolean).join(' ') + '\n' + lines.filter(line => !nameOf(line) || named(nameOf(line)) || ((pick.move === 'symbol' || pick.showsTheme) && isNoneNamed)).join('\n');
-  const build = buildOf(value),
+  const build = !isBuilt && buildOf(value),
     example = build ? beside(path.join('examples', build + '.js')) : '';
   return (
     ICONS.replace(/^/gm, '// ') +
@@ -147,6 +150,7 @@ export function startFor(value) {
       .filter(f => wanted.has(f.name) && !example.includes(f.code))
       .map(f => f.text)
       .join('\n') +
+    (play ? '\n\n' + beside('texts/play.js') + beside('texts/' + play + '.js').trimEnd().split('\n\n').slice(0, isBuilt ? 3 : 2).join('\n\n') : '') +
     (build
       ? '\n\n// 2. THE EXAMPLE for your build, a whole widget that passed these checks. ' +
         (manner ? 'Take its logic and sizes, never its look.' : 'Take its build, type and spacing, not its colors or shape.') +
@@ -219,13 +223,22 @@ export function limitsCard() {
   ].join('\n');
 }
 
+function playText(kind, level) {
+  const [lead, ...craft] = text(kind).split('\n'),
+    others = Object.keys(PLAYS).filter(other => other !== kind).map(other => PLAYS[other].offer);
+  return text('playful', { level, lead, craft: craft.join('\n'), kind: PLAYS[kind].noun, others: others.join(' or '), pixel: kind === 'pixel', object: kind === 'object' });
+}
+
 export function lookText(value, isNew = true) {
-  const { faults, at, idea, level, order, hasRoles, showsTheme, manner, move } = pickFor(value);
+  const { faults, at, idea, level, order, hasRoles, showsTheme, manner, move, play, isHeldByBuild } = pickFor(value);
   if (faults.length) return 'look.json is not ready. Mend it, run --look again and read start.js, in 1 turn:\n- ' + faults.join('\n- ');
   const build = buildOf(value),
     words = key => (key !== 'ground' ? quote(idea[key], 120) : hasRoles ? 'see ROLES' : order + quote(idea.ground, 120)),
-    craft = craftFor(value, idea);
-  return (
+    craft = play ? 'ROOM.\n' + ROOM_NOTES : craftFor(value, idea),
+    isBuilt = play && !isNew,
+    isShort = isBuilt || (play && build === 'digest');
+  const picked =
+    (isHeldByBuild ? 'NO PLAY: the build meds is for medicines, vitamins and supplements, by any name, and mortgage for a sum that is owed. These stay plain. Only if this widget holds none (a workout, chores, meals, savings): name another build, run --look again and read start.js.\n' : '') +
     'YOUR IDEA, picked among those that fit best: ' +
     (at + 1) +
     '. ' +
@@ -241,23 +254,28 @@ export function lookText(value, isNew = true) {
     (manner ? ' and "manner": true' : move ? ' and "move": "' + move + '"' : '') +
     ' into `look` in widget.json.\n' +
     (showsTheme ? THEME + '\n' : '') +
-    kitFor(idea, manner) +
+    kitFor(idea, manner);
+  return (
+    (play ? playText(play, level) + '\n' : picked) +
     '\n' +
     [
       manner ? '' : sparksFor(value, idea),
       hasRoles ? ROLES + '\n\n' + craft.replace(/^- Body.*\n/gm, '') : craft,
       'START. `start.js` in the folder of the widget holds ' +
-        (build ? 'the example for your build (' + build + '), ' : '') +
-        'the names of the icons, the functions for dates and counts, and those that this idea calls for. Read it, if you have not since this run. Read no other file, unless you need a function that it lacks.',
+        (play ? 'the parts of this look and their use, ' : '') +
+        (build && !isBuilt ? 'the example for your build (' + build + '), ' : '') +
+        'the names of the icons, ' +
+        (isBuilt ? 'and the functions for words and drawings (keep those for dates that the code has)' : 'the functions for dates and counts, and those that this idea calls for') +
+        '. Read it, if you have not since this run. Read no other file, unless you need a function that it lacks.',
       'CALLS. If your shell tool is `bash_tool`, your reply can end after 50 tool calls, published or not. So read start.js with 1 `cat`, and put edits to the same part of a file into 1 call. After call 40 mend nothing more, unless no run has let you go on: finish step 5 (with --back if the last run did not let you go on), and publish as --page says.',
       build === 'weather' || (build !== 'digest' && /weather|forecast/i.test(said(value.core))) ? UNIT : '',
       build === 'digest' ? '' : !isNew ? 'SITES. The person has this widget: add no backup, and no host that their request does not need, since a new host erases its saved values. For a site that the request adds, or a failed request: SITES in the guide.' : 'SITES. With a site: try its address now, before you write code, as SITES in the guide says. If a public API gives you no data, name a second one for the main value of a new widget, and write load() as: the first (throw if !r.ok), and in its catch the second. A private link gets none.',
-      DIRECTIONS,
-      DATA_SHAPES,
-      build ? EXAMPLES.split('\n').at(-1).replace('Take the build from it', 'THE EXAMPLE. Take the build from it') : EXAMPLES,
+      isShort ? DIRECTIONS.match(/^HEALTH.*/m)[0] : DIRECTIONS,
+      isShort ? '' : DATA_SHAPES,
+      isBuilt ? '' : build ? EXAMPLES.split('\n').at(-1).replace('Take the build from it', 'THE EXAMPLE. Take the build from it') : EXAMPLES,
       build === 'meds' || (build !== 'digest' && namesDoses(said(value.core))) ? DOSES : '',
       STATES,
-      manner && build !== 'digest' ? PICTURE : '',
+      manner && !play && build !== 'digest' ? PICTURE : '',
       DATES,
       manner && build !== 'digest' ? TOOLKIT : '',
       REFUSED + ' ' + EDGES,

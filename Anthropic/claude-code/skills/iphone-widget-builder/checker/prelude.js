@@ -69,6 +69,7 @@
     node.props.page = drawing ? turns(drawing.state)[drawing.family + '/' + node.props.id] | 0 : 0;
     return node;
   };
+  const canvas = host.installCanvas?.(make('Canvas'), () => drawing);
 
   // It never throws: a log line in a catch must not end the run. JSON.stringify drops an Error's message, and refuses a cycle or a BigInt.
   function words(x) {
@@ -201,12 +202,15 @@
   function entryText(ctx) {
     const entry = { date: ctx.now, tree: renderOne(ctx) };
     if (typeof widget.relevantNow === 'function') entry.relevant = !!widget.relevantNow(ctx);
+    if (canvas) entry.drawings = canvas.newDrawings(entry.tree);
     return toHost(entry);
   }
   // Each entry becomes text at once, so JavaScriptCore can free its tree. The timeline ends at `most` characters. 2 entries always stay: the last one sets the next draw.
   globalThis.__timeline = function (stateJSON, ctxJSON, onlyFirst, most) {
     const ctx = context(stateJSON, ctxJSON);
+    canvas?.beginTimeline();
     const out = [entryText(ctx)];
+    canvas?.keepEntry();
     let length = out[0].length;
     if (!onlyFirst && typeof widget.timeline === 'function') {
       const extra = widget.timeline(ctx) || [];
@@ -219,6 +223,8 @@
         const text = entryText(c);
         length += text.length;
         if (most && length > most && out.length > 1) break;
+        if (canvas?.isOutOfTime() && out.length > 1) break;
+        canvas?.keepEntry();
         out.push(text);
       }
     }

@@ -64,8 +64,9 @@ input_transformations entries, the 400 text, and the diagnosis header when prese
 authority when they differ. One modelling limit to keep in mind: the pair diff compares each
 request with the previous one, while the API judges each replayed block against the request that
 produced it. The two agree for an append-only or steadily edited history; they differ when a
-harness alternates prompts per model and restores them (handled: the diff then compares against
-the last request on the same model) and for blocks minted before a later-referenced tool entered
+harness alternates prompts per model and restores them (the diff then compares against
+the last request on the same model, which covers only that model's own blocks)
+and for blocks minted before a later-referenced tool entered
 the prefix (the "at most" count). In particular its counts of removed, inserted and modified items can differ from these, and its
 treatment of image and document bytes may become finer-grained than the whole-source comparison here.
 """
@@ -1537,7 +1538,7 @@ def diff_conversation(captured, args, results):
             last_on_model[_model_key(a["model"])] = idx
         # on a switch pair with an edit, also compare against the last request that ran on the model now being
         # called: the prefix check judges a block against the prefix it was minted under, so a prompt or tool set
-        # that is the same on every request of that model is not reported by the API even though this pair differs
+        # that is the same on every request of that model keeps that model's own blocks valid even though this pair differs
         if (r.get("model_switch") and r["verdict"] == "mismatch" and _model_key(b.get("model")) in last_on_model
                 and not r.get("reference_request")):
             # (when the pair's reference is a compaction request, its system/tools difference is against that request,
@@ -1548,7 +1549,7 @@ def diff_conversation(captured, args, results):
             if not same.get("sections") and not same.get("thinking_notes"):
                 # The API judges each block against the request that produced it, not against the previous request.
                 # The last request on this model is an unchanged prefix of this one, so every block this model minted
-                # is replayed under the prefix it was minted with: the API reports nothing here. Downgrade the verdict
+                # is replayed under the prefix it was minted with; another model's blocks can still fail. Downgrade the verdict
                 # and keep the previous-request difference as a note.
                 r["same_model_prefix_unchanged"] = bodies[k][0]
                 r["previous_request_diff"] = header_line(r)
@@ -1558,10 +1559,9 @@ def diff_conversation(captured, args, results):
                 r["notes"] = [n for n in r["notes"] if not n.startswith("model switch:")] + [
                     "differs from the previous request (%s), but that request ran on another model: against %s, the last request "
                     "that ran on %s, nothing the check compares has changed, so the blocks this model produced are replayed under the "
-                    "prefix they were minted with and the API reports nothing on this request (the other model's turns still lose "
-                    "this model's blocks through the model check, and blocks the other model produced are judged against its own "
-                    "requests, where that model records a prefix at all). A prompt or tool set that is a pure function of the model called "
-                    "is stable on each model's own turns; confirm with the probe." % (r["previous_request_diff"], bodies[k][0], b["model"])]
+                    "prefix they were minted with. This MATCH covers only those blocks. The other model's blocks still fail the check "
+                    "if this model reads them and both models run the prefix check; "
+                    "confirm with the probe." % (r["previous_request_diff"], bodies[k][0], b["model"])]
         results.append({"from": la, "to": lb, **r})
         if not args.json:
             print_pair(la, lb, r)

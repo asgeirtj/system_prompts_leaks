@@ -23,7 +23,7 @@ zdr-eligibility/plan.json (each key is required; a command is one POSIX shell li
     rows        one per entry point, model group and use (internal, or for a customer's own customers): {"entry", "routed": true or false, "goes": with routing on, "zdr" (if the
                 customer is eligible), "standard", "own" or "unchanged" (each row that isn't routed), "tested_from_entry":
                 true only if a test starts at that route, job or command, "why": in 8 words, for anything to check: not routed,
-                no known customer or several, serves a customer's own customers, a feature to check against the retention page, or queued work that a failed lookup would lose}
+                no known customer or several, serves a customer's own customers, unsure if end users can prompt the model, a feature to check against the retention page, or queued work that a failed lookup would lose}
     cases       {each case this script names: "file:test name", null, or "n/a: reason"}
     page_differs  ["what the docs pages say that this checklist or the person's script doesn't do", ...]
 
@@ -55,6 +55,11 @@ PAGE, CMEK = DOCS + "/check-eligibility", "https://platform.claude.com/docs/en/m
 ARTICLE = "https://support.claude.com/en/articles/18938217-set-up-separate-workspaces-to-offer-zero-data-retention-to-your-customers"
 FROM_ARTICLE = ("Anthropic's help article on setting up the workspaces says: \"These steps apply to Legacy ZDR, not Enterprise Frontier Safeguards (EFS).\" And: \"If your organization doesn't have "
                 "Legacy ZDR, or you signed a separate ZDR addendum for your customers, ask your account team before you send traffic through a new workspace.\" " + ARTICLE)
+PHI = ("Warning from the docs: \"If your Business Associate Agreement (BAA) covers protected health information (PHI) only when you use ZDR, "
+       "don't send PHI through a workspace with 30-day retention.\" That includes workspaces with standard data retention. The docs also say: \"To use PHI with a model that "
+       "requires 30-day retention, ask your account team about a separate HIPAA-ready organization. Don't send PHI until they confirm it's ready.\" " + PAGE + "#separate-eligible-traffic")
+ROUTED_PHI = ("Routing doesn't check for health information. On models that your terms cover, it uses the workspace with 30-day retention for customers who aren't eligible. "
+              "It also uses it for some eligible customers' requests, such as those for their own customers, for several customers at once, or on a feature that ZDR doesn't cover.")
 SCRIPT = "python3 ~/zdr-eligibility-private/eligibility.py"
 GUIDE = SCRIPT + " guide" if os.name == "posix" else 'python "%s" guide' % os.path.expanduser(r"~\zdr-eligibility-private\eligibility.py")  # cmd doesn't expand ~
 LANES = {"zdr": "ZDR workspace, if eligible", "standard": "Standard workspace", "own": "Workspace for your own usage", "unchanged": "Unchanged"}
@@ -83,10 +88,15 @@ START = ["1. Terms: not confirmed. You accept them as step 1 of the checklist sa
          "4. Workspaces: not confirmed. An organization admin creates them in the Console", "5. Access to ZDR: not confirmed. The checklist says how to confirm it",
          "6. Marks: not started", "7. Routing: can't be seen from here", ""]
 STEPS = """1. **Accept the terms** (you)
+   - If Anthropic told you that your customers apply to Anthropic directly for ZDR, stop and follow {docs}/end-customer-applications instead.
    - Note the models that your terms cover. The docs for these steps: {page}
    - If your organization doesn't have ZDR yet, accepting the terms alone doesn't give it, so contact your account team to get it. As a precaution, before you accept, agree with them on when ZDR goes on. Repeat the check below when it does, because ZDR is enabled per organization.
    - {article}
-   - Warning: accepting the terms turns on access for every workspace without 30-day retention in the organization, including the Default Workspace. As a precaution that the docs don't ask for, first check that each workspace that sends customers' requests to those models has standard data retention. If one doesn't, move those requests to one that does, and keep them there until step 7. Check here: {retention}
+   - {phi}
+   - Warning: accepting the terms turns on access for every workspace without 30-day retention in the organization, including the Default Workspace. As a precaution that the docs don't ask for, first check that each workspace that sends customers' requests to those models has standard data retention. If one doesn't, move those requests to one that does, and keep them there until step 7. If the PHI warning applies to those requests, don't move them, and ask your account team before you accept. Check here: {retention}
+   - Complete these steps before you offer a customer ZDR on those models. If Anthropic has given you a later date for a specific model, complete them for that model by that date instead. You might need to accept the terms before that date.
+   - For a model with a later date, the move above can wait too. Routing moves requests for every model in its list, so add that model when you're ready, by its date. What this step says about PHI applies to every model.
+   - If you use Claude through a cloud platform, or if you signed ZDR terms outside https://portal.anthropic.com, contact your account team before you accept.
    - Then accept the current terms at https://portal.anthropic.com. If you don't see them there, ask your account team.
 2. **Review and deploy, with routing off** (engineer)
    - Go through the lists at the top of zdr-eligibility/CHECKLIST.md with your engineer. Have them review the diff. Deploy, with any routing off.
@@ -100,6 +110,7 @@ STEPS = """1. **Accept the terms** (you)
    - {article}
    - If your organization doesn't have ZDR yet, contact your account team as step 1 says, then return to this. If you use a customer-managed encryption key (CMEK), first read {cmek}
    - Have an organization admin create one workspace for eligible customers only and another for other customers, with no profile attached. Don't use the Default Workspace for either. Send your own usage where the docs say. How: {workspaces}
+   - {phi}
    - Have the admin turn on 30-day retention for the workspace for other customers. How: https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#enable-30-day-retention-for-a-workspace
    - Before each workspace gets traffic, check its data residency settings and its spend and rate limits.
    - Set {settings}. Then test each workspace as the docs say.
@@ -114,17 +125,21 @@ STEPS = """1. **Accept the terms** (you)
    - The script marks only customers found on a list from the API. Mark the others by hand, as the docs show.
 7. **Turn routing on** (engineer)
    - If an eligible customer serves Claude to their own customers, only their internal use can get ZDR. First check that routing sends their other requests to the workspace for other customers.
+   - {routed_phi}
+   - {phi}
+   - If that warning applies to any of those requests, stop here: leave routing off and ask your account team.
    - Once access is on, set {mode} to on, in a test environment first as a precaution. Send one request for an eligible customer's internal use and one for a customer who isn't eligible, and check each reply's anthropic-workspace-id header. Then set it to on in production.
    - Don't tell a customer that ZDR applies until access is on and you've recorded that they're eligible, marked them, and moved their traffic.
 
 Later: **Repeat for a new list version or new customers** (you)
    - Repeat step 3. While the guide waits for your review, follow "When there's a new version" on the page in step 1 for rows that say "last recorded as eligible" and other customers no longer on the list, and write no for any customer no longer eligible. With routing on, keep doesn't move an eligible customer's requests.
+   - With routing on, loading a no moves that customer's requests on models that your terms cover to the workspace with 30-day retention. {phi}
    - If you wrote no for anyone who was eligible, load first, confirm that their traffic moved, remove any marks they have, then do any marking. That load also moves newly eligible customers, so don't tell them that ZDR applies until they're marked.
    - Otherwise do any marking, then load. If marking fails, load anyway, and don't tell those customers that ZDR applies.
 
 On the machine for these steps, run /claude-api customer-zdr-eligibility once to install the script. Then, from the project root, in your
 own terminal, run {script} guide. It walks you through the steps, and stops where your team has work to do."""
-NO_ROUTING = {"4": "Routing isn't built. Follow \"Separate eligible traffic\" on the page in step 1, or the instructions you were given. " + FROM_ARTICLE,
+NO_ROUTING = {"4": "Routing isn't built. Follow \"Separate eligible traffic\" on the page in step 1, or the instructions you were given. " + FROM_ARTICLE + " " + PHI,
               "5": "Follow \"Check that access is on\" on the page in step 1.",
               "7": "Routing isn't built. To add it later, ask Claude to build it. Don't tell a customer that ZDR applies until access is on and "
                    "you've recorded that they're eligible, marked them, and moved their traffic."}
@@ -392,6 +407,8 @@ def page():
     if [step[0] for step in steps] != list("1234567") + ["Later"]:
         return ["", "The checklist is from an earlier version of this command. Ask Claude to update it."]
     older = [OLDER] * (ONWARD not in text) + [FROM_ARTICLE] * (ARTICLE not in text)
+    if "(PHI)" not in "".join(step[3] for step in steps):
+        older += [ROUTED_PHI] * (GOES in text and ONWARD in text) + [PHI, "Ask Claude to update the checklist, which leaves out this warning."]
     try:  # the page runs status.js, so it must be the person's script's: one call with data, and not from the repository
         if os.path.lexists(os.path.join(DIR, "status.js")):
             json.loads(re.fullmatch(r"progress\((.{1,99999})\)\s{0,9}", own_text("status.js"))[1])
@@ -481,7 +498,7 @@ def main(args):
         watch = ("To get an alert on a new list version, set %s, then run and schedule: %s" % (plain(names["watch"]), shown["watch"])
                  if plan["commands"]["watch"] else "With a list file, nothing alerts you to a new version. As a precaution, ask whoever sends the file how you'll hear about one.")
         tenants = "\n   - If some tenants are your company's own, list their IDs in the %s setting." % plain(names["own_tenants"]) * bool(names["own_tenants"])
-        steps = STEPS.format(script=SCRIPT, page=PAGE, cmek=CMEK, article=FROM_ARTICLE, retention="https://platform.claude.com/data-controls/retention",
+        steps = STEPS.format(script=SCRIPT, docs=DOCS, page=PAGE, cmek=CMEK, article=FROM_ARTICLE, phi=PHI, routed_phi=ROUTED_PHI, retention="https://platform.claude.com/data-controls/retention",
                              workspaces="https://platform.claude.com/docs/en/manage-claude/workspaces#create-a-workspace", tenants=tenants, mode=plain(names["mode"]), migrate=shown["migrate"], watch=watch, settings=plain(
             ", ".join(names[k] for k in ("zdr", "standard", "own", "models") if names[k]), 300))
         if not plan["commands"]["start"]:

@@ -28,7 +28,7 @@ Write from this table instead of reflecting the SDK assembly. Endpoint column te
 |---|---|---|
 | User profiles | non-beta | `client.UserProfiles.Create(...)` / `.Retrieve(id)` / `.List()`. Pass the returned profile id as `UserProfileID` on `MessageCreateParams`. |
 | Agent Skills | non-beta | `ContainerParams` (with `Skills = [new SkillParams { ... }]`), `CodeExecutionTool20260521`. Download the output via `client.Files.Download(fileId)`, then `ReadAsStream()` on the response (see `files-api.md`). |
-| Advisor tool | beta | `BetaAdvisorTool20260301` - may not be in all SDK releases yet |
+| Advisor tool | beta | `BetaAdvisorTool20260301` |
 | Cache diagnostics | non-beta | `Diagnostics = new() { PreviousMessageID = ... }`, `CacheControlEphemeral`, `ContentBlockParam` |
 | Context editing | beta | `ContextManagement = new BetaContextManagementConfig { Edits = [new BetaClearToolUses20250919Edit { Trigger = new BetaInputTokensTrigger(30000), Keep = new BetaToolUsesKeep(3), ClearAtLeast = new BetaInputTokensClearAtLeast(5000) }] }` (the three settings are optional). `Betas = ["context-management-2025-06-27"]` (not `compact-2026-01-12` - that's for `BetaCompact20260112Edit`). |
 | Memory tool | non-beta | `Tools = [new ToolUnion(new MemoryTool20250818())]` |
@@ -93,7 +93,7 @@ If a type name the feature needs isn't in this file, write it following the nami
 ### Common C# compile errors
 
 - **CS8803 (top-level statements must precede type declarations):** put any `record`/`class`/`struct` definitions **after** the last top-level statement, at the end of the file. A record defined above `var client = new AnthropicClient()` will not compile.
-- **`await foreach` on a `Task<...Page>`:** `client.Models.List()` returns a `Task<ModelListPage>`, which is not directly async-enumerable. Await it first, then iterate: `var page = await client.Models.List(); foreach (var m in page.Items) {...}`. For auto-pagination, check whether the page type exposes `AutoPagingEachAsync()` or similar before reaching for `await foreach`.
+- **`await foreach` on a `Task<...Page>`:** `client.Models.List()` returns a `Task<ModelListPage>`, which is not directly async-enumerable. Await it first, then iterate: `var page = await client.Models.List(); foreach (var m in page.Items) {...}`. `Items` holds one page; for every page, `await foreach (var m in page.Paginate()) {...}`.
 
 ## Installation
 
@@ -322,7 +322,7 @@ var response = await client.Messages.Create(new MessageCreateParams {
 
 ```csharp
 var page = await client.Models.List();
-foreach (var m in page.Items) { Console.WriteLine(m.ID); }
+await foreach (var m in page.Paginate()) { Console.WriteLine(m.ID); }
 var one = await client.Models.Retrieve("claude-opus-5-5");
 ```
 
@@ -339,7 +339,7 @@ When `StopReason` is `"refusal"`, the response includes structured `StopDetails`
 ```csharp
 if (response.StopReason == "refusal" && response.StopDetails is { } details)
 {
-    Console.WriteLine($"Category: {details.Category}");
+    Console.WriteLine($"Category: {details.Category?.Raw()}");
     Console.WriteLine($"Explanation: {details.Explanation}");
 }
 ```
@@ -350,4 +350,4 @@ if (response.StopReason == "refusal" && response.StopDetails is { } details)
 
 ## Managed Agents (Beta)
 
-The C# SDK supports Managed Agents via `client.Beta.Agents`, `client.Beta.Sessions`, `client.Beta.Environments`, and related namespaces. See `shared/managed-agents-overview.md` for the architecture and `curl/managed-agents.md` for the wire-level reference.
+The C# SDK supports Managed Agents via `client.Beta.Agents`, `client.Beta.Sessions`, `client.Beta.Environments`, and related namespaces. See `shared/managed-agents-overview.md` for the architecture and `csharp/managed-agents/README.md` for code.

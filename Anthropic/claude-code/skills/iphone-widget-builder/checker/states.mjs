@@ -2,7 +2,7 @@ import { DAY } from "./dates.mjs";
 import { GOOGLE_LISTS, loadsByTap } from "./connectors.mjs";
 import { DAYS, SOFT_ROUNDS } from "./limits.mjs";
 import { laterDays } from "./words.mjs";
-import { DATA_LIMIT, cronOf, emptied } from "./updates.mjs";
+import { DATA_LIMIT, FEED_RELOAD, LEAST_STEP, cronOf, emptied, isNewFed } from "./updates.mjs";
 import { render } from "./render.mjs";
 import { Runtime } from "./runtime.mjs";
 import { LongLists, repeated } from "./long-lists.mjs";
@@ -31,7 +31,7 @@ export async function drawLaterHoursAndDays(v) {
     label: " " + day + (day === 1 ? " day" : " days") + " later"
   }));
   for (const { ahead, daysLater, label } of [...hours, ...later]) {
-    if (v.hasFaults)
+    if (v.hasFaults || v.runtime.paintingMs > 2500)
       break;
     v.moveClock(ahead);
     v.daysLater = daysLater;
@@ -265,6 +265,41 @@ export async function drawOffline(v) {
     v.runtime.isOffline = isOffline;
   });
 }
+function checkWhenOld(v, fresh, gap, oldAfter, noon) {
+  const drawn = (state, family, ms, onlyFirst) => {
+    v.moveClock(noon + ms);
+    try {
+      return v.runtime.timeline(state, v.context(family), onlyFirst).map((entry) => ({
+        ms: Number(entry.date) - v.frozen - noon,
+        picture: JSON.stringify(entry.tree, (_, node) => node?.props?.hidden === true ? undefined : node)
+      }));
+    } catch {
+      return [];
+    }
+  };
+  const young = (family, ms) => drawn(v.ageless, family, ms, true)[0]?.picture, signs = /\b(old|stale|outdated)\b/i.test(v.input.data) ? /"style":"relative"/g : /"style":"relative"|\b(old|stale|outdated)\b/gi, ages = (picture) => picture.match(signs)?.length ?? 0;
+  const showsAge = (family, entry) => ages(entry.picture) > Math.max(...[drawn(fresh, family, 0, true)[0]?.picture, young(family, entry.ms)].map((picture) => ages(picture ?? entry.picture))), isEarly = (family) => drawn(fresh, family, (gap + 70) * 60000, true).some((entry) => showsAge(family, entry));
+  const hasEarlyEntry = (family) => {
+    const byClock = new Set(drawn(v.ageless, family, 0).map((entry) => entry.ms));
+    return drawn(fresh, family, 0).some((entry) => entry.ms < DAY - 60000 && !byClock.has(entry.ms) && showsAge(family, entry));
+  };
+  const isUnseen = (family) => {
+    if (v.input.updates.some((row) => row.every < LEAST_STEP))
+      return false;
+    const entries = drawn(fresh, family, oldAfter - 2 * FEED_RELOAD * 60000).filter((entry) => entry.ms <= Math.max(oldAfter, DAY) + DAY);
+    return entries.length > 0 && entries.every((entry) => entry.picture === young(family, entry.ms));
+  };
+  const rule = "Data is old " + oldAfter / 3600000 + ' hours after its "at" (2 times the longest wait between runs, plus 1 hour): let render() show the age from then on (>=)', ahead = ", and give `timeline` 1 entry for it " + Math.max(oldAfter, DAY) / 3600000 + ' hours after "at"';
+  for (const [test, line] of [
+    [isEarly, "render() says too soon that the data is old. " + rule + '. If the person asked to always see the age, show `Text({ date, style: "relative" })` from the start'],
+    [hasEarlyEntry, "an entry of `timeline` says too soon that the data is old. " + rule + ahead + ", not sooner: iOS shows an entry with no check for new data, so good data would look old"],
+    [isUnseen, "if iOS runs no code for days, old data goes on looking new. " + rule + ahead]
+  ]) {
+    const families = v.families.filter(test);
+    if (families.length)
+      v.report.add("updates", line, { id: "routine", families });
+  }
+}
 export async function drawFedStates(v) {
   const { feed, data, light, updates } = v.input, { runtime } = v, { storage } = runtime;
   if (!feed || typeof data !== "string" || light || v.hasFaults)
@@ -296,18 +331,42 @@ export async function drawFedStates(v) {
     render(v, await v.load(label), label);
   }
   v.frozen = Date.now();
+  const oldAfter = (2 * gap + 60) * 60000, before = new Map(storage), stamped = (ms) => JSON.stringify({ ...value, at: new Date(v.frozen + ms).toISOString().slice(0, 19) + "Z" });
+  const stateOf = async (ms) => {
+    const { failedFetches, celsiusFor, unanswered } = runtime, saved = { storage, failedFetches: [...failedFetches], console: [...runtime.console], celsiusFor, unanswered }, draws = runtime.draws();
+    runtime.storage = new Map(before).set("data", stamped(ms));
+    try {
+      const state = await v.runLoad();
+      for (const family of v.families)
+        runtime.timeline(state, v.context(family), true);
+      return state;
+    } catch {
+      return;
+    } finally {
+      Object.assign(runtime, saved);
+      runtime.setDraws(draws);
+    }
+  };
   storage.set("data", data);
-  v.moveClock((2 * gap + 60) * 60000);
+  v.moveClock(oldAfter);
   const since = Math.round(v.ahead / 3600000) + " hours after the last run", label = " " + since, old = await v.load(label);
   render(v, old, label);
-  storage.set("data", JSON.stringify({ ...value, at: new Date(v.frozen + v.ahead).toISOString().slice(0, 19) + "Z" }));
+  storage.set("data", stamped(oldAfter));
   const young = v.hasFaults ? null : await v.load(label + ", with new data");
   const treeOf = (state, family) => JSON.stringify(v.timeline(state, family)[0]?.tree ?? null);
   const same = v.hasFaults || !runtime.loadCalls.has("data") ? [] : v.families.filter((family) => treeOf(old, family) === treeOf(young, family));
   storage.set("data", data);
+  if (runtime.info.hasLoad && !v.hasFaults) {
+    const noon = new Date(v.frozen).setHours(36, 0, 0, 500) - v.frozen;
+    v.moveClock(noon);
+    const fresh = isNewFed(v.input) && gap <= 7 * 1440 && !same.length ? await stateOf(noon) : undefined;
+    v.ageless = await stateOf(noon + 45 * DAY + 7 * 3600000);
+    if (fresh !== undefined && v.ageless !== undefined)
+      checkWhenOld(v, fresh, gap, oldAfter, noon);
+  }
   v.moveClock(0);
   v.frozen = undefined;
   if (same.length) {
-    v.report.add("updates", since + ', 2 runs missed, the widget looks as it would with data of that hour. A run can fail, and the person must not take old words for new: show the day or the time of the "at" of the data, or, when `ctx.now` is more than 2 waits after it, its age (`Text({ date: Date.parse(d.at), style: "relative" })` in the meta line)', { id: "routine", families: same });
+    v.report.add("updates", since + ', 2 runs missed, the widget looks as it would with data of that hour. A run can fail, and the person must not take old words for new: show the day or the time of the "at" of the data, or, from that hour on, its age (`Text({ date: Date.parse(d.at), style: "relative" })` in the meta line)', { id: "routine", families: same });
   }
 }

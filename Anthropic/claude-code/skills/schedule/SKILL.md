@@ -46,6 +46,7 @@ For a recurring schedule:
   "job_config": {
     "ccr": {
       "environment_id": "ENVIRONMENT_ID",
+      "product_surface": "PRODUCT_SURFACE_CODE_REMOTE",
       "session_context": {
         "model": "claude-sonnet-5-5",
         "sources": [
@@ -70,6 +71,8 @@ For a recurring schedule:
 For a one-time run, replace `"cron_expression": "CRON_EXPR"` with `"run_once_at": "YYYY-MM-DDTHH:MM:SSZ"` (RFC3339 UTC, must be in the future). Everything else is identical.
 
 If the user asked for no connectors, add `"clear_mcp_connections": true` at the top level of the body, beside `name` and not inside `job_config`.
+
+On every create, send `product_surface` exactly as shown.
 
 Generate a fresh lowercase UUID for `events[].data.uuid` yourself.
 
@@ -138,7 +141,7 @@ Minimum interval is 1 hour. `*/30 * * * *` will be rejected.
 
 ### Current Time (for one-off runs)
 
-When /schedule was invoked it was **Thu, Dec 3, 2026 at 08:45 PM** (Atlantic/Reykjavik) / **2026-12-03T20:45:48.341Z** UTC. Treat this as an approximate anchor only — the conversation may have been running for a while since then.
+When /schedule was invoked it was **Fri, Dec 18, 2026 at 06:21 PM** (Atlantic/Reykjavik) / **2026-12-18T18:21:25.654Z** UTC. Treat this as an approximate anchor only — the conversation may have been running for a while since then.
 
 **Before computing any `run_once_at` value, you MUST re-check the current time** by running `date -u +%Y-%m-%dT%H:%M:%SZ` via the Bash tool. Do not guess or infer today's date from conversation context. Resolve relative requests ("tomorrow at 9am", "in 3 hours", "next Monday") against the freshly fetched time, then echo the resolved local time AND the UTC timestamp back to the user for confirmation before creating the scheduled task. If the resolved time is already in the past, ask the user to clarify rather than silently rolling forward.
 

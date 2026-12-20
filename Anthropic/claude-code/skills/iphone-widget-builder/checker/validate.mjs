@@ -13,6 +13,7 @@ import { checkItems, checkLeftOut, checkReach, repeatEachAction, walkEachFamily,
 import { checkDataAsSeen, checkGoogleResults, drawConnectorStates, drawFedStates, drawLaterHoursAndDays, drawLongLists, drawOffline, drawUnmarkedReads } from "./states.mjs";
 import { playWeeksOfUse } from "./weeks.mjs";
 import { checkAsks, checkPrivacyText, checkRetries, checkSteadyAddresses, checkUpdates } from "./updates-pass.mjs";
+import * as painted from "./painted.mjs";
 import { majors } from "./profiles.mjs";
 import { SWIFT } from "./swift.mjs";
 const DEFAULTS = {
@@ -38,6 +39,7 @@ const PASSES = [
   checkGoogleResults,
   drawOffline,
   drawFedStates,
+  drawBeforeLoad,
   checkAsks,
   checkRetries,
   checkSteadyAddresses,
@@ -51,32 +53,35 @@ const PASSES = [
   drawUnmarkedReads,
   checkDataAsSeen,
   addNotes,
+  checkCanvasIsDrawn,
   checkSampleUnit,
   checkIcons,
   gatherFaults,
   addPicturesAfterTaps
 ];
+const PAINTED_PASSES = [...PASSES.filter((pass) => ![checkItems, walkFarther, checkReach, playWeeksOfUse].includes(pass)), (v) => painted.drawStates(v)];
 export async function validate(options) {
   const input = { ...options };
   for (const [key, value] of Object.entries(DEFAULTS))
     if (input[key] === undefined)
       input[key] = value;
   const refused = faultsOfInput(input);
-  if (input.design && (input.hosts.some((host) => ["meme-api.com", "redd.it", "reddit-image.s3.us-east-1.amazonaws.com", "reddit.com", "redditgifts.com", "redditinc.com", "redditmedia.com", "redditspace.com", "redditstatic.com"].some((one) => host === one || host.endsWith("." + one))) || /reddit\.com(\/|%2F)[^\n]*\.(json|rss)\b(?!\()/i.test(input.code)))
+  if ((input.design || input.folder) && (input.hosts.some((host) => ["meme-api.com", "redd.it", "reddit-image.s3.us-east-1.amazonaws.com", "reddit.com", "redditgifts.com", "redditinc.com", "redditmedia.com", "redditspace.com", "redditstatic.com"].some((one) => host === one || host.endsWith("." + one))) || /reddit\.com(\/|%2F)[^\n]*\.(json|rss)\b(?!\()/i.test(input.code)))
     refused.push(new Fault("input", "No widget or scheduled task can use Reddit: no data and no picture, also not through a proxy or a service that passes on its posts. Tell the person so plainly, and offer another source. Take it out of widget.js and `hosts`", { head: "" }));
   if (refused.length)
     return new Report(refused);
   const { code, hosts, location, connector, replies, feed, data } = input;
   let runtime;
   try {
-    runtime = new Runtime(code, { hosts: new Set(connector ? [] : hosts), location, connector, replies, feed, hasState: !!input.state, data: feed ? data : undefined });
+    const CanvasHost = painted.isPainted(code) ? painted.CanvasHost : undefined;
+    runtime = new Runtime(code, { CanvasHost, hosts: new Set(connector ? [] : hosts), location, connector, replies, feed, hasState: !!input.state, data: feed ? data : undefined });
   } catch (error) {
     return new Report([new Fault("script", error.message, { head: "script" })]);
   }
   if (input.light && !input.days)
     runtime.evaluate("delete widget.timeline;", "host.js");
   const v = new Validation(input, runtime);
-  for (const pass of PASSES)
+  for (const pass of runtime.canvas ? PAINTED_PASSES : PASSES)
     await pass(v);
   return v.report;
 }
@@ -89,6 +94,8 @@ function faultsOfInput({ code, hosts, location, connector }) {
   const faults = hosts.filter((host) => !isValidHostName(host)).map((host) => whole("input", "each host must be a plain public host name such as api.example.com: '" + host + "' is not"));
   if (connector && location)
     faults.push(whole("input", "a widget has a connector or the location, not the two"));
+  if (painted.isPainted(code) && /\.lettering\s*\(/.test(code))
+    faults.push(whole("code", 'write c.lettering?.(...), with "?.": the iPhone has no such function'));
   if (/fahrenheit/i.test(code) && !code.includes("units.temperature")) {
     faults.push(new Fault("code", 'the code has Fahrenheit and does not read `ctx.units.temperature`. That is what the person set in iOS, and the region in `ctx.locale` does not tell it. Use it with no setting for units, and for the "Automatic" option of such a setting', { head: "units" }));
   }
@@ -113,6 +120,15 @@ function checkIcons({ input, report, iconsDrawn }) {
     if (line)
       report.add("code", line, { head: "icons" });
 }
+function drawBeforeLoad(v) {
+  const { light, replies, feed, connector } = v.input;
+  if (v.runtime.canvas && !light && (replies !== undefined || feed || connector))
+    render(v, null, " with no load() yet, for its web page");
+}
+function checkCanvasIsDrawn(v) {
+  if (v.runtime.canvas && !v.runtime.canvas.isDrawn && !v.input.light && !v.hasFaults)
+    v.report.add("code", "no picture has a Canvas. Take the unused Canvas code out, also from comments", { head: "widget.js" });
+}
 function checkSampleUnit({ input, report, runtime }) {
   if (input.light || !runtime.celsiusFor)
     return;
@@ -122,6 +138,8 @@ function addNotes(v) {
   const { notes } = v.report;
   if (v.input.hosts.includes("upload.wikimedia.org"))
     notes.push("ask Wikimedia for a thumbnail 120, 250, 330, 500, 960 or 1280 px wide (640 and 1024 fail), or for the original if it is narrower (JPEG or PNG only). It refuses many new pictures within seconds: show 1 or 2 at a time");
+  if (v.runtime.paintingMs > 1500)
+    notes.push("painting took long, so only some of the taps and later days were drawn");
   if (v.faintCount > 0)
     notes.push(v.faintCount + " texts or symbols had less than " + TEXT_RATIO.toFixed(1) + " to 1 against what is behind them. The runtime draws them stronger");
   if (v.unsureLetters.size > 0)
@@ -134,8 +152,8 @@ function gatherFaults(v) {
   report.faults.push(...v.defects.map((d) => onlyOn(d.fault, d.versions)));
   if (profiles.length)
     report.notes.push("layout worked out at " + sizes.map((s) => Math.trunc(s.width) + "x" + Math.trunc(s.height)).join(", ") + ", as iOS " + majors(profiles) + " lays it out");
-  const writes = Object.entries(v.first?.trees ?? {}).flatMap(([family, tree]) => unnamedWrites(tree, runtime.gate?.writers ?? new Set, family).map((line) => ({ ...line, family })));
-  const weak = [...v.weak, ...writes, ...designAcross(v.facts)].filter((item) => !(v.input.keepsFrame && FRAMES.has(item.id)) && !(SYSTEM_LINES.has(item.id) && (!v.input.newLook || v.input.newLook.ownLook === true && OWN_LOOK.has(item.id))));
+  const writes = Object.entries(v.first?.trees ?? {}).flatMap(([family, tree]) => unnamedWrites(runtime.canvas ? painted.visiblePart(tree) : tree, runtime.gate?.writers ?? new Set, family).map((line) => ({ ...line, family })));
+  const weak = (runtime.canvas ? [...v.weak.filter((item) => SPOKEN.has(item.id)), ...writes] : [...v.weak, ...writes, ...designAcross(v.facts)]).filter((item) => !(v.input.keepsFrame && FRAMES.has(item.id)) && !(SYSTEM_LINES.has(item.id) && (!v.input.newLook || v.input.newLook.ownLook === true && OWN_LOOK.has(item.id))));
   const rank = (id) => BUGS.has(id) ? 0 : SPOKEN.has(id) ? 1 : ACCESS.has(id) ? 2 : FRAMES.has(id) || SYSTEM_LINES.has(id) ? 3 : 4;
   const looks = firstOf(unique(weak.map((item) => item.id)), 8, rank).map((id) => {
     const alike = weak.filter((item) => item.id === id).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)), versions = new Set(alike.map((item) => item.ios).filter((ios) => ios !== undefined));
@@ -151,7 +169,7 @@ function gatherFaults(v) {
   const warnings = runtime.console.filter((line) => line.startsWith("error:") || line.startsWith("warn:"));
   if (warnings.length)
     report.notes.push("console: " + warnings.slice(0, 5).join(" | "));
-  report.faults = [...firstOf(eachLineOnce(report.faults), 12, (fault) => fault.isSoft ? 1 : 0), ...looks];
+  report.faults = [...firstOf(eachLineOnce(report.faults), 12, (fault) => fault.isSoft || runtime.canvas && painted.isAdvice(fault) ? 1 : 0), ...looks];
 }
 function addPicturesAfterTaps(v) {
   const shown = [...v.laterBy.values()].filter((state) => v.families.every((family) => state[family]) && Object.values(state).some((f) => f.isOther)).at(-1);
@@ -160,7 +178,8 @@ function addPicturesAfterTaps(v) {
   v.report.laterWords = [];
   for (const family of v.families) {
     const after = shown[family];
-    v.addPicture(after.styled, after.size, "light", { later: true });
+    if (!v.runtime.canvas || family === "small" || family === "medium")
+      v.addPicture(after.styled, after.size, "light", { later: true });
     v.report.laterWords.push({ family, label: after.label.trim(), rows: wordsOn(after.m) });
   }
   for (const size of v.lockScreen) {

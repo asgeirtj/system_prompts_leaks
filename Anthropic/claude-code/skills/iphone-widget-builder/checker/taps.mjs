@@ -27,9 +27,9 @@ export async function repeatEachAction(v) {
   const { runtime, ran, afterTaps } = v;
   const queue = byAction(v.first).map((tap) => ({ tap, state: v.state, look: v.first }));
   const queued = new Set(v.first.taps.keys());
-  while (queue.length && ran.size < 12) {
+  while (queue.length && ran.size < 12 && !(v.input.light && runtime.paintingMs > 500)) {
     let { tap, state: current, look: now } = queue.shift();
-    for (let round = 1, most = REPEATS;round <= most; round++) {
+    for (let round = 1, most = REPEATS;round <= (runtime.paintingMs > 3000 ? 2 : most); round++) {
       const next = now.taps.get(tap.action);
       if (!next)
         break;
@@ -63,7 +63,7 @@ export async function repeatEachAction(v) {
 export async function walkEachFamily(v) {
   const lots = new Lots(88172645463325252n);
   for (const family of v.families) {
-    if (v.hasFaults || v.input.light && !v.input.days)
+    if (v.hasFaults || v.input.light && (!v.input.days || v.runtime.canvas))
       continue;
     await walkFamily(v, family, lots);
   }
@@ -93,7 +93,7 @@ async function walkFamily(v, family, lots) {
   const reach = v.reach[family] = new Set, seen = v.seen[family] = new Set;
   const tried = new Map, key = (tap) => tap.action + " " + tap.shown;
   let { state: current, first: now } = v, idle = new Set, moved = false, wrote = false;
-  for (let step = 1;step <= STEPS; step++) {
+  for (let step = 1;step <= (v.runtime.paintingMs > 3500 ? 2 : STEPS); step++) {
     const shown = now.shown[family] ?? [];
     for (const tap of shown)
       reach.add(tap.action);
@@ -107,7 +107,7 @@ async function walkFamily(v, family, lots) {
     }
     const open = shown.filter((tap) => !idle.has(key(tap)));
     if (!open.length) {
-      if (moved && !wrote)
+      if (moved && !wrote && !(v.runtime.canvas && family === "small" && v.runtime.info.refreshMinutes))
         noteReach(v, family, "stuck", 1, "none of the " + shown.length + " controls on screen changes anything, so the person cannot go on", label);
       break;
     }
@@ -150,7 +150,7 @@ export function checkLeftOut(v) {
       if (!v.actions.has(action))
         v.report.add("code", "widget.actions has no '" + action + "'", { head: "leftOut." + family });
     for (const action of names)
-      if (VITAL.test(action))
+      if (VITAL.test(action) && !(v.runtime.canvas && family === "small"))
         noteReach(v, family, "vital " + action, 1, "leftOut names " + action + ". The way to start again stays in each family");
   }
 }

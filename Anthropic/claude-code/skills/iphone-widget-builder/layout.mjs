@@ -2389,7 +2389,7 @@ class Builder {
       case "Icon":
         return [this.icon(p, env, path)];
       case "Image":
-        return [this.painted(new Filler, env, { op: "fill", shape: "rect", style: faded(env.color, 0.18), isPicture: true, path })];
+        return [this.painted(new Filler, env, { op: "fill", shape: "rect", style: faded(env.color, 0.18), isPicture: true, drawing: p.drawing, path })];
       case "Rectangle":
       case "RoundedRectangle":
       case "Capsule":

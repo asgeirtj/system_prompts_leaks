@@ -57,9 +57,9 @@ function halfHours() {
 }
 
 async function start(v, at) {
-  const { code, hosts, connector, replies, feed, data } = v.input,
+  const { code, hosts, connector, location, app, replies, feed, data } = v.input,
     ahead = v.hasOldData ? 0 : at - Date.now(),
-    runtime = new Runtime(code, { hosts: new Set(connector ? [] : hosts), connector, replies, feed, data, ahead });
+    runtime = new Runtime(code, { hosts: new Set(connector ? [] : hosts), connector, location, app, replies, feed, data, ahead });
   runtime.evaluate('delete widget.timeline;', 'host.js');
   v.runtime = runtime;
   v.moveClock(ahead);

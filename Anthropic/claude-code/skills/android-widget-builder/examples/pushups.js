@@ -48,8 +48,8 @@ widget = {
     if (f === "small") return root(Column(M.weight(1).padding({ horizontal: E, top: E }), { verticalArrangement: gap(4) }, Row(M.fillMaxWidth(), { verticalAlignment: middle }, label(K, "Pushups", null, M.weight(1)), ring(M.size(36), 6)),
       H < 190 ? hero(K, v + " " + noun, W - 2 * E) : [hero(K, v, W - 2 * E), say(noun, 15, Normal, K.soft)]), Row(M.fillMaxWidth().padding({ horizontal: 16, bottom: 16 }), { horizontalArrangement: gap(8) }, step(10, 40), undo(40)));
     if (f === "wide" && H < 160) return root(Row(M.fillMaxSize().padding({ start: E, end: 12 }), { verticalAlignment: middle, horizontalArrangement: gap(12) }, head(true, M.weight(1)), Column(M.width(112), { verticalArrangement: gap(8) }, row(step(5, 36), step(25, 36)), row(step(10, 36), undo(36)))));
-    // a wide cell both low and narrow: Undo joins the label's row, and the 3 steps share 1 row
-    if (f === "wide" && W < 320 && H < 190) return root(Row(M.fillMaxWidth().padding({ start: E, end: 16, top: 12 }), { verticalAlignment: middle }, label(K, "Pushups", null, M.weight(1)), undo(32)),
+    // a narrow wide cell with no room for 2 rows of keys: Undo joins the label's row, and the 3 steps share 1 row
+    if (f === "wide" && W < 320 && H < 224) return root(Row(M.fillMaxWidth().padding({ start: E, end: 16, top: 12 }), { verticalAlignment: middle }, label(K, "Pushups", null, M.weight(1)), undo(32)),
       Row(M.fillMaxWidth().weight(1).padding({ horizontal: E }), { verticalAlignment: middle, horizontalArrangement: gap(16) }, hero(K, v + " " + noun, W / 2 - E), ring(M.size(48), 8)),
       Row(M.fillMaxWidth().padding({ horizontal: 16, bottom: 16 }), { horizontalArrangement: gap(8) }, STEPS.map(by => step(by, 40))));
     if (f === "wide") return root(Row(M.weight(1).padding({ horizontal: E, top: E, bottom: 12 }), { horizontalArrangement: gap(20) }, head(H < 190, H < 190 ? M.weight(1) : M), ring(M.weight(1).fillMaxHeight())), keys());

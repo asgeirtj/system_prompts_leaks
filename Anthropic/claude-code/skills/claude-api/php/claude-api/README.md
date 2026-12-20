@@ -1,11 +1,11 @@
 # Claude API - PHP
 
-> **Note:** The PHP SDK is the official Anthropic SDK for PHP. A beta tool runner is available via `$client->beta->messages->toolRunner()`. Structured output helpers are supported via `StructuredOutputModel` classes. Agent SDK is not available. Bedrock, Vertex AI, and Foundry clients are supported.
+> **Note:** The PHP SDK is the official Anthropic SDK for PHP. A beta tool runner is available via `$client->beta->messages->toolRunner()`. Structured output helpers are supported via `StructuredOutputModel` classes. Agent SDK is not available. Bedrock, Vertex AI, and Foundry clients are supported. Through at least 1.22.0, `MantleClient` and `Foundry\Client` have no `->beta` and don't take `StructuredOutputModel` classes, so use the manual tool loop and a raw schema with them.
 
 ## Installation
 
 ```bash
-composer require "anthropic-ai/sdk" "guzzlehttp/guzzle:^7"
+composer require "anthropic-ai/sdk" "guzzlehttp/guzzle"
 ```
 
 ## Client Initialization
@@ -24,7 +24,7 @@ Timeouts, retries, raw responses and headers, list paging: `php/claude-api/clien
 ```php
 use Anthropic\Bedrock\MantleClient;
 
-// Messages-API Bedrock endpoint. Reads AWS credentials from env.
+// Messages-API Bedrock endpoint. Reads AWS credentials from env, which needs `composer require aws/aws-sdk-php`.
 $client = new MantleClient(awsRegion: 'us-east-1');
 ```
 
@@ -44,7 +44,7 @@ $client = Vertex\Client::fromEnvironment(
 );
 ```
 
-### Anthropic Foundry
+### Microsoft Foundry
 
 ```php
 use Anthropic\Foundry;
@@ -162,7 +162,7 @@ if ($message->stopReason === 'refusal' && $message->stopDetails !== null) {
 }
 ```
 
-**Refusal fallbacks (Claude Fable 5.2) - opt in by default.** Fallbacks are opt-in: without them a refused request simply stops. New `claude-fable-5-2` code should include the server-side `fallbacks` parameter (beta header `server-side-fallback-2026-07-01`, fallback model `claude-opus-4-8`, on the beta messages call) by default. The exact PHP binding (and the client-side middleware for providers without server-side support) is not documented here - fetch the PHP SDK repo's `examples/` from `shared/live-sources.md`; full semantics in `shared/model-migration.md` -> Migrating to Claude Fable 5.1 -> `refusal` stop reason.
+**Refusal fallbacks (Claude Fable 5.2) - opt in by default.** Fallbacks are opt-in: without them a refused request simply stops. New `claude-fable-5-2` code should include the server-side `fallbacks` parameter (beta header `server-side-fallback-2026-07-01`, fallback model `claude-opus-4-8`, on the beta messages call) by default. Pass `fallbacks: [['model' => 'claude-opus-4-8']], betas: ['server-side-fallback-2026-07-01']` to `$client->beta->messages->create()`. For providers without server-side support, the SDK retries `->beta->messages` calls for you: give the client `requestOptions: ['middleware' => [new RefusalFallbackMiddleware([['model' => 'claude-opus-4-8']])]]`, using that provider's model ID, and pass one `new BetaFallbackState()` per conversation as `requestOptions: ['fallbackState' => $state]` (both in `Anthropic\Lib\Middleware`; on `MantleClient` and `Foundry\Client`, write the retry yourself). Full semantics in `shared/model-migration.md` -> Migrating to Claude Fable 5.1 -> `refusal` stop reason.
 
 ---
 

@@ -183,33 +183,7 @@ with client.messages.stream(
     print(f"\n\nTokens used: {final_message.usage.output_tokens}")
 ```
 
----
-
-## Streaming with Progress Updates
-
-```python
-def stream_with_progress(client, **kwargs):
-    """Stream a response with progress updates."""
-    total_tokens = 0
-    content_parts = []
-
-    with client.messages.stream(**kwargs) as stream:
-        for event in stream:
-            if event.type == "content_block_delta":
-                if event.delta.type == "text_delta":
-                    text = event.delta.text
-                    content_parts.append(text)
-                    print(text, end="", flush=True)
-
-            elif event.type == "message_delta":
-                if event.usage and event.usage.output_tokens is not None:
-                    total_tokens = event.usage.output_tokens
-
-        final_message = stream.get_final_message()
-
-    print(f"\n\n[Tokens used: {total_tokens}]")
-    return "".join(content_parts)
-```
+The SDK assembles the text, tool inputs and usage, so don't collect them from events yourself.
 
 ---
 

@@ -37,6 +37,8 @@ export function lettersOf(op) {
 
 export const boxOf = op => placed(op.t, [op.local[0], op.local[1], op.local[0] + op.local[2], op.local[1] + op.local[3]]);
 
+export const shownBox = op => boxOf(op).map((side, i) => (i < 2 ? Math.max(side - (op.lineWidth ?? 0) / 2, op.room[i]) : Math.min(side + (op.lineWidth ?? 0) / 2, op.room[i])));
+
 export const wordsOf = op => op.lines.map(line => line.text).join(' ');
 
 export const shared = (a, b) =>

@@ -75,7 +75,7 @@ export function designProblems(tree, family, look, layout, night) {
   all.push(...principleLines(tree, facts, layout, family, archetype));
   all.push(...ownDesign(tree, family, layout, night, archetype));
   if (look?.level && !look.manner && !look.isKept) all.push(...systemLines(tree, facts, layout, look));
-  return /^(level|split)$/.test(look?.move) ? all.filter(p => !['G5', 'G11', 'G12'].includes(p.id)) : all;
+  return /^(level|split)$/.test(look?.move) ? all.filter(p => !['G5', 'G11', 'G12', 'T20'].includes(p.id)) : all;
 }
 
 export function weakTextLine(found, where) {

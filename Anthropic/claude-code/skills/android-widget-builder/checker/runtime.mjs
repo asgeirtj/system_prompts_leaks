@@ -2,13 +2,15 @@ import vm from 'node:vm';
 import { skillFile } from './root.mjs';
 import { isObject, obj, or, own, prefix } from './values.mjs';
 import { decodeNode } from './node.mjs';
-import { endOf, isInAMend, namesAWrite, refusal, SITE_RULE } from './host-fetch.mjs';
+import { endOf, hasPlaceholder, isInAMend, namesAWrite, refusal, SITE_RULE } from './host-fetch.mjs';
 import { Gate, callOf, SECOND_WRITE } from './connectors.mjs';
+import { } from './config.mjs';
 import { APP } from './limits.mjs';
 
 const PRELUDE = skillFile('checker/prelude.js');
 
 export const WRITE_RULE = `at most ${APP.writesPerRun} requests that change things (POST, PUT, PATCH, DELETE or a method override) in one action. Send ${APP.writesPerRun}, save which went, catch errors (a throw saves no state), and leave the rest for the next tap`;
+
 
 class Failure extends Error {}
 
@@ -223,6 +225,7 @@ export class Runtime {
 
   async run(kind, name, args, state, ctx) {
     this.kind = kind;
+    this.name = name;
     this.span = {};
     this.blocks = APP.sharedFetchBlocks;
     this.moved = 0;
@@ -309,6 +312,8 @@ export class Runtime {
     const why = refusal(url, this.options.hosts);
     if (why) throw why;
     if (endOf(url)) throw 'this address fails on the phone: ' + endOf(url);
+    if (hasPlaceholder(url, this.code))
+      throw 'this address fails on the phone: it is a placeholder. Ask the person for their link or id now, publish only with it, and make none up. Never ask for a key or token: take a source with none, or leave it out and say so';
     if (!['GET', 'POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) throw 'the method must be GET, POST, PUT, PATCH or DELETE';
     return url;
   }
@@ -484,22 +489,22 @@ export class Runtime {
       const answer = typeof this.answer === 'function' ? this.answer(ask) : this.answer;
       answered('', answer?.slice(0, 5 * (ask.maxTokens ?? 512)) ?? '(sample answer from Claude during validation)');
     });
-    install('connector.call', 'connect', ({ tool, input }, answered, failed, turn) => {
+    install('connector.call', 'connect', ({ tool, input, connector }, answered, failed, turn) => {
       if (!this.gate) return failed('connector: add "connector" to the json block');
       let reply;
       try {
-        reply = this.gate.call(tool, input, this.gate.turn === turn ? this.gate.run : null);
+        reply = this.gate.call(tool, input, this.gate.turn === turn ? this.gate.run : null, connector ?? undefined);
       } catch (refusal) {
         if (refusal.message === SECOND_WRITE) this.fail('connector.call(' + tool + '): ' + SECOND_WRITE);
         return failed(refusal.message, refusal.no);
       }
       try {
-        if (!this.gate.isRead(tool)) this.wrote();
+        if (!this.gate.isRead(tool, connector ?? undefined)) this.wrote();
       } catch (reason) {
         this.fail('connector.call(' + tool + '): ' + reason + ' (a tool with no result in replies.json counts as a write)');
         return failed(reason);
       }
-      this.noteCall(!this.gate.reads.has(tool) && tool);
+      this.noteCall(!this.gate.hasSample(tool, connector ?? undefined) && tool);
       answered(reply.body, reply.text);
     });
     return host;

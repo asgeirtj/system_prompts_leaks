@@ -7,6 +7,7 @@ import { controlOf, isTooLarge, linkProblem, lint, ownLinkProblem, tapOf, walk }
 import { wordsOf } from './paint.mjs';
 import { DAY, dueAtAnotherHour, namesDoses, sharesSubstance } from './dates.mjs';
 import { designFacts, designProblems, weakTextLine } from './design.mjs';
+import { tightLabel } from './principles.mjs';
 import { spokenProblems } from './spoken.mjs';
 import { colorAloneLine } from './hue.mjs';
 import { brokenLines, faintWords, marginOf } from './broken.mjs';
@@ -15,6 +16,7 @@ import { ownSums, stillDots, timerClocks, wordsOn, wrongLines } from './words.mj
 import { isLive } from './updates.mjs';
 import { tickProblems } from './finger.mjs';
 import { Fault, onWords } from './fault.mjs';
+
 
 export const newLook = () => ({ taps: new Map(), shown: {}, links: {}, texts: {} });
 
@@ -103,7 +105,7 @@ class Drawing {
 
   checkTrees() {
     const { v, look, family } = this,
-      { connector, hosts, feed, textInput } = v.input,
+      { connector, hosts, feed, location, app, textInput } = v.input,
       opensGiven = textInput && !connector && !feed,
       shownHost = host => v.runtime.hostShown(host);
     const problem = linkProblem(
@@ -183,6 +185,7 @@ class Drawing {
     if (this.isFresh) this.checkHue('light', layout);
     if (!(this.isFresh && (this.isFirst || (v.faintCost += 2 * layout.paint.length) <= 20000))) return;
     this.checkHue('dark', this.night);
+    this.checkLabels();
     for (const [scheme, m] of [['light', layout], ['dark', this.night]]) {
       const repairs = m.repairs.filter(one => !m.dimmed.some(off => (one.path + '.').startsWith(off.path + '.')));
       for (const r of repairs.filter(one => !one.isFill)) v.faint.add((r.node.text ? quote(r.node.text, 20) : r.node.props.name === undefined ? r.node.type : quote(r.node.props.name)) + ' in ' + this.family + ', ' + scheme + ' mode');
@@ -247,6 +250,12 @@ class Drawing {
       isSaid = id => v.weak.some(old => old.id === id && old.family === family),
       line = v.input.design === true && !isSaid('G36') && colorAloneLine(m, scheme + ' mode' + this.label);
     if (line && !isSaid(line.id)) v.weak.push({ ...line, family });
+  }
+
+  checkLabels() {
+    const { v, family } = this,
+      line = v.input.design === true && !v.weak.some(old => old.id === 'S19' && old.family === family) && tightLabel(this.layout);
+    if (line) v.weak.push({ ...line, text: line.text + (this.isFirst ? '' : ' (' + this.label.trim() + ')'), family });
   }
 
   checkMargins() {

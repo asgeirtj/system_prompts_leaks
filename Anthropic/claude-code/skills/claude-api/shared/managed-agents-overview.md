@@ -42,7 +42,7 @@ Managed Agents is in beta. The SDK sets required beta headers automatically:
 | See the full endpoint reference        | `shared/managed-agents-api-reference.md`                |
 | **Create an agent** (required first step) | `shared/managed-agents-core.md` (Agents section) + language file |
 | Update/version an agent                | `shared/managed-agents-core.md` (Agents -> Versioning) - update, don't re-create |
-| Create a session                       | `shared/managed-agents-core.md` + `{lang}/managed-agents/README.md` (cURL/C#: `curl/managed-agents.md`) |
+| Create a session                       | `shared/managed-agents-core.md` + `{lang}/managed-agents/README.md` (cURL: `curl/managed-agents.md`) |
 | Configure tools and permissions        | `shared/managed-agents-tools.md`                        |
 | Turn `web_search` / `web_fetch` on or off; restrict which sites they can reach; localize search; cap fetched content | `shared/managed-agents-tools.md` (§ Agent Toolset, § Web search & web fetch settings) - `enabled` / `allowed_domains` / `blocked_domains` / `user_location` / `max_content_tokens` on the toolset `configs` entry; with `limited` networking the environment's `allowed_hosts` also applies to them (`shared/managed-agents-environments.md`) |
 | Set up MCP servers                     | `shared/managed-agents-tools.md` (MCP Servers section)  |

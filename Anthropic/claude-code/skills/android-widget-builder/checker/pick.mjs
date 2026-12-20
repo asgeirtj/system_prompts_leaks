@@ -1,12 +1,14 @@
 import { skillFile } from './root.mjs';
 import { text } from './texts.mjs';
+import { namesDoses } from './dates.mjs';
 import { isObject } from './values.mjs';
 
 const CRAFT = text('craft');
 
 const SPARKS = text('sparks');
 
-const CRAFT_MANNER = [text('craft-manner').trim(), ...CRAFT.split('\n').filter(line => /^- (Small|To pass)/.test(line))].join('\n');
+const ROOM_NOTES = CRAFT.split('\n').filter(line => /^- (Small|To pass)/.test(line)).join('\n'),
+  CRAFT_MANNER = text('craft-manner').trim() + '\n' + ROOM_NOTES;
 
 const PALETTES = skillFile('texts/palettes.json', JSON.parse);
 
@@ -32,7 +34,19 @@ const isSilent = asked => /^[\s\p{P}]*(none|nothing|null|n\/?a)?[\s\p{P}]*$/iu.t
 
 const namesTheme = theme => typeof theme === 'string' && /\p{L}/u.test(theme) && !/^[\s\p{P}\p{S}]*(no(ne|thing|t)?|null|nil|false|n\W?a)(?!\p{L})/iu.test(theme);
 
-export const hasManner = value => (value.manner === true || namesTheme(value.manner)) && !isSilent(value.asked);
+export const PLAYS = {
+  object: { noun: 'object', offer: 'a real object', drawn: ['seg7', 'flaps', 'stampRim'], more: ['tear', 'barcode'], edge: 'no part of the object runs along an edge. A shell with insets is no object yet: draw its known parts, and 1 of them along a whole side, within 12 dp of it, by band() or framed()' },
+  character: { noun: 'character', offer: 'a character', drawn: [], more: [], edge: 'nothing runs along an edge. Put floor() at the foot, or a known part of the character along a whole side by band()' },
+  pixel: { noun: 'game screen', offer: 'pixel art', drawn: ['pixels'], more: [], edge: 'nothing runs along an edge. Put tiles8() along a whole side' },
+};
+
+const GRAVE = /\b(ill(ness)?|disease|diagnos\w+|cancer|tumou?r|chemo\w*|hospice|dementia|epilep\w+|hiv|migraine|pain(?! au)|symptom|seizure|blood (pressure|sugar)|glucose|diabet\w+|dialysis|\w*therap(y|ies)|\w*depress\w+|anxiety|miscarr\w+|surger(y|ies)|died|death|funeral|grief|memorial(?! day)|passed away|debt|credit card|overdra(ft|wn)|(?<!library )loan|mortgage|owed?|bankrupt\w*|evict\w+|foreclosure|probation|custody|lawsuit|divorce|court (date|case|hearing)|pray\w*)(e?s)?\b/i,
+  playOf = value => Object.keys(PLAYS).find(kind => kind === said(value.play).trim().toLowerCase()),
+  mayPlay = value => playOf(value) !== undefined && said(value.level) !== '1' && !namesDoses(said(value.core)) && !GRAVE.test(said(value.core)),
+  isGraveBuild = value => /\b(meds|mortgage)\b/i.test(said(value.build)),
+  isPlayful = value => mayPlay(value) && !isGraveBuild(value);
+
+export const hasManner = value => (value.manner === true || namesTheme(value.manner) || isPlayful(value)) && !isSilent(value.asked);
 
 export const MOVES = ['plate', 'tag', 'leaf', 'tiles', 'digits', 'lane', 'symbol', 'colors', 'level', 'curve', 'keys', 'dots', 'bars', 'split'],
   moveOf = idea => said(idea.move).toLowerCase().match(/[a-z]+/g)?.find(word => MOVES.includes(word));
@@ -120,7 +134,7 @@ export function pickDirection(value) {
     palettes = paletteFor(value, pick, level, seed),
     isOwn = FIXES_LOOK.test(said(value.asked).replace(NO_HUE, '')) || (pick.own === true && hasTheme),
     ground = manner || isOwn ? pick.ground : 'take K of start.js (' + palettes.map(palette => palette.name).join(', or K2: ') + '). Your own was ' + pick.ground;
-  return { faults: [], at: ideas.indexOf(pick), idea: { ...pick, ground, move: move ?? '' }, level, showsTheme: hasTheme && pick.calm !== true, move, manner, palettes, isOwn };
+  return { faults: [], at: ideas.indexOf(pick), idea: { ...pick, ground, move: move ?? '' }, level, showsTheme: hasTheme && pick.calm !== true, move, manner, play: manner && isPlayful(value) && playOf(value), isHeldByBuild: mayPlay(value) && isGraveBuild(value), palettes, isOwn };
 }
 
 function sparksFor(value, idea) {
@@ -196,4 +210,4 @@ export function kitFor(idea, manner) {
     : '';
 }
 
-export { SAID, craftFor, isSilent, said, sparksFor, toolsFor, wordsIn };
+export { ROOM_NOTES, SAID, craftFor, isSilent, said, sparksFor, toolsFor, wordsIn };

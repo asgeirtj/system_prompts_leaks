@@ -30,7 +30,7 @@ widget = {
     const all = [...year(y - 1), ...year(y), ...year(y + 1)].map(([name, at, short]) => ({ name, short: short || name, at, left: days(at), off: [1, 0, 0, 0, 0, 0, -1][at.getDay()] }));
     const list = all.filter(h => h.left >= 0).slice(0, 11), next = list[0], prev = all.filter(h => h.left < 0).pop(), gap = -prev.left + next.left;
     const wide = f === "wide", flat = H < 160, bw = Math.round(W * (W < 300 ? 0.58 : 0.54)), w = (wide ? W - bw : W) - 2 * E;
-    const rw = (wide ? bw - B : W - 2 * B) - 28, narrow = rw < 200, tiny = rw < 112, dated = !flat && (f !== "small" || H >= 190), xl = f === "large" && H >= 480, one = flat || f === "small";
+    const rw = (wide ? bw : W) - 2 * B - 28, narrow = rw < 200, tiny = rw < 112, dated = !flat && (f !== "small" || H >= 190), xl = f === "large" && H >= 480, one = flat || f === "small";
     const md = { month: "short", day: "numeric" }, meta = h => h.off && !narrow ? day(h.at, md) + " · off " + day(new Date(+h.at + h.off * 864e5), { weekday: "short" }) : day(h.at, narrow ? md : undefined);
     const plated = w >= 200 && (f !== "small" || H >= 190), count = next.left ? next.left + (next.left === 1 ? " day" : " days") : "Today", big = heroSize(count, plated ? w - 84 : w);
     const lines = f !== "large" && next.short.length * 9 > (plated ? w - 84 : w) ? 2 : 1, headH = Math.max(20 * lines + 4 + big * 1.2 + (dated ? 24 : 0), plated ? 84 : 0);
@@ -48,7 +48,7 @@ widget = {
     // A fact of the year, for the high cell.
     const facts = Row(M.fillMaxWidth().padding({ horizontal: E, top: 16 }), pair(K, list.filter(h => [1, 5].includes((h.at.getDay() + h.off + 7) % 7)).length, "long weekends", 15, M.weight(1)), pair(K, list.filter(h => h.at.getFullYear() === y).length, "left in " + y, 15, M.weight(1)));
     // The next dates in 1 box (in small on the ground, where a box leaves no room): the name, its date, and the days at the end; each on its leaf; where it is narrow, the days under the name at 13.
-    const lf = !tiny && !flat && (!narrow || rw - lw - 8 >= 76 * ctx.fontScale) && (f !== "small" || H - E - headH - 12 - 8 >= 48 * ctx.fontScale), wk = h => day(h.at, { weekday: "short" }) + (h.off ? " · off " + day(new Date(+h.at + h.off * 864e5), { weekday: "short" }) : ""), pitch = tiny ? (one ? 58 : 74) : narrow ? (lf ? 60 : 54) : one && !lf ? 40 : one ? 50 : 54, ds = h => say(h.left + " d", 15, SemiBold, K.ink);
+    const lf = !tiny && !flat && (!narrow || rw - lw - 8 >= 76 * ctx.fontScale) && (f !== "small" || H - E - headH - 12 - 8 >= 48 * ctx.fontScale), wk = h => day(h.at, { weekday: "short" }) + (h.off ? " · off " + day(new Date(+h.at + h.off * 864e5), { weekday: "short" }) : ""), pitch = tiny ? (one ? 58 : 72) : narrow ? (lf ? 60 : 54) : one && !lf ? 40 : one ? 50 : 54, ds = h => say(h.left + " d", 15, SemiBold, K.ink);
     const row = k => h => Row(M.fillMaxWidth().fillParentMaxHeight(1 / k), { verticalAlignment: middle, horizontalArrangement: Arrangement.spacedBy(narrow ? 8 : 10) },
       lf ? leaf(h, f === "small" ? K.box : K.ground) : null, tiny || narrow && lf ? Column(M.weight(1), { verticalArrangement: Arrangement.spacedBy(4) }, say(h.short, 13, SemiBold, K.ink, M, { maxLines: 2 }), say(h.left + " d" + (tiny && !one ? " · " + day(h.at, md) : ""), 13, Normal, K.soft, M, { maxLines: 2 }))
         : pair(K, h.short, narrow ? h.left + " d" + (one ? "" : " · " + day(h.at, md)) : one ? null : lf ? wk(h) : meta(h), 15, M.weight(1)), narrow ? null : ds(h));

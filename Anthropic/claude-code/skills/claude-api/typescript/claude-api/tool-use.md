@@ -55,7 +55,7 @@ const finalMessage = await client.beta.messages.toolRunner({
 console.log(finalMessage.content);
 ```
 
-Zod is optional - `betaTool()` from `@anthropic-ai/sdk/helpers/beta/json-schema` accepts a raw JSON Schema `inputSchema` plus a `run` function if you don't want a Zod dependency.
+Zod is optional - `betaTool()` from `@anthropic-ai/sdk/helpers/beta/json-schema` accepts a raw JSON Schema `inputSchema` plus a `run` function if you don't want a Zod dependency. If the project uses another Standard Schema library, pass its schema to `betaStandardSchemaTool()` from `@anthropic-ai/sdk/helpers/beta/standard-schema` (wrap a Valibot schema in `toStandardJsonSchema()` from `@valibot/to-json-schema`).
 
 **Key benefits of the tool runner:**
 
@@ -63,6 +63,24 @@ Zod is optional - `betaTool()` from `@anthropic-ai/sdk/helpers/beta/json-schema`
 - Type-safe tool inputs via Zod schemas (or raw JSON Schema via `betaTool()`)
 - Tool schemas are generated automatically from Zod definitions
 - Iteration stops automatically when Claude has no more tool calls
+- If `run` throws, the runner sends Claude the error's message as an `is_error` result
+
+### MCP tools with the tool runner
+
+`mcpTools()` converts an MCP server's tools and their results, so don't write that bridge by hand. The same module converts prompts (`mcpMessages`) and resources (`mcpResourceToContent`).
+
+```typescript
+import { mcpTools, type MCPClientLike } from "@anthropic-ai/sdk/helpers/beta/mcp";
+
+// mcpClient is a connected Client from @modelcontextprotocol/sdk
+const { tools } = await mcpClient.listTools(); // follow nextCursor if the server pages
+const finalMessage = await client.beta.messages.toolRunner({
+  model: "claude-opus-5-5",
+  max_tokens: 16000,
+  tools: mcpTools(tools, mcpClient as MCPClientLike), // the cast is needed to compile
+  messages: [{ role: "user", content: "Use the available tools" }],
+});
+```
 
 ### Server tools with the tool runner
 
@@ -101,7 +119,7 @@ for await (const message of runner) {
   const calls = message.content.filter(
     (b): b is Anthropic.Beta.Messages.BetaToolUseBlock => b.type === "tool_use",
   );
-  if (calls.length === 0 || userApproved(calls)) continue; // the runner runs the tools, or the loop ends
+  if (calls.length === 0 || (await userApproved(calls))) continue; // the runner runs the tools, or the loop ends
   runner.pushMessages(
     { role: "assistant", content: message.content },
     {
@@ -370,7 +388,7 @@ const response = await client.messages.create({
   messages: [{ role: "user", content: "..." }],
 });
 
-// Bad: this is a TS2352 - Tool is the CUSTOM tool variant only
+// Bad: this is a TS2322 - Tool is the CUSTOM tool variant only
 // const tools: Anthropic.Tool[] = [{ type: "text_editor_20250728", ... }]
 ```
 
@@ -428,6 +446,8 @@ const pdfBytes = readFileSync(join(__dirname, "sample.pdf"));
 Or use a CWD-relative path if the script runs from a known directory: `readFileSync("./sample.pdf")`.
 
 ### Upload Files for Analysis
+
+`client.files` needs SDK 0.119.0 or later.
 
 ```typescript
 import Anthropic, { toFile } from "@anthropic-ai/sdk";
@@ -555,24 +575,12 @@ const response = await client.messages.create({
 
 ### SDK Memory Helper
 
-Use `betaMemoryTool` with a `MemoryToolHandlers` implementation:
+To keep memories in local files, use `BetaLocalFilesystemMemoryTool`. It implements all six commands and refuses paths outside its directory. Give each user their own directory.
 
 ```typescript
-import {
-  betaMemoryTool,
-  type MemoryToolHandlers,
-} from "@anthropic-ai/sdk/helpers/beta/memory";
+import { betaMemoryTool, BetaLocalFilesystemMemoryTool } from "@anthropic-ai/sdk/tools/memory/node";
 
-const handlers: MemoryToolHandlers = {
-  async view(command) { ... },
-  async create(command) { ... },
-  async str_replace(command) { ... },
-  async insert(command) { ... },
-  async delete(command) { ... },
-  async rename(command) { ... },
-};
-
-const memory = betaMemoryTool(handlers);
+const memory = betaMemoryTool(await BetaLocalFilesystemMemoryTool.init("./memory"));
 
 const runner = client.beta.messages.toolRunner({
   model: "claude-opus-5-5",
@@ -586,13 +594,13 @@ for await (const message of runner) {
 }
 ```
 
-For full implementation examples, fetch:
-
-- `https://github.com/anthropics/anthropic-sdk-typescript/blob/main/examples/tools-helpers-memory.ts`
+For other storage, such as a database, pass `betaMemoryTool` your own `MemoryToolHandlers` (both in `@anthropic-ai/sdk/helpers/beta/memory`): an object with `view`, `create`, `str_replace`, `insert`, `delete` and `rename` methods.
 
 ---
 
 ## Structured Outputs
+
+`messages.parse()` adapts the schema for the API and returns a typed `parsed_output`, so don't call `JSON.parse` on the reply. Without Zod, set `format` to `jsonSchemaOutputFormat(schema)` from `@anthropic-ai/sdk/helpers/json-schema` (it doesn't validate the reply), or on `client.beta.messages.parse()` to `betaStandardSchemaOutputFormat(schema)` from `@anthropic-ai/sdk/helpers/beta/standard-schema`.
 
 ### JSON Outputs (Zod - Recommended)
 

@@ -2,11 +2,13 @@ export const SWIFT = {
   Node: { maxDepth: 24, maxNodes: 400, maxRows: 40, maxRowsOnPage: 12, listSpacing: 6 },
   LayoutMeasurement: { tightSpacing: 2, minimumScale: 0.88, minimumEdgeInset: 8, minimumTarget: 32, iconSide: 1.2, refreshFontSize: 17, pageControlHeight: 24, tolerance: 4, firstScaleStep: 0.92 },
   Contrast: { minimumTextRatio: 3, smallTextRatio: 4.5, homeScreenShine: 0.12, mostOffsetBlack: 0.2, mostOffsetColors: 9, decorationOpacity: 0.35, stateOpacity: 0.6, deepeningStep: 0.04, deepeningSteps: 3, lightestMiddleTone: 2.5, darkestMiddleTone: 8, minimumWhiteTextRatio: 2, invertedTextRatio: 4.5, minimumFillRatio: 1.15, minimumStateRatio: 1.25, axisLabelOpacity: 0.7, iconFillRatio: 1.25 },
+  CanvasDrawing: { mostTimelineBytes: 30000000, blendArea: 50000, mostDepth: 32 },
   Modifiers: { minimumFontSize: 11 },
   Connectors: { maximumCallsPerRun: 8, inputLimit: 16384, resultLimit: 262144, confirmWindow: 20 },
   ArtifactFeed: { maximumBytes: 16384, maximumInterval: 1800 },
-  Limits: { codeBytes: 65536, savedJSONBytes: 65536, treeDepth: 128, fetchBytes: 524288, fetchesPerRun: 100, timelineIconCharacters: 2000000, fontIconCharacters: 2000, shortReadBytes: 400 },
-  Validator: { repeats: 6, steps: 24 }
+  Limits: { codeBytes: 65536, savedJSONBytes: 65536, treeDepth: 128, fetchBytes: 524288, fetchesPerRun: 100, timelineIconCharacters: 2000000, fontIconCharacters: 2000, timelineArtBytes: 9000000, shortReadBytes: 400 },
+  Validator: { repeats: 6, steps: 24 },
+  CanvasLimits: { bytes: 1500000, effects: 400, area: 2000000, paintedArea: 200000000 }
 };
 export const NAMED_COLORS = {
   primary: [[0], [16777215]],

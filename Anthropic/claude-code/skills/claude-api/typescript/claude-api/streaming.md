@@ -174,6 +174,12 @@ console.log(`Tokens used: ${finalMessage.usage.output_tokens}`);
 
 ---
 
+## Streaming to a Browser
+
+The SDK can relay a stream, so you don't need your own wire format. On the server, return `new Response(stream.toReadableStream())`. In the browser, `MessageStream.fromReadableStream(res.body!)` (from `@anthropic-ai/sdk/lib/MessageStream`) gives back `.on("text")` and `finalMessage()`, with no API key. This forwards every event, thinking and tool calls included; if users shouldn't see those, send only the text.
+
+---
+
 ## Stream Event Types
 
 | Event Type            | Description                 | When it fires                     |

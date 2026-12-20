@@ -160,3 +160,9 @@ while let Some(event) = stream.try_next().await? {
 This loop answers one call at a time. Move slow tools and approvals into `tokio::spawn` (`spawn_blocking` for blocking code) so that it keeps reading, and follow the client rules in `shared/managed-agents-async-tools.md`.
 
 The stream can end, or `try_next()` can fail, before the turn is over. Open it again, read the history with `events.list(&session.id).auto_pager()`, and skip the event IDs you have handled (`shared/managed-agents-client-patterns.md` -> Lossless stream reconnect).
+
+---
+
+## Webhooks
+
+`client.beta().webhooks().verify(&body, &headers)?` checks a delivery's signature and timestamp and returns the parsed event. Pass the raw request body. `Client::from_env()` reads the secret from `ANTHROPIC_WEBHOOK_SIGNING_KEY`. For event types and repeated deliveries, see `shared/managed-agents-webhooks.md`.

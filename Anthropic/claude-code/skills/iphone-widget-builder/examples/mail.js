@@ -1,5 +1,5 @@
 // EXAMPLE, level 2. Build: a list from a connector of the person, with a tap that changes it. The request: "my unread mail, newest first, tap to archive. as a widget"
-// An envelope, the count on its seal. Rows: a disc, 2 lines, a quiet key (only because the request asks for it). Learn: load() and its failure; Gmail's {} is "nothing there"; a call that changes something and its second tap; the states in 1 skeleton; texts of any length; no word of a mail in the code.
+// An envelope, the count on its seal. Rows: a disc, 2 lines, a quiet key or, from large on, a check Toggle (only because the request asks for it). Learn: load() and its failure; Gmail's {} is "nothing there"; a call that changes something and its second tap; the states in 1 skeleton; texts of any length; no word of a mail in the code.
 // THE TOOL NAMES, THE INPUTS AND THE SHAPE OF THE RESULT ARE MADE UP. Take yours from the real call in the chat.
 // widget.json: "connector": {"name": "Gmail", "tools": ["search_threads", "archive_thread"]}, "hosts": ["mail.google.com"] (only where the Links go)
 // replies.json, never published: {"search_threads": {"threads": [{"id": "t1", "from": "Ana Ruiz <ana@example.com>", "subject": "..."}, ...]}}
@@ -10,9 +10,9 @@ const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light: "#F4F4F4", dark: "#2C2C2C" }, ink = { light: "#1A1A1A", dark: "#EFEFEF" }, gray = { light: "#1A1A1AB3", dark: "#EFEFEFB3" }, accent = ink, muted = { light: "#1A1A1A9E", dark: "#EFEFEF8C" } } = {}) => {
   const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: ink, lineLimit: 1, ...o }), pill = (label, color, { icon, font = 15, ...o }) => HStack({ spacing: 6, clip: "capsule", ...o }, icon ? Icon(icon, { font: 17, weight: "semibold", color }) : null, t(label, font, "semibold", { color, padding: { trailing: icon ? 4 : 0 } }));
   return { ground, well, ink, gray, accent, muted, t, second: (s, font = 15, o = {}) => t(s, font, "regular", { color: gray, ...o }),
-    main: (label, action, args, o = {}) => Button({ action, args }, pill(label, ground, { height: 40, padding: { horizontal: 16 }, background: ink, ...o })),
-    quiet: (label, action, args, o = {}) => Button({ action, args }, pill(label, ink, { height: 32, padding: { horizontal: 12 }, border: { color: { color: ink, opacity: 0.2 }, width: 1 }, ...o })),
-    round: (icon, label, action, args, o = {}) => Button({ action, args }, Icon(icon, { label, font: 17, color: gray, width: 32, height: 32, ...o })),
+    main: (label, action, args, o) => Button({ action, args, hidden: o?.hidden }, pill(label, ground, { height: 40, padding: { horizontal: 16 }, background: ink, ...o, hidden: undefined })),
+    quiet: (label, action, args, o) => Button({ action, args, hidden: o?.hidden }, pill(label, ink, { height: 32, padding: { horizontal: 12 }, border: { color: { color: ink, opacity: 0.2 }, width: 1 }, ...o, hidden: undefined })),
+    round: (icon, label, action, args, o) => Button({ action, args, hidden: o?.hidden }, Icon(icon, { label, font: 17, color: gray, width: 32, height: 32, ...o, hidden: undefined })),
     tile: (name, o = {}) => Icon(name, { font: 20, color: accent, width: 36, height: 36, background: well, cornerRadius: 12, ...o }),
     hero: (label, value, font = 34, o = {}) => VStack({ align: "leading", spacing: 2 }, t(label, 15, "regular", { color: gray }), t(value, font, "bold", { contentTransition: "numericText", accentable: true, ...o })),
     pair: (title, line, font = 15, o = {}) => VStack({ align: "leading", spacing: font > 13 ? 6 : 4, maxWidth: "infinity", frameAlign: "leading" }, t(title, font, "semibold", o), line ? t(line, font, "regular", { color: gray, ...o }) : null),
@@ -66,7 +66,10 @@ widget = {
       return ZStack(base, flap(tall ? 96 : 48, Icon(icon, { font: tall ? 44 : 28, style: "bold", color: ON }), H * 0.55, tall ? 0.3 : 0.6), HStack({ padding: 20, ...FULL, frameAlign: "bottomLeading" }, hero(note, big, small ? 17 : 28)), again); }
     const open = m => "https://mail.google.com/mail/u/0/#inbox/" + encodeURIComponent(m.id);
     const count = s.more ? "8+" : list.length, size = f === "extraLarge" ? 15 : 13;
-    const key = m => { const on = !!s.armed && s.armed.id === m.id && s.armed.until > ctx.now; return (on ? main : quiet)(on ? "Tap again" : "Archive", "archive", { id: m.id }, { width: tall ? 88 : 80, height: 32, padding: 0, font: size, margin: { leading: small ? -4 : 0 } }); };
+    const key = m => { const on = !!s.armed && s.armed.id === m.id && s.armed.until > ctx.now; const word = on ? "Tap again" : "Archive";
+      // From large on a Toggle: a Button on each row runs the iPhone out of memory.
+      if (tall) return Toggle({ isOn: false, style: "check", action: "archive", args: { id: m.id }, font: 17, width: size > 13 ? 116 : 108, height: 44, frameAlign: "trailing", padding: { trailing: 4 } }, t(word, size, "semibold"));
+      return (on ? main : quiet)(word, "archive", { id: m.id }, { width: 80, height: 32, padding: 0, font: size, margin: { leading: small ? -4 : 0 } }); };
     const n = small ? 1 : f === "medium" ? 2 : f === "large" ? 4 : Math.max(6, list.length), top = tall ? 48 : 16, bottom = tall ? 14 : 16, rh = Math.floor((H - 32 - top - bottom) / n);
     const words = m => VStack({ align: "leading", spacing: size > 13 ? 6 : 4, ...LEFT }, t(m.from, size, "semibold", { privacy: true, ...LEFT }), second(m.subject, size, { privacy: true, lineLimit: rh >= (size > 13 ? 75 : 66) ? 2 : 1, textAlign: "leading", ...LEFT }));
     const head = Header({ height: 32, padding: { trailing: small || tall ? 0 : 40 } }, t(tall ? "Unread" : count + (small ? " new" : " unread"), tall ? 17 : 15, "semibold", { contentTransition: "numericText", accentable: true, ...LEFT }));

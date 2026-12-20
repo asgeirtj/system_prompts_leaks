@@ -5,6 +5,7 @@ import { EXTRA_WIDE, LOCK_SCREEN, onReference, pixelsOf, sizesOf } from "./sizes
 import { color, repaired, stronger } from "./contrast.mjs";
 import { clockTimesIn } from "./dates.mjs";
 import { ZONE } from "./limits.mjs";
+import * as painted from "./painted.mjs";
 import { lazily } from "./words.mjs";
 import { Fault, Report } from "./fault.mjs";
 const bare = (s) => s.replace(/\s+/g, "").toLowerCase();
@@ -79,6 +80,7 @@ export class Validation {
     this.firstSaid = {};
     this.ran = new Set;
     this.afterTaps = [];
+    this.ageless = undefined;
     this.reach = {};
     this.seen = {};
   }
@@ -143,6 +145,8 @@ export class Validation {
   note(key, amount, fault, ios) {
     if (fault.isMargin && fault.days > 31)
       return;
+    if (this.runtime.canvas && (fault.isMargin || fault.kind === "contrast" || /^B(8|9|13|14|18)$/.test(fault.id)))
+      return;
     let old = this.defects.find((d) => d.key === key);
     if (!old)
       this.defects.push(old = { key, amount, fault, versions: new Set });
@@ -165,12 +169,15 @@ export class Validation {
   }
   addPicture(styled, size, scheme, more) {
     const { pictures } = this.input, now = Date.now() + this.ahead, isLow = !["large", "extraLarge", "extraWide"].includes(size.family);
+    if (this.runtime.canvas)
+      painted.addScene(this, styled, size, scheme, more);
     this.report.pictures.push(lazily({ family: size.family, scheme, ...more }, () => {
       const drawn = repaired(stronger(styled), scheme, true);
       return svg(this.layOut(drawn, size, { fits: true, now, hide: pictures.hide }), drawn, color, isLow ? 3 : 2, {
         scheme,
         icons: pictures.art,
-        widthOf: pictures.widthOf
+        widthOf: pictures.widthOf,
+        imageOf: this.runtime.canvas && ((hash, zoom) => painted.canvasImage(hash, zoom, pictures))
       });
     }));
   }

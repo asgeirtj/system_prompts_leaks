@@ -78,7 +78,7 @@ OAuth tokens go on `Authorization: Bearer` (not `x-api-key:`) - converting a raw
 ant <resource>[:<subresource>] <action> [flags]
 ```
 
-Beta resources (agents, sessions, environments, deployments, skills, vaults, memory stores) live under `beta:` - the CLI auto-sends the right `anthropic-beta` header, so don't pass it yourself unless overriding with `--beta <header>`. For self-hosted environments, `ant beta:worker poll/run` and `ant beta:environments:work stats/stop` drive and monitor the work queue - see `shared/managed-agents-self-hosted-sandboxes.md`.
+Beta resources (agents, sessions, environments, deployments, vaults, memory stores) live under `beta:` - the CLI auto-sends the right `anthropic-beta` header, so don't pass it yourself unless overriding with `--beta <header>`. For self-hosted environments, `ant beta:worker poll/run` and `ant beta:environments:work stats/stop` drive and monitor the work queue - see `shared/managed-agents-self-hosted-sandboxes.md`.
 
 ```sh
 ant models list
@@ -126,7 +126,7 @@ ant beta:agents create \
   --name "Research Agent" \
   --model '{id: claude-opus-5-5}' \
   --tool '{type: agent_toolset_20260401, default_config: {permission_policy: {type: auto}}, configs: [{name: web_fetch, enabled: true}, {name: web_search, enabled: true}]}' \
-  --tool '{type: custom, name: search_docs, input_schema: {type: object, properties: {query: {type: string}}}}'
+  --tool '{type: custom, name: search_docs, description: Search the docs, input_schema: {type: object, properties: {query: {type: string}}}}'
 ```
 
 **Stdin** - pipe a full JSON or YAML body. Merged with flags; flags win on conflict (for array fields, any flag **replaces** the stdin array entirely - it does not append). Quote the heredoc delimiter (`<<'YAML'`) to disable shell expansion inside the body:
@@ -161,7 +161,7 @@ ant messages create --model claude-opus-5-5 --max-tokens 1024 \
   --transform 'content.0.text' -r
 ```
 
-Flags that natively take a file path (e.g. `--file` on `beta:files upload`) accept a bare path without `@`.
+Flags that natively take a file path (e.g. `--file` on `files upload`) accept a bare path without `@`.
 
 ## Version-controlled Managed Agents resources (`ant apply`)
 

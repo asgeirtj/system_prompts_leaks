@@ -43,6 +43,8 @@ export function allowedLink(text) {
   return { host };
 }
 
+export const NO_LINK = 'openUrl takes an https:// address, with no name before the host and no backslash';
+
 export function lint(root, actions) {
   const problems = [],
     images = new Set();
@@ -53,7 +55,7 @@ export function lint(root, actions) {
     if (depth === APP.depth + 1) problems.push('tree is deeper than ' + APP.depth);
     if (control?.action !== undefined && !actions.has(control.action)) problems.push(name + " names action '" + control.action + "' which widget.actions does not have");
     if (jsonText(control?.args ?? null).length > APP.args) problems.push('the args of an action hold 1 KB at most');
-    if (control?.url !== undefined && !allowedLink(control.url)) problems.push('openUrl takes an https:// address, with no name before the host and no backslash');
+    if (control?.url !== undefined && !allowedLink(control.url)) problems.push(NO_LINK);
     if (control && controls === 2) problems.push('controls lie 2 deep at most: a clickable row, and controls in it');
     if (node.type === 'Image') images.add(node.props.url);
     if (isList(node)) {

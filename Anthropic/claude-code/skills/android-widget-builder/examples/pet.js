@@ -71,9 +71,9 @@ widget = {
         open ? diary(M.width(side).fillMaxHeight().padding({ end: E, top: E }), true) : stage(M.width(side).fillMaxHeight(), E, Math.min(side - 16, H - 76 - E - 32))), keys(round("book"))]); }
     // Tall and large: the head, the pet on its band, whole rows of the diary, the keys.
     const big = f === "large", facts = big && W >= 320, room = W - 2 * E - (facts ? 110 : 0), headH = E + (20 + heroFit(room) * 1.25 + 22) * ctx.fontScale;
-    const k = Math.max(1, Math.min(s.log.length, fits(H - headH - (W < 150 ? 124 : 76) - 60, two ? 56 : 40, ctx))), shown = H - headH - (W < 150 ? 124 : 76) - k * (two ? 56 : 40) * ctx.fontScale >= 56;   // no room for the pet: the rows take it
+    const k = Math.max(1, Math.min(s.log.length, fits(H - headH - (W < 170 ? 124 : 76) - 60, two ? 56 : 40, ctx))), shown = H - headH - (W < 170 ? 124 : 76) - k * (two ? 56 : 40) * ctx.fontScale >= 56;   // no room for the pet: the rows take it
     return root([Row(M.fillMaxWidth().padding({ horizontal: E, top: E }), { verticalAlignment: Alignment.Top }, Column(M.weight(1), head(), hero(room), meta(W < 180 ? food.replace("Food till ", "Till ") : food)),
         facts ? Column(M.width(110), { horizontalAlignment: Alignment.End, verticalArrangement: Arrangement.spacedBy(4) }, meta("Last meal"), say(last ? clock(last.at) : "None", 15, FontWeight.SemiBold, K.ink), meta("Age " + age + " d")) : null),
-      shown ? stage(M.weight(1)) : null, shown ? null : Spacer(M.height(8)), diary((M.fillMaxWidth().height(k * (two ? 56 : 40) * ctx.fontScale)).padding({ horizontal: E })), shown ? null : Spacer(M.weight(1)), W < 150 ? Column(M.fillMaxWidth().padding({ horizontal: E, bottom: E, top: 8 }), { verticalArrangement: Arrangement.spacedBy(8) }, feed(M.fillMaxWidth()), pill("Play", action("play"), K.track, K.ink, M.fillMaxWidth(), 44)) : keys()]);
+      shown ? stage(M.weight(1)) : null, shown ? null : Spacer(M.height(8)), diary((M.fillMaxWidth().height(k * (two ? 56 : 40) * ctx.fontScale)).padding({ horizontal: E })), shown ? null : Spacer(M.weight(1)), W < 170 ? Column(M.fillMaxWidth().padding({ horizontal: E, bottom: E, top: 8 }), { verticalArrangement: Arrangement.spacedBy(8) }, feed(M.fillMaxWidth()), pill("Play", action("play"), K.track, K.ink, M.fillMaxWidth(), 44)) : keys()]);
   },
 };

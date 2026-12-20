@@ -10,7 +10,8 @@ The provider is in beta, so expect breaking changes. For setup and how each reso
 terraform {
   required_providers {
     anthropic = {
-      source = "anthropics/anthropic"
+      source  = "anthropics/anthropic"
+      version = "~> 0.3.0" # replace with the newest minor version on the Registry
     }
   }
 }
@@ -24,9 +25,9 @@ provider "anthropic" {
 }
 ```
 
-- Only `anthropics/anthropic` is official. A provider runs with the user's credentials, so don't accept a look-alike. Each module that uses the provider repeats this `required_providers` entry, or `terraform init` tries `hashicorp/anthropic` instead and stops.
+- Only `anthropics/anthropic` is official. A provider runs with the user's credentials, so don't accept a look-alike. Each module that uses the provider repeats this `required_providers` entry (without `version`, which belongs in the root), or `terraform init` tries `hashicorp/anthropic` instead and stops.
 - Use Terraform 1.11 or later, which write-only secrets need, and commit `.terraform.lock.hcl`.
-- On the Claude API `organization_id` is required, and only the provider block sets it, so pass it through a declared variable (`TF_VAR_organization_id`). The ID is the UUID on the Claude Console's Organization settings page, which `ant auth status` also shows after a login. `workspace_id` is optional and doesn't choose the workspace: the credential does, and the provider stops if the two differ.
+- On the Claude API `organization_id` is required, and only the provider block sets it, so pass it through a declared variable (`TF_VAR_organization_id`). The ID is the UUID on the Claude Console's Organization settings page, which `ant auth status` also shows after a login. `workspace_id` is optional and doesn't choose the workspace: the credential does, and the provider stops if the two differ. The exception, from provider 0.2.0, is an API key (not an Admin API key) that isn't scoped to a workspace, which acts in the one `workspace_id` names.
 - For Claude Platform on AWS, set `platform = "aws"`, `aws_region`, `aws_account_id` and `workspace_id`. For Claude Models on Google Cloud (Anthropic managed), set `platform = "google_cloud"`, `google_cloud_project` and `workspace_id`. On both platforms, `organization_id` and `profile` are refused, the provider uses the cloud's credentials instead of those below, and fewer resources are available: see the Terraform provider docs.
 - For [Claude Managed Agents on Amazon Bedrock](https://platform.claude.com/docs/en/managed-agents/amazon-bedrock.md), set `platform = "bedrock"`, `aws_region` and `aws_account_id`, leave out `organization_id`, and use only the Amazon Bedrock types listed below. Unset `AWS_BEARER_TOKEN_BEDROCK`, or the provider stops. Run Terraform as an IAM role, not an IAM user. An agent's model is an inference profile ID, such as `us.anthropic.claude-sonnet-5-5`. For the agent to use a memory store, add `{ memory_toolset_20261030 = {} }` to its `tools`.
 
@@ -36,9 +37,37 @@ provider "anthropic" {
 - **At a terminal,** have the user sign in with `ant auth login` (`shared/anthropic-cli.md`).
 - **Use an API key** only if neither of those works. Keep keys and tokens out of the provider block: a saved plan would hold them.
 - **An exported `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN`** silently beats every profile, unless the block sets `profile`. The [Terraform provider docs](https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/terraform/behavior#credential-lookup-order) have the full lookup order.
-- **Organization resources** need an organization-level credential, such as `ant auth login --profile admin --scope org:admin`, which works only for an organization admin and also makes `admin` the active profile. A block using one can't set `workspace_id`. A login or federation profile without `org:admin` can't see service account or federation resources, so a plan, apply or destroy that reaches them stops with an error and keeps them in state. The error doesn't mean they're gone, so don't clear it with `terraform state rm`. Give the provider block that manages them a credential with `org:admin` and plan again: if any really are gone, the plan proposes to create them. In a pipeline, use a federation rule with the `org:admin` scope, which only the Claude Console can create, targeting a service account whose `organization_role` is `admin`. Of the organization types listed below, an Admin API key covers only workspaces, workspace members and external keys.
-- **Managed Agents resources** need a credential that acts in one workspace: a plain `ant auth login`, a federation profile with the `workspace:developer` scope, or a workspace-scoped API key. After an admin login, make the workspace login active again with `ant profile activate default`, or `ant auth login --profile default` if that profile doesn't exist.
+- **Organization resources** need an organization-level credential, such as `ant auth login --profile admin --scope org:admin`, which works only for an organization admin and also makes `admin` the active profile. A block using one can't set `workspace_id`, apart from the API key exception above. A login or federation profile without `org:admin` can't see service account or federation resources, so a plan, apply or destroy that reaches them stops with an error and keeps them in state. The error doesn't mean they're gone, so don't clear it with `terraform state rm`. Give the provider block that manages them a credential with `org:admin` and plan again: if any really are gone, the plan proposes to create them. In a pipeline, use a federation rule with the `org:admin` scope, which only the Claude Console can create, targeting a service account whose `organization_role` is `admin`. Of the organization types listed below, an Admin API key covers only workspaces, workspace members and external keys.
+- **Managed Agents resources** need a credential that acts in one workspace: a plain `ant auth login`, a federation profile with the `workspace:developer` scope, a workspace-scoped API key, or an unscoped one with `workspace_id` set. After an admin login, make the workspace login active again with `ant profile activate default`, or `ant auth login --profile default` if that profile doesn't exist.
 - **For both kinds in one configuration,** when the workspace already exists, add a second provider block with `alias = "admin"`, `organization_id` and a `profile` that names the organization-level profile (`admin` after the login above), and set `provider = anthropic.admin` on each organization resource and data source. At a terminal, the block without an alias uses the active profile, so that must be the workspace login.
+
+## Example: an agent and its environment
+
+Where the API takes `{"type": "auto"}`, the provider takes `{ auto = {} }`. The toolset's `configs` entries are keyed by tool name. Under `auto` a call can pause until your client approves or denies it (`shared/managed-agents-client-patterns.md` Pattern 4).
+
+```hcl
+resource "anthropic_beta_environment" "dev" {
+  name   = "my-dev-env"
+  config = { cloud = { networking = { limited = {} } } } # add allowed_hosts, allow_package_managers or allow_mcp_servers only if the job needs them
+}
+
+resource "anthropic_beta_agent" "assistant" {
+  name  = "Coding Assistant"
+  model = { id = "claude-opus-5-5" }
+  tools = [{
+    agent_toolset_20260401 = {
+      default_config = { permission_policy = { auto = {} } }
+      configs = [
+        { web_fetch = { enabled = false } },
+        { web_search = { enabled = false } },
+      ]
+    }
+  }]
+}
+
+output "agent_id" { value = anthropic_beta_agent.assistant.id }
+output "environment_id" { value = anthropic_beta_environment.dev.id }
+```
 
 ## Resources
 

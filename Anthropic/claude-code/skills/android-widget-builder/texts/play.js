@@ -1,0 +1,7 @@
+// PARTS, in place of pin() and at(). Copy those that you use, as they are, with those that they call. A color is P(day, night), or 1 value if it is deep.
+const P = ColorProvider;
+const shell = (O, ...kids) => MaterialTheme({ colorScheme: { primary: O.key, onPrimary: O.onKey } }, Surface({ color: O.shell, contentColor: O.ink }, Column(M.fillMaxSize(), ...kids)));   // the root, with no padding. O: shell (the ground), ink (words on it), key and onKey (checkboxes and charts take them)
+const band = (m, ...parts) => Canvas(m.clip(RectangleShape), { autoMirror: true }, d => paint(d, parts));   // parts in dp, cut by the band. m: fillMaxWidth().height(h), width(w).fillMaxHeight(), a weight, or matchParentSize()
+const fit = (m, w, h, says, ...parts) => Canvas(m, { viewport: [w, h], contentDescription: says }, d => paint(d, parts));   // a drawing in its own units w x h, as large as the room of m allows. says: for TalkBack, or null
+const form = (svg, color) => d => d.drawPath({ path: Path(svg), color });   // a PART, as rect and oval
+const onKey = (says, icon, ink, word) => (typeof icon === "string" ? Icon(icon, M.size(20), { tint: ink, bold: true, contentDescription: says }) : Row({ verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(6) }, icon && Icon(icon[0], M.size(18), { tint: ink, bold: true, contentDescription: icon[1] }), word));   // what a key shows. icon: "add" (the icon alone, says is for TalkBack), ["add", "Add"] (icon and word, the second is for TalkBack) or null (the word)

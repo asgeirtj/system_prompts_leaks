@@ -1,6 +1,6 @@
 import { walk } from './node.mjs';
 import { ZONE } from './limits.mjs';
-import { FACE_PARTS, FACE_REACH, FACE_RELOAD, FEED_WAIT, LEAST_POLL, LEAST_STEP } from './updates.mjs';
+import { FACE_PARTS, FACE_REACH, FACE_RELOAD, FEED_RELOAD, FEED_WAIT, LEAST_POLL, LEAST_STEP } from './updates.mjs';
 import { dateOf, quote } from './values.mjs';
 
 const HOUR = 3600000;
@@ -23,6 +23,15 @@ function textOf(tree, now) {
   });
   return JSON.stringify(tree);
 }
+
+function getsData(v) {
+  const { info, loadCalls } = v.runtime;
+  return info.hasLoad && ['fetch', 'connect', 'ask', 'locate'].some(call => loadCalls.has(call));
+}
+
+export const onlyReadsFeed = v => v.input.feed && v.input.holdsWords !== false && !getsData(v) && !v.report.faults.some(fault => fault.kind === 'load');
+
+export const recordsOf = ({ wrongValues, failedFetches, console }) => ({ wrongValues: new Set(wrongValues), failedFetches: [...failedFetches], console: [...console] });
 
 export function checkUpdates(v) {
   if (!v.input.updates || v.input.light || v.report.faults.some(fault => fault.kind === 'render')) return;
@@ -129,14 +138,16 @@ export async function checkAsks(v) {
 
 class UpdatesCheck {
   constructor(v) {
-    const { info, loadCalls } = v.runtime;
+    const { info } = v.runtime;
     this.v = v;
     this.t0 = v.frozen;
     this.states = [[v.state, 'in the first state'], ...v.afterTaps.slice(0, 5).map(s => [s, 'in a state after taps'])];
     this.asked = info.refreshMinutes;
-    this.gets = info.hasLoad && ['fetch', 'connect', 'ask', 'locate'].some(call => loadCalls.has(call));
+    this.gets = getsData(v);
     const back = info.hasLoad ? Math.max(5, this.asked ?? 30) : this.asked !== null ? Math.max(5, this.asked) : undefined;
     this.reload = v.input.feed ? Math.min(back ?? FEED_WAIT, FEED_WAIT) : back;
+    this.task = this.row('routine');
+    this.drawsAhead = onlyReadsFeed(v) && (!this.task || Boolean(v.ageless));
   }
 
   run() {
@@ -164,12 +175,14 @@ class UpdatesCheck {
   }
 
   drawn(s, ms, family, onlyFirst) {
+    const before = s === this.v.ageless ? recordsOf(this.v.runtime) : {};
     this.v.moveClock(ms);
     try {
       return this.v.runtime.timeline(s, this.v.context(family), onlyFirst);
     } catch {
       return undefined;
     } finally {
+      Object.assign(this.v.runtime, before);
       this.v.moveClock(0);
     }
   }
@@ -204,12 +217,17 @@ class UpdatesCheck {
       t0 + 7 * 24 * HOUR,
       t0 + 31 * 24 * HOUR,
     ];
+    const [aged, ageless] = [this.v.state, this.v.ageless].map(s => JSON.parse(s ?? null) ?? {}),
+      young = this.drawsAhead && this.task && Object.fromEntries(Object.entries(ageless).filter(([key, value]) => JSON.stringify(value) !== JSON.stringify(aged[key])));
     for (const [s, label] of this.states) {
       const looks = moments.map(at => this.pictureAt(s, at - t0));
       if (looks.includes(undefined) || this.pictureAt(s, 0) !== looks[0]) continue;
+      const before = recordsOf(this.v.runtime),
+        twin = young && moments.map(at => this.pictureAt(JSON.stringify({ ...JSON.parse(s), ...young }), at - t0));
+      Object.assign(this.v.runtime, before);
       looks.forEach((look, i) => {
         const [from, at] = [moments[i - 1], moments[i]];
-        if (i && look !== looks[i - 1])
+        if (i && look !== looks[i - 1] && !(twin && at <= end && twin[i] === twin[i - 1]))
           found.push({ s, label, from, at, until: at > end ? (moments[i + 1] ?? at) : from + 2 * HOUR, before: looks[i - 1] });
       });
     }
@@ -219,7 +237,7 @@ class UpdatesCheck {
   firstLate(changes) {
     const { t0, reload } = this,
       newest = new Map(this.entriesOf);
-    if (reload !== undefined && reload <= 60) return undefined;
+    if (reload !== undefined && reload <= 60 && !this.drawsAhead) return undefined;
     let left = TIMELINES;
     for (let change of changes) {
       if (change.at - change.from > 2 * HOUR) {
@@ -247,18 +265,19 @@ class UpdatesCheck {
   }
 
   checkClock() {
-    const { late, reload, moves, gets } = this,
+    const { late, reload, moves, gets, task } = this,
       row = this.row('clock'),
-      first = this.firstEntries;
+      first = !task ? this.firstEntries : this.v.ageless ? this.entriesAt(this.v.ageless, 0).filter(entry => entry.at < this.t0 + 31 * 24 * HOUR && entry.picture !== this.pictureAt(this.v.ageless, 0)) : [];
     if (late && !this.clocks.some(one => one.every < LEAST_STEP)) {
       this.say(
-        row ? 'clock' : undefined,
+        row ? 'clock' : task?.kind,
         late.label +
           ' the picture changes by itself between ' +
           when(late.from) +
           ' and ' +
           when(late.at) +
-          ', and `timeline` has no entry that draws the change, so the old picture can stay for an hour or more. Give `timeline` 1 entry at each change, some hours ahead (for the days: `midnights(ctx.now)` of start.js), and have the row {"kind": "clock", "origin": "inferred", "every": the minutes between 2 changes}',
+          ', and `timeline` has no entry that draws the change, so the old picture can stay for an hour or more. Give `timeline` 1 entry at each change, some hours ahead (for the days: `midnights(ctx.now)` of start.js), and have the row {"kind": "clock", "origin": "inferred", "every": the minutes between 2 changes}' +
+          (task ? '. Only the age of the data needs no row. Keep an age at 0 or more (`Math.max(0, ...)`): this check also draws an "at" that lies ahead' : ''),
       );
     }
     if (!row && !first.length && moves && !late && !gets && !this.v.input.feed) {
@@ -418,5 +437,7 @@ class UpdatesCheck {
         'the phone puts data.json into the widget\'s storage under the key "data", and then runs load(). So load() reads it: `const d = storage.get("data", null)`',
       );
     }
+    if (onlyReadsFeed(this.v) && !(this.asked >= FEED_RELOAD) && !this.clocks.some(one => one.every < LEAST_STEP))
+      this.say(row?.kind, 'set `refreshMinutes: ' + FEED_RELOAD + '`. New data comes by a push, and the app also looks for it by itself');
   }
 }

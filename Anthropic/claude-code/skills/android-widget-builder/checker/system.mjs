@@ -1,7 +1,8 @@
 import { quote, unique } from './values.mjs';
 import { isShade } from './colors.mjs';
 import { isIn, nodeAt, walk } from './node.mjs';
-import { areaOf, boxOf, wordsOf } from './paint.mjs';
+import { areaOf, boxOf, isBackdrop, shared, strength, wordsOf } from './paint.mjs';
+import { DESIGN } from './design-layout.mjs';
 
 export const SYSTEM = { sizes: [13, 15, 17, 20, 28, 34, 48], most: 4, hero: 28, gap: 4, edge: 20, narrowEdge: 16 };
 
@@ -73,6 +74,24 @@ export function systemLines(tree, facts, layout, { archetype, move }) {
     wanted = W < 250 && H < 280 ? 44 : 56;
   if (move === 'symbol' && H >= 160 && !(layout.list && W < 250) && Math.max(0, ...drawn) < 0.72 * wanted)
     all.push({ id: 'T18', text: 'the symbol is ' + (drawn.length ? 'only ' + Math.round(Math.max(...drawn)) + ' dp' : 'missing') + '. Draw it once, ' + wanted + ' to 96 dp, beside or under the hero' });
+  const shown = layout.paint.filter(op => op.style && layout.marks[op.path] && strength(op) >= 0.05 && !isBackdrop(op, layout.size)),
+    toSide = ([x, , width]) => Math.min(x, W - x - width),
+    inset = [...layout.controls, ...layout.dimmed].find(({ path, frame, face, inList }, at, taps) => {
+      const [icon, ...more] = shown.filter(op => isIn(op.path, path)),
+        isInCorner = frame[2] <= 48 && toSide(frame) < least + 7 && Math.min(face[1], H - face[1] - face[3]) < 48,
+        hasTwin = taps.some((other, i) => i !== at && Math.abs(other.face[1] - face[1]) < 2 && Math.abs(other.face[0] + other.face[2] + face[0] - W) < 2);
+      if (inList || icon?.op !== 'symbol' || icon.path === path || more.length || face[2] > 24 || !isInCorner || hasTwin) return false;
+      return toSide(face) > least + 5 && !shown.some(op => op !== icon && shared(boxOf(op), boxOf(icon)) > 0.5 * areaOf(boxOf(icon)));
+    });
+  if (inset)
+    all.push({ id: 'T19', text: 'the icon of ' + quote(inset.label, 20) + ' stands ' + Math.round(toSide(inset.face)) + ' dp from the side, and the edge is at ' + (least + 2) + '. On this button alone, not on its Icon, write `.size(20).requiredSize(32)` in place of its size: after a padding of `edge(ctx)` if it has one, and before `clickable`. It takes the room of the icon and has a tap of 32. Keep 4 dp to the next control' });
+  const spans = shown.map(op => [boxOf(op)[1], Math.min(boxOf(op)[3], op.room[3])]).concat(layout.list ? [[layout.list.box[1], layout.list.box[1] + layout.list.box[3]]] : []);
+  let end = 0,
+    widest = 0;
+  for (const [from, to] of spans.sort((a, b) => a[0] - b[0])) [widest, end] = [Math.max(widest, from - end), Math.max(end, to)];
+  const air = H - end;
+  if (H >= 280 && air >= 3 * SYSTEM.edge && air - SYSTEM.edge > widest + 4 && air - layout.inset < DESIGN.emptyBand * (H - 2 * layout.inset))
+    all.push({ id: 'T20', text: 'the content ends ' + Math.round(air) + ' dp above the bottom edge. Let a part take the height by `weight(1)`, move the last part down to the bottom padding, or add what the person wants next' });
   const cut = texts.find(op => isIn(op.path, layout.listPath) && op.room && boxOf(op)[1] < op.room[3] - 1 && boxOf(op)[3] > op.room[3] + 1);
   if (layout.list && cut && !texts.some(op => isIn(op.path, layout.listPath) && op.lines.length > 2))
     all.push({ id: 'T5', text: 'the list ends in the middle of ' + quote(wordsOf(cut), 24) + '. End it on a whole row: `fillParentMaxHeight(1 / k)` on each row, k by `fits`, no spacing or contentPadding' });

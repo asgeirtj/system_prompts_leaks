@@ -11,6 +11,7 @@ import { check } from "./verdict.mjs";
 import { icons, loadProfiles } from "./profiles.mjs";
 import { SCREEN, TYPES } from "./config.mjs";
 import { lettersHash, printOf, saysNone } from "./review.mjs";
+import * as painted from "./painted.mjs";
 import { writeStamp } from "./stamp.mjs";
 const UPDATE = "- **Note:** if its card shows Update, tap it. Until then the old version stays.";
 export const NEEDS_ANSWER = "load() asks Claude, so --page needs answer.txt beside widget.js, for pictures that people see. Write in it 1 typical answer to that prompt, in the form, length and language that it asks for. Each ask gets this text. Make it up, with no private fact, and do not publish the file.";
@@ -26,7 +27,7 @@ export async function writePage(argv, folder, { input, replies }) {
   if (store.isKept && !store.list("goodPrints").includes(print)) {
     return refuse('No page: no run of check.mjs has let these files go on. A run that does says "Passed" or "These lines are left". Run check.mjs on them and do what its line "Next:" says, or take back the last files that could go on (--back). Publish nothing without the page.');
   }
-  const canView = !argv.includes("--cannot-view") && rounds.noPng !== true, onFile = isObject(rounds.codes) ? rounds.codes[print] : undefined, codes = canView && isObject(onFile) ? onFile : undefined;
+  const canView = !argv.includes("--cannot-view") && rounds.noPng !== true && !painted.isPainted(input.code), onFile = isObject(rounds.codes) ? rounds.codes[print] : undefined, codes = canView && isObject(onFile) ? onFile : undefined;
   if (counts && canView && codes === undefined) {
     return refuse("No page yet: these files have no pictures. Run check.mjs on them again: the run that lets them go on writes the pictures. View them, write review.json, and then run --page.");
   }
@@ -43,7 +44,7 @@ export async function writePage(argv, folder, { input, replies }) {
 - `) + (isBlind && store.count("refusals") >= 2 ? `
 Only if you have no tool at all that shows an image: --page --cannot-view.` : ""));
   }
-  const hidesData = replies !== undefined || input.dataFile !== undefined, answerFile = path.join(folder, "answer.txt"), given = fs.existsSync(answerFile) ? fs.readFileSync(answerFile, "utf8").trim() : rounds.paged === print && rounds.answer, answer = !hidesData && given || undefined, { pictures = [], loadAsks } = await picturesOf(input, replies, hidesData, answer), shown = [String(input.name ?? ""), pictures, hidesData ? input.code : undefined];
+  const hidesData = replies !== undefined || input.dataFile !== undefined, answerFile = path.join(folder, "answer.txt"), given = fs.existsSync(answerFile) ? fs.readFileSync(answerFile, "utf8").trim() : rounds.paged === print && rounds.answer, answer = !hidesData && given || undefined, { pictures = [], loadAsks } = await picturesOf(input, replies, hidesData, answer), shown = [String(input.name ?? ""), pictures, hidesData && !painted.isPainted(input.code) ? input.code : undefined];
   if (loadAsks && !hidesData && !answer)
     return refuse("No page yet: " + NEEDS_ANSWER + " Change no other file, and run --page again.");
   try {
@@ -55,6 +56,8 @@ Only if you have no tool at all that shows an image: --page --cannot-view.` : ""
     writeStamp(folder, input.code);
     await writeReads(folder, input, replies);
   } catch {}
+  if (painted.isPainted(input.code))
+    fs.writeFileSync(path.join(folder, "widget.js"), input.code);
   fs.writeFileSync(file, page(...shown));
   fs.writeFileSync(path.join(folder, "preview.json"), preview(...shown));
   fs.rmSync(answerFile, { force: true });
@@ -111,6 +114,9 @@ export function howToPublish(isFed, types = TYPES) {
   });
 }
 async function picturesOf(input, replies, hidesData, answer) {
+  if (painted.isPainted(input.code) && (hidesData || input.connector))
+    return picturesOf({ name: input.name, code: input.code + `
+;delete widget.load;`, hosts: [] });
   try {
     const code = hidesData ? withBlankShapes(input.code) : input.code;
     if (code === undefined) {

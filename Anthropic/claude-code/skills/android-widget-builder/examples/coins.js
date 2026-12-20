@@ -21,7 +21,7 @@ const move = (v, after = "", size = 15) => Row({ horizontalArrangement: Arrangem
 // The day as a thin line, its low at the foot and its high at the top, with a dot of 10 at now.
 const curve = (c, w, h) => { const lo = Math.min(...c.hours), hi = Math.max(...c.hours), n = c.hours.length - 1, x = i => 0.02 + 0.94 * i / n, y = v => 0.9 - 0.8 * (v - lo) / (hi - lo || 1);
   return Box(M.semantics({ contentDescription: "Price over 24 hours" }), scene(w, h, draw(c.hours.map((v, i) => [i ? "L" : "M", x(i), y(v)]), w, h, K.accent, line(2.5)), oval(x(n) * w - 5, y(c.hours[n]) * h - 5, 10, 10, K.accent))); };
-const again = IconButton(M.size(40), { onClick: action("refresh") }, Icon("arrowClockwise", M.size(20), { tint: K.ink, bold: true, contentDescription: "Refresh" }));
+const again = IconButton(M.size(20).requiredSize(32), { onClick: action("refresh") }, Icon("arrowClockwise", M.size(20), { tint: K.ink, bold: true, contentDescription: "Refresh" }));
 
 widget = {
   initialState: { coins: [] },
@@ -37,8 +37,8 @@ widget = {
   actions: { async refresh(ctx) { await widget.load(ctx); } },
   render(ctx) {
     const [btc, eth] = ctx.state.coins, f = ctx.size, W = ctx.width, H = ctx.height, E = edge(ctx), S = ctx.fontScale;
-    // Refresh keeps the top end, 8 inside the edge, in each size but small, beside the label.
-    const root = (...parts) => Surface({ color: K.ground, contentColor: K.ink }, Box(Column(M.fillMaxSize(), parts), f === "small" && btc ? null : Box(M.align(Alignment.TopEnd).padding(8), again)));
+    // Refresh keeps the top end, its icon E inside the edge, in each size but small, beside the label.
+    const root = (...parts) => Surface({ color: K.ground, contentColor: K.ink }, Box(Column(M.fillMaxSize(), parts), f === "small" && btc ? null : Box(M.align(Alignment.TopEnd).padding(E), again)));
     if (!btc || !eth) return root(Column(M.fillMaxSize().padding({ start: E, top: E, end: 48, bottom: E }), label(K, "Prices", "chartLine"), Spacer(M.height(4)), say(ctx.loadError ? "No prices now" : "Getting prices", W < 250 ? 20 : 28, FontWeight.Bold, K.ink, M, { maxLines: 2 }), Spacer(M.weight(1)), Box(M.fillMaxWidth().height(6).background(K.track, CircleShape))));
     // 1 coin in w x h: its label, its price with the day's curve beside it (or under it when narrow), its change at the foot.
     const coin = (c, w, h, foot, hs, m = M) => { const iw = w - 2 * E, link = openUrl("https://www.coingecko.com/en/coins/" + c.id);

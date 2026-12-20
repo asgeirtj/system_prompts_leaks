@@ -151,6 +151,10 @@ Figure out what you're authoring for:
   **ask which one.** List candidates, let them pick, `cd` there.
 - Genuinely ambiguous -> ask.
 
+If the unit isn't the directory where you ran step 0, **repeat step 0
+from inside the unit** - that probe only looks upward. Prefer a match in
+the unit to one above it.
+
 Survey the usual places: `README.md`, `package.json` scripts,
 `Dockerfile`, `Makefile`, `.github/workflows/`, `CONTRIBUTING.md`. CI
 configs are often more accurate than READMEs.
@@ -192,13 +196,13 @@ Troubleshooting section.
   app that lets you send input and observe output programmatically.
   The shape depends on the project (see table below).
 
-  **Cover the layer(s) PRs actually touch.** A tmux driver that pokes  
-  the CLI's user surface is the right handle for UI changes - and the  
-  wrong one for a PR that touches one internal function. For the  
-  latter an agent wants `NODE_ENV=test bun run script.ts` (or  
-  equivalent): import the function, call it, observe. If most PRs  
-  here touch internals, that direct-invocation path is the driver's  
-  main entry point, and the tmux launch is secondary. Look at recent  
+  **Cover the layer(s) PRs actually touch.** A tmux driver that pokes
+  the CLI's user surface is the right handle for UI changes - and the
+  wrong one for a PR that touches one internal function. For the
+  latter an agent wants `NODE_ENV=test bun run script.ts` (or
+  equivalent): import the function, call it, observe. If most PRs
+  here touch internals, that direct-invocation path is the driver's
+  main entry point, and the tmux launch is secondary. Look at recent
   merged PRs: what layer do they touch? Cover that.
 
   For a **web** app, `chromium-cli` is the driver - you script it,  

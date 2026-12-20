@@ -93,7 +93,35 @@ for _, block := range message.Content {
 - `RunToCompletion()` for simple one-shot usage
 - `All()` iterator for processing each message in the conversation
 - `NextMessage()` for step-by-step iteration
-- Streaming variant via `NewToolRunnerStreaming()` with `AllStreaming()`
+- Streaming variant via `NewToolRunnerStreaming()` with `AllStreaming()` (sample in `streaming.md`)
+- Resumes a `pause_turn` by itself, and doesn't run a tool call that `max_tokens` cut off
+- `AddTools(tool)` / `RemoveTools(tool)` change the tools mid-run (put `anthropic.AnthropicBetaInlineTools2026_09_15` in `Betas`)
+- `CompactBeforeNextTurn(anthropic.BetaCompactionConfigUnionParam{})` replaces the history with a summary (put `anthropic.AnthropicBetaCompact2026_09_04` in `Betas`)
+
+### Tools from an MCP Server
+
+The SDK turns an MCP server's tools into runner tools, so don't convert their schemas or results yourself. Run `go get github.com/anthropics/anthropic-sdk-go/v2/mcp` first. For a remote server that the API can reach, see MCP Connector below.
+
+```go
+import (
+    "github.com/anthropics/anthropic-sdk-go/v2/mcp"
+    mcpsdk "github.com/modelcontextprotocol/go-sdk/mcp"
+)
+
+mcpClient := mcpsdk.NewClient(&mcpsdk.Implementation{Name: "my-app", Version: "1.0.0"}, nil)
+session, err := mcpClient.Connect(ctx, &mcpsdk.CommandTransport{Command: exec.Command("mcp-server")}, nil)
+if err != nil { log.Fatal(err) }
+defer session.Close() // keep it open until the runner is done
+
+var tools []anthropic.BetaTool
+for mcpTool, err := range session.Tools(ctx, nil) {
+    if err != nil { log.Fatal(err) }
+    tool, err := mcp.NewBetaTool(mcpTool, session)
+    if err != nil { log.Fatal(err) }
+    tools = append(tools, tool)
+}
+runner := client.Beta.Messages.NewToolRunner(tools, anthropic.BetaToolRunnerParams{BetaMessageNewParams: params, MaxIterations: 5})
+```
 
 ### Manual Loop
 

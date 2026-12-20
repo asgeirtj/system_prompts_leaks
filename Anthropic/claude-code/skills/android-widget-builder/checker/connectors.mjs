@@ -175,6 +175,11 @@ export const callOf = (action, args) => JSON.stringify([action, ...Object.keys(i
 
 export const SECOND_WRITE = 'a second write in one tap. With claude.ask or a tool that sends (for fetch, also with `feed`) the app can ask the person before a write, and only once in a tap: give each write its own tap';
 
+const isOfGoogle = grant => /^(gmail|google (calendar|drive))\b/i.test(grant.name);
+export const isOfMicrosoft = grant => /microsoft|365|office|outlook|teams|sharepoint|onedrive/i.test(grant.name);
+
+const idOf = (tool, calledAs) => (calledAs === undefined ? tool : calledAs + '/' + tool);
+
 const wordsOf = name => name.replace(/[A-Z][a-z]|(?<![A-Z])[A-Z]/g, '_$&').toLowerCase().split(/[^a-z]+/).filter(Boolean),
   CHANGES = /^(ack(nowledge)?|add|alter|append|approve|archive|cancel|checkout|claim|clear|close|complete|consume|create|del(ete)?|drop|edit|exec(ute)?|graphql|insert|make|mark|merge|modify|mutation|new|patch|pay|pop|purge|push|put|remove|rename|replace|reset|save|seen|send|set|shared?|sql|subscribe|trash|truncate|update|upload|upsert|write)$/;
 export function readsByName(tool, connector) {
@@ -198,8 +203,8 @@ export class Gate {
     this.name = grant.name;
     this.loaded = new Map();
     this.toldToWrite = new Set();
-    this.grant = grant;
-    this.tools = grant.tools;
+    this.grants = new Map(Array.isArray(grant) ? grant.map(one => [one.calledAs, one]) : [[undefined, grant]]);
+    this.doubted = [...this.grants.values()];
     this.run = null;
     this.turn = 0;
     this.count = 0;
@@ -207,19 +212,22 @@ export class Gate {
     this.writes = 0;
     this.writers = new Set();
     this.isOut = false;
+    this.missed = this.lacked = 0;
     this.isUnmarked = false;
     this.isBare = false;
     this.bareMemo = new Map();
     this.isFull = false;
-    this.leavesListsOut = /^(gmail|google (calendar|drive))\b/i.test(grant.name);
-    this.isMicrosoft = /microsoft|365|office|outlook|teams|sharepoint|onedrive/i.test(grant.name);
+    this.leavesListsOut = [grant].flat().some(isOfGoogle);
+    this.isMicrosoft = [grant].flat().some(isOfMicrosoft);
     this.searches = [];
     this.findsNothing = null;
     this.samples = new Map();
     this.reads = new Set();
-    for (const [key, sample] of Object.entries(isObject(replies) ? replies : {})) {
+    const resultsOf = calledAs => (calledAs !== undefined && isObject(replies) ? own(replies, calledAs) : replies),
+      filed = [...this.grants.keys()].flatMap(calledAs => Object.entries(isObject(resultsOf(calledAs)) ? resultsOf(calledAs) : {}).map(entry => [calledAs, ...entry]));
+    for (const [calledAs, key, sample] of filed) {
       const at = key.indexOf(' '),
-        tool = at < 0 ? key : key.slice(0, at);
+        tool = idOf(at < 0 ? key : key.slice(0, at), calledAs);
       let input = '';
       if (at >= 0)
         try {
@@ -243,31 +251,41 @@ export class Gate {
     if (this.run === 'action' && !this.hasUsedTap) this.armed = null;
     this.run = null;
   }
-  isRead(name) {
-    return this.reads.has(name) && !this.isUnmarked;
+  doubt(isKnown) {
+    this.doubted = [...this.grants.values()].filter(one => !isKnown(one));
+    return this.doubted.map(one => one.name).join(' or ');
   }
-  call(name, text, run = this.run) {
-    if (!this.tools.includes(name))
-      throw refusalOf('connector: ' + oneLine(name, 64) + " is not in this widget's list of " + this.name + ' tools');
+  hasSample(name, calledAs) {
+    return this.reads.has(idOf(name, calledAs));
+  }
+  isRead(name, calledAs) {
+    return this.hasSample(name, calledAs) && !(this.isUnmarked && this.doubted.includes(this.grants.get(calledAs)));
+  }
+  call(name, text, run = this.run, calledAs) {
+    const grant = this.grants.get(calledAs);
+    if (!grant.tools.includes(name))
+      throw refusalOf('connector: ' + oneLine(name, 64) + " is not in this widget's list of " + grant.name + ' tools');
     let value;
     try {
       value = JSON.parse(text);
     } catch {}
     if (Buffer.byteLength(text) > Gate.inputLimit || !isObject(value))
       throw refusalOf('connector: the input of ' + name + ' must be an object of at most 16 KB');
-    const key = name + ' ' + jsonText(value),
-      isRead = this.isRead(name);
+    const id = idOf(name, calledAs),
+      key = id + ' ' + jsonText(value),
+      isRead = this.isRead(name, calledAs),
+      [isOut, isBare] = [this.isOut, this.isBare].map(is => is === true || is === calledAs);
     if (namesAChange(value)) this.toldToWrite.add(name);
     if (!run) throw refusalOf('connector: call it in load() or in an action, and await it');
-    if (this.isUnmarked && run !== 'action') {
-      this.refused.add(name);
+    if (this.isUnmarked && this.doubted.includes(grant) && run !== 'action') {
+      this.refused.add(id);
       throw refusalOf('connector: ' + name + ' changes things, so it runs only in an action, after a tap');
     }
     if (!isRead && run !== 'action') {
       this.unsampled ??= name;
       throw refusalOf(
         'connector: ' +
-          name +
+          id +
           ' changes things, so it runs only in an action, after a tap. (It counts so here because replies.json has no result of it. If it only reads: ' +
           (ASKS_FIRST
             ? "FIRST THE PERSON'S YES, step 1 of the rules below, also for a widget that the person already has. Then get a sample of its result, steps 2 to 4"
@@ -275,18 +293,18 @@ export class Gate {
           ')',
       );
     }
-    if (run !== 'action') this.loaded.set(this.grant, new Set(this.loaded.get(this.grant)).add(name));
+    if (run !== 'action') this.loaded.set(grant, new Set(this.loaded.get(grant)).add(name));
     if ((this.count += 1) > Gate.callsInOneRun) throw refusalOf('connector: at most ' + Gate.callsInOneRun + ' calls in one run');
-    const memo = this.isBare ? this.bareMemo : this.memo;
-    const sample = this.samples.has(key) ? this.samples.get(key) : this.samples.get(name),
+    const memo = isBare ? this.bareMemo : this.memo;
+    const sample = this.samples.has(key) ? this.samples.get(key) : this.samples.get(id),
       isListed = IN_BLOCKS.test(name) ? !value.itemId && !value.recent && !value.notebookUrl : /^teams:.*\/messages\/?$|^mail:\/+folders\/?$/.test(value.uri),
       isFolder = name === 'read_resource' && Array.isArray(sample) && sample.every(line => typeof line === 'string'),
-      blocks = this.isMicrosoft && (isListed || isFolder) && sample !== undefined && sample?.__error === undefined ? blocksOf(sample) : undefined;
-    const isSearch = isRead && (this.isMicrosoft ? isListed && blocks !== undefined : /^(search|list)_(?!labels|calendars)/.test(name)),
-      findsNothing = isSearch && this.searches.push(name) - 1 === this.findsNothing?.at;
-    const formed = isRead && this.form && sample !== undefined && !['__text', '__data', '__error'].some(key => isObject(sample) && own(sample, key) !== undefined) && FORMS[this.form](sample);
+      blocks = isOfMicrosoft(grant) && (isListed || isFolder) && sample !== undefined && sample?.__error === undefined ? blocksOf(sample) : undefined;
+    const isSearch = isRead && (isOfMicrosoft(grant) ? isListed && blocks !== undefined : isOfGoogle(grant) && /^(search|list)_(?!labels|calendars)/.test(name)),
+      findsNothing = isSearch && this.searches.push({ tool: name, isInBlocks: Boolean(blocks) }) - 1 === this.findsNothing?.at;
+    const formed = isRead && this.form && this.doubted.includes(grant) && sample !== undefined && !['__text', '__data', '__error'].some(key => isObject(sample) && own(sample, key) !== undefined) && FORMS[this.form](sample);
     if (formed) return connectorReply(((this.formed = formed), (this.isPlain && formed.plain) || formed), name);
-    if (isRead && !this.isOut && !findsNothing && memo.has(key)) return memo.get(key);
+    if (isRead && !isOut && !findsNothing && memo.has(key)) return memo.get(key);
     if (!isRead) {
       this.writers.add(this.tap);
       if (!this.asksClaude) {
@@ -297,12 +315,13 @@ export class Gate {
         if (this.armed) throw refusalOf('this needs a second tap', 'tap');
       }
       this.writes++;
-      this.byTap?.add(name);
+      this.byTap?.add(id);
       return { text: '', body: '' };
     }
-    if (this.isOut) throw refusalOf('Open Claude, then try again.');
+    if (isOut) this.missed++;
+    if (isOut) throw refusalOf('Open Claude, then try again.');
     if (this.isFull) {
-      const [longest] = [...this.samples].filter(([at]) => at.startsWith(name + ' ')).map(([, kept]) => kept).sort((a, b) => JSON.stringify(b).length - JSON.stringify(a).length);
+      const [longest] = [...this.samples].filter(([at]) => at.startsWith(id + ' ')).map(([, kept]) => kept).sort((a, b) => JSON.stringify(b).length - JSON.stringify(a).length);
       const page = /^sharepoint_get/.test(name) ? 100 : /^outlook|chat/.test(name) ? 25 : 50,
         fill = most => (blocks ? asBlocks([...filled(blocks.filter(isHit), value, most), ...blocks.filter(block => !isHit(block))]) : asSent(filled(sample ?? longest, value, most)));
       let sent;
@@ -310,10 +329,11 @@ export class Gate {
         size = Buffer.byteLength(JSON.stringify((sent = fill(most))));
       return this.memo.set(key, connectorReply(sent, name)).get(key);
     }
+    if (sample === undefined) this.lacked++;
     if (sample === undefined)
       throw refusalOf(
         'connector: replies.json has no result of ' +
-          name +
+          id +
           ' for the input ' +
           prefix(jsonText(value), 200) +
           '. Save one under "' +
@@ -322,14 +342,16 @@ export class Gate {
           name +
           '" alone, which then answers each input. The rules below say how',
       );
-    if (/^gmail\b/i.test(this.name) && text.includes('METADATA_ONLY') && !this.samples.has(key) && /\b(subject|snippet)\\*":/.test(JSON.stringify(sample)))
+    if (/^gmail\b/i.test(grant.name) && text.includes('METADATA_ONLY') && !this.samples.has(key) && /\b(subject|snippet)\\*":/.test(JSON.stringify(sample)))
       throw refusalOf(
         'connector: with METADATA_ONLY ' +
           name +
           ' sends no subject and no snippet, and its result in replies.json has them. Put MINIMAL in the place of METADATA_ONLY in that value (for drafts: DRAFT_VIEW_FULL), or take them out of the result',
       );
+    if (findsNothing && this.findsNothing.fails) throw refusalOf('Open Claude, then try again.');
+    if (findsNothing && this.findsNothing.asKept) return connectorReply(asSent(sample), name);
     if (findsNothing) return connectorReply(blocks ? asBlocks(this.findsNothing.blocks(blocks)) : withNothingFound(asSent(sample), name, this.findsNothing.keepsLists), name);
-    if (this.isBare) {
+    if (isBare) {
       const reply = connectorReply(blocks ? asBlocks([]) : asSent(bared(sample)), name);
       memo.set(key, reply);
       return reply;

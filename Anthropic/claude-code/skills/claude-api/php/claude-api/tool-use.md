@@ -60,6 +60,8 @@ foreach ($runner as $message) {
 }
 ```
 
+Other request parameters aren't named arguments of `toolRunner()`: pass them as `extraParams: ['system' => '...', 'thinking' => ['type' => 'adaptive']]`. The PHP runner doesn't stream.
+
 ### Denying a tool call in the runner
 
 For human approval, use the manual loop below. If you use the runner, it yields each assistant message before it runs that message's tools. To deny a call, push that message's role and content, then a user message holding one `tool_result` per tool call: the runner sends those and never calls `run`. Without the `tool_result` it runs the tool. Pass each message as its own argument. To replace the whole history instead, call `setMessagesParams(['messages' => $history])`; a bare list is a fatal error.
@@ -87,6 +89,29 @@ foreach ($runner as $message) {
             'isError' => true,
         ], $toolUses)],
     );
+}
+```
+
+### MCP Tools (Beta)
+
+`BetaMcp` turns the tools of an MCP server that you connect to yourself, such as a local one, into runner tools, so don't convert schemas or results by hand. It needs `composer require mcp/sdk`.
+
+```php
+use Anthropic\Lib\Tools\BetaMcp;
+use Mcp\Client\Transport\StdioTransport;
+
+$mcp = \Mcp\Client::builder()->build();
+$mcp->connect(new StdioTransport(command: 'mcp-server'));
+
+try {
+    $message = $client->beta->messages->toolRunner(
+        maxTokens: 16000,
+        messages: [['role' => 'user', 'content' => 'Use the available tools']],
+        model: 'claude-opus-5-5',
+        tools: BetaMcp::tools($mcp->listTools()->tools, $mcp),  // follow nextCursor if the server pages
+    )->runUntilDone();  // the final message
+} finally {
+    $mcp->disconnect();
 }
 ```
 
@@ -195,7 +220,7 @@ $person = $message->parsedOutput();  // Person instance
 echo $person->name;
 ```
 
-Types are inferred from PHP type hints. Use `#[Constrained(description: '...')]` to add descriptions. Nullable properties (`?string`) become optional fields.
+Types are inferred from PHP type hints. An array of models also needs `#[Constrained(itemClass: Person::class)]` or `/** @var Person[] */`. Use `#[Constrained(description: '...')]` to add descriptions. Nullable properties (`?string`) become optional fields.
 
 ### Raw Schema
 

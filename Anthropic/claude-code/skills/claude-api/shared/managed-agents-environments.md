@@ -53,7 +53,7 @@ To run tool execution in **your own infrastructure** instead of Anthropic's, set
 | Operation        | Method   | Path                                       | Notes |
 | ---------------- | -------- | ------------------------------------------ | ----- |
 | Create           | `POST`   | `/v1/environments`                         | |
-| List             | `GET`    | `/v1/environments`                         | Paginated (`limit`, `after_id`, `before_id`) |
+| List             | `GET`    | `/v1/environments`                         | Paginated (`limit`, `page`) |
 | Get              | `GET`    | `/v1/environments/{id}`                    | |
 | Update           | `POST`   | `/v1/environments/{id}`                    | Changes apply only to **new** containers; existing sessions keep their original config |
 | Delete           | `DELETE` | `/v1/environments/{id}`                    | Returns 204. |

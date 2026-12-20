@@ -39,7 +39,8 @@ is "file:line"):
     offers_zdr, required   the user's answers (true; false if not picked; null if not sure): they offer customers zero data
                         retention; profiles are required for them, in the cases the docs list
     users_prompt        optional: true if the user said their end users can direct or prompt the model
-    zdr_page            URL of the docs page on offering customers zero data retention, if a page you read links one, or "" for the eligibility page
+    zdr_page            URL of the docs page on offering customers zero data retention, if a page you read links one, or "" for the eligibility page.
+                        Give the page on applying to Anthropic only if the user said that their customers do
     unread_docs         names of the docs pages that couldn't be fetched or lacked the section needed
     shipped             {"migrate", "backfill dry run", "backfill", "erasure": the command that ships, or null}
     checks              {"tests", "lint", "types", "backfill dry run", "erasure": command or null}. The last
@@ -1671,7 +1672,7 @@ def report(plan, state, args):
         "no log line seen for a call with no customer"] * (state.get("logged") != source))
     zdr, told = plan["offers_zdr"] is not False, lambda key: "You said " if plan[key] else "It isn't known whether "
     why = [told("offers_zdr") + "you offer zero data retention (ZDR) to your customers. This check doesn't cover ZDR. The docs ask for the ID on "
-           "each request for a customer you mark as eligible. Steps to offer ZDR: " + (plan["zdr_page"] or DOCS + "/user-profiles/check-eligibility")] * zdr
+           "each request for a customer you offer it to. Steps to offer ZDR: " + (plan["zdr_page"] or DOCS + "/user-profiles/check-eligibility")] * zdr
     why += ["It isn't known whether profiles are required for your customers."] * (plan["required"] is None)
     why += ["Claude recorded that you don't offer zero data retention to your customers and that profiles aren't required. "
             "If that's wrong, say so."] * (not ids_needed(plan))

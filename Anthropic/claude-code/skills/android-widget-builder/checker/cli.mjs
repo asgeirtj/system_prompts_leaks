@@ -7,7 +7,7 @@ import { usesReddit } from './host-fetch.mjs';
 import { chars, isObject, prefix, whyUnread } from './values.mjs';
 import { MOVES } from './pick.mjs';
 import { Rounds } from './rounds.mjs';
-import { ending, keysProblem, parseUpdates, routineArgs } from './updates.mjs';
+import { KEEP_OFFER, KEEP_QUESTION, ending, keysOnlyIn, keysProblem, limitsOf, parseUpdates, routineArgs, shapeOf } from './updates.mjs';
 import { oneLine } from './connectors.mjs';
 import { allIcons } from './icons.mjs';
 import { CLOCK_FACE, CONNECTOR, ICONS, ROUTINE, UPDATES, lookText, pickFor, startFor } from './look.mjs';
@@ -23,6 +23,7 @@ const FLAGS = [
   '--cannot-view',
   '--connector',
   '--icons',
+  '--keep',
   '--look',
   '--no-pictures',
   '--no-rounds',
@@ -32,8 +33,9 @@ const FLAGS = [
   '--routine',
   '--updates',
 ];
-const WITH_VALUE = ['--routine'];
+const WITH_VALUE = ['--keep', '--routine'];
 const NEW = '.new';
+
 
 export async function main(argv) {
   const unknown = argv.find(word => word.startsWith('--') && !FLAGS.includes(word));
@@ -119,14 +121,22 @@ function pickLook(where) {
     return 2;
   }
   if (!fs.existsSync(path.join(where, 'widget.js'))) fs.writeFileSync(path.join(where, NEW), '');
+  const rounds = new Rounds(where, true),
+    isNew = fs.existsSync(path.join(where, NEW)) && !rounds.onFile.paged,
+    { faults, play } = pickFor(value),
+    [code, before] = ['widget.js', 'before.js'].map(name => path.join(where, name));
+  if (play && !isNew && fs.existsSync(code) && !fs.existsSync(before)) {
+    fs.copyFileSync(code, before);
+    rounds.keep({ rounds: 0, design: 0, seen: {} });
+  }
   try {
-    const start = startFor(value);
+    const start = startFor(value, isNew);
     if (start) fs.writeFileSync(path.join(where, 'start.js'), start);
   } catch (error) {
     console.log('note: no start.js (' + prefix(error.message, 300) + '). Read parts.js, kit.js and the nearest of the examples beside this guide');
   }
-  console.log(lookText(value, fs.existsSync(path.join(where, NEW)) && !new Rounds(where, true).onFile.paged));
-  return pickFor(value).faults.length ? 1 : 0;
+  console.log(lookText(value, isNew));
+  return faults.length ? 1 : 0;
 }
 
 function takeBack(folder) {
@@ -134,25 +144,26 @@ function takeBack(folder) {
     console.log('Nothing to take back: no run has let files go on yet. Run check.mjs without --back, and do what its line "Next:" says.');
     return false;
   }
-  for (const name of ['widget.js', 'widget.json', 'replies.json', 'data.json', 'task.txt'])
+  for (const name of ['widget.js', 'widget.json', 'replies.json', 'data.json', 'task.txt', 'shape.txt'])
     if (fs.existsSync(path.join(folder, 'kept', name))) fs.copyFileSync(path.join(folder, 'kept', name), path.join(folder, name));
-    else fs.rmSync(path.join(folder, name), { force: true });
-  console.log('note: task.txt went back with the other files, or went if none was kept');
+    else if (name !== 'shape.txt') fs.rmSync(path.join(folder, name), { force: true });
+  console.log('note: task.txt went back with the other files, or went if none was kept. shape.txt went back if one was kept');
   return true;
 }
 
 function writeHarness(folder) {
   const file = path.join(folder, 'widget.json'),
     text = fs.readFileSync(file, 'utf8'),
-    value = JSON.parse(text);
-  if (!isObject(value) || isOld(fs.readFileSync(path.join(folder, 'widget.js'), 'utf8'))) return;
+    value = JSON.parse(text),
+    code = fs.readFileSync(path.join(folder, 'widget.js'), 'utf8');
+  if (!isObject(value) || isOld(code)) return;
   const lacksPlatform = value.platform !== 'android';
   if (lacksPlatform && !fs.existsSync(path.join(folder, NEW))) return;
   const pinned = HARNESS,
     parts = version => /^(\d+)\.(\d+)$/.exec(version)?.slice(1).map(Number),
     [major, minor] = (typeof value.harness === 'string' && parts(value.harness)) || [0, 0],
     [pinnedMajor, pinnedMinor] = parts(pinned);
-  const stays = major > pinnedMajor || (major === pinnedMajor && minor >= pinnedMinor);
+  const stays = [ ].includes(value.harness) ? pinned === value.harness : major > pinnedMajor || (major === pinnedMajor && minor >= pinnedMinor);
   if (stays && !lacksPlatform) return;
   const isPlain = !('harness' in value) && !('platform' in value) && Object.keys(value).length > 0;
   fs.writeFileSync(
@@ -202,7 +213,7 @@ function markOf(folder, isLook) {
   const outside = path.join(ownFolder(), createHash('sha256').update(fs.realpathSync(folder)).digest('hex')),
     rounds = new Rounds(folder, true);
   if (rounds.mark && fs.existsSync(outside) && fs.readFileSync(outside, 'utf8') === rounds.mark) return rounds.mark;
-  const found = ['task.txt', 'answer.txt', 'kept', 'review.json', '.rounds.json', 'index.html', 'preview.json', NEW, ...(isLook ? [] : ['look.json', 'start.js'])].filter(entry);
+  const found = ['task.txt', 'shape.txt', 'answer.txt', 'before.js', 'kept', 'review.json', '.rounds.json', 'index.html', 'preview.json', NEW, ...(isLook ? [] : ['look.json', 'start.js'])].filter(entry);
   for (const name of found) fs.rmSync(path.join(folder, name), { recursive: true });
   rounds.mark = randomUUID();
   fs.writeFileSync(outside, rounds.mark);
@@ -230,7 +241,7 @@ function readFiles(folder, mark) {
   if (!isObject(input)) throw new Error('widget.json is not an object');
   input.code = raw['widget.js'] = read('widget.js');
   input.mark = mark;
-  if (fs.existsSync(path.join(folder, 'task.txt'))) raw['task.txt'] = read('task.txt');
+  for (const name of ['task.txt', 'shape.txt']) if (fs.existsSync(path.join(folder, name))) raw[name] = read(name);
   let replies;
   if (fs.existsSync(path.join(folder, 'replies.json'))) replies = JSON.parse((raw['replies.json'] = read('replies.json')));
   delete input.dataFile;
@@ -295,9 +306,29 @@ async function printRoutine(argv, folder, { input, replies }) {
     console.log('No scheduled task: task.txt is not the one of the last run that let the files go on. If its words came from a file of an artifact, write it anew from list_triggers or from the messages of the person. Then run check.mjs, and this again.');
     return 1;
   }
+  const shape = path.join(folder, 'shape.txt'),
+    limits = fs.existsSync(shape) ? limitsOf(fs.readFileSync(shape, 'utf8')) : null;
+  if (limits === undefined) {
+    console.log("No scheduled task: shape.txt is not the shape in step 3 of the task's prompt. Copy its lines again, from the first { to the last }, or delete the file.");
+    return 1;
+  }
+  const keep = argv.includes('--keep') && argv[argv.indexOf('--keep') + 1];
+  if (keep !== 'yes' && keep !== 'no') {
+    console.log(KEEP_QUESTION);
+    return 1;
+  }
+  const data = await fullDay(input, replies),
+    args = routineArgs(input, row, task, url, data, limits ?? undefined, keep === 'yes'),
+    missing = keysOnlyIn(limits, [value]),
+    [joined, own] = [limits ?? undefined, undefined].map(old => shapeOf(data, old).split('\n').map(line => line.trim().replace(/,$/, ''))),
+    wider = joined.filter(line => !(own.includes(line) && own.splice(own.indexOf(line), 1)) && /\d/.test(line));
   console.log(
-    'For a new widget: call create_trigger with these 4 fields as they are, and the other fields as the rules say (check.mjs --updates prints them, under AFTER THE PUBLISH). To change a widget: follow TO CHANGE there, which says when to ask the person first.\n' +
-      JSON.stringify(routineArgs(input, row, task, url, await fullDay(input, replies)), null, 1) +
+    'For a new widget: call create_trigger with these 4 fields as they are, and the other fields as the rules say (check.mjs --updates prints them, under AFTER THE PUBLISH). To change a widget: follow TO CHANGE there, which says when to ask the person first.' +
+      (keep === 'yes' ? KEEP_OFFER : '') +
+      (missing.length ? ' data.json lacks these keys of shape.txt: ' + missing.join(', ') + '. Only if this change drops one, take it out and run this again.' : '') +
+      (wider.length ? ' The layout was not checked with these limits from shape.txt: ' + wider.join(' ') + ' Only if this change leaves one less room (larger type, a new look), lower its number there and run this again.' : '') +
+      '\n' +
+      JSON.stringify(args, null, 1) +
       '\nOnce the task is there, these lines take the place of the list from --page. Each Note that --page named stays. ' +
       ending(input, parsed.rows),
   );

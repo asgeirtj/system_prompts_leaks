@@ -10,7 +10,7 @@ import { Fault, Report } from './fault.mjs';
 const bare = s => s.replace(/\s+/g, '').toLowerCase();
 
 class ReplyTexts {
-  constructor(replies, connector, textInput, data) {
+  constructor(replies, connector, textInput, data, location, app) {
     this.domains = data?.toLowerCase().match(/@[^\s"\\]+/g) ?? [];
     this.long = [];
     this.short = new Map();
@@ -55,7 +55,7 @@ export class Validation {
     this.sizes = input.sizes ?? sizesOf(input.cells);
     this.actions = new Set(runtime.info.actions);
     this.leftOut = runtime.info.leftOut ?? {};
-    this.replyTexts = new ReplyTexts(input.replies, input.connector, input.textInput, input.data);
+    this.replyTexts = new ReplyTexts(input.replies, input.connector, input.textInput, input.data, input.location, input.app);
     this.textsSent = 0;
     this.askedTimes = clockTimesIn(input.prompt, true);
 
@@ -86,6 +86,7 @@ export class Validation {
 
     this.ran = new Set();
     this.afterTaps = [];
+    this.ageless = undefined;
     this.reach = {};
     this.seen = {};
   }
@@ -122,8 +123,8 @@ export class Validation {
     this.runtime.ahead((this.ahead = ms));
   }
 
-  runLoad(family = 'wide') {
-    return this.runtime.run('load', '', null, this.input.state ?? null, this.context(family));
+  runLoad(family = 'wide', from = this.input.state ?? null) {
+    return this.runtime.run('load', '', null, from, this.context(family));
   }
 
   async runAction(action, args, state, family) {

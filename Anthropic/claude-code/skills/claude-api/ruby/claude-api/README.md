@@ -101,13 +101,13 @@ if message.stop_reason == :refusal && message.stop_details
 end
 ```
 
-**Refusal fallbacks (Claude Fable 5.2) - opt in by default.** Fallbacks are opt-in: without them a refused request simply stops. New `claude-fable-5-2` code should include the server-side `fallbacks` parameter (beta header `server-side-fallback-2026-07-01`, `fallbacks: [{model: "claude-opus-4-8"}]` on the beta messages call) by default. The exact Ruby binding (and the client-side middleware for providers without server-side support) is not documented here - fetch the Ruby SDK repo's `examples/` from `shared/live-sources.md`; full semantics in `shared/model-migration.md` -> Migrating to Claude Fable 5.1 -> `refusal` stop reason.
+**Refusal fallbacks (Claude Fable 5.2) - opt in by default.** Fallbacks are opt-in: without them a refused request simply stops. New `claude-fable-5-2` code should include the server-side `fallbacks` parameter (beta header `server-side-fallback-2026-07-01`, `fallbacks: [{model: "claude-opus-4-8"}]` on the beta messages call) by default. On providers without server-side support, the SDK retries for you: leave out `fallbacks`, create the client with `middleware: [Anthropic::BetaRefusalFallbackMiddleware.new([{model: ...}])]` (that provider's model ID), and pass one `Anthropic::BetaFallbackState.new` per conversation as `request_options: {fallback_state: state}` on each `client.beta.messages` call. Full semantics in `shared/model-migration.md` -> Migrating to Claude Fable 5.1 -> `refusal` stop reason.
 
 ---
 
 ## Beta Features
 
-`betas:` is only valid on `client.beta.messages.create`, not the non-beta path.
+`betas:` is only valid on `client.beta` methods, not the non-beta path.
 
 ### Task budgets
 

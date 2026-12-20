@@ -22,14 +22,14 @@ const tick = (done, ring, fill, mark, says) => Box((done ? M.size(22).background
 const key = (ms, tz) => new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date(ms).setHours(new Date(ms).getHours() < TURN ? -12 : 12));
 const doneOf = ctx => (ctx.state.day === key(ctx.now, ctx.timeZone) ? ctx.state.done : []).filter(id => MEDS.find(m => m.id === id));   // a dose can have left the list
 widget = {
-  initialState: { day: "", done: [], log: {}, undoTill: 0 }, refreshMinutes: 60,   // the look moves on with each reload. With no refreshMinutes the widget would stand still after the last entry of timeline
+  initialState: { day: "", done: [], share: {}, undoTill: 0 }, refreshMinutes: 60,   // the look moves on with each reload. With no refreshMinutes the widget would stand still after the last entry of timeline
   actions: {
     mark(ctx, a) {
       const s = ctx.state, k = key(ctx.now, ctx.timeZone);
       if (a.day !== k) return;   // a picture of the day before
       const others = doneOf(ctx).filter(id => id !== a.id);   // a new day starts empty
       Object.assign(s, { day: k, done: a.value ? [...others, a.id] : others, undoTill: a.value ? ctx.now + 3600000 : 0 });
-      s.log = Object.fromEntries([...Object.entries(s.log).filter(([d]) => d !== k).slice(-27), [k, s.done.length]]);
+      s.share = Object.fromEntries([...Object.entries(s.share).filter(([d]) => d !== k).slice(-27), [k, s.done.length / MEDS.length]]);   // not a count: a new or dropped dose leaves past days as they were
     },
   },
   timeline(ctx) { const d = new Date(ctx.now), at = h => new Date(d.getFullYear(), d.getMonth(), d.getDate() + (d.getHours() >= h ? 1 : 0), h).getTime() + 1000; return [...new Set([TURN, ...MEDS.flatMap(m => [m.hour - AHEAD, m.hour - EARLY, m.hour, m.hour + LATE])].map(h => at((h + 24) % 24))), ctx.state.undoTill].filter(t => t > ctx.now).sort((a, b) => a - b).map(t => ({ at: t, state: {} })); },
@@ -55,9 +55,9 @@ widget = {
     const doses = m => Column(m, { verticalArrangement: gap(8) }, MEDS.map(dose));
     if (f === "wide") return root({ horizontal: E - 4, vertical: 16 }, Row(M.fillMaxSize(), { horizontalArrangement: gap(16) }, head(Math.min(W * 0.38, 150) - 4, H >= 180, M.width(Math.min(W * 0.38, 150)).padding({ start: 4, top: 4 })), doses(M.weight(1).fillMaxHeight())));
     // Large adds the week: 7 dots, a full day in ink, today in the accent.
-    const days = Array.from({ length: 7 }, (_, d) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - (hour < 24 ? 6 : 7) + d, 12)), full = days.filter((d, at) => (at === 6 ? n : ctx.state.log[key(d.getTime(), ctx.timeZone)]) >= MEDS.length).length;
+    const days = Array.from({ length: 7 }, (_, d) => new Date(now.getFullYear(), now.getMonth(), now.getDate() - (hour < 24 ? 6 : 7) + d, 12)), full = days.filter((d, at) => (at === 6 ? n / MEDS.length : ctx.state.share[key(d.getTime(), ctx.timeZone)]) === 1).length;
     const week = f === "tall" || H < 360 ? null : Row(M.fillMaxWidth().height(24).padding({ horizontal: 4 }).semantics({ contentDescription: full + " full days this week" }), { verticalAlignment: middle, horizontalArrangement: gap(8) }, say("This week", 13, Medium, K.soft, M.weight(1)),
-      days.map((d, at) => Box(M.size(10).background(at === 6 ? K.accent : ctx.state.log[key(d.getTime(), ctx.timeZone)] >= MEDS.length ? K.ink : K.track, CircleShape))));
+      days.map((d, at) => Box(M.size(10).background(at === 6 ? K.accent : ctx.state.share[key(d.getTime(), ctx.timeZone)] === 1 ? K.ink : K.track, CircleShape))));
     return root({ horizontal: E - 4, top: E, bottom: 16 }, head(W - 2 * E, H >= 360, M.padding({ horizontal: 4, bottom: 16 })), doses(M.weight(1).fillMaxWidth()), week ? Spacer(M.height(12)) : null, week);
   },
 };

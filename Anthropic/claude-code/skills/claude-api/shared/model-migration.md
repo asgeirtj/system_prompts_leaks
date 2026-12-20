@@ -624,13 +624,14 @@ client.messages.create(
 )
 
 # After (Opus 4.7)
-client.messages.create(
+with client.messages.stream(
     model="claude-opus-4-7",
     max_tokens=64000,
     thinking={"type": "adaptive"},
     output_config={"effort": "high"},  # or "max", "xhigh", "medium", "low"
     messages=[{"role": "user", "content": "..."}],
-)
+) as stream:
+    response = stream.get_final_message()
 ```
 
 If the caller wasn't using extended thinking, no change is required - thinking is off by default, or can be set explicitly with `thinking={"type": "disabled"}`.
@@ -699,7 +700,7 @@ This is a **suggestion the model is aware of**, not a hard cap. It is distinct f
 Requires beta header `task-budgets-2026-03-13`:
 
 ```python
-client.beta.messages.create(
+with client.beta.messages.stream(
     betas=["task-budgets-2026-03-13"],
     model="claude-opus-4-7",
     max_tokens=64000,
@@ -709,7 +710,8 @@ client.beta.messages.create(
         "task_budget": {"type": "tokens", "total": 128000},
     },
     messages=[...],
-)
+) as stream:
+    response = stream.get_final_message()
 ```
 
 Set a generous budget for open-ended agentic tasks and tighten it for latency-sensitive ones. **Minimum `task_budget.total` is 20,000 tokens.** If the budget is too restrictive for the task, the model may complete it less thoroughly, referencing its budget as the constraint. **Do not add `task_budget` during a migration unless you are sure the budget value is right** - if you can run the workload and measure, do so; otherwise ask the user for the value rather than guessing. This is the primary lever for offsetting the token-counting shift on agentic workloads.
@@ -1037,9 +1039,6 @@ messages = [
 A tool added by reference must already be declared in `tools[]`, with `"defer_loading": True` if it starts hidden - declared up front, but not loaded into context until a `tool_addition` surfaces it. A `tool_removal` block must sit either immediately before an assistant message or at the end of `messages`. To *change* a tool's definition, don't edit `tools[]` mid-conversation: see `shared/tool-use-concepts.md` § Mid-conversation tool changes.
 
 > Warning: Earlier previews of this feature used a different beta header and different block shapes. Both are deprecated - if the code you're migrating carries anything other than `inline-tools-2026-09-15` or `mid-conversation-tool-changes-2026-07-01` with `tool_addition` / `tool_removal`, update the header and the shapes together.
-
-
-> **SDK typings lag these blocks.** Pass them as plain dicts in Python (the SDK forwards unknown keys unchanged) or add a `@ts-expect-error` in TypeScript until the types catch up. `extra_body` / `extra_headers` work on `.stream()` exactly as on `.create()`.
 
 ### Capability improvements
 
@@ -1459,10 +1458,10 @@ with state:
 Create **one state per conversation** - it is the pinning scope; sharing one across conversations pins unrelated threads together, and a conversation without a state is never pinned. Per-language naming (from the GA SDK examples - don't improvise):
 
 - **TypeScript**: `betaRefusalFallbackMiddleware([...])` in the client's `middleware` array; pass `{ fallbackState: state }` (a `BetaFallbackState`) as a request option.
-- **Go**: `option.WithMiddleware(betafallback.BetaRefusalFallbackMiddleware([]anthropic.BetaFallbackParam{{Model: ...}}))` (package `lib/betafallback`); state via `betafallback.WithBetaFallbackState(&betafallback.BetaFallbackState{})` passed as a request option. Server-side equivalents: `Fallbacks: anthropic.BetaFallbacksParamUnion{OfBetaFallbackArray: []anthropic.BetaFallbackParam{...}}` + `anthropic.AnthropicBetaServerSideFallback2026_07_01`.
+- **Go**: `option.WithMiddleware(betafallback.BetaRefusalFallbackMiddleware([]anthropic.BetaFallbackParam{{Model: ...}}))` (package `lib/betafallback`), passed to the client before any `bedrock.With...` or `vertex.With...` option; state via `betafallback.WithBetaFallbackState(&betafallback.BetaFallbackState{})` passed as a request option. Server-side equivalents: `Fallbacks: anthropic.BetaFallbacksParamUnion{OfBetaFallbackArray: []anthropic.BetaFallbackParam{...}}` + `anthropic.AnthropicBetaServerSideFallback2026_07_01`.
 - **C#**: it's a *handler* - `new AnthropicClient { Handlers = [new BetaRefusalFallbackHandler { Fallbacks = [new("claude-opus-4-8")] }] }` (namespace `Anthropic.Helpers`); state via `BetaFallbackState.Create()` scoped per call with `using (fallbackState.Use()) { ... }`. Server-side equivalents: `Fallbacks = new([new("claude-opus-4-8")])` (on the request, `Fallbacks` is a `BetaFallbacksParam`, so a bare `[...]` list doesn't compile; only the handler above takes one) + `Betas = ["server-side-fallback-2026-07-01"]`.
 
-For languages not listed (Java, Ruby, PHP) - or for a full runnable program in any language - each public SDK repo ships a fallbacks example under `examples/` (e.g. `examples/fallbacks.py`, `examples/refusal-fallback/`): fetch the repo from `shared/live-sources.md` § SDK Repositories rather than improvising the binding. The Rust SDK has neither the middleware nor that example: see `rust/claude-api/README.md`.
+For Ruby and PHP, see `{lang}/claude-api/README.md`. For Java - or for a full runnable program in any language - each public SDK repo ships a fallbacks example under `examples/` (e.g. `examples/fallbacks.py`, `examples/refusal-fallback/`): fetch the repo from `shared/live-sources.md` § SDK Repositories rather than improvising the binding. The Rust SDK has neither the middleware nor that example: see `rust/claude-api/README.md`.
 
 **3. Hand-rolled retry + fallback credit (raw HTTP, or SDKs without the middleware).** Detect the refusal via `stop_reason` and re-send the conversation as-is on a model with broader availability such as `claude-opus-4-8` (no stripping required either way: Claude Fable 5's thinking blocks are silently ignored by models other than Claude Fable 5.1 / Claude Mythos 5.1 (and the later Claude Fable 5.2 and Claude Mythos 5.2), which read them, and Claude Fable 5.1's own blocks are dropped by the API for any model other than Claude Mythos 5.1 (and the later Claude Fable 5.2 and Claude Mythos 5.2) - breaking change 2 in § Migrating to Claude Fable 5.1 from Claude Fable 5); keep using the fallback model for subsequent turns. **Fallback credit** (beta: Claude API, Claude Platform on AWS, Claude Models on Google Cloud (Anthropic managed), Amazon Bedrock (unconfirmed for Claude Fable 5.2 and Claude Mythos 5.2), Vertex AI, and Microsoft Foundry) makes those retries cheaper. Prompt caches are per-model, so a plain retry pays cold cache-writes on the new model. With the `fallback-credit-2026-07-01` beta header (send it on both the original request and the retry), a refusal's `stop_details` carries `fallback_credit_token` (opaque; `null` when unavailable) and `fallback_has_prefill_claim`. The earlier `fallback-credit-2026-06-01` header is still accepted and grants the same fields. Echo the token as the top-level `fallback_credit_token` request parameter on the retry (typed in the GA SDKs; on a pre-GA SDK pass it via `extra_body`) and the previously-cached span bills at cache-read rates - the retry costs what it would have if the conversation had been on that model all along. Rules: the retry body must match the refused request **exactly** in every prompt-shaping field (`system`, `messages`, `tools`, `tool_choice`, `thinking` - do **not** strip thinking blocks when redeeming a credit - the server handles them); the retry model must be in the refused model's `allowed_fallback_models`; the token expires in 5 minutes; Batches results carry no tokens. If `fallback_has_prefill_claim` is `true`, append one assistant message echoing the refused response's `content` - the retry model continues from where the refused model stopped (and completed server-tool work isn't re-run). When echoing, strip trailing whitespace from a final `text` block (the prefill validator rejects it; the credit match tolerates that edit), after omitting any unpaired `tool_use` blocks. On a 400, fall back to the unchanged body with the token; on a 400 naming `fallback_credit_token`, retry without it (credit forfeited).
 
@@ -1643,7 +1642,7 @@ A Claude Fable 5.1 thinking block's `signature` also records the conversation pr
 
 **What invalidates every later thinking block:**
 
-- Editing, reordering, or removing an earlier turn while keeping later ones - including deleting old tool results (use server-side tool-result clearing instead).
+- Editing, reordering, or removing an earlier turn while keeping later ones - including deleting old tool results (use server-side tool-result clearing instead). Do remove a secret, personal data you must delete, or injected text (see the table below).
 - Injecting per-request text into an earlier turn (a reminder, a status line, a token count) that you remove or rebuild on the next request.
 - Rebuilding the top-level `system` prompt or `tools` array between requests in the same conversation.
 - Removing a thinking block from the middle of the run and keeping later ones (see below).
@@ -1671,7 +1670,7 @@ anthropic-beta: thinking-binding-controls-2026-08-01
  "messages": [ ...full history with thinking blocks replayed verbatim... ]}
 ```
 
-`thinking.block_binding.prefix_mismatch_behavior` takes `"error"` or `"drop_block"`. With the field unset, a request that fails the check gets the 400 or, on some models, no error, with or without the header (the header only lets you set the field, and adds `input_transformations` to responses). When it gets no error, the failing blocks reach the model, and with the header each one is listed in `input_transformations` as an entry of type `thinking_mismatch_allowed`. In the Message Batches API the unset default drops the failing blocks or, on some models, can let them through, instead of failing the item; a Batches item fails as `errored` only with `prefix_mismatch_behavior: "error"` set. Set the field explicitly. With `"drop_block"` the API drops the first mismatched block **and every thinking block after it** (up to the next compaction block, if any - including blocks in an assistant turn whose `tool_use` is still waiting on its `tool_result`), the request proceeds, and each drop is reported in the response's top-level `input_transformations` array:
+`thinking.block_binding.prefix_mismatch_behavior` takes `"error"` or `"drop_block"`. With the field unset, a request that fails the check gets the 400 or, on some models, no error, with or without the header (the header only lets you set the field, and adds `input_transformations` to responses). When it gets no error, the failing blocks reach the model, and with the header each one is listed in `input_transformations` as an entry of type `thinking_mismatch_allowed`. In the Message Batches API the unset default drops the failing blocks or, on some models, can let them through, instead of failing the item; a Batches item fails as `errored` only with `prefix_mismatch_behavior: "error"` set. Set the field explicitly. With `"drop_block"` the API drops **every thinking block that fails the check**, including blocks in an assistant turn whose `tool_use` is still waiting on its `tool_result`, and keeps thinking produced since the edit. The request proceeds, and each drop is reported in the response's top-level `input_transformations` array:
 
 ```yaml
 "input_transformations": [
@@ -1691,10 +1690,12 @@ The drop applies to *that request only*: keep sending `"drop_block"` for the res
 
 | You were doing | Do this instead |
 |---|---|
-| Editing the system prompt mid-session | Freeze the top-level `system` at session start; add a `{"role": "system", "content": "..."}` message directly after the newest user message (GA, no header; see `shared/prompt-caching.md` § Mid-conversation system messages). It gets system-prompt authority and becomes part of the prefix later blocks are locked to. |
+| Editing the system prompt mid-session | Freeze the top-level `system` at session start; add a `{"role": "system", "content": "..."}` message directly after the newest user message (GA, no header; see `shared/prompt-caching.md` § Mid-conversation system messages). It gets system-prompt authority and becomes part of the prefix later blocks are locked to. Use it only for text you alone control; for other files and stored memory, see the next row. |
+| Reloading an instruction file (`AGENTS.md`, `CLAUDE.md`) or stored memory into `system` or the opening message | If your user wouldn't expect Claude to trust it, as with a file other people can edit, send it only in a `tool_result` block, the first version included - never in a system message or the text of a user message. A file your user expects Claude to follow can go in a user message, and one only you control in a system message. Append each new version. In a conversation already running, moving the first version invalidates all earlier thinking. For that case and the steps, see `shared/preserved-thinking-migration/causes.md` § Failure modes to avoid. |
 | Editing the `tools` array mid-session | Declare the full set in `tools` at session start (`defer_loading: true` on the ones that start hidden) and send `tool_addition` / `tool_removal` blocks in a `role: "system"` message (beta `mid-conversation-tool-changes-2026-07-01` or `inline-tools-2026-09-15`; `shared/tool-use-concepts.md` § Mid-conversation tool changes). |
-| Injecting a per-turn reminder and deleting it next request | Send it as a turn-scoped system message (`clear_at: "next_user_message"`, addition 2 below) after the `tool_result` message and leave it in the history; without that beta, a text block after the `tool_result` blocks in the same user message, earlier copies left in place. |
+| Injecting a per-turn reminder and deleting it next request | Send it as a turn-scoped system message (`clear_at: "next_user_message"`, addition 2 below) after the `tool_result` message and leave it in the history; without that beta, a text block after the `tool_result` blocks in the same user message, earlier copies left in place. On Claude Sonnet 5.5, don't send either form after every tool result. |
 | Deleting old tool results / snipping old turns client-side | Server-side context editing (tool-result clearing, thinking clearing) or compaction - they don't count as edits (the check compares the conversation as you sent it). |
+| Removing a secret, personal data you must delete, or injected text | Keep doing it: safety and privacy come first. Remove it everywhere it appears, then delete every `thinking` and `redacted_thinking` block after the first place it appeared (all of them if it was in `system` or `tools`). `"drop_block"` is not enough, because it leaves those blocks in your stored history. For the steps, see `shared/preserved-thinking-migration/causes.md` § Failure modes to avoid. |
 | Compacting | Prefer server-side compaction (beta `compact-2026-01-12`; its `instructions` parameter takes your own summarization prompt) or context editing - neither counts as an edit. Client-side, **simple compaction** is the recommended shape: when the conversation grows too long, summarize it into a single message, start the next request with that summary plus the new user turn, and replay nothing else - no earlier turns, no earlier thinking blocks. Nothing carried over is tied to the old transcript; Claude models are trained on long-horizon tasks with this scheme and it performs comparably to more elaborate ones. Any compaction resets the cache, and don't compact in the middle of a tool round (an assistant turn whose `tool_use` is still waiting on its `tool_result` should go back with its thinking intact). Thinking from before the summary isn't carried forward, so the summary is all the model has of that work - tell the summarizer what to retain (the compaction prompt under Behavioral shifts, or server-side compaction's `instructions`). |
 | Referencing an image/document by URL across turns | From the first request, upload once to the Files API and send the `file_id`, or send base64: switching an earlier block from a `url` source is itself an edit. |
 
@@ -1754,7 +1755,7 @@ anthropic-beta: mid-conversation-system-clear-at-2026-08-21
  ]}
 ```
 
-The main use is a per-turn reminder in a tool loop: append the message after each `tool_result` user message you want it in view for, and **leave every earlier copy where it is** - a `tool_result`-only user message counts as the next user message, so the earlier copies are already cleared (rendering nothing, costing nothing, still part of the prefix the thinking is tied to) and the model reads only the newest one. Rules: `clear_at` takes `"never"` (the default) or `"next_user_message"`; a turn-scoped message is `text`-only (no `tool_addition`/`tool_removal` blocks, no `output_config`), takes no `cache_control` (put the breakpoint on the preceding user turn), and follows the normal placement rules - one followed directly by another `user` message is a 400, so put all of a tool round's results in one user message and the reminders after it. Deleting, rewording, rebuilding from current state, or changing the `clear_at` of a copy already sent is an edit like any other. Same models and platforms as mid-conversation system messages (on Bedrock and Google Cloud pass the beta value the way that platform passes betas); the launch SDKs may not type the field yet - send it via `extra_body` / a cast. **Without the beta**, append the reminder as a `text` block after the `tool_result` blocks in the same user message and leave earlier copies in place - the model acts on the newest one.
+The main use is a per-turn reminder in a tool loop: append the message after each `tool_result` user message you want it in view for, and **leave every earlier copy where it is** - a `tool_result`-only user message counts as the next user message, so the earlier copies are already cleared (rendering nothing, costing nothing, still part of the prefix the thinking is tied to) and the model reads only the newest one. Rules: `clear_at` takes `"never"` (the default) or `"next_user_message"`; a turn-scoped message is `text`-only (no `tool_addition`/`tool_removal` blocks, no `output_config`), takes no `cache_control` (put the breakpoint on the preceding user turn), and follows the normal placement rules - one followed directly by another `user` message is a 400, so put all of a tool round's results in one user message and the reminders after it. Deleting, rewording, rebuilding from current state, or changing the `clear_at` of a copy already sent is an edit like any other. Same models and platforms as mid-conversation system messages (on Bedrock and Google Cloud pass the beta value the way that platform passes betas). **Without the beta**, append the reminder as a `text` block after the `tool_result` blocks in the same user message and leave earlier copies in place - the model acts on the newest one. On Claude Sonnet 5.5, don't send either form after every tool result.
 
 **3. Progress updates between tool calls - `thinking.display: "updates"`, beta `thinking-display-updates-2026-08-18`.** Between tool calls, Claude Fable 5.1, Claude Mythos 5.1, and Claude Fable 5 write short progress updates - what it just found, what it will do next - each returned as its own `thinking` block with its own signature immediately before the tool call it introduces, separate from any reasoning block at the same point. Under the default `display: "omitted"` those blocks come back empty, like reasoning, which is why a long agentic turn can look silent for minutes. Request `display: "updates"` and the progress updates come back as text while reasoning stays hidden:
 
@@ -2058,7 +2059,7 @@ The classifiers can still flag benign requests - the fallback opt-in is what kee
 - **Priority Tier:** not supported (as Claude Opus 5).
 - **Fast mode:** `speed: "fast"` with no beta flag, at **$8 / $40 per MTok** (2x the standard price, the same multiple as Claude Opus 5's $10 / $50), on the Claude API and Managed Agents, and in Messages API requests on Claude Models on Google Cloud (Anthropic managed) and Foundry hosted on Azure (there, a separate `claude-opus-5-5-fast` deployment instead of `speed`); not on Bedrock, Claude Platform on AWS, or Google Cloud Vertex AI.
 - **Data retention / ZDR:** nothing new is documented - treat Claude Opus 5.5 as Claude Opus 5 here.
-- **SDK constants:** `Model.ClaudeOpus5_5` (C#), `anthropic.ModelClaudeOpus5_5` (Go), `Model.CLAUDE_OPUS_5_5` (Java, PHP), `Anthropic::Model::CLAUDE_OPUS_5_5` (Ruby) - published with each SDK's launch release; the bare string `"claude-opus-5-5"` works everywhere before then.
+- **SDK constants:** `Model.ClaudeOpus5_5` (C#), `anthropic.ModelClaudeOpus5_5` (Go), `Model.CLAUDE_OPUS_5_5` (Java), `Model::CLAUDE_OPUS_5_5` (PHP), `Anthropic::Model::CLAUDE_OPUS_5_5` (Ruby) - published with each SDK's launch release; the bare string `"claude-opus-5-5"` works everywhere before then.
 
 ### Capability improvements versus Claude Opus 5
 
@@ -2554,7 +2555,7 @@ For capability deltas (vision, structured outputs, effort support), query the Mo
 ```python
 m = client.models.retrieve(YOUR_TARGET_MODEL)
 m.max_input_tokens, m.max_tokens
-m.capabilities["effort"]["max"]["supported"]
+m.capabilities and m.capabilities.effort.max.supported
 ```
 
 See `shared/models.md` for the full capability lookup pattern.

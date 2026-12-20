@@ -502,22 +502,21 @@
     set(key, value) { if (!host.kvSet(String(key), JSON.stringify(value === undefined ? null : value))) throw new Error('storage: not saved. It holds at most 64 KB'); },
     remove(key) { host.kvRemove(String(key)); },
   };
-  globalThis.app = { process: host.process };
+  globalThis.app = {
+    process: host.process,
+  };
   const objectIn = text => { try { const x = JSON.parse(text); return isObject(x) ? x : null; } catch (e) { return null; } };
-  globalThis.connector = {
-    name: host.connectorName,
+  const connectorOf = name => ({
+    name,
     async call(tool, input) {
       const { json, text } = await request('connector.call', { tool: String(tool), input: toHost(input === undefined ? {} : input) });
       const body = objectIn(json), structured = body?.structured_content ?? body?.result?.structuredContent;
       return { text, data: isObject(structured) ? structured : objectIn(text) };
     },
-  };
-  globalThis.claude = {
-    async ask(prompt, opts) {
-      const ask = { prompt: String(prompt), system: opts?.system == null ? null : String(opts.system), maxTokens: Math.floor(opts?.maxTokens) || null };
-      return (await request('claude.ask', ask)).text;
-    },
-  };
+  });
+  globalThis.connector = connectorOf(host.connectorName);
+  const asked = (prompt, opts) => ({ prompt: String(prompt), system: opts?.system == null ? null : String(opts.system), maxTokens: Math.floor(opts?.maxTokens) || null });
+  globalThis.claude = { async ask(prompt, opts) { return (await request('claude.ask', asked(prompt, opts))).text; } };
 
   function context(stateJSON, ctxJSON) {
     const ctx = JSON.parse(ctxJSON);
@@ -558,15 +557,17 @@
     const ctx = context(stateJSON, ctxJSON);
     const out = [toHost({ date: ctx.now, tree: renderOne(ctx) })];
     let length = out[0].length;
-    if (!onlyFirst && typeof widget.timeline === 'function') {
-      const extra = widget.timeline(ctx) || [];
-      for (const e of extra.slice(0, 60)) {
-        const at = e.at instanceof Date ? e.at.getTime() : Number(e.at);
+    if (!onlyFirst) {
+      const dateOf = e => (e.at instanceof Date ? e.at.getTime() : Number(e.at));
+      let extra = ((typeof widget.timeline === 'function' && widget.timeline(ctx)) || []).slice(0, 60);
+      for (const e of extra) {
+        const at = dateOf(e);
         if (!(at > ctx.now && at <= 8.64e15)) continue;
         const c = context(stateJSON, ctxJSON);
         c.now = at;
         if (isProps(e.state)) Object.assign(c.state, e.state);
-        const entry = toHost({ date: at, tree: renderOne(c) });
+        let entry;
+        entry = toHost({ date: at, tree: renderOne(c) });
         // The app takes 512 KB. When the entries run out, it runs the code again.
         if ((length += entry.length) > 400000) break;
         out.push(entry);

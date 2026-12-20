@@ -10,9 +10,9 @@ const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light: "#F4F4F4", dark: "#2C2C2C" }, ink = { light: "#1A1A1A", dark: "#EFEFEF" }, gray = { light: "#1A1A1AB3", dark: "#EFEFEFB3" }, accent = ink, muted = { light: "#1A1A1A9E", dark: "#EFEFEF8C" } } = {}) => {
   const t = (s, font, weight, o = {}) => Text(String(s), { font, weight, color: ink, lineLimit: 1, ...o }), pill = (label, color, { icon, font = 15, ...o }) => HStack({ spacing: 6, clip: "capsule", ...o }, icon ? Icon(icon, { font: 17, weight: "semibold", color }) : null, t(label, font, "semibold", { color, padding: { trailing: icon ? 4 : 0 } }));
   return { ground, well, ink, gray, accent, muted, t, second: (s, font = 15, o = {}) => t(s, font, "regular", { color: gray, ...o }),
-    main: (label, action, args, o = {}) => Button({ action, args }, pill(label, ground, { height: 40, padding: { horizontal: 16 }, background: ink, ...o })),
-    quiet: (label, action, args, o = {}) => Button({ action, args }, pill(label, ink, { height: 32, padding: { horizontal: 12 }, border: { color: { color: ink, opacity: 0.2 }, width: 1 }, ...o })),
-    round: (icon, label, action, args, o = {}) => Button({ action, args }, Icon(icon, { label, font: 17, color: gray, width: 32, height: 32, ...o })),
+    main: (label, action, args, o) => Button({ action, args, hidden: o?.hidden }, pill(label, ground, { height: 40, padding: { horizontal: 16 }, background: ink, ...o, hidden: undefined })),
+    quiet: (label, action, args, o) => Button({ action, args, hidden: o?.hidden }, pill(label, ink, { height: 32, padding: { horizontal: 12 }, border: { color: { color: ink, opacity: 0.2 }, width: 1 }, ...o, hidden: undefined })),
+    round: (icon, label, action, args, o) => Button({ action, args, hidden: o?.hidden }, Icon(icon, { label, font: 17, color: gray, width: 32, height: 32, ...o, hidden: undefined })),
     tile: (name, o = {}) => Icon(name, { font: 20, color: accent, width: 36, height: 36, background: well, cornerRadius: 12, ...o }),
     hero: (label, value, font = 34, o = {}) => VStack({ align: "leading", spacing: 2 }, t(label, 15, "regular", { color: gray }), t(value, font, "bold", { contentTransition: "numericText", accentable: true, ...o })),
     pair: (title, line, font = 15, o = {}) => VStack({ align: "leading", spacing: font > 13 ? 6 : 4, maxWidth: "infinity", frameAlign: "leading" }, t(title, font, "semibold", o), line ? t(line, font, "regular", { color: gray, ...o }) : null),
@@ -21,7 +21,8 @@ const system = ({ ground = { light: "#FFFFFF", dark: "#1F1F1F" }, well = { light
     root: { containerBackground: { linear: [ground, ground] }, tint: accent, color: ink, lineGap: 3, padding: 4, ...FULL } }; };
 const P = (light, dark) => ({ light, dark }), MINT = "#7DF5D5", SOFT = "#FFFFFFB3";
 const { t, second, chip, well, root } = system({ ground: P("#2B1FA8", "#1D1570"), well: P("#4438CC", "#30279A"), ink: "#FFFFFF", gray: SOFT, accent: MINT });
-const DAY = 86400000, LEFT = { textAlign: "leading", maxWidth: "infinity", frameAlign: "leading" };
+// WAIT: the longest time between 2 runs (weekdays only: 3 days). A run with nothing new may send no push, so data is old only after 2 waits plus 1 hour.
+const DAY = 86400000, WAIT = DAY, OLD = 2 * WAIT + 3600000, LEFT = { textAlign: "leading", maxWidth: "infinity", frameAlign: "leading" };
 // the largest size at which n characters fit in w x h
 const fit = (n, w, h, sizes) => sizes.find(s => Math.ceil(n * s * 0.54 / (w * 0.94)) <= Math.floor(h / (s * 1.2))) || sizes[sizes.length - 1];
 const INK = "#150F55", EDGE = { leading: -4 };
@@ -32,7 +33,7 @@ const text = v => (typeof v === "string" ? v.trim() : "");
 
 widget = {
   layout: 2,
-  initialState: { at: 0, headline: "", points: [] }, refreshMinutes: 30,
+  initialState: { at: 0, headline: "", points: [] }, refreshMinutes: 60,
   // The iPhone puts the newest data.json into the storage under "data", also with the app closed, and then runs load(). A run can write less than the sample, so each level is tested.
   async load(ctx) {
     const d = storage.get("data", null), at = d && typeof d.at === "string" ? Date.parse(d.at) : NaN;
@@ -40,11 +41,13 @@ widget = {
     ctx.state.headline = d ? text(d.headline) : "";
     ctx.state.points = (d && Array.isArray(d.points) ? d.points : []).filter(p => p && text(p.title)).slice(0, 5).map(p => ({ title: text(p.title), note: text(p.note) }));
   },
+  // The entry comes no sooner than 1 day: iOS shows it with no check for new data, so after a night it would call good data old.
+  timeline(ctx) { return [{ at: ctx.state.at + Math.max(OLD, DAY), state: {} }]; },
   render(ctx) {
     const H = ctx.height, f = ctx.family, w = ctx.width - 40, s = ctx.state, list = s.points, small = f === "small", tall = f === "large" || f === "extraLarge", xl = f === "extraLarge";
     const base = { ...root, spacing: 0, align: "leading" };
     // The meta line: the day of the brief. After 2 missed runs: its age, which iOS counts itself.
-    const old = s.at > 0 && ctx.now - s.at > 2 * DAY, day = s.at ? new Intl.DateTimeFormat(ctx.locale, { weekday: "long", timeZone: ctx.timeZone }).format(new Date(s.at)) : "";
+    const old = s.at > 0 && ctx.now - s.at >= OLD, day = s.at ? new Intl.DateTimeFormat(ctx.locale, { weekday: "long", timeZone: ctx.timeZone }).format(new Date(s.at)) : "";
     const meta = z => HStack({ spacing: 4, height: z * 1.2, maxWidth: "infinity" }, old ? [second("Age", z), Text({ date: s.at, style: "relative", font: z, color: SOFT, lineLimit: 1, ...LEFT })] : second(day || "Your brief", z, LEFT));
     // No row: no run yet, or a run that found nothing.
     if (!list.length) { const [big, note] = s.at ? [s.headline || "All quiet", "All done."] : ["No brief yet", "Soon."], name = s.at ? "check" : "sun-horizon";

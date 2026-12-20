@@ -1,4 +1,4 @@
-// Written by Claude Code 2.1.352.
+// Written by Claude Code 2.1.353.
 // Claude Code function hooks: the plugin API's TypeScript declarations.
 //
 // The engine writes this file each time it loads a mod from a folder the
@@ -2287,8 +2287,9 @@ declare module 'claude-code' {
        * Whether the viewer asked for less motion; false where the surface does
        * not report it. A change calls the function once more.
        *
-       * The terminal's reduce-motion setting; on Desktop the app's motion or
-       * animation setting, or the system's preference. Timers run on.
+       * The terminal's reduce-motion setting or, where it's unset, a Mac's own;
+       * on Desktop the app's motion or animation setting, or the system's
+       * preference. Timers run on.
        *
        * @example
        * const frame = surface.isMotionReduced ? STILL_FRAME : frames[tick]
@@ -3350,7 +3351,8 @@ declare module 'claude-code' {
            *   remotely); an unpaired surrogate half in it is drawn as U+FFFD. Or
            *   `undefined` to remove the `key`'s line
            * @param options `timeoutMs`: how long it stays (default 4000); `place`,
-           *   `key` and `priority`: a line on the bar (ToastOptions)
+           *   `key` and `priority`: a line on the bar; `position`: where the app's
+           *   toasts show from now on (ToastOptions)
            * @example
            * $.ui.toast(`turn took ${Math.round(e.durationMs / 1000)} s`)
            * @example
@@ -3789,19 +3791,26 @@ declare module 'claude-code' {
            * plugin's call, seen by the hooks above it, is the grant. Positional, not
            * the `{ tool: "mcp__server__tool", ... }` shape a `tool.call` hook sees.
            *
+           * @remarks With `{ asApp: true }` it also reaches a tool that its server keeps
+           *   from the model for an app (`_meta.ui.visibility: ["app"]`), so leave that
+           *   off for a name that the model chose. `$.tool.list` and `$.tool.call` don't
+           *   have such a tool, and `$.tool.check` says `deny`. A host may withhold it
+           *   from the session, as for a connector that the host relays.
            * @param server the server's name as /mcp lists it (`claude.ai Gmail`;
            *   the tool-name spelling `claude_ai_Gmail` is accepted too)
            * @param tool the tool's name on that server (`create_draft`)
            * @param args the tool's arguments; none when absent
-           * @returns the tool's result as MCP returns it: `content` blocks and
-           *          `isError`
+           * @returns the tool's result (McpToolResult), a long one whole unless it has
+           *          media, files or an editor's diagnostics
            * @example
            * const { content } = await $.mcp.call("claude.ai Gmail", "create_draft", {
            *   to: "team@example.com",
            *   subject: "Release notes",
            * })
            */
-          call: (server: string, tool: string, args?: Record<string, unknown>) => Promise<McpToolResult>;
+          call: (server: string, tool: string, args?: Record<string, unknown>, options?: {
+              asApp?: boolean;
+          }) => Promise<McpToolResult>;
           /**
            * Connects an MCP server if the session has not already: one this
            * plugin's own manifest lists, by its key, or any server /mcp lists.
@@ -5244,7 +5253,9 @@ declare module 'claude-code' {
            *
            * The sources (SettingsSource) rise in precedence from `user` to
            * `policy`; with no hook the object is the engine's merge: a scalar
-           * from the last source that has it, lists joined, objects merged.
+           * from the last source that has it, lists joined, objects merged. The
+           * merge leaves out a setting from a source that may not set it, and some
+           * settings that restrict Claude take the strictest source's value.
            * In a background session whose folder is not trusted yet, the merge
            * and every other read leave out the folder's files, and the engine
            * raises none of its own.
@@ -5881,6 +5892,10 @@ declare module 'claude-code' {
        * @remarks A guard that fails is skipped, leaving the verdict beneath.
        *   Nothing has run, so give it `.catch(() => ({ decision: "deny" }))`.
        * @example
+       * // a convenience, not a security barrier: a respelled command gets past it
+       * on("tool.check", { tool: "Bash", input: { command: /\bacme obliterate\b/ } },
+       *   () => ({ decision: "deny" })).catch(() => ({ decision: "deny" }))
+       * @example
        * on("tool.check", { tool: "Read" }, () => ({ decision: "allow" }))
        */
       'tool.check': ToolCheckInput;
@@ -6506,6 +6521,11 @@ declare module 'claude-code' {
        *
        * Grep and file suggestions honor `.ignore` and `.rgignore` without Git.
        *
+       * Where the system must hear of a write (open for edit, mark dirty), hook
+       * `tool.run` and act before or after `next(e)`. The path is as the model
+       * wrote it, so expand a leading `~`. Where it is set,
+       * `CLAUDE_CODE_PERFORCE_MODE` refuses a read-only file ahead of that event.
+       *
        * @example
        * on("vcs.detect", async ($, e, next) => {
        *   const below = await next(e)
@@ -6526,6 +6546,15 @@ declare module 'claude-code' {
        *     ? { ...result, blocks: [...result.blocks, block] }
        *     : result
        * })
+       * @example
+       * // opens each file before it is written
+       * on("tool.run", { tool: ["Edit", "Write", "NotebookEdit"] }, async ($, e, next) => {
+       *   const path = e.tool === "NotebookEdit" ? e.notebook_path : e.file_path
+       *   const home = (await $.env.get("HOME")) ?? (await $.env.get("USERPROFILE"))
+       *   const file = path.startsWith("~/") ? `${home}${path.slice(1)}` : path
+       *   const ran = await $.process.run(["acme", "open", "--if-mine", "--", file])
+       *   return ran.exitCode === 0 ? next(e) : { deny: `not opened: ${ran.stderr}` }
+       * }).catch(($, e, next) => next.called ? next(e) : { deny: "not opened" })
        */
       'vcs.detect': VcsDetectInput;
       /**
@@ -6604,8 +6633,11 @@ declare module 'claude-code' {
        * gives no file isolation: claims and conflicts are the mod's, at `tool.run`
        * by `agentId` (a workflow's agent that is run again is asked about again,
        * under its new one). The engine removes, locks and sweeps nothing there.
-       * The agent is not told `branch`: a mod that wants it told appends it with
-       * `$.session.append` under the agent's `agentId`, awaited at `turn.start`.
+       *
+       * Tool descriptions are shared by the session and its agents. Text for one
+       * agent alone is appended with `$.session.append` under its `agentId`,
+       * awaited at `turn.start`. A workflow's agent that is run again in a copy has
+       * a new `agentId`, which this event does not hear.
        *
        * It may be asked again for a name it already made: by `--worktree <name>`,
        * and by a resume, for a copy that is missing or empty or a subagent's after
@@ -6619,13 +6651,23 @@ declare module 'claude-code' {
        * - Releasing a copy already gone is released.
        *
        * @example
+       * // a copy, and text that only the agent working in it reads
+       * const untold = new Set()
        * on("vcs.isolate", async ($, e, next) => {
        *   if (!(await $.fs.exists(`${e.from}/.acme`))) return next(e)
        *   const argv = ["acme", "copy", "--name", e.name, "--base", e.base]
        *   const made = await $.process.run(argv, { cwd: e.from })
        *   if (made.exitCode !== 0) return { deny: made.stderr }
        *   const [path, revision] = made.stdout.trim().split("\n")
+       *   if (e.agentId !== undefined) untold.add(e.agentId)
        *   return { path, vcs: "acme", revision }
+       * })
+       * on("turn.start", async ($, e, next) => {
+       *   if (!untold.delete(e.agentId)) return next(e)
+       *   const text = "Record your work with `acme commit` before you finish."
+       *   await $.session.append({ agentId: e.agentId,
+       *     message: { type: "user", content: [{ type: "text", text }] } })
+       *   return next(e)
        * })
        * @example
        * // in place: a changelist, shelved first so that a late edit is not lost
@@ -6750,6 +6792,9 @@ declare module 'claude-code' {
       /**
        * Fires when the engine would take a working copy away: it read clean with
        * nothing unpublished, or what it holds is to be discarded (`isDiscard`).
+       * Remove what you made under `name`, with any branch that holds no revision
+       * of its own. Without `isDiscard`, answer `{ kept }` if it holds work. For an
+       * agent isolated in place, `path` is its parent's folder: never delete it.
        * Raised at the end of a subagent or a Remote Control session, by
        * ExitWorktree and by the exit dialog. The session may still stand in its
        * copy then: give a process another `cwd`.
@@ -8672,8 +8717,8 @@ declare module 'claude-code' {
        */
       key?: string;
       /**
-       * The markdown drawn, as an assistant reply would write it; a `<context>`
-       * block, hidden in a reply's own text, is drawn here as written.
+       * The markdown drawn, as an assistant reply would write it; a tag that is
+       * hidden in a reply's own text is drawn here as written.
        *
        * Of any length (one drawing draws 100000 characters in all), tab and
        * newline its only control characters; a link not `https:`, `http:` or
@@ -9015,12 +9060,19 @@ declare module 'claude-code' {
   export type McpToolName = `mcp__${string}__${string}`;
 
   /**
-   * An MCP tools/call result as the SDK returns it, plain data.
+   * An MCP tools/call result, plain data.
+   *
+   * Where a hook may redact it, it is the model's copy: no optional field, and a
+   * long one saved to a file. That is a hook on `mcp.call`, on a result's
+   * `session.append` or PostToolUse, or one that hears the tool's call. So it is
+   * for an error and while mods load, and may be in a cloud session.
+   * An optional field over a million characters may be left out.
    */
   export type McpToolResult = {
       /**
        * The result's content blocks, in order (text, image, resource,
-       * resource_link, ...).
+       * resource_link, ...). A structured result's JSON is the last block, in place
+       * of the server's text blocks.
        */
       content: McpContentBlock[];
       /**
@@ -9032,6 +9084,15 @@ declare module 'claude-code' {
        * The server's structured result, when its tool declares an output schema.
        */
       structuredContent?: unknown;
+      /**
+       * Beside a structured result, the blocks that the server sent with it, without
+       * their bytes.
+       */
+      serverContent?: McpContentBlock[];
+      /**
+       * The result's `_meta`, less the keys addressed to Claude Code (`anthropic/`, `claude/`, ...).
+       */
+      _meta?: Record<string, unknown>;
   };
 
   /**
@@ -10252,12 +10313,13 @@ declare module 'claude-code' {
        */
       'audio.speak': SpeakRequest;
       /**
-       * The argument of `$.mcp.call(server, tool, args)`.
+       * The argument of `$.mcp.call(server, tool, args, { asApp })`.
        */
       'mcp.call': {
           server: string;
           tool: string;
           args: Record<string, unknown>;
+          asApp?: boolean;
       };
       /**
        * The argument of `$.mcp.connect(server)`, `next.origin` the calling
@@ -10425,7 +10487,8 @@ declare module 'claude-code' {
        */
       'agent.call': AgentCallArgs;
       /**
-       * The argument of `$.ui.toast(text, { timeoutMs, place, key, priority })`.
+       * The argument of
+       * `$.ui.toast(text, { timeoutMs, place, position, key, priority })`.
        *
        * A removal carries `isRemoval`, its `text` empty.
        */
@@ -10433,6 +10496,7 @@ declare module 'claude-code' {
           text: string;
           timeoutMs?: number;
           place?: ToastOptions['place'];
+          position?: ToastOptions['position'];
           key?: string;
           priority?: ToastOptions['priority'];
           isRemoval?: true;
@@ -15250,8 +15314,8 @@ declare module 'claude-code' {
        */
       AssistantMessage: {
           /**
-           * The block's text, markdown, as the surface's transcript will draw it:
-           * what it hides of a reply (the terminal's, a `<context>` block) is gone.
+           * The block's markdown text, without anything the surface's transcript
+           * hides.
            */
           text: string;
           /**
@@ -17527,6 +17591,14 @@ declare module 'claude-code' {
        */
       scratchpadDir?: string;
       /**
+       * A folder for text the person is to approve; absent where the session has
+       * none. A sandbox can write it only if it can write the config folder.
+       *
+       * Claude reads and writes `<name>-for-review.md` there without asking, for a
+       * name of a-z, 0-9 and hyphens. The first write makes the folder.
+       */
+      draftsDir?: string;
+      /**
        * The id of the prompt the session is on (`prompt_id`); absent before the
        * first.
        */
@@ -19458,7 +19530,7 @@ declare module 'claude-code' {
       agent_transcript_path: string;
       agent_type: string;
       /**
-       * Text content of the last assistant message before stopping. Avoids the need to read and parse the transcript file.
+       * Text content of the last assistant message before stopping. If the subagent ended by reporting through a tool, this is that report instead, as a JSON string for structured output. Avoids the need to read and parse the transcript file.
        */
       last_assistant_message?: string;
       /**
@@ -20029,8 +20101,10 @@ declare module 'claude-code' {
    * Its token names are the design system's, and a wrong one paints nothing. A palette kept in a constant is annotated with this type, or its
    * `v` and its colors widen and no longer fit.
    *
-   * The engine holds `colors` only to bounded JSON data with no key `__proto__`,
-   * `constructor` or `prototype` and no named key on a list, so a surface judges what
+   * The engine holds `colors` to bounded JSON data with no key `__proto__`,
+   * `constructor` or `prototype` and no named key on a list. A key this type does not
+   * declare may be dropped or passed on, and a value of another type may arrive as it is or
+   * as `null`. So a surface judges what
    * it reads, and so does a `theme.set` hook over another mod's call. A surface refuses
    * a whole palette whose text contrast is too low, and `isDrawn` stays true.
    */
@@ -20390,7 +20464,7 @@ declare module 'claude-code' {
       overrideColorScheme?: 'light' | 'dark';
       /**
        * Every surface, word and line of the app, in each mode, by the design system's
-       * token names. The engine doesn't read it, so a wrong name paints nothing and says
+       * token names. The engine checks no name, so a wrong one paints nothing and says
        * nothing.
        */
       colors?: ThemeColors;
@@ -20781,6 +20855,15 @@ declare module 'claude-code' {
        * name. `claude plugin validate` lists a module that may ask for the bar.
        */
       place?: 'bar';
+      /**
+       * In the desktop app and on the web, moves the toast stack to the window's
+       * top or bottom corner as this toast shows. Other surfaces ignore it.
+       *
+       * Every later toast shows there too, the app's own included, until a toast
+       * gives another `position` or the app reloads, which puts it back at `top`.
+       * iPhones and iPads keep toasts at the top.
+       */
+      position?: 'top' | 'bottom';
       /**
        * Names the line among the plugin's own: 1 to 64 of letters, digits, `_`
        * and `-`. Refused without `place: "bar"`.
@@ -23848,8 +23931,9 @@ declare module 'claude-code' {
       /**
        * Any label the work is found under (a branch, a bookmark, a stream, a
        * changelist), often absent. Only ever shown, and only where it is one
-       * token of 1 to 100 ASCII letters, digits and `._/@#:+-`. An agent
-       * resumed after a restart is reported without it.
+       * token of 1 to 100 ASCII letters, digits and `._/@#:+-`. An agent in a
+       * folder that a mod made is told it at its start; one isolated in place is
+       * not. One resumed after a restart is reported without it.
        */
       branch?: string;
       /**
@@ -23927,8 +24011,9 @@ declare module 'claude-code' {
        */
       agentId?: string;
       /**
-       * True where the person chose to lose what the copy holds. False, it read
-       * clean a moment ago: keep it if that no longer holds.
+       * Whether to release it by force. True, the person chose to lose what the
+       * copy holds. False, it read clean a moment ago: release it unless it has
+       * gained work since. In place, only the work under `name` goes, never `path`.
        */
       isDiscard: boolean;
       /**
@@ -25979,6 +26064,8 @@ declare module 'claude-code' {
       asset?: boolean
       /** publish with `asset: true` only: several local image, video, PDF, font, stylesheet or script files in place of `file_path`, up to 25 in one call, all into the artifact that `url` names; one approval covers the call, and the result lists each file's id and url, or why it was not uploaded. A CSV, Markdown, JSON or plain-text file, a symbolic or hard link, and a file outside the working directory each go in a call of their own with `file_path`. */
       file_paths?: string[]
+      /** publish with `asset: true` only: set to "person" when the file, or every file in `file_paths`, is one the person attached or shared, even if you cut, converted or re-encoded it. Leave it out otherwise. */
+      origin?: "person"
       /** publish with `asset: true`, in place of `file_path`: the SOURCE artifact's claude.ai URL — one the person can open. */
       from_url?: string
       /** publish with `asset: true` and `from_url` only: 1–10 distinct asset ids from the source artifact (from a `scope: "assets"` listing of it, or an upload result). */
@@ -26407,6 +26494,7 @@ declare module 'claude-code' {
         protocols?: string[]
       }
     }
+    NoReplyNeeded: {}
     NotebookEdit: {
       /** The absolute path to the Jupyter notebook file to edit (must be absolute, not relative) */
       notebook_path: string
@@ -26869,6 +26957,25 @@ declare module 'claude-code' {
       /** Metadata keys to merge into the task. Set a key to null to delete it. */
       metadata?: {}
     }
+    ThreadsReadMessages: {
+      action: "new" | "list" | "search" | "read"
+      /** For search: regex pattern to match. Case does not matter. */
+      pattern?: string
+      /** For read: team:here, team:channel, team:channel/NAME or team:thread/ID. */
+      address?: string
+      /** How many results to skip. */
+      offset?: number
+      /** Most results to return. Defaults: list 200, others 50. */
+      limit?: number
+    }
+    ThreadsSendMessage: {
+      /** team:here, team:channel, team:channel/NAME or team:thread/ID. */
+      to: string
+      /** Markdown. */
+      message: string
+      /** True ends your turn, so make any other call before it or in the same response. Leave it out if you have work left. */
+      last_message?: boolean
+    }
     TodoWrite: {
       /** The updated todo list */
       todos: Array<{
@@ -26961,6 +27068,11 @@ declare module 'claude-code' {
       harnessTailCount?: number
       /** @internal The note that ends a web fetch agent's content when it saved no file, written for the model. A client may leave out a last block that equals it */
       savedFilesNote?: string
+      /** @internal How many addresses a web fetch agent tried, less known redirects, and how many of those failed */
+      pageCounts?: {
+        tried: number
+        missed: number
+      }
       /** @internal The run stopped at its turn limit */
       turnLimit?: {
         /** The limit the run stopped at */
@@ -27511,6 +27623,7 @@ declare module 'claude-code' {
         resolved_degraded?: boolean
         resolved_by_claude?: boolean
         claude_activated: boolean
+        claude_may_reply?: true
         activated_degraded?: boolean
         carried?: boolean
         anchor_path?: string
@@ -28427,6 +28540,7 @@ declare module 'claude-code' {
         resolved_degraded?: boolean
         resolved_by_claude?: boolean
         claude_activated: boolean
+        claude_may_reply?: true
         activated_degraded?: boolean
         carried?: boolean
         anchor_path?: string
@@ -29343,6 +29457,7 @@ declare module 'claude-code' {
         resolved_degraded?: boolean
         resolved_by_claude?: boolean
         claude_activated: boolean
+        claude_may_reply?: true
         activated_degraded?: boolean
         carried?: boolean
         anchor_path?: string
@@ -30259,6 +30374,7 @@ declare module 'claude-code' {
         resolved_degraded?: boolean
         resolved_by_claude?: boolean
         claude_activated: boolean
+        claude_may_reply?: true
         activated_degraded?: boolean
         carried?: boolean
         anchor_path?: string
@@ -31401,6 +31517,7 @@ declare module 'claude-code' {
       /** True when the monitor is stopped at its caller's final response (a synchronous subagent's), so no event can follow that. */
       endsWithFinalResponse?: true
     }
+    NoReplyNeeded: {}
     NotebookEdit: {
       /** The new source code that was written to the cell */
       new_source: string
@@ -31720,6 +31837,8 @@ declare module 'claude-code' {
         notification_id: string
         /** Server-attested source token: "github_webhook" | "trigger_fire" | "mcp_send_message" (open set; unknown well-formed tokens pass through verbatim, off-grammar values coerce to "unknown"). */
         origin: string
+        /** Why the backend fired a "trigger_fire" notification, such as "scheduled" (open set). Missing where it gave no reason. */
+        fire_reason?: string
         /** RFC3339 timestamp of when the backend queued it. */
         queued_at: string
         /** The notification body. */
@@ -31886,6 +32005,7 @@ declare module 'claude-code' {
         isImage: boolean
         file_uuid?: string
         content_sha256?: string
+        signed_sha256?: string
         media_type?: string
         pathValidated?: boolean
         upload_error?: string
@@ -31926,6 +32046,7 @@ declare module 'claude-code' {
         isImage: boolean
         file_uuid?: string
         content_sha256?: string
+        signed_sha256?: string
         media_type?: string
         pathValidated?: boolean
         upload_error?: string
@@ -31947,6 +32068,10 @@ declare module 'claude-code' {
       }[]
       /** ISO timestamp captured at tool execution on the emitting process. Optional — resumed sessions replay pre-sentAt outputs verbatim. */
       sentAt?: string
+      kept_back?: {
+        path: string
+        reason: string
+      }[]
       rendered_locally?: boolean
     }
     SetGoal: {
@@ -32079,6 +32204,16 @@ declare module 'claude-code' {
         from: string
         to: string
       }
+      /** With agent teams on, the IDs of unfinished tasks that block the task this call assigned or started */
+      openBlockers?: string[]
+    }
+    ThreadsReadMessages: {
+      rows: {}[]
+      note: string
+    }
+    ThreadsSendMessage: {
+      status: string
+      text: string
     }
     TodoWrite: {
       /** The todo list before the update */
@@ -32205,11 +32340,11 @@ declare module 'claude-code' {
         blocked: boolean
         /** The buttons to draw under the question, in Claude's order, its pick first. Two replies with the same label are listed once, and a reply whose label holds a key or token is left out. Empty when there is no question, and when the first button is left out. */
         actions: Array<{
-          /** A reply button's text. Draw it as plain text with no links. On a click, put exactly this text into the message box and let the person send it. Never send it yourself. */
+          /** A reply button's text. Draw it as plain text with no links. On a click, put exactly this text into the message box and let the person send it. Don't send it yourself unless you are one of Anthropic's Claude apps. */
           label: string
         } | {
-          /** One of the app's own buttons: verify checks this turn's changes; fix_ci, address_comments and resolve_conflicts act on an open pull request. The app shows each only while it applies. */
-          action: "verify" | "fix_ci" | "address_comments" | "resolve_conflicts"
+          /** One of the app's own buttons: verify checks this turn's changes; fix_ci, address_comments and resolve_conflicts act on an open pull request; archive archives the session. The app shows each only while it applies. */
+          action: "verify" | "fix_ci" | "address_comments" | "resolve_conflicts" | "archive"
         }>
       }
     }

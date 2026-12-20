@@ -5,6 +5,7 @@ import { Fault, Report, mergedBugs } from './fault.mjs';
 import { isToolName, oneLine } from './connectors.mjs';
 import { DATA_LIMIT, keysProblem, parseUpdates } from './updates.mjs';
 import { inputOf, inputProblem, nameProblem } from './input.mjs';
+import { } from './config.mjs';
 import { FIRM } from './limits.mjs';
 import { validate } from './validate.mjs';
 
@@ -25,15 +26,17 @@ export async function check(input, options = {}) {
   const hosts = sorted(unique(input.hosts.map(h => h.toLowerCase())));
   if (nameProblem(input.name)) return hard('input', [nameProblem(input.name)], { head: 'name' });
   if (input.reads !== undefined && input.connector && input.feed !== true) return hard('connector', ['"reads" counts only inside "connector", beside its "tools". Move it there'], { head: 'connector' });
-  if (input.location === true) return hard('input', ['a widget gets no location. Take the key out, and the place from the request'], { head: 'location' });
+  const location = input.location === true,
+    misplaced = 'a widget gets no location. Take the key out, and the place from the request';
+  if (location && misplaced) return hard('input', [misplaced], { head: 'location' });
   const textInput = inputOf(input),
     unfit = textInput === undefined ? undefined : inputProblem({ ...input, hosts });
   if (unfit) return hard('input', [unfit], { head: 'input' });
-  let connector;
-  const held = [];
-  if (input.connector !== undefined && input.connector !== null) {
-    const c = input.connector,
-      refuse = (texts, head = 'connector') => hard('connector', texts, { head });
+  const list = undefined,
+    refuse = (texts, head = 'connector') => hard('connector', texts, { head }),
+    grants = [],
+    held = [];
+  for (const c of list ?? [input.connector].filter(one => (one ?? null) !== null)) {
     if (
       !isObject(c) ||
       typeof c.name !== 'string' ||
@@ -43,7 +46,9 @@ export async function check(input, options = {}) {
     ) {
       return refuse(['send {"name": "...", "tools": ["..."]} with at least one tool, or null']);
     }
-    connector = { name: oneLine(c.name, 40), tools: sorted(unique(c.tools)), reads: Array.isArray(c.reads) ? c.reads : [] };
+    const connector = { name: oneLine(c.name, 40), tools: sorted(unique(c.tools)), reads: Array.isArray(c.reads) ? c.reads : [], ...(list && { calledAs: c.name }) },
+      replies = list && isObject(options.replies) ? new Map(Object.entries(options.replies)).get(c.name) : options.replies;
+    grants.push(connector);
     if (!connector.name || chars(oneLine(c.name, 1000)).length > 40)
       return refuse(['"name" is the name of the connector as Claude\'s settings show it, 1 to 40 characters']);
     if (connector.tools.length > 24) return refuse(['at most 24 tools. List only those that the code calls']);
@@ -59,9 +64,9 @@ export async function check(input, options = {}) {
               : ': letters, digits, ".", "_" and "-", 64 at most' + (tool.length > 64 ? '. It has ' + tool.length : '')),
         ),
       );
-    if (options.replies !== undefined && !isObject(options.replies))
+    if (replies !== undefined && !isObject(replies))
       return hard('input', ['it is an object, {"the bare name of a tool": its result}'], { head: 'replies.json' });
-    const unread = Object.keys(isObject(options.replies) ? options.replies : {}).filter(key => {
+    const unread = Object.keys(replies ?? {}).filter(key => {
       if (!key.includes(' ')) return false;
       try {
         return !isObject(JSON.parse(key.slice(key.indexOf(' ') + 1)));
@@ -69,7 +74,7 @@ export async function check(input, options = {}) {
         return true;
       }
     });
-    const strange = Object.keys(options.replies ?? {}).filter(key => !unread.includes(key) && !connector.tools.includes(key.split(' ')[0]));
+    const strange = Object.keys(replies ?? {}).filter(key => !unread.includes(key) && !connector.tools.includes(key.split(' ')[0]));
     if (strange.length)
       return refuse(
         strange
@@ -117,8 +122,9 @@ export async function check(input, options = {}) {
             held.push(s);
         }
       } else if (depth < 8 && v !== null && typeof v === 'object') for (const one of Object.values(v)) gather(one, depth + 1);
-    })(isObject(options.replies) ? options.replies : {}, 0);
+    })(replies ?? {}, 0);
   }
+  const connector = list ? grants : grants[0];
   let updates;
   const feed = input.feed === true,
     data = feed ? options.data : undefined;
@@ -178,6 +184,7 @@ export async function check(input, options = {}) {
     hosts,
     connector,
     feed,
+    location,
     textInput,
     prompt: typeof input.prompt === 'string' ? input.prompt : '',
     look: look && { ...look, isKept: options.keepsLook === true, manner: look.manner || options.isNamed === true },
@@ -191,6 +198,7 @@ export async function check(input, options = {}) {
   const isSound = report.faults.every(fault => fault.isBug || fault.isSoft || fault.id === 'G35');
   let isShort = false;
   const checkIn = async (cells, fontScale, hours) => {
+    if (cells === 'between' && options.keepsLook) return;
     const isShown = { least: () => true, high: p => p.family === 'large', flat: p => p.family === 'wide' }[cells],
       there = await validate({
         ...widget,
@@ -211,9 +219,9 @@ export async function check(input, options = {}) {
         (hours ? fault.state.trim() + ', ' : '') + (fontScale ? 'with ctx.fontScale ' + fontScale + ', ' : '') + 'in the cell ' + sizesOf(cells).filter(s => fault.families.includes(s.family)).map(s => s.family + ' ' + points(s.width) + 'x' + points(s.height)).join(', '),
       );
     for (const fault of there.faults) {
-      const counts = fault.kind === 'design' ? cells === 'high' || fault.id === 'S13' || fault.id === 'S17' || (cells === 'most' && fault.id === 'G11') : fault.kind === 'layout' && (fault.wasBug || cells === 'least' || cells === 'high' || fault.text.startsWith('the content does not fit') || /(\b1?\d|2[0-5])(x\d+)? dp, the smallest tap target/.test(fault.text));
+      const counts = fault.kind === 'design' ? cells === 'high' || fault.id === 'S13' || fault.id === 'S17' || (/most|between/.test(cells) && fault.id === 'G11') : fault.kind === 'layout' && (fault.wasBug || cells === 'least' || cells === 'high' || fault.text.startsWith('the content does not fit') || /(\b1?\d|2[0-5])(x\d+)? dp, the smallest tap target/.test(fault.text));
       if ((fault.isSoft && (hours || !counts)) || known.has(fault.keyAcrossScreens)) continue;
-      known.add(fault.keyAcrossScreens);
+      if (fault.kind !== 'design' || cells !== 'between') known.add(fault.keyAcrossScreens);
       (there.hasOldData ? doubts : more).push(fault.families.length ? placed(fault) : fault);
     }
     return there.hours;

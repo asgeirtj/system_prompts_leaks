@@ -1,8 +1,8 @@
-import { quote } from './values.mjs';
-import { colorsOf } from './colors.mjs';
+import { quote, unique } from './values.mjs';
+import { colorsOf, distance, over } from './colors.mjs';
 import { callOf } from './connectors.mjs';
 import { controlOf, isIn, nameOf, nodeAt, stepsOf } from './node.mjs';
-import { areaOf, boxOf, isBackdrop, lettersOf, shared, strength, wordsOf } from './paint.mjs';
+import { areaOf, boxOf, isBackdrop, lettersOf, shared, shownBox, strength, wordsOf } from './paint.mjs';
 import { factTwice, headWordInRows } from './twice.mjs';
 
 const isHigh = family => family === 'tall' || family === 'large',
@@ -145,6 +145,65 @@ function refreshPlace(tree, layout) {
     return { id: 'S6', text: 'Refresh stands in the middle of the widget. Put it at the end of the title row, in the top corner' };
 }
 
+const covers = (box, inner) => shared(box, inner) > 0.9 * areaOf(inner);
+
+function platesOf({ paint, ground }) {
+  const clips = [],
+    all = [];
+  for (const op of paint) {
+    if (op.op === 'clip') clips.push(op);
+    if (op.op === 'unclip') clips.pop();
+    if (!/^(fill|stroke)$/.test(op.op) || op.isPicture || op.t[1] || strength(op) < 0.1 || all.length >= 300) continue;
+    const box = boxOf(op).map((side, i) => (i < 2 ? Math.max : Math.min)(side, op.room[i])),
+      form = op.shape === 'rect' && clips.length && covers(box, boxOf(clips.at(-1))) ? clips.at(-1) : op;
+    if (/^(rect|rrect|capsule)$/.test(form.shape)) all.push({ op, box, form });
+  }
+  return all.filter(({ op, box }, at) => {
+    const under = all.findLast((other, i) => i < at && other.op.op === 'fill' && covers(other.box, box))?.op ?? ground,
+      back = under && colorsOf(under.style)[0];
+    return !back || distance(over({ ...colorsOf(op.style)[0], a: strength(op) }, back), back) >= 0.03;
+  });
+}
+
+export function tightLabel(layout) {
+  const plates = platesOf(layout).sort((a, b) => areaOf(a.box) - areaOf(b.box)),
+    labels = new Map();
+  for (const op of layout.paint) {
+    if (!/^(text|symbol)$/.test(op.op) || strength(op) < 0.1) continue;
+    const inset = op.lines ? 0 : op.local[2] / 10;
+    for (const ink of op.lines ? lettersOf(op) : [boxOf(op)]) {
+      const plate = plates.find(one => isIn(op.path, one.op.path) && covers(one.box, ink));
+      if (plate) labels.set(plate, [...(labels.get(plate) ?? []), { op, from: ink[0] + inset, to: ink[2] - inset }]);
+    }
+  }
+  for (const [{ form, box: [x0, y0, x1, y1] }, parts] of labels) {
+    const gap = Math.min(...parts.flatMap(({ from, to }) => [from - x0, x1 - to])),
+      least = x1 - x0 < 1.2 * (y1 - y0) ? 1.5 : form.shape === 'capsule' ? 7.5 : 5.5;
+    if (y1 - y0 > 56 || gap >= least || parts.some(({ op }) => op.truncated || op.split)) continue;
+    const words = unique(parts.map(part => part.op)).filter(op => op.lines).map(wordsOf).join(' ').trim();
+    if (parts.length > 1 || words.length > 2)
+      return {
+        id: 'S19',
+        text: 'the label ' + quote(words || parts[0].op.name, 24) + ' stands ' + Math.max(Math.round(gap), 0) + ' dp from the side of the shape behind it, and some phones have a wider font. Leave 8 at each side, 12 in a pill: a wider shape, a shorter word, or no shape',
+      };
+  }
+}
+
+function unevenCorner(tree, layout) {
+  const [W, H] = layout.size,
+    plates = platesOf(layout).filter(({ op }) => !isBackdrop(op, layout.size)),
+    parts = layout.paint.filter(op => /^(fill|stroke)$/.test(op.op) && strength(op) >= 0.1).map(shownBox);
+  for (const { op, box, form } of plates) {
+    const [x0, y0, x1, y1] = box;
+    if (form.shape === 'capsule' || form.corners || x1 - x0 < 60 || y1 - y0 < 40 || isIn(op.path, layout.listPath) || nodeAt(tree, op.path).type === 'Canvas') continue;
+    if (Math.min(x0, y0, W - x1, H - y1) <= 1 || plates.some(other => areaOf(other.box) > areaOf(box) && covers(other.box, box))) continue;
+    for (const [edge, down, beyond] of [['top', y0, [0, 0, W, y0]], ['bottom', H - y1, [0, y1, W, H]]])
+      for (const [side, beside] of [[x0, [0, 0, x0, H]], [W - x1, [x1, 0, W, H]]])
+        if (Math.max(side, down) <= 24 && Math.abs(side - down) > 3.5 && !parts.some(part => (covers(beyond, part) && part[2] - part[0] > (x1 - x0) / 2) || (covers(beside, part) && part[3] - part[1] > (y1 - y0) / 2)))
+          return { id: 'S21', text: 'the box of ' + Math.round(x1 - x0) + 'x' + Math.round(y1 - y0) + ' dp stands ' + Math.round(side) + ' dp from the side and ' + Math.round(down) + ' from the ' + edge + '. In a corner, give it the same gap to both edges' };
+  }
+}
+
 const isRing = icon => (isBox(icon) ? controlOf(icon)?.checked !== true : /^(circle|stop|x|xCircle)$/.test(String(icon.props.name)));
 
 const wordsIn = control => {
@@ -237,7 +296,7 @@ export function principleLines(tree, facts, layout, family, archetype) {
     if (family !== 'small' && layout.paint.some(isCutName))
       all.push({ id: 'S9', text: 'a name in a row ends in dots after 1 line. Give it 2 lines or a wider column, keep the real words' });
   }
-  all.push(family === 'small' ? undefined : refreshPlace(tree, layout), falseButton(layout));
+  all.push(family === 'small' ? undefined : refreshPlace(tree, layout), falseButton(layout), unevenCorner(tree, layout));
   if (family === 'large' && list && archetype !== 'headline') all.push(wallOfText(tree, facts, layout, isLabel));
   return all.filter(Boolean);
 }

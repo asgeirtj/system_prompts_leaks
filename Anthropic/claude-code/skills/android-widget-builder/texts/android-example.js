@@ -16,7 +16,7 @@ widget = {
   render(ctx) {
     const items = ctx.state.items, full = isFull(ctx.state), high = ctx.height >= 280, flat = ctx.height < 160, E = ctx.width < 150 || ctx.height < 130 ? 16 : 20, k = Math.max(1, Math.floor((ctx.height - (flat ? 24 : 84)) / (48 * Math.min(ctx.fontScale, 1.3)))), middle = { verticalAlignment: Alignment.CenterVertically };
     const add = FilledIconButton({ onClick: action("add"), enabled: !full }, Icon("add", M.size(20), { bold: true, contentDescription: full ? "Full" : "Add" }));
-    const count = Text(full ? "Full" : "Notes" + (E > 16 && items.length ? " · " + items.length : ""), M.weight(1), { fontSize: 17, fontWeight: FontWeight.Bold, letterSpacing: 0, maxLines: 1 });
+    const count = Text(full ? "Full" : "Notes" + (ctx.width > 169 && items.length ? " · " + items.length : ""), M.weight(1), { fontSize: 17, fontWeight: FontWeight.Bold, letterSpacing: 0, maxLines: 1 });
     const row = (i, item) => Row(M.fillMaxWidth().fillParentMaxHeight(1 / k).clickable(openUrl(item.url)), middle,
       Box(M.size(32, 40).clickable(action("done", { id: item.id })), { contentAlignment: Alignment.CenterStart }, Icon("circle", M.size(20), { tint: TINT, contentDescription: "Done, " + (i + 1) + " of " + items.length })),
       Text(item.words, M.weight(1), { fontSize: 15, letterSpacing: 0, maxLines: item.url ? 1 : 2, overflow: TextOverflow.Ellipsis }));
@@ -24,6 +24,6 @@ widget = {
       : Column(M.weight(1).fillMaxSize().background(BOX, RoundedCornerShape(16)).padding(12), { verticalArrangement: Arrangement.Center, horizontalAlignment: Alignment.CenterHorizontally },
         high ? Icon("checkCircleFilled", M.weight(1).fillMaxWidth(), { tint: TINT }) : null, Text("All clear", { fontSize: 15, letterSpacing: 0 }));
     return MaterialTheme({ colorScheme: { primary: TINT, onPrimary: "#11305A" } }, Surface({ color: GROUND },
-      flat ? Row(M.padding({ horizontal: E, vertical: 12 }), { ...middle, horizontalArrangement: Arrangement.spacedBy(8) }, body, add) : Column(M.padding({ horizontal: E, top: 16, bottom: 16 }), Row(middle, count, add), body)));
+      flat ? Row(M.padding({ horizontal: E, vertical: 12 }), { ...middle, horizontalArrangement: Arrangement.spacedBy(8) }, body, add) : Column(M.padding({ horizontal: E, top: 16, bottom: E }), Row(middle, count, add), body)));
   },
 };

@@ -30,7 +30,7 @@ Used as the definitive source in:
 
 | What | Date | Link |
 |------|------|------|
-| **Claude Opus 5.6 and Sonnet 5.6** | December&nbsp;22,&nbsp;2026 | [Claude Opus 5.6 system prompt](Anthropic/claude-opus-5.6.md) · [Sonnet 5.6](Anthropic/claude-sonnet-5.6.md) |
+| **Claude Opus 5.6 and Sonnet 5.6** | December&nbsp;22,&nbsp;2026 | [Claude Opus 5.6 system prompt](Anthropic/claude-opus-5.6.md) · [Sonnet 5.6](Anthropic/claude-sonnet-5.6.md) · [Claude Code (Opus 5.6)](Anthropic/claude-code/claude-code-opus-5.6.md) · [Claude Code (Sonnet 5.6)](Anthropic/claude-code/claude-code-sonnet-5.6.md) |
 | **Claude Science** | December&nbsp;17,&nbsp;2026 | [Claude Science system prompt and tools](Anthropic/claude-science/claude-science.md) · [Skills](Anthropic/claude-science/skills/) |
 | **Claude Duet** | December&nbsp;17,&nbsp;2026 | [Claude Duet system prompt](Anthropic/claude-duet/claude-duet.md) · [Thread Claude](Anthropic/claude-duet/claude-duet-thread.md) · [Morning brief](Anthropic/claude-duet/claude-duet-morning-brief.md) · [Check-in](Anthropic/claude-duet/claude-duet-check-in.md) · [Skills](Anthropic/claude-duet/skills/) |
 | **Claude Projects** | December&nbsp;17,&nbsp;2026 | [Claude Projects - Thread Claude system prompt](Anthropic/claude-projects/claude-projects-thread-claude.md) · [Coordinator](Anthropic/claude-projects/claude-projects-coordinator.md) |
@@ -89,6 +89,8 @@ Used as the definitive source in:
 | **Claude Code on the web (cloud)** | [Claude Code on the web (cloud) system prompt (Fable 5.2)](Anthropic/claude-code/claude-code-cloud-fable-5.2.md) | December&nbsp;17,&nbsp;2026 |
 | **Claude Code -p mode** | [Claude Code headless system prompt (Fable 5.2)](Anthropic/claude-code/claude-code-headless-fable-5.2.md) | December&nbsp;20,&nbsp;2026 |
 | **Claude Code Mode** | [Claude Code Mode system prompt (Fable 5.2)](Anthropic/claude-code/claude-code-code-mode-fable-5.2.md) | December&nbsp;20,&nbsp;2026 |
+| **Opus 5.6** | [Claude Code system prompt (Opus 5.6)](Anthropic/claude-code/claude-code-opus-5.6.md) | December&nbsp;22,&nbsp;2026 |
+| **Sonnet 5.6** | [Claude Code system prompt (Sonnet 5.6)](Anthropic/claude-code/claude-code-sonnet-5.6.md) | December&nbsp;22,&nbsp;2026 |
 | **Opus 5.5** | [Claude Code system prompt (Opus 5.5)](Anthropic/claude-code/claude-code-opus-5.5.md) | December&nbsp;20,&nbsp;2026 |
 | **Sonnet 5.5** | [Claude Code system prompt (Sonnet 5.5)](Anthropic/claude-code/claude-code-sonnet-5.5.md) | December&nbsp;20,&nbsp;2026 |
 | **Haiku 5.5** | [Claude Code system prompt (Haiku 5.5)](Anthropic/claude-code/claude-code-haiku-5.5.md) | December&nbsp;20,&nbsp;2026 |

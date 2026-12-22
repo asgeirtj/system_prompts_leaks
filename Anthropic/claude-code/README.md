@@ -9,6 +9,8 @@ The full system prompt of Claude Code, Anthropic's coding agent, for each model,
 | **Claude Code on the web (cloud)** | [Claude Code on the web (cloud) system prompt (Fable 5.2)](claude-code-cloud-fable-5.2.md) | December&nbsp;17,&nbsp;2026 |
 | **Claude Code -p mode** | [Claude Code headless system prompt (Fable 5.2)](claude-code-headless-fable-5.2.md) | December&nbsp;20,&nbsp;2026 |
 | **Claude Code Mode** | [Claude Code Mode system prompt (Fable 5.2)](claude-code-code-mode-fable-5.2.md) | December&nbsp;20,&nbsp;2026 |
+| **Opus 5.6** | [Claude Code system prompt (Opus 5.6)](claude-code-opus-5.6.md) | December&nbsp;22,&nbsp;2026 |
+| **Sonnet 5.6** | [Claude Code system prompt (Sonnet 5.6)](claude-code-sonnet-5.6.md) | December&nbsp;22,&nbsp;2026 |
 | **Opus 5.5** | [Claude Code system prompt (Opus 5.5)](claude-code-opus-5.5.md) | December&nbsp;20,&nbsp;2026 |
 | **Sonnet 5.5** | [Claude Code system prompt (Sonnet 5.5)](claude-code-sonnet-5.5.md) | December&nbsp;20,&nbsp;2026 |
 | **Haiku 5.5** | [Claude Code system prompt (Haiku 5.5)](claude-code-haiku-5.5.md) | December&nbsp;20,&nbsp;2026 |

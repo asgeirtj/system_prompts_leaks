@@ -68,8 +68,9 @@ Anthropic's published constitution, the document describing Claude's values and 
 
 | Version | Published | File |
 |---------|-----------|------|
-| v2 | January 20, 2026 | [claude-constitution-v2.md](claude-constitution/2026-01-20-claude-constitution-v2.md) |
-| v1 | May 9, 2023 | [claude-constitution-v1.md](claude-constitution/2023-05-09-claude-constitution-v1.md) |
+| v2 | December 21, 2026 | [claude-constitution-v2.md](claude-constitution/2026-12-21-claude-constitution-v2.md) |
+| v1 | January 20, 2026 | [claude-constitution-v1.md](claude-constitution/2026-01-20-claude-constitution-v1.md) |
+| 2023 principles | May 9, 2023 | [claude-constitution.md](claude-constitution/2023-05-09-claude-constitution.md) |
 
 ## Usage Policy
 

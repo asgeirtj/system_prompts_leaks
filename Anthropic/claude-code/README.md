@@ -15,7 +15,7 @@ The full system prompt of Claude Code, Anthropic's coding agent, for each model,
 | **Sonnet 5.5** | [Claude Code system prompt (Sonnet 5.5)](claude-code-sonnet-5.5.md) | December&nbsp;22,&nbsp;2026 |
 | **Haiku 5.5** | [Claude Code system prompt (Haiku 5.5)](claude-code-haiku-5.5.md) | December&nbsp;22,&nbsp;2026 |
 | Skills & prompts | [Claude Code skills](skills) · [Other prompts](prompts) | December&nbsp;22,&nbsp;2026 |
-| Subagents | [Claude Code subagent system prompts](agents) | December&nbsp;18,&nbsp;2026 |
+| Subagents | [Claude Code subagent system prompts](agents) | December&nbsp;22,&nbsp;2026 |
 | Claude Code for VS Code | [VS Code extension context prompt](claude-code-for-vs-code.md) | November&nbsp;20,&nbsp;2026 |
 
 ## More

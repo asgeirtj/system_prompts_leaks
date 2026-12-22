@@ -30,6 +30,7 @@ Used as the definitive source in:
 
 | What | Date | Link |
 |------|------|------|
+| **Claude Opus 5.6 and Sonnet 5.6** | December&nbsp;22,&nbsp;2026 | [Claude Opus 5.6 system prompt](Anthropic/claude-opus-5.6.md) · [Sonnet 5.6](Anthropic/claude-sonnet-5.6.md) |
 | **Claude Science** | December&nbsp;17,&nbsp;2026 | [Claude Science system prompt and tools](Anthropic/claude-science/claude-science.md) · [Skills](Anthropic/claude-science/skills/) |
 | **Claude Duet** | December&nbsp;17,&nbsp;2026 | [Claude Duet system prompt](Anthropic/claude-duet/claude-duet.md) · [Thread Claude](Anthropic/claude-duet/claude-duet-thread.md) · [Morning brief](Anthropic/claude-duet/claude-duet-morning-brief.md) · [Check-in](Anthropic/claude-duet/claude-duet-check-in.md) · [Skills](Anthropic/claude-duet/skills/) |
 | **Claude Projects** | December&nbsp;17,&nbsp;2026 | [Claude Projects - Thread Claude system prompt](Anthropic/claude-projects/claude-projects-thread-claude.md) · [Coordinator](Anthropic/claude-projects/claude-projects-coordinator.md) |
@@ -41,7 +42,6 @@ Used as the definitive source in:
 | **GPT-6.2 Astra and Sol (Codex)** | December&nbsp;13,&nbsp;2026 | [GPT-6.2-Astra Codex system prompt](OpenAI/Codex/gpt-6.2-astra.md) · [Sol](OpenAI/Codex/gpt-6.2-sol.md) |
 | **GLM-5.4 (chat.z.ai)** | December&nbsp;10,&nbsp;2026 | [GLM-5.4 system prompt](GLM/glm-5.4.md) · [Skills](GLM/skills/) |
 | **Gemini 4 Hydrogen, Neon and Carbon** | December&nbsp;9,&nbsp;2026 | [Gemini 4 system prompt](Google/gemini-4-hydrogen-neon-carbon.md) · [Skills](Google/skills/) |
-| **Antigravity subagents** | December&nbsp;7,&nbsp;2026 | [Antigravity subagent system prompts](Google/antigravity/agents/) |
 
 ---
 ## Anthropic — Claude
@@ -51,6 +51,8 @@ Used as the definitive source in:
 | Model | Prompt | Captured |
 |-------|--------|----------|
 | **Claude Fable 5.2** | [Claude Fable 5.2 system prompt](Anthropic/claude-fable-5.2.md) | December 17, 2026 |
+| **Claude Opus 5.6** | [Claude Opus 5.6 system prompt](Anthropic/claude-opus-5.6.md) | December 22, 2026 |
+| **Claude Sonnet 5.6** | [Claude Sonnet 5.6 system prompt](Anthropic/claude-sonnet-5.6.md) | December 22, 2026 |
 | **Claude Haiku 5.5** | [Claude Haiku 5.5 system prompt](Anthropic/claude-haiku-5.5.md) | December 17, 2026 |
 | **Claude Sonnet 5.5** | [Claude Sonnet 5.5 system prompt](Anthropic/claude-sonnet-5.5.md) | December 17, 2026 |
 | **Claude Opus 5.5** | [Claude Opus 5.5 system prompt](Anthropic/claude-opus-5.5.md) | December 17, 2026 |
@@ -58,7 +60,7 @@ Used as the definitive source in:
 | **Claude Projects** | [Claude Projects - Thread Claude system prompt](Anthropic/claude-projects/claude-projects-thread-claude.md) · [Coordinator](Anthropic/claude-projects/claude-projects-coordinator.md) | December 17, 2026 |
 | Claude voice mode | [Claude voice mode system prompt](Anthropic/claude-voice-mode.md) | October 25, 2026 |
 | Visualize | [Imagine visual creation suite](Anthropic/visualize.md) | December 2, 2026 |
-| Reasoning effort | [Claude reasoning effort values](Anthropic/reasoning-effort.md) | November 23, 2026 |
+| Reasoning effort | [Claude reasoning effort values](Anthropic/reasoning-effort.md) | December 22, 2026 |
 | Anthropic reminders | [Claude.ai Anthropic reminders](Anthropic/anthropic-reminders.md) | November 24, 2026 |
 
 <details><summary>More</summary>

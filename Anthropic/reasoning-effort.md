@@ -7,6 +7,8 @@ thinking_mode line is not present if thinking is turned off. Same numbers for Cl
 
 | Model | low | medium | high | xhigh | max | Thinking line |
 |---|---|---|---|---|---|---|
+| Claude Opus 5.6 | 3 | 4 | 8 | 25 | `max` | none |
+| Claude Sonnet 5.6 | 1 | 1.5 | 4.5 | 15 | `max` | none |
 | Claude Fable 5.2 | 8 | 10 | 30 | 80 | `max` | `auto` |
 | Claude Haiku 5.5 | none | none | none | none | none | none |
 | Claude Sonnet 5.5 | 4 | 5 | 10 | 30 | `max` | none |

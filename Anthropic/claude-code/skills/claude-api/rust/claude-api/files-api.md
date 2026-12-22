@@ -13,7 +13,7 @@ let question = MessageParam::user([
     DocumentBlockParam::from_file_id(&file.id).into(),
     ContentBlockParam::text("Summarize this report."),
 ]);
-let params = MessageCreateParams::new("claude-opus-5-5", [question], 16000);
+let params = MessageCreateParams::new("claude-opus-5-6", [question], 16000);
 println!("{}", client.messages().create(params).await?.text());
 ```
 

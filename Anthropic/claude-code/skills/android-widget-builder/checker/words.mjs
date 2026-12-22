@@ -28,7 +28,7 @@ export function wordsOn(layout) {
   const items = [],
     share = k => Math.round(Math.min(Math.max(k, 0), 1) * 100) + '%',
     short = v => String(Math.round(v * 100) / 100);
-  for (const op of layout.paint) {
+  for (const op of layout.read) {
     if (!Array.isArray(op.local) || strength(op) < 0.05) continue;
     const box = placed(op.t, [op.local[0], op.local[1], op.local[0] + op.local[2], op.local[1] + op.local[3]]);
     let text;
@@ -196,6 +196,9 @@ function barsOf(layout) {
   return bars;
 }
 
+export const MISSING = /NaN|\b(undefined|Infinity|null|Invalid Date)\b|\[object /;
+const standsIn = (source, text, { 0: word, index }, near = text.slice(Math.max(index - 4, 0), index + word.length + 4).replace('…', '').trim()) => near !== word && source.includes(near);
+
 export function wrongLines(layout, now, sources = [], isLater = false, items = new Map(), asked = []) {
   const all = [],
     add = (id, text) => {
@@ -222,7 +225,7 @@ export function wrongLines(layout, now, sources = [], isLater = false, items = n
       );
   }
   for (const op of layout.paint) {
-    if (op.op !== 'text' || !op.lines.length || op.truncated) continue;
+    if (op.op !== 'text' || !op.lines.length || op.truncated || op.isPainted) continue;
     const shown = op.lines
       .map(line => line.text)
       .join(' ')
@@ -285,10 +288,10 @@ export function wrongLines(layout, now, sources = [], isLater = false, items = n
           ' of the request: the time was made in UTC and is shown in the zone of the person. Make it from the parts of the local day: new Date(year, month - 1, day, hour, minute)',
       );
   }
-  for (const { text } of texts) {
-    const dud =
-      /\bNaN\b|\bInvalid Date\b|\[object Object\]/.exec(text) ??
-      (text.trim().length <= 16 ? /\b(undefined|Infinity|null)\b/.exec(text) : null);
+  for (const { text, op } of texts) {
+    const dud = op.isPainted
+      ? [MISSING.exec(text)].find(found => found && !sources.some(s => standsIn(s, text, found)))
+      : (/\bNaN\b|\bInvalid Date\b|\[object Object\]/.exec(text) ?? (text.trim().length <= 16 ? /\b(undefined|Infinity|null)\b/.exec(text) : null));
     if (dud)
       add(
         'W1',

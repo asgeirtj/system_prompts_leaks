@@ -6,6 +6,8 @@ import { endOf, hasPlaceholder, isInAMend, namesAWrite, refusal, SITE_RULE } fro
 import { Gate, callOf, SECOND_WRITE } from './connectors.mjs';
 import { } from './config.mjs';
 import { APP } from './limits.mjs';
+import { widths } from './painting.mjs';
+import { isPainted, onlyWords, takeOut } from './paintings.mjs';
 
 const PRELUDE = skillFile('checker/prelude.js');
 
@@ -126,6 +128,8 @@ export class Runtime {
   constructor(code, options) {
     this.options = options;
     this.code = code;
+    this.paints = isPainted(code);
+    this.held = [];
     this.asksClaude = code.includes('claude.ask');
     this.asked = [];
     this.canBeSteered = this.asksClaude || !!options.feed;
@@ -153,8 +157,10 @@ export class Runtime {
     this.context = vm.createContext(vm.constants?.DONT_CONTEXTIFY ?? Object.create(null), { codeGeneration: { strings: false, wasm: false } });
     this.context.__host = this.host();
     this.evaluate(SHIM, 'host.js');
+    if (this.paints) this.evaluate('__host.widths = ' + JSON.stringify(widths()), 'host.js');
     this.evaluate(PRELUDE.replaceAll("say('')", "say('log: ')"), 'prelude.js');
     this.spared = this.evaluate(ONCE, 'host.js');
+    if (this.paints) this.evaluate(onlyWords(code), 'host.js');
     this.evaluate(
       "(function () { 'use strict'; let k = 0; Object.defineProperty(Math, 'random', { writable: true, configurable: true, value: function random() { const x = k++ * 0.6180339887498949; return x - Math.floor(x); } });" +
         " Object.defineProperty(globalThis, '__draws', { get: function () { return k; } }); })();",
@@ -259,11 +265,12 @@ export class Runtime {
     return value;
   }
 
-  timeline(state, ctx, onlyFirst = false) {
+  timeline(state, ctx, onlyFirst = false, isWhole = false) {
+    if (this.paints) this.call('__onlyWords', [!isWhole, ...this.held]);
     const text = this.callSync('__timeline', [state, JSON.stringify(ctx), onlyFirst]);
     if (jsonDepth(text) > APP.jsonDepth)
       throw new Failure('render returned over ' + APP.jsonDepth + ' levels. Give a view only what it draws');
-    const each = Math.round(text.length / (text.match(/\{"date":[\d.e+-]+,"tree":/g)?.length ?? 0));
+    const each = isWhole ? -Infinity : Math.round(text.length / (text.match(/\{"date":[\d.e+-]+,"tree":/g)?.length ?? 0));
     if (text.length + each > 400000)
       throw new Failure(
         'the pictures of this size (all entries of its timeline) are over 400,000 characters as text: 1 has ' +
@@ -271,10 +278,12 @@ export class Runtime {
           ', and with 60 entries 6,500 fit. Give `timeline` fewer entries (4 to 6 a day are enough, but for a clock face), draw many marks as ONE Path or as `Dots`, and fewer rows in a list',
       );
     try {
-      return JSON.parse(text).map(entry => {
+      const entries = JSON.parse(text).map(entry => {
         if (typeof entry.date !== 'number') throw new Error();
         return { date: entry.date, tree: decodeNode(entry.tree) };
       });
+      if (this.paints) this.held = takeOut(entries);
+      return entries;
     } catch {
       throw new Failure('render returned something that is not a node tree');
     }
@@ -404,6 +413,7 @@ export class Runtime {
     const host = Object.create(null);
     Object.assign(host, {
       process: 'app',
+      paints: this.paints,
       connectorName: typeof this.gate?.name === 'string' ? this.gate.name : null,
       log: say,
       after: (ms, fn) => {

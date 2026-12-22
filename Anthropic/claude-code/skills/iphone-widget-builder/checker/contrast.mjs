@@ -1,5 +1,5 @@
 import { NAMED_COLORS, SWIFT } from "./swift.mjs";
-import { arr, bool, dateOf, dbl, fixed, intervalOf, isObject, jsonText, or, own, shareOf, sorted, str } from "./values.mjs";
+import { arr, bool, dateOf, dbl, fixed, intervalOf, isObject, jsonText, or, own, shareOf, sorted, str, zoneOf } from "./values.mjs";
 import { CONTROLS, SHAPES } from "./kinds.mjs";
 export const TEXT_RATIO = SWIFT.Contrast.minimumTextRatio;
 const SMALL_TEXT_RATIO = SWIFT.Contrast.smallTextRatio, FILL_RATIO = SWIFT.Contrast.minimumFillRatio, STATES_RATIO = SWIFT.Contrast.minimumStateRatio, SAME_SIDE = SWIFT.Contrast.minimumWhiteTextRatio, OTHER_SIDE = SWIFT.Contrast.invertedTextRatio, AXIS_INK = SWIFT.Contrast.axisLabelOpacity, { homeScreenShine, decorationOpacity, stateOpacity, deepeningStep, deepeningSteps, lightestMiddleTone, darkestMiddleTone } = SWIFT.Contrast;
@@ -142,7 +142,7 @@ function dimmed(button, back, scheme) {
 }
 const hasSmallFont = ({ font, weight }) => (fontSize(font) ?? 17) < ((weight ? BOLD.has(weight) : font === "headline") ? 14 : 18);
 const rounded = (c) => rgba(Math.round(c.r * 255) / 255, Math.round(c.g * 255) / 255, Math.round(c.b * 255) / 255, c.a);
-const hasLettersOrDigits = (node) => node.type !== "Text" || dateOf(node.props.date) !== undefined || intervalOf(node.props.timerInterval) || /[\p{L}\p{N}]/u.test(node.text ?? "");
+const hasLettersOrDigits = (node) => node.type !== "Text" || dateOf(node.props.date) !== undefined || intervalOf(node.props.timerInterval) || zoneOf(node.props.liveClock) || /[\p{L}\p{N}]/u.test(node.text ?? "");
 function opacityOfWords(node) {
   const p = node.props, opacity = shareOf(p.opacity) ?? 1;
   return opacity >= decorationOpacity && [p.background, p.border, p.shadow].every((v) => v === undefined) && hasLettersOrDigits(node) ? opacity : 1;
@@ -233,7 +233,7 @@ function contrastWalk(node, place, scheme, plate, ink, chart, off, marks, fades)
   }
   if (node.type === "Text" || node.type === "Icon") {
     const tone = colors(or(here.ink, "primary"), scheme);
-    if (tone && tone.length === 1 && (node.type === "Icon" || (node.text ?? "") !== "" || dateOf(p.date) !== undefined || intervalOf(p.timerInterval))) {
+    if (tone && tone.length === 1 && (node.type === "Icon" || (node.text ?? "") !== "" || dateOf(p.date) !== undefined || intervalOf(p.timerInterval) || zoneOf(p.liveClock))) {
       const top = rgba(tone[0].r, tone[0].g, tone[0].b, tone[0].a * here.alpha), back = faintOn(top), mended = back ? legible(tone[0], back, here.alpha) : tone[0];
       const grounds = here.raisesSmallText && node.type === "Text" && hasSmallFont(here) && here.back ? [...here.back, ...here.perhaps.flat()] : undefined, more = grounds ? smallText(tone[0], mended, opacityOfWords(node), here) : {};
       const ground = here.back?.[0] ?? hexColor(scheme === "light" ? 16777215 : 0), second = node.type === "Icon" && fades ? colors(p.fill, scheme)?.map((c) => over(c, ground)) : undefined;

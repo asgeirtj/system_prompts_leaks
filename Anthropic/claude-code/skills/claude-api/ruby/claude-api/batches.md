@@ -7,7 +7,7 @@ batch = client.messages.batches.create(
   requests: [{
     custom_id: "request-1",
     params: {
-      model: :"claude-opus-5-5",
+      model: :"claude-opus-5-6",
       max_tokens: 16000,
       messages: [{ role: "user", content: "Summarize climate change impacts" }]
     }

@@ -19,7 +19,9 @@
 ```java
 import com.anthropic.client.okhttp.AnthropicOkHttpClient;
 
-// Default (uses ANTHROPIC_API_KEY env var)
+// Default - resolves credentials from the environment:
+// ANTHROPIC_API_KEY, or ANTHROPIC_AUTH_TOKEN, or an `ant auth login` profile.
+// Prefer this for local dev; don't hardcode a key.
 var client = AnthropicOkHttpClient.fromEnv();
 ```
 
@@ -69,7 +71,7 @@ import com.anthropic.models.beta.sessions.SessionCreateParams;
 // 1. Create the agent (reusable, versioned)
 var agent = client.beta().agents().create(AgentCreateParams.builder()
     .name("Coding Assistant")
-    .model(BetaManagedAgentsModel.of("claude-opus-5-5"))
+    .model(BetaManagedAgentsModel.of("claude-opus-5-6"))
     .system("You are a helpful coding assistant.")
     .addTool(BetaManagedAgentsAgentToolset20260401Params.builder()
         .defaultConfig(BetaManagedAgentsAgentToolsetDefaultConfigParams.builder()
@@ -383,7 +385,7 @@ import com.anthropic.models.beta.agents.BetaManagedAgentsUrlMcpServerParams;
 // Agent declares MCP server (no auth here - auth goes in a vault)
 var agent = client.beta().agents().create(AgentCreateParams.builder()
     .name("GitHub Assistant")
-    .model(BetaManagedAgentsModel.of("claude-opus-5-5"))
+    .model(BetaManagedAgentsModel.of("claude-opus-5-6"))
     .addMcpServer(BetaManagedAgentsUrlMcpServerParams.builder()
         .name("github")
         .url("https://api.githubcopilot.com/mcp/")

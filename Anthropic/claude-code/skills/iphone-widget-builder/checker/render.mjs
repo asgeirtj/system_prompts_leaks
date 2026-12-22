@@ -1,5 +1,5 @@
 import { MARGINS, sameLayout, problems as layoutProblems, shift } from "../layout.mjs";
-import { bool, dateOf, intervalOf, jsonText, obj, quote, str, unique } from "./values.mjs";
+import { bool, dateOf, intervalOf, jsonText, obj, quote, str, unique, zoneOf } from "./values.mjs";
 import { MAX_NODES } from "./kinds.mjs";
 import { color, contrastProblems, faint, repaired, stronger } from "./contrast.mjs";
 import { imageProblem } from "./host-fetch.mjs";
@@ -12,7 +12,7 @@ import { invisibleButton, spokenProblems } from "./spoken.mjs";
 import { tintedProblems } from "./tinted.mjs";
 import { brokenLines, faintWords, marginOf } from "./broken.mjs";
 import { SIZED, SLOW, SLOW_PAINTED, ZONE } from "./limits.mjs";
-import { overList, ownSums, spillShows, stillDots, timerClocks, wordsAfterLive, wordsOn, wrongLines } from "./words.mjs";
+import { overList, ownSums, spillShows, stillClocks, stillDots, timerClocks, wordsAfterLive, wordsOn, wrongLines } from "./words.mjs";
 import { isLive } from "./updates.mjs";
 import * as painted from "./painted.mjs";
 import { checkControl } from "./control.mjs";
@@ -181,7 +181,7 @@ class Drawing {
     walk(this.tree, () => {
       nodes += 1;
     });
-    const asText = profiles.length ? JSON.stringify(styled) : "", isOfClock = v.ahead && /"timerInterval":|"style":"(?:timer|relative|offset)"/.test(asText);
+    const asText = profiles.length ? JSON.stringify(styled) : "", isOfClock = v.ahead && /"timerInterval":|"liveClock":|"style":"(?:timer|relative|offset)"/.test(asText);
     const key = this.key = profiles.length ? this.family + (isOfClock ? " at " + v.ahead : "") + " " + asText : "";
     const done = [];
     this.isFresh = !measured.has("0 " + key);
@@ -240,7 +240,7 @@ class Drawing {
     const narrow = v.layOut(this.drawn, size, { size: [size.width * (1 - MARGINS[0]), size.height] });
     const live = [];
     (function find(node, at) {
-      if (node.type === "Text" && (dateOf(node.props?.date) !== undefined || intervalOf(node.props?.timerInterval)))
+      if (node.type === "Text" && (dateOf(node.props?.date) !== undefined || intervalOf(node.props?.timerInterval) || zoneOf(node.props?.liveClock)))
         live.push(at.split(".").slice(0, -1).join("."));
       (node.children ?? []).forEach((child, i) => find(child, at + "." + i));
     })(styled, "0");
@@ -329,6 +329,7 @@ class Drawing {
       ...isFirst ? ownSums(code) : [],
       ...this.tapped && old ? stillDots(m, old) : [],
       ...isFirst ? timerClocks(styled, Date.now(), code) : [],
+      ...stillClocks(styled),
       ...wordsAfterLive(styled)
     ];
     for (const p of all)

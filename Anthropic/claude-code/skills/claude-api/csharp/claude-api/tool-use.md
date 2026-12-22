@@ -30,7 +30,7 @@ using Anthropic.Models.Messages;
 
 var parameters = new MessageCreateParams
 {
-    Model = "claude-opus-5-5",
+    Model = "claude-opus-5-6",
     MaxTokens = 16000,
     Tools = [
         new Tool {
@@ -104,6 +104,8 @@ foreach (ContentBlock block in response.Content)
         });
         // Execute the tool; collect ONE result per tool_use block - the API
         // rejects the follow-up if any tool_use ID lacks a matching tool_result.
+        if (response.StopReason != "tool_use")
+            throw new InvalidOperationException($"Unfinished tool call: {response.StopReason?.Raw()}");
         string result = ExecuteYourTool(toolUse.Name, toolUse.Input);
         toolResults.Add(new ToolResultBlockParam
         {
@@ -136,7 +138,7 @@ using Anthropic.Services;   // Create<T>
 
 var response = await client.Messages.Create<Contact>(new MessageCreateParams
 {
-    Model = "claude-opus-5-5",
+    Model = "claude-opus-5-6",
     MaxTokens = 16000,
     Messages = [new UserMessageParam { Content = "Extract the contact: Jane Doe wants a demo." }],
 });
@@ -144,7 +146,8 @@ var response = await client.Messages.Create<Contact>(new MessageCreateParams
 // A refused or cut-off reply may not parse.
 if (response.StopReason == "end_turn")
 {
-    Contact contact = response.Content.Select(b => b.Parsed()).OfType<Contact>().First();
+    // Read the last text block: an earlier one can hold unfinished JSON.
+    Contact contact = Enumerable.Reverse(response.Content).Select(b => b.Parsed()).OfType<Contact>().First();
     Console.WriteLine(contact.Name);
 }
 
@@ -172,7 +175,7 @@ OutputConfig = new OutputConfig {
 },
 ```
 
-`JsonOutputFormat.Type` is auto-set to `"json_schema"` by the constructor. `Schema` is `required`.
+`JsonOutputFormat.Type` is auto-set to `"json_schema"` by the constructor. `Schema` is `required`. Parse the last text block, and only when the stop reason is `end_turn` (`shared/tool-use-concepts.md` -> When output doesn't match the schema).
 
 ---
 
@@ -204,7 +207,7 @@ AnthropicClient client = new();
 
 var message = await client.Messages.Create(new MessageCreateParams
 {
-    Model = "claude-opus-5-5",
+    Model = "claude-opus-5-6",
     MaxTokens = 4096,
     Messages = [new UserMessageParam { Content = "Use Python to add the numbers from 1 to 100." }],
     Tools = [new ToolUnion(new CodeExecutionTool20260120())],
@@ -247,7 +250,7 @@ AnthropicClient client = new();
 
 var message = await client.Messages.Create(new MessageCreateParams
 {
-    Model = "claude-opus-5-5",
+    Model = "claude-opus-5-6",
     MaxTokens = 1024,
     Messages = [new UserMessageParam { Content = "Summarize https://example.com" }],
     Tools = [new ToolUnion(new WebFetchTool20260318 { UseCache = false })],
@@ -306,7 +309,7 @@ for (int i = 0; i < 20; i++)
 {
     Message response = await client.Messages.Create(new MessageCreateParams
     {
-        Model = "claude-opus-5-5",
+        Model = "claude-opus-5-6",
         MaxTokens = 4096,
         Messages = messages,
         Tools = tools,
@@ -405,7 +408,7 @@ var weatherTool = new BetaRunnableTool
 
 var betaParams = new MessageCreateParams
 {
-    Model = "claude-opus-5-5",
+    Model = "claude-opus-5-6",
     MaxTokens = 16000,
     Messages = [new BetaUserMessageParam { Content = "Is it raining in Tokyo?" }],
 };
@@ -472,7 +475,7 @@ var sendEmail = new BetaRunnableTool
 var runner = client.Beta.Messages.ToolRunner(
     new MessageCreateParams
     {
-        Model = "claude-opus-5-5",
+        Model = "claude-opus-5-6",
         MaxTokens = 1024,
         Messages = [new BetaUserMessageParam { Content = "Email sam@example.com the meeting notes." }],
     },
@@ -500,7 +503,7 @@ using Anthropic;
 using Microsoft.Extensions.AI;
 
 IChatClient chat = new AnthropicClient()
-    .AsIChatClient("claude-opus-5-5", defaultMaxOutputTokens: 16000)   // 1024 if unset
+    .AsIChatClient("claude-opus-5-6", defaultMaxOutputTokens: 16000)   // 1024 if unset
     .AsBuilder().UseFunctionInvocation().Build();
 
 var getWeather = AIFunctionFactory.Create(

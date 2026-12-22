@@ -10,7 +10,10 @@ import { Rounds } from './rounds.mjs';
 import { KEEP_OFFER, KEEP_QUESTION, ending, keysOnlyIn, keysProblem, limitsOf, parseUpdates, routineArgs, shapeOf } from './updates.mjs';
 import { oneLine } from './connectors.mjs';
 import { allIcons } from './icons.mjs';
-import { CLOCK_FACE, CONNECTOR, ICONS, ROUTINE, UPDATES, lookText, pickFor, startFor } from './look.mjs';
+import { CLOCK_FACE, CONNECTOR, ICONS, ROUTINE, UPDATES, isToPaint, liveParts, lookText, paintedStart, paintedText, pickFor, startFor, unpaintable } from './look.mjs';
+import { addParts } from './painted.mjs';
+import { drawStudy, joinArt } from './painted-study.mjs';
+import { PAINTED, isPainted } from './paintings.mjs';
 import { isOld } from './node.mjs';
 import { printOf } from './review.mjs';
 import { fullDay } from './room.mjs';
@@ -31,6 +34,7 @@ const FLAGS = [
   '--phone',
   '--pictures',
   '--routine',
+  '--study',
   '--updates',
 ];
 const WITH_VALUE = ['--keep', '--routine'];
@@ -62,8 +66,10 @@ export async function main(argv) {
   }
   const mark = markOf(folder, argv.includes('--look'));
   if (argv.includes('--look')) return pickLook(folder);
+  if (argv.includes('--study')) return drawStudy(folder);
   let files;
   try {
+    if (!['--back', '--page', '--phone', '--routine'].some(flag => argv.includes(flag)) && !joinParts(folder)) return 1;
     if (argv.includes('--back') && !takeBack(folder)) return 1;
     if (!['--no-rounds', '--page', '--phone', '--routine'].some(flag => argv.includes(flag))) writeHarness(folder);
     dropTask(folder);
@@ -109,6 +115,18 @@ function holdsWidget(folder) {
   }
 }
 
+function joinParts(folder) {
+  try {
+    addParts(folder, liveParts());
+    const joined = joinArt(folder);
+    if (joined) console.log('note: ' + joined);
+    return true;
+  } catch (error) {
+    console.log(error.message);
+    return false;
+  }
+}
+
 function pickLook(where) {
   fs.rmSync(path.join(where, 'start.js'), { recursive: true, force: true });
   let value;
@@ -120,14 +138,23 @@ function pickLook(where) {
     );
     return 2;
   }
-  if (!fs.existsSync(path.join(where, 'widget.js'))) fs.writeFileSync(path.join(where, NEW), '');
+  if (!['widget.js', 'live.js'].some(name => fs.existsSync(path.join(where, name)))) fs.writeFileSync(path.join(where, NEW), '');
   const rounds = new Rounds(where, true),
     isNew = fs.existsSync(path.join(where, NEW)) && !rounds.onFile.paged,
-    { faults, play } = pickFor(value),
+    paints = isToPaint(value),
+    { faults, play } = paints ? { faults: [unpaintable(value)].filter(Boolean) } : pickFor(value),
     [code, before] = ['widget.js', 'before.js'].map(name => path.join(where, name));
-  if (play && !isNew && fs.existsSync(code) && !fs.existsSync(before)) {
+  if ((play || paints) && !isNew && fs.existsSync(code) && !fs.existsSync(before)) {
     fs.copyFileSync(code, before);
     rounds.keep({ rounds: 0, design: 0, seen: {} });
+  }
+  if (paints) {
+    if (!faults.length) {
+      for (const name of ['art.js', '.looks', 'study.png']) fs.rmSync(path.join(where, name), { force: true });
+      fs.writeFileSync(path.join(where, 'start.js'), paintedStart());
+    }
+    console.log(faults[0] ?? paintedText(value, isNew, path.resolve(where)));
+    return faults.length;
   }
   try {
     const start = startFor(value, isNew);
@@ -157,20 +184,22 @@ function writeHarness(folder) {
     value = JSON.parse(text),
     code = fs.readFileSync(path.join(folder, 'widget.js'), 'utf8');
   if (!isObject(value) || isOld(code)) return;
-  const lacksPlatform = value.platform !== 'android';
+  const lacksPlatform = value.platform !== 'android',
+    painted = isPainted(code) || undefined;
   if (lacksPlatform && !fs.existsSync(path.join(folder, NEW))) return;
   const pinned = HARNESS,
+    least = painted ? PAINTED : pinned,
     parts = version => /^(\d+)\.(\d+)$/.exec(version)?.slice(1).map(Number),
     [major, minor] = (typeof value.harness === 'string' && parts(value.harness)) || [0, 0],
-    [pinnedMajor, pinnedMinor] = parts(pinned);
-  const stays = [ ].includes(value.harness) ? pinned === value.harness : major > pinnedMajor || (major === pinnedMajor && minor >= pinnedMinor);
-  if (stays && !lacksPlatform) return;
-  const isPlain = !('harness' in value) && !('platform' in value) && Object.keys(value).length > 0;
+    [pinnedMajor, pinnedMinor] = parts(least);
+  const stays = [ ].includes(value.harness) || value.harness === PAINTED ? least === value.harness : major > pinnedMajor || (major === pinnedMajor && minor >= pinnedMinor);
+  if (stays && !lacksPlatform && value.painted === painted) return;
+  const isPlain = !['harness', 'platform', 'painted'].some(key => key in value) && Object.keys(value).length > 0;
   fs.writeFileSync(
     file,
     isPlain
-      ? text.replace('{', '{"harness": "' + pinned + '", "platform": "android", ')
-      : JSON.stringify({ ...value, harness: stays ? value.harness : pinned, platform: 'android' }, null, 1) + '\n',
+      ? text.replace('{', '{"harness": "' + least + '", "platform": "android", ' + (painted ? '"painted": true, ' : ''))
+      : JSON.stringify({ ...value, harness: stays ? value.harness : least, platform: 'android', painted }, null, 1) + '\n',
   );
 }
 
@@ -206,14 +235,14 @@ function markOf(folder, isLook) {
   const entry = name => fs.lstatSync(path.join(folder, name), { throwIfNoEntry: false });
   for (const inside of entry('kept')?.isDirectory() ? ['', 'kept'] : [''])
     for (const one of fs.readdirSync(path.join(folder, inside), { withFileTypes: true }))
-      if (/^kept$|\.(js|json|txt|html|svg|png|new)$/.test(one.name) && (one.isSymbolicLink() || (one.isFile() && entry(path.join(inside, one.name)).nlink > 1))) {
+      if (/^kept$|\.(js|json|txt|html|svg|png|new|looks)$/.test(one.name) && (one.isSymbolicLink() || (one.isFile() && entry(path.join(inside, one.name)).nlink > 1))) {
         fs.rmSync(path.join(folder, inside, one.name));
         console.log('note: deleted a file that was a link. Write files with the file tool');
       }
   const outside = path.join(ownFolder(), createHash('sha256').update(fs.realpathSync(folder)).digest('hex')),
     rounds = new Rounds(folder, true);
   if (rounds.mark && fs.existsSync(outside) && fs.readFileSync(outside, 'utf8') === rounds.mark) return rounds.mark;
-  const found = ['task.txt', 'shape.txt', 'answer.txt', 'before.js', 'kept', 'review.json', '.rounds.json', 'index.html', 'preview.json', NEW, ...(isLook ? [] : ['look.json', 'start.js'])].filter(entry);
+  const found = ['task.txt', 'shape.txt', 'answer.txt', 'before.js', 'kept', 'review.json', '.rounds.json', 'index.html', 'preview.json', 'art.js', '.looks', NEW, ...(isLook ? [] : ['look.json', 'start.js', 'live.js'])].filter(entry);
   for (const name of found) fs.rmSync(path.join(folder, name), { recursive: true });
   rounds.mark = randomUUID();
   fs.writeFileSync(outside, rounds.mark);

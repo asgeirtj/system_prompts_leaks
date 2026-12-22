@@ -43,8 +43,7 @@ export function preview(name, pictures = [], code) {
         width: Number(width),
         height: Number(height),
         src: 'data:image/svg+xml;base64,' + Buffer.from(svg).toString('base64'),
-        alt: [...svg.matchAll(/>([^<]+)<\/text>/g)]
-          .map(([, words]) => unescaped(words))
+        alt: [...(p.words ?? []), ...[...svg.matchAll(/>([^<]+)<\/text>/g)].map(([, words]) => unescaped(words))]
           .filter(words => !/^[\u200E\u200F]?•/.test(words))
           .join(' '),
       };

@@ -86,7 +86,7 @@ async function picker(v) {
     let ticks = false;
     walk(tree, node => {
       ticks ||= isLive(node);
-      shown.push(family + ' ' + node.type + ' ' + (str(node.text) ?? str(node.props.name) ?? '').replace(/\d/g, '0'));
+      shown.push(family + ' ' + node.type + ' ' + (str(node.text) ?? str(node.props.name) ?? node.props.words?.join() ?? '').replace(/\d/g, '0'));
     });
     const key = family + (ticks ? label : '') + JSON.stringify(tree);
     if (trees.has(key) || (!isSpread && shown.every(word => words.has(word)))) return false;

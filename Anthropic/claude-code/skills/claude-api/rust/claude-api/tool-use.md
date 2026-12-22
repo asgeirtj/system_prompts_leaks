@@ -53,7 +53,7 @@ fn run_tool(call: &ToolUseBlock) -> ToolResultBlockParam {
 
 let tool = Tool::for_type::<WeatherInput>("get_weather").description("Get the current weather in a city");
 let question = MessageParam::user("What's the weather in Paris?");
-let mut params = MessageCreateParams::new("claude-opus-5-5", [question], 16000).add_tool(tool);
+let mut params = MessageCreateParams::new("claude-opus-5-6", [question], 16000).add_tool(tool);
 
 for turn in 1.. {
     if turn > 10 {
@@ -110,7 +110,7 @@ struct Contact {
 }
 
 let question = MessageParam::user("Extract the contact: Jane Doe (jane@example.com)");
-let params = MessageCreateParams::new("claude-opus-5-5", [question], 16000);
+let params = MessageCreateParams::new("claude-opus-5-6", [question], 16000);
 let reply = client.messages().parse::<Contact>(params).await?;
 
 match reply.parsed_output {

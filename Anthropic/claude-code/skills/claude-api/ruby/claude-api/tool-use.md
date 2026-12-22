@@ -40,7 +40,7 @@ class GetWeather < Anthropic::BaseTool
 end
 
 client.beta.messages.tool_runner(
-  model: :"claude-opus-5-5",
+  model: :"claude-opus-5-6",
   max_tokens: 16000,
   tools: [GetWeather.new],
   messages: [{ role: "user", content: "What's the weather in San Francisco?" }]
@@ -66,7 +66,7 @@ begin
   mcp_client.connect
 
   client.beta.messages.tool_runner(
-    model: :"claude-opus-5-5",
+    model: :"claude-opus-5-6",
     max_tokens: 16000,
     tools: Anthropic::Mcp.tools(mcp_client.tools, mcp_client),
     messages: [{ role: "user", content: "Use the available tools" }]
@@ -82,7 +82,7 @@ For human approval, use the manual loop below. If you use the runner, `each_mess
 
 ```ruby
 runner = client.beta.messages.tool_runner(
-  model: :"claude-opus-5-5",
+  model: :"claude-opus-5-6",
   max_tokens: 16000,
   max_iterations: 5,
   tools: [SendEmail.new],

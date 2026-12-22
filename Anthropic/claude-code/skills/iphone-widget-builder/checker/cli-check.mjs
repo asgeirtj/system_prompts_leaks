@@ -134,7 +134,7 @@ Kind: ` + { pass: guided ? "guidelines" : "pass", design: "design only", soft: "
     past.goodPrints = [...past.goodPrints, print].slice(-12);
     store.write(past);
   }
-  const hasPaintedSheet = isPainted && wrote.includes("sheet-1.png"), paintedStep = guided?.next ?? (hasPaintedSheet && "view sheet-1.png if you have not, and go on as step 5 of painted.md says.");
+  const hasPaintedSheet = isPainted && wrote.includes("sheet-1.png"), paintedStep = guided?.next ?? (hasPaintedSheet && "view sheet-1.png if you have not, and go on as step 3 of painted.md says.");
   console.log("Round " + past.rounds + (past.rounds <= ROUNDS ? " of " + ROUNDS : "") + ". Next: " + (canGoOn && paintedStep || nextStep(report, past.rounds, canGoOn, hadGood, wrote)));
   printRules(report);
   if (replies !== undefined || input.dataFile !== undefined)

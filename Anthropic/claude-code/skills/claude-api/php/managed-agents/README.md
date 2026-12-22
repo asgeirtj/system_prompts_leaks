@@ -17,10 +17,12 @@ The examples on this page need PHP SDK 1.0.0+; earlier versions require a `type:
 ```php
 use Anthropic\Client;
 
-// Default (uses ANTHROPIC_API_KEY env var)
+// Default - resolves credentials from the environment:
+// ANTHROPIC_API_KEY, or ANTHROPIC_AUTH_TOKEN, or an `ant auth login` profile.
+// Prefer this for local dev; don't hardcode a key.
 $client = new Client();
 
-// Explicit API key
+// Explicit API key (only when you must inject a specific key)
 $client = new Client(apiKey: 'your-api-key');
 ```
 
@@ -56,7 +58,7 @@ use Anthropic\Beta\Agents\BetaManagedAgentsWebSearchToolConfigParams;
 // 1. Create the agent (reusable, versioned)
 $agent = $client->beta->agents->create(
     name: 'Coding Assistant',
-    model: 'claude-opus-5-5',
+    model: 'claude-opus-5-6',
     system: 'You are a helpful coding assistant.',
     tools: [
         BetaManagedAgentsAgentToolset20260401Params::with(
@@ -356,7 +358,7 @@ use Anthropic\Beta\Sessions\BetaManagedAgentsAgentParams;
 // Agent declares MCP server (no auth here - auth goes in a vault)
 $agent = $client->beta->agents->create(
     name: 'GitHub Assistant',
-    model: 'claude-opus-5-5',
+    model: 'claude-opus-5-6',
     mcpServers: [
         BetaManagedAgentsURLMCPServerParams::with(
             name: 'github',

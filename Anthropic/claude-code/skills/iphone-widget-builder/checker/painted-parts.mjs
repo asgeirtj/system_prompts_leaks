@@ -18,7 +18,8 @@ function library() {
 }
 function wantedBy(code) {
   const names = new Set(code.replace(/(^|\s)\/\/ .*/g, "").match(/(?<![\w$]|[^.]\.)[A-Za-z_$][\w$]*/g));
-  for (const [, name] of code.matchAll(/^(?:const|let|function) ([\w$]+)/gm))
+  const outer = code.replace(/const art = \(\(\) => \{[^]*?;return \{ GROUND/, "");
+  for (const [, name] of outer.matchAll(/^(?:const|let|function) ([\w$]+)/gm))
     names.delete(name);
   return names;
 }

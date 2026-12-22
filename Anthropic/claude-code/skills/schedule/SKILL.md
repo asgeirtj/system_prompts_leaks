@@ -48,7 +48,7 @@ For a recurring schedule:
       "environment_id": "ENVIRONMENT_ID",
       "product_surface": "PRODUCT_SURFACE_CODE_REMOTE",
       "session_context": {
-        "model": "claude-sonnet-5-5",
+        "model": "claude-sonnet-5-6",
         "sources": [
           {"git_repository": {"url": "https://github.com/acme-corp/acme-app"}}
         ],
@@ -141,7 +141,7 @@ Minimum interval is 1 hour. `*/30 * * * *` will be rejected.
 
 ### Current Time (for one-off runs)
 
-When /schedule was invoked it was **Fri, Dec 18, 2026 at 06:21 PM** (Atlantic/Reykjavik) / **2026-12-18T18:21:25.654Z** UTC. Treat this as an approximate anchor only — the conversation may have been running for a while since then.
+When /schedule was invoked it was **Mon, Dec 21, 2026 at 06:51 PM** (Atlantic/Reykjavik) / **2026-12-21T18:51:10.806Z** UTC. Treat this as an approximate anchor only — the conversation may have been running for a while since then.
 
 **Before computing any `run_once_at` value, you MUST re-check the current time** by running `date -u +%Y-%m-%dT%H:%M:%SZ` via the Bash tool. Do not guess or infer today's date from conversation context. Resolve relative requests ("tomorrow at 9am", "in 3 hours", "next Monday") against the freshly fetched time, then echo the resolved local time AND the UTC timestamp back to the user for confirmation before creating the scheduled task. If the resolved time is already in the past, ask the user to clarify rather than silently rolling forward.
 
@@ -155,7 +155,7 @@ When /schedule was invoked it was **Fri, Dec 18, 2026 at 06:21 PM** (Atlantic/Re
    - Clear about which files/areas to focus on
    - Explicit about what actions to take (open PRs, commit, just analyze, etc.)
 3. **Set the schedule** — Ask when and how often. The user's timezone is Atlantic/Reykjavik. When they say a time (e.g., "every morning at 9am"), assume they mean their local time and write the cron in it, as above. Always confirm the time and its zone. If they want a one-time run (e.g., "once at 3pm", "tomorrow morning", "remind me to check X later"), use `run_once_at` instead of `cron_expression`, converted to UTC. **First re-check the current time with `date -u` via Bash** (the reference time above may be stale in a long conversation), resolve the relative phrase against that fresh value, and confirm the resulting absolute timestamp with the user.
-4. **Choose the model** — Default to `claude-sonnet-5-5`. Tell the user which model you're defaulting to and ask if they want a different one.
+4. **Choose the model** — Default to `claude-sonnet-5-6`. Tell the user which model you're defaulting to and ask if they want a different one.
 5. **Validate connections** — Infer what services the agent will need from the user's description. For example, if they say "check Datadog and Slack me errors," the agent needs both Datadog and Slack MCP connectors. Cross-reference with the connectors list above. If any are missing, warn the user and link them to https://claude.ai/customize/connectors to connect first. If the scheduled task seems to need no connectors, tell the user it will normally still get any connectors connected to their account unless they ask for none, and send `clear_mcp_connections: true` only if they do. The default git repo is already set to `https://github.com/acme-corp/acme-app`. Ask the user if this is the right repo or if they need a different one.
 6. **Review and confirm** — Show the full configuration before creating, including which connectors the scheduled task will get. Let them adjust.
 7. **Create it** — Call `RemoteTrigger` with `action: "create"` and show the result. The response includes the scheduled task ID. Always output a link at the end: `https://claude.ai/code/routines/{ID}`

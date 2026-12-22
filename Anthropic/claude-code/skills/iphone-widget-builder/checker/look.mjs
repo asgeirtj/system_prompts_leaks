@@ -189,6 +189,7 @@ export function startFor(value) {
   const parts = functionsOf(beside("parts.js")), all = [...parts, ...functionsOf(beside("kit.js"))], at = (name) => parts.findIndex((f) => f.name === name), count = wordsIn(idea, ["name", "body", "holds", "detail", "rows"]), request = said(value.core) + " " + said(value.asked);
   const hasMoon = count("moon lunar luna lune mond phase crescent") || /\b(?:moon|luna|lune|mond)/i.test(request);
   const hasWeather = count("weather forecast rain snow") || /\b(?:weather|forecast|rain|snow)/i.test(request);
+  const hasClock = /\b(?:clock|time ?zone|(?:current|local) time\b)/i.test(request);
   const wanted = new Set([
     "pin",
     "box",
@@ -208,6 +209,8 @@ export function startFor(value) {
 `)) + " Its code is in the example." : f.text;
   return (build === "digest" ? (TYPE_AND_GRID + `
 ` + STATES).replace(/^/gm, "// ") + `
+
+` : "") + (hasClock ? CLOCK_FACE.replace(/^/gm, "// ") + `
 
 ` : "") + ICONS.replace(/^/gm, "// ") + `
 

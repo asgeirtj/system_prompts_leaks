@@ -6,7 +6,7 @@ export const SWIFT = {
   Modifiers: { minimumFontSize: 11 },
   Connectors: { maximumCallsPerRun: 8, inputLimit: 16384, resultLimit: 262144, confirmWindow: 20 },
   ArtifactFeed: { maximumBytes: 16384, maximumInterval: 1800 },
-  Limits: { codeBytes: 65536, savedJSONBytes: 65536, treeDepth: 128, fetchBytes: 524288, fetchesPerRun: 100, timelineIconCharacters: 2000000, fontIconCharacters: 2000, timelineArtBytes: 9000000, shortReadBytes: 400 },
+  Limits: { codeBytes: 65536, savedJSONBytes: 65536, treeDepth: 128, fetchBytes: 524288, extraFetchBlocksPerRun: 7, fetchesPerRun: 100, timelineIconCharacters: 2000000, fontIconCharacters: 2000, timelineArtBytes: 9000000, shortReadBytes: 400 },
   Validator: { repeats: 6, steps: 24 },
   CanvasLimits: { bytes: 1500000, effects: 400, area: 2000000, paintedArea: 200000000 }
 };

@@ -11,21 +11,25 @@ Two kinds of credential, both read automatically by the default SDK client and t
 | Credential | Env var | HTTP header | Covers |
 | --- | --- | --- | --- |
 | Admin API key (`sk-ant-admin...`), or an organization-scoped API key linked to a user or service account | `ANTHROPIC_API_KEY` | `x-api-key` or `authorization: Bearer` | Most endpoints |
-| `org:admin` OAuth token | `ANTHROPIC_AUTH_TOKEN` | `authorization: Bearer` | Everything, including the OAuth-only endpoints |
+| `org:admin` OAuth token | `ANTHROPIC_AUTH_TOKEN` | `authorization: Bearer` | Nearly all Admin API endpoints of a Console organization, including the OAuth-only ones (for organization webhooks, see below). Not the Compliance API's Activity Feed, which takes an Admin API key |
 
 - **API key header:** the API accepts an API key in either header; the SDK and CLI releases that send API version `2026-10-21` send it as `authorization: Bearer`.
 - **OAuth-only endpoints:** service accounts, federation issuers, and federation rules reject API keys - they require an `org:admin` OAuth token. So do requests that create, change or delete a telemetry destination (`shared/opentelemetry.md`).
-- **Precedence gotcha:** when both env vars are set, some clients prefer the API key. When using a bearer token, leave `ANTHROPIC_API_KEY` unset in that shell.
+- **Precedence gotcha:** when both env vars are set, the SDK and the CLI use the API key. When using a bearer token, leave `ANTHROPIC_API_KEY` unset in that shell.
 - Admin API keys are created in the Claude Console by organization admins.
-- Workspace-scoped API keys do not work on these endpoints (except `GET /v1/organizations/me`), and admin credentials do not work on the Messages API.
-- An `org:admin` token grants access to the whole organization regardless of any workspace binding.
+- Workspace-scoped API keys do not work on these endpoints (except `GET /v1/organizations/me`), and an Admin API key, or a token with only the `org:admin` scope, doesn't work on the Messages API.
+- On these endpoints, an `org:admin` token isn't confined to the workspace it's bound to, but one bound to a workspace other than the Default Workspace can't use the organization webhooks endpoints (`/v1/organizations/webhooks`). Use an Admin API key, or a token bound to the Default Workspace or to no workspace (for no workspace, log in under a new profile with `--scope "org:admin"` and no other scope, plus `--base-url https://api.anthropic.com` as below).
 
-**Interactive OAuth token** - log in with the `ant` CLI under a dedicated profile (keeps routine commands from running with elevated access), then export the token. Tokens are short-lived; on 401, re-run the export. Profile and scope mechanics (why `org:admin` needs an explicit `--scope`, switching profiles): `shared/anthropic-cli.md`.
+**Interactive OAuth token** - log in with the `ant` CLI under a dedicated profile (keeps routine commands from running with elevated access), then export the token. Tokens are short-lived; on 401, re-run the export. Profile and scope mechanics (`--admin` versus `--scope`, switching profiles): `shared/anthropic-cli.md`.
 
 ```bash
-ant auth login --profile admin --scope "org:admin"
+ant profile list   # note the active profile, marked *
+ant auth login --profile admin --scope "org:admin" --base-url https://api.anthropic.com
+ant profile set base_url https://api.anthropic.com --profile admin   # an existing profile keeps the base URL of its first login
+unset ANTHROPIC_BASE_URL   # otherwise a proxy or gateway named there gets the admin token
 export ANTHROPIC_AUTH_TOKEN=$(ant auth print-credentials --profile admin --access-token)
-# When done: unset ANTHROPIC_AUTH_TOKEN && ant profile activate default
+# When done: unset ANTHROPIC_AUTH_TOKEN, then ant profile activate <the profile marked before the login, or another if none or admin was marked>; with no other profile, env -u ANTHROPIC_BASE_URL ant auth logout --all (removes every profile and credential)
+# Then set ANTHROPIC_BASE_URL again if it was set, or close this shell: until then its calls skip that proxy or gateway
 ```
 
 **Automated workloads (CI)** - don't log in interactively. Create a federation rule with `oauth_scope: org:admin` targeting a service account whose `organization_role` is `admin` (this one rule must be created by a human in the Claude Console), then point the client at it with the federation env vars and construct it with no arguments - the SDK/CLI performs the token exchange automatically and refreshes before expiry:
@@ -36,6 +40,8 @@ export ANTHROPIC_ORGANIZATION_ID=<org-uuid>
 export ANTHROPIC_SERVICE_ACCOUNT_ID=svac_...       # optional: the rule's target service account
 export ANTHROPIC_IDENTITY_TOKEN_FILE=/path/to/jwt  # or ANTHROPIC_IDENTITY_TOKEN
 ```
+
+By default, a JWT with a `jti` claim (GitHub Actions tokens have one) is accepted once, so write a fresh one to the file before each new process and each refresh. For several `ant` commands, use a federation profile instead: it saves the access token between them.
 
 **curl** also needs an `anthropic-version` header on every request (for example `2026-10-21`).
 
@@ -139,7 +145,7 @@ client.beta.organization.workspaces.members.add(
 client.beta.organization.api_keys.update("apikey_...", status="inactive", name="New Key Name")
 
 # Rate limit reports (optional filters: model=..., group_type=...)
-client.beta.organization.rate_limits.list(model="claude-opus-5-5")
+client.beta.organization.rate_limits.list(model="claude-opus-5-6")
 client.beta.organization.workspaces.rate_limits.list("wrkspc_...")
 
 # Service accounts + WIF (org:admin OAuth token required)
@@ -152,12 +158,20 @@ issuer = client.beta.organization.federation.issuers.create(
 client.beta.organization.federation.rules.create(
     name="gha-deploy",
     issuer_id=issuer.id,
-    match={"subject_prefix": "repo:my-org/my-repo:ref:refs/heads/main",
-           "claims": {"repository_owner": "my-org"}},
+    # Match claims, not subject_prefix: GitHub writes the subject (sub) in several formats. Values are strings, so
+    # quote the IDs (gh api repos/OWNER/REPO --jq '.id, .owner.id'). Keep event_name: outsiders can start some other
+    # events on main. Any job started by a push to main matches, so protect main.
+    match={"audience": "https://api.anthropic.com",  # the workflow must request this audience
+           "claims": {"repository_id": "<repo-id>", "repository_owner_id": "<owner-id>",
+                      "ref": "refs/heads/main", "event_name": "push"}},
     target={"type": "service_account", "service_account_id": sa.id},
     workspace_id="wrkspc_...",
     oauth_scope="workspace:developer",
     token_lifetime_seconds=600,
+)
+# Token exchange needs the service account in the rule's workspace. It is already in the Default Workspace: skip this there
+client.beta.organization.service_accounts.workspaces.add(
+    sa.id, workspace_id="wrkspc_...", workspace_role="workspace_developer"
 )
 
 # CMEK: register, validate, then attach an external key to a workspace
@@ -218,7 +232,7 @@ profile = client.user_profiles.create(  # TypeScript: client.userProfiles.create
     external_user_details={"reference_id": "cust-123"},
 )
 message = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     messages=[{"role": "user", "content": "Hello"}],
     user_profile_id=profile.id,

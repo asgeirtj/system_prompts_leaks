@@ -105,7 +105,7 @@ Set `{"type": "auto"}` anywhere a `permission_policy` is accepted: a toolset's `
 ```json
 {
   "name": "Ops Agent",
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "mcp_servers": [{ "type": "url", "name": "github", "url": "https://mcp.example.com/github" }],
   "tools": [
     {
@@ -463,7 +463,7 @@ Skills are attached to the **agent** definition via `agents.create()`:
 const agent = await client.beta.agents.create(
   {
     name: "Financial Agent",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     system: "You are a financial analysis agent.",
     skills: [
       { type: "anthropic", skill_id: "xlsx" },
@@ -478,7 +478,7 @@ Python:
 ```python
 agent = client.beta.agents.create(
     name="Financial Agent",
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     system="You are a financial analysis agent.",
     skills=[
         {"type": "anthropic", "skill_id": "xlsx"},

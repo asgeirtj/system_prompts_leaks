@@ -1,4 +1,4 @@
-// Written by Claude Code 2.1.353.
+// Written by Claude Code 2.1.354.
 // Claude Code function hooks: the plugin API's TypeScript declarations.
 //
 // The engine writes this file each time it loads a mod from a folder the
@@ -2287,7 +2287,7 @@ declare module 'claude-code' {
        * Whether the viewer asked for less motion; false where the surface does
        * not report it. A change calls the function once more.
        *
-       * The terminal's reduce-motion setting or, where it's unset, a Mac's own;
+       * The terminal's reduce-motion setting or, where it's unset, the computer's;
        * on Desktop the app's motion or animation setting, or the system's
        * preference. Timers run on.
        *
@@ -13229,7 +13229,7 @@ declare module 'claude-code' {
   export type PromptCacheChange = 'system_prompt_changed' | 'tools_changed' | 'model_changed' | 'fast_mode_changed' | 'cache_scope_or_ttl_changed' | 'betas_changed' | 'effort_changed' | 'thinking_mode_changed' | 'thinking_display_changed' | 'auto_mode_changed' | 'overage_changed' | 'extra_body_changed' | 'defer_loading_changed' | 'messages_rewritten';
 
   /**
-   * The likely cause of a prompt cache miss: what the client changed, else
+   * The likely cause of a prompt cache miss: what the client changed or
    * that the cache had expired, else a guess at the server, else none.
    */
   export type PromptCacheMissCause = PromptCacheChange | 'ttl_expired_5m' | 'ttl_expired_1h' | 'likely_server_side' | 'unknown';
@@ -19324,7 +19324,7 @@ declare module 'claude-code' {
       hook_event_name: 'Stop';
       stop_hook_active: boolean;
       /**
-       * Text content of the last assistant message before stopping. Avoids the need to read and parse the transcript file.
+       * Text content of the last assistant message before stopping. Avoids the need to read and parse the transcript file. With an output schema and a main agent whose `tools` list omits StructuredOutput, its first line can be the JSON answer.
        */
       last_assistant_message?: string;
       /**
@@ -19530,7 +19530,7 @@ declare module 'claude-code' {
       agent_transcript_path: string;
       agent_type: string;
       /**
-       * Text content of the last assistant message before stopping. If the subagent ended by reporting through a tool, this is that report instead, as a JSON string for structured output. Avoids the need to read and parse the transcript file.
+       * Text content of the last assistant message before stopping. If the subagent ended by reporting through the SubagentHandback tool, this is that report instead. Avoids the need to read and parse the transcript file.
        */
       last_assistant_message?: string;
       /**
@@ -26857,7 +26857,7 @@ declare module 'claude-code' {
       caption?: string
       /** Use 'proactive' when you're surfacing a file the user hasn't asked for and needs to see now — a generated artifact, a completed report. Use 'normal' when replying to something the user just said. */
       status: "normal" | "proactive"
-      /** How the client should present the file. 'render' opens it inline in the side panel (for HTML, SVG, Mermaid, images, PDFs — anything the user wants to look at now). 'attach' shows a download card only, no inline preview (for deliverables the user will save and open elsewhere). Omit to let the client decide by file type — today that means renderable types render and everything else attaches, same as before this parameter existed. */
+      /** How the client should present the file. 'render' is for anything the user wants to look at now (HTML, SVG, Mermaid, images, PDFs). 'attach' is for deliverables the user will save and open elsewhere. Omit to let the client decide by file type. */
       display?: "render" | "attach"
     }
     SendUserMessage: {
@@ -27042,7 +27042,7 @@ declare module 'claude-code' {
         label: string
       } | {
         /** One of the app's own buttons, which asks you to check this turn's changes (verify) or, on an open pull request, to fix its failing checks, address its requested changes or resolve its merge conflicts. The app shows it only while that applies, so prefer a reply. */
-        action: "verify" | "fix_ci" | "address_comments" | "resolve_conflicts"
+        action: "verify" | "fix_ci" | "address_comments" | "resolve_conflicts" | "archive"
       }>
     }
     Write: {
@@ -30952,7 +30952,7 @@ declare module 'claude-code' {
       timedOutAfterMs?: number
       /** @internal The time limit in ms of a command started in the background, set only when it is shorter than the requested timeout */
       backgroundTimeoutCutToMs?: number
-      /** @internal Set when the command was moved at the foreground maximum or the subagent cap, before its timeout: its background time limit in ms, which applies only where the session has background time limits */
+      /** @internal Set when a time limit moved the command before its timeout was over: its background time limit in ms, which applies only where the session has background time limits */
       backgroundLimitMs?: number
       /** @internal True if the async subagent foreground cap shortened the command's timeout */
       subagentCapApplied?: true
@@ -30980,6 +30980,8 @@ declare module 'claude-code' {
       persistedOutputPath?: string
       /** Total size of the output in bytes (set when output is too large for inline) */
       persistedOutputSize?: number
+      /** @internal Tells the model that stdout is only the start of an output that could not be saved */
+      unsavedOutputNote?: string
       /** @internal True when stdout holds the first part of the persisted output, a line saying that the middle was left out, and then its last lines */
       stdoutHoldsOutputEnd?: boolean
       /** @internal Tells the model that the kernel killed a process for lack of memory while the command ran */
@@ -31040,6 +31042,11 @@ declare module 'claude-code' {
       }
       /** @internal The image files that went to the model with this result, for rendering. Only old results hold it. */
       viewedImagePaths?: string[]
+      /** @internal How many of the session's memory files were added and updated while this command ran, when it names their folder or ran in it; for rendering */
+      savedMemories?: {
+        added: number
+        updated: number
+      }
       /** @internal Set when the output of a test run, a build, a type check or a linter reports a failure and the exit code can be another program's, as after a pipe: 'tests' for failed tests, 'other' for the rest, such as coverage or a file that did not load. Read from printed text, for rendering. */
       hiddenRunFailure?: "tests" | "other"
     }
@@ -31235,6 +31242,10 @@ declare module 'claude-code' {
       restoredCwd?: string
       /** @internal originalCwd was gone (or a network path the session will not touch), so restoredCwd is a fallback directory. */
       originalCwdMissing?: boolean
+      /** @internal With the action remove: false where the removal failed. Absent with the action keep and from older CLIs. */
+      removed?: boolean
+      /** @internal Why the removal failed, where that is known, in words for the person. */
+      removalNote?: string
       message: string
       /** @internal What the mod that removed the worktree said of getting the work back. */
       releaseNote?: string
@@ -31921,6 +31932,8 @@ declare module 'claude-code' {
       cancelledWakeups?: number
       /** True when the turn ends after this call, if it was the model's only tool call */
       endsTurnWhenAlone?: boolean
+      /** True when the wakeup that this call set or cancelled belongs to no loop, judged by its prompt */
+      outsideLoop?: boolean
     }
     SearchMcpRegistry: {
       results: {

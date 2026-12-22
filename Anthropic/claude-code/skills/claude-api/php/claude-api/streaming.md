@@ -9,7 +9,7 @@ use Anthropic\Messages\RawContentBlockDeltaEvent;
 use Anthropic\Messages\TextDelta;
 
 $stream = $client->messages->createStream(
-    model: 'claude-opus-5-5',
+    model: 'claude-opus-5-6',
     maxTokens: 64000,
     messages: [
         ['role' => 'user', 'content' => 'Write a haiku'],
@@ -31,7 +31,7 @@ foreach ($stream as $event) {
 use Anthropic\Lib\Streaming\MessageAccumulator;
 
 $stream = $client->messages->createStream(
-    model: 'claude-opus-5-5',
+    model: 'claude-opus-5-6',
     maxTokens: 64000,
     tools: $tools,
     messages: [['role' => 'user', 'content' => 'Check the stock level of item A-100']],

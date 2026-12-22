@@ -10,7 +10,7 @@ use anthropic::types::messages::batches::{
 
 let requests = [("request-1", "Summarize Hamlet"), ("request-2", "Summarize Macbeth")].map(|(id, prompt)| {
     let params = BatchCreateRequestParams::builder()
-        .model("claude-opus-5-5")
+        .model("claude-opus-5-6")
         .messages([MessageParam::user(prompt)])
         .max_tokens(16000)
         .build();

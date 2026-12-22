@@ -32,7 +32,7 @@ let toolset = BetaManagedAgentsAgentToolset20260401Params::new()
     .add_config(BetaManagedAgentsWebSearchToolConfigParams::new().enabled(false));
 let params = AgentCreateParams::builder()
     .name("Coding Assistant")
-    .model("claude-opus-5-5")
+    .model("claude-opus-5-6")
     .build()
     .system("You are a helpful coding assistant.")
     .add_tool(toolset);

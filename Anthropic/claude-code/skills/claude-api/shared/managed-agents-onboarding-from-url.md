@@ -6,7 +6,7 @@ The job is five beats - **fetch -> extract -> propose -> write -> apply** - and 
 
 **Check the CLI before you fetch anything** - both checks are read-only, so run them yourself and fix what they show before the user has spent any effort:
 
-- **`ant --version` is 2.18.0 or later** - earlier versions can refuse to apply some agents and deployments. Missing or older: say so and give the user **one** command that installs or upgrades it (`shared/anthropic-cli.md` -> Install and auth); ask before running an installer. With Homebrew, missing is `brew install anthropics/tap/ant` and older is `brew update && brew upgrade anthropics/tap/ant` (without the `brew update`, Homebrew reports a stale latest version). If the package manager stops to ask something (trusting a tap, a password), relay the question; don't work around it. Then re-run `ant --version`.
+- **`ant --version` is 2.18.0 or later** - earlier versions can refuse to apply some agents and deployments. Missing or older: say so and give the user **one** command that installs or upgrades it (`shared/anthropic-cli.md` -> Install and auth); ask before running an installer. With Homebrew, missing is `brew install anthropics/tap/ant`, and an older Homebrew copy is `brew update && brew upgrade anthropics/tap/ant` (without the `brew update`, Homebrew reports a stale latest version). After the install script, if it says its folder is not on `PATH` or another `ant` comes first, use the full path it printed, for `--version` too. If the package manager stops to ask something (trusting a tap, a password), relay the question; don't work around it. Then re-run `ant --version`.
 - **`ant auth status` shows an active credential source, in the organization and workspace the user expects.** None: stop and ask the user to run `ant auth login` in their own terminal (it opens a browser). An API key or workload identity federation won: ask the user to confirm it is the one they meant before going on. Don't go on to a dry run without that: `ant apply --dry-run` can still print a plan under an unknown organization or a credential source nobody chose (a stale `ANTHROPIC_API_KEY`), and that plan means nothing.
 
 On Claude Platform on AWS the second check changes. `ant auth login` doesn't apply: the user sets `AWS_REGION` and `ANTHROPIC_AWS_WORKSPACE_ID` (`shared/anthropic-cli.md` -> Install and auth), and `ant auth status` must show AWS as the active credential, with the workspace they expect.
@@ -46,7 +46,7 @@ Fetch the URL. With `curl`, don't follow redirects (`-L`): check each redirect's
 | Piece | Look for | If the page is silent |
 |---|---|---|
 | Agents | One per role or system prompt; a lead + subagents, or a `coordinator` roster -> `multiagent_20261001` with `subagents` and workflows on, plus the system-prompt line for runs; a roster of cheaper workers or narrow tools also turns inline agents off under both `subagents` and `workflows` (`shared/managed-agents-multiagent.md`) | One agent |
-| Model | A model ID | `claude-opus-5-5`. Replace a retired or unknown ID (`shared/models.md`) and say so |
+| Model | A model ID | `claude-opus-5-6`. Replace a retired or unknown ID (`shared/models.md`) and say so |
 | System prompt, kickoff | The text, and whether the kickoff is a message or an outcome | Draft them. One deliverable -> outcome + starter rubric (`shared/managed-agents-outcomes.md`); chat or Q&A -> message |
 | Tools | Toolset, per-tool config, permission policies, custom tools | `agent_toolset_20260401` |
 | MCP servers | Name, URL, which tools, their policy | None |
@@ -129,7 +129,7 @@ The directory name is kebab-case; `name:` inside a file may differ and defaults 
 ---
 # agents/daily-brief/agent.md
 name: daily-brief
-model: claude-opus-5-5
+model: claude-opus-5-6
 tools:
   - type: agent_toolset_20260401
     default_config: {permission_policy: {type: auto}}
@@ -259,6 +259,7 @@ ant beta:vaults:credentials list --vault-id "$VAULT_ID"    # N rows in the table
 - **Never ask for a secret in the chat, and never write one to a file.** No `.env`, whatever the page does.
 - **The local variable is a fresh `CMA_<SOMETHING>`,** so an already-exported `GITHUB_TOKEN` or `AWS_SECRET_ACCESS_KEY` can't be picked up silently. `secret_name`, which the sandbox sees, may be what the job's tooling expects.
 - **Keep the heredoc delimiter quoted** so the shell expands nothing in the body, and keep `"`, `!`, `$`, backticks, backslashes and newlines out of the values in it: a `"` ends the jq string and what follows runs as jq, which can read every exported variable. A value that holds one is not a typo to clean up; leave it out and tell the user.
+- **Keep the `jq ... | ant` pipe in every `credentials create` block.** `ant` can miss a piped body (`shared/anthropic-cli.md`), and a here-string can put the token in a temp file. A missed body is safe here: `auth` comes only from that body, so `ant` stops with `Required flag "auth" not set` and creates nothing. Have the user run the block again. If it is missed again, give them a block that builds the body first, `body=$(jq ...) && printf '%s' "$body" | ant ...`, and then runs `unset body`.
 - **Browser-only OAuth?** Point at the server's own OAuth docs and print the `mcp_oauth` command with its variables to fill (`shared/managed-agents-tools.md` -> Vaults).
 
 **3. The deployment.** Write the vault ID into `vault_ids`, check that `schedule` is commented out, then dry-run and apply:
@@ -308,7 +309,7 @@ SID=$(ant beta:sessions create --agent "$AGENT_ID" --environment-id "$ENV_ID" --
 ant beta:sessions:events send --session-id "$SID" < agents/daily-brief/kickoff.yaml    # events: [...], same shape as initial_events
 ```
 
-In a body piped to `ant` or a structured flag value, a string that starts with `@` is replaced by that local file's contents, resolved from the directory you run the command in; write a literal leading `@` as `\@`, unquoted or in single quotes. (`ant apply` does not do this to the files it reads.) Never assume the replacement happened - read the result back, as above. A wrong credential or a blocked host that the checks didn't cover shows up on first use, not at create time.
+In a body sent on stdin or a structured flag value, a string that starts with `@` is replaced by that local file's contents, resolved from the directory you run the command in; write a literal leading `@` as `\@`, unquoted or in single quotes. (`ant apply` does not do this to the files it reads.) Never assume the replacement happened - read the result back, as above. A wrong credential or a blocked host that the checks didn't cover shows up on first use, not at create time.
 
 ## 6. Hand off
 

@@ -11,6 +11,7 @@ import { Validation } from "./validation.mjs";
 import { render } from "./render.mjs";
 import { checkItems, checkLeftOut, checkReach, repeatEachAction, walkEachFamily, walkFarther } from "./taps.mjs";
 import { checkDataAsSeen, checkGoogleResults, drawConnectorStates, drawFedStates, drawLaterHoursAndDays, drawLongLists, drawOffline, drawUnmarkedReads } from "./states.mjs";
+import { drawBackups } from "./backups.mjs";
 import { playWeeksOfUse } from "./weeks.mjs";
 import { checkAsks, checkPrivacyText, checkRetries, checkSteadyAddresses, checkUpdates } from "./updates-pass.mjs";
 import * as painted from "./painted.mjs";
@@ -52,6 +53,7 @@ const PASSES = [
   drawLongLists,
   drawUnmarkedReads,
   checkDataAsSeen,
+  drawBackups,
   addNotes,
   checkCanvasIsDrawn,
   checkSampleUnit,
@@ -138,6 +140,10 @@ function addNotes(v) {
   const { notes } = v.report;
   if (v.input.hosts.includes("upload.wikimedia.org"))
     notes.push("ask Wikimedia for a thumbnail 120, 250, 330, 500, 960 or 1280 px wide (640 and 1024 fail), or for the original if it is narrower (JPEG or PNG only). It refuses many new pictures within seconds: show 1 or 2 at a time");
+  for (const line of [...v.runtime.replacedFetches].slice(0, 3))
+    notes.push(line + ". A later request worked, so only an older app refuses the widget for this. If this request always fails, take it out of the code");
+  if ([...v.runtime.replies.values()].some((reply) => reply.extraBlocks))
+    notes.push("a site sends over 512 KB, which an older app refuses. Say in step 7, also after such a refusal, that this widget needs the newest Claude app");
   if (v.runtime.paintingMs > 1500)
     notes.push("painting took long, so only some of the taps and later days were drawn");
   if (v.faintCount > 0)

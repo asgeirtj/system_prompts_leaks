@@ -18,7 +18,7 @@ The SDK sets the `managed-agents-2026-04-01` beta header automatically on all `c
 agent = client.beta.agents.create(
     name="Research assistant",
     description="Researches a question end to end. A copy can be spawned to own one well-scoped sub-question.",
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     system="You are a research assistant. When a request splits into independent sub-questions, delegate each to a copy of yourself, one self-contained task per copy, then verify and combine their reports. When a request needs dozens of sources read, start a workflow run that reads them in parallel and combines the findings.",
     tools=[{"type": "agent_toolset_20260401",
             "default_config": {"permission_policy": {"type": "auto"}},
@@ -34,7 +34,7 @@ session = client.beta.sessions.create(
 )
 ```
 
-**Step 2 - move the reading-heavy work to a cheaper model.** Delegated research work is mostly searching, reading, and extracting: many input tokens, little hard reasoning. Create a second agent on a smaller current-generation model (Claude Haiku 5.5, or Claude Sonnet 5.5 when the worker needs more judgment) with a narrow `system` prompt and only the tools it needs, and list it next to `self`. A roster entry is only a reference: the worker runs on its own `model`, `system`, and `tools`, and its tokens are billed at its own model's rates. The large model spends its tokens on planning, checking, and synthesis; the small model does the bulk reading.
+**Step 2 - move the reading-heavy work to a cheaper model.** Delegated research work is mostly searching, reading, and extracting: many input tokens, little hard reasoning. Create a second agent on a smaller current-generation model (Claude Haiku 5.5, or Claude Sonnet 5.6 when the worker needs more judgment) with a narrow `system` prompt and only the tools it needs, and list it next to `self`. A roster entry is only a reference: the worker runs on its own `model`, `system`, and `tools`, and its tokens are billed at its own model's rates. The large model spends its tokens on planning, checking, and synthesis; the small model does the bulk reading.
 
 ```python
 worker = client.beta.agents.create(
@@ -52,7 +52,7 @@ worker = client.beta.agents.create(
 lead = client.beta.agents.create(
     name="Research lead",
     description="Plans and synthesizes research. A copy can be spawned to own one large sub-analysis.",
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     system="Plan the work. Delegate each independent, reading-heavy question to Web researcher, one self-contained task per spawn, several in parallel. When there are more questions than a few spawns can cover, start a workflow run that gives each to Web researcher. Keep verification and the final synthesis for yourself; spawn a copy of yourself only for a sub-analysis that needs your full capability.",
     tools=[{"type": "agent_toolset_20260401",
             "default_config": {"permission_policy": {"type": "auto"}},
@@ -71,7 +71,7 @@ lead = client.beta.agents.create(
 reviewer = client.beta.agents.create(
     name="Concurrency reviewer",
     description="Read-only reviewer for race conditions, deadlocks, lost updates, and retry/idempotency bugs. Give it the changed file paths and the invariants that must hold; it reports findings with file:line evidence. Spawn several on the same change for independent reviews.",
-    model="claude-sonnet-5-5",
+    model="claude-sonnet-5-6",
     system="Review only the files you are pointed at. Look for concurrency bugs: unsynchronized shared state, lock ordering, non-atomic read-modify-write, retries without idempotency. Report each finding as file:line, the interleaving that triggers it, and a suggested fix; say plainly if you found none.",
     tools=[{"type": "agent_toolset_20260401", "default_config": {"enabled": False, "permission_policy": {"type": "auto"}},
             "configs": [{"name": n, "enabled": True} for n in ("read", "glob", "grep")]}],
@@ -79,7 +79,7 @@ reviewer = client.beta.agents.create(
 test_writer = client.beta.agents.create(
     name="Test writer",
     description="Writes and runs tests. Give it the module path, the behavior to pin down, and the test command; it adds test files, runs them, and reports results with output.",
-    model="claude-sonnet-5-5",
+    model="claude-sonnet-5-6",
     system="Write focused tests for the behavior you are given, run them with the command you are given, and report pass/fail, the relevant output, and the paths of files you added. Do not edit non-test code; if the code under test looks wrong, report that instead.",
     tools=[{"type": "agent_toolset_20260401", "default_config": {"enabled": True, "permission_policy": {"type": "auto"}},
             "configs": [{"name": n, "enabled": False} for n in ("web_fetch", "web_search")]}],
@@ -87,7 +87,7 @@ test_writer = client.beta.agents.create(
 lead = client.beta.agents.create(
     name="Engineering lead",
     description="Plans and makes code changes and integrates specialist reports. A copy can be spawned to own one independent change.",
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     system="Make the change yourself. Then, in parallel, send the changed paths and invariants to three Concurrency reviewers and the module path and test command to Test writer. When the change touches more files than three reviewers can cover, start a workflow run that gives each file to a Concurrency reviewer instead. Merge and de-duplicate the reviewers' findings, check each against the code before acting on it, fix, and have Test writer re-run. Keep design decisions and the final summary for yourself.",
     tools=[{"type": "agent_toolset_20260401",
             "default_config": {"permission_policy": {"type": "auto"}},
@@ -120,7 +120,7 @@ The sections below are the reference for rosters, threads, events, and client-si
 ```python
 orchestrator = client.beta.agents.create(
     name="Engineering lead",
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     system="You coordinate engineering work. Delegate code review to the reviewer and test writing to the test agent. For a change across many files, start a workflow run that reviews them in parallel.",
     tools=[{"type": "agent_toolset_20260401",
             "default_config": {"permission_policy": {"type": "auto"}},
@@ -190,7 +190,7 @@ Turn on **dynamic workflows** for every agent that uses other agents, and for an
 ```python
 agent = client.beta.agents.create(
     name="Contract Reviewer",
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     system="You review contracts. When you're asked to review more than a few contracts, start a workflow run that reads them in parallel and combines the findings. Review one or two contracts yourself, without a run.",
     tools=[{"type": "agent_toolset_20260401",
             "default_config": {"permission_policy": {"type": "auto"}},
@@ -204,7 +204,7 @@ In TypeScript:
 ```typescript
 const agent = await client.beta.agents.create({
   name: "Contract Reviewer",
-  model: "claude-opus-5-5",
+  model: "claude-opus-5-6",
   system: "You review contracts. When you're asked to review more than a few contracts, start a workflow run that reads them in parallel and combines the findings. Review one or two contracts yourself, without a run.",
   tools: [{
     type: "agent_toolset_20260401",
@@ -434,11 +434,11 @@ The `advisor` member of the `multiagent` block, `{"type": "enabled", "model": "<
 ```python
 agent = client.beta.agents.create(
     name="Backend engineer",
-    model="claude-sonnet-5-5",
+    model="claude-sonnet-5-6",
     system="You implement backend features end to end.",
     multiagent={
         "type": "multiagent_20261001",
-        "advisor": {"type": "enabled", "model": "claude-opus-5-5"},
+        "advisor": {"type": "enabled", "model": "claude-opus-5-6"},
         # subagents and workflows are on by default; this agent does the work itself
         "subagents": {"type": "disabled"},
         "workflows": {"type": "disabled"},
@@ -446,7 +446,7 @@ agent = client.beta.agents.create(
 )
 ```
 
-(Claude Opus 5.5 is the default advisor choice. It is a redacted advisor - the agent reads its advice server-side, but the client sees `[{"type": "redacted"}]`; see *Plaintext vs redacted delivery* below. For client-readable advice, a plaintext advisor such as `claude-opus-4-8` is valid only when the agent's own model is `claude-opus-4-8` or below - agents on Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5.5, Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, or Claude Mythos 5.1 can only pair with redacted advisors, so client-readable advice is not available for them (pairing table: `shared/tool-use-concepts.md`). An agent on Claude Fable 5.2 or Claude Mythos 5.2 accepts only `claude-fable-5-2` or `claude-mythos-5-2` as its advisor, so set the advisor's `model` to one of them when you move the agent to those models.)
+(Claude Opus 5.6 is the default advisor choice. It is a redacted advisor - the agent reads its advice server-side, but the client sees `[{"type": "redacted"}]`; see *Plaintext vs redacted delivery* below. For client-readable advice, a plaintext advisor such as `claude-opus-4-8` is valid only when the agent's own model is `claude-opus-4-8` or below - agents on Claude Opus 5 and later, Claude Sonnet 5.5 and later, Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, or Claude Mythos 5.1 can only pair with redacted advisors, so client-readable advice is not available for them (pairing table: `shared/tool-use-concepts.md`). An agent on Claude Fable 5.2 or Claude Mythos 5.2 accepts only `claude-fable-5-2` or `claude-mythos-5-2` as its advisor, so set the advisor's `model` to one of them when you move the agent to those models.)
 
 **Rules:**
 - **Reserved name.** An enabled advisor reserves the name `anthropic.advisor` - listing an agent literally named `anthropic.advisor` is then a 400.

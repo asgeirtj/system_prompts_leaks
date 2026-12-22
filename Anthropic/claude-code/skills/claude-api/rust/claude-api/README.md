@@ -36,7 +36,7 @@ async fn main() -> anthropic::Result<()> {
     let client = Client::from_env()?;
 
     let params = MessageCreateParams::new(
-        "claude-opus-5-5",
+        "claude-opus-5-6",
         [MessageParam::user("What is the capital of France?")],
         16000, // max_tokens
     );
@@ -124,7 +124,7 @@ match message.stop_reason {
 ```rust
 use anthropic::types::beta::messages::{BetaFallbacksParam, BetaMessageParam, MessageCreateParams};
 
-let params = MessageCreateParams::new("claude-opus-5-5", [BetaMessageParam::user("Hello")], 16000)
+let params = MessageCreateParams::new("claude-opus-5-6", [BetaMessageParam::user("Hello")], 16000)
     .add_beta("server-side-fallback-2026-07-01")
     .fallbacks(BetaFallbacksParam::Default);
 let message = client.beta().messages().create(params).await?;
@@ -139,7 +139,7 @@ use anthropic::types::beta::messages::{
     BetaCompact20260112Edit, BetaContextManagementConfig, BetaMessageParam, MessageCreateParams,
 };
 
-let mut params = MessageCreateParams::new("claude-opus-5-5", [BetaMessageParam::user("Hello")], 16000)
+let mut params = MessageCreateParams::new("claude-opus-5-6", [BetaMessageParam::user("Hello")], 16000)
     .add_beta("compact-2026-01-12")
     .context_management(BetaContextManagementConfig::new().add_edit(BetaCompact20260112Edit::new()));
 let message = client.beta().messages().create(&params).await?;
@@ -171,7 +171,7 @@ For a specific failure, check an API error's code, such as `error.error_code() =
 
 ## Cloud Platforms
 
-Each supported platform has a Cargo feature and its own client in `anthropic::platforms`. The docs page above lists them, and the crate's `src/platforms/<module>/mod.rs` shows each one's setup. For example, after `cargo add anthropic --features bedrock`, use `anthropic::platforms::bedrock_mantle::ClientBuilder::from_env().region("us-east-1").build()?`.
+Each supported platform has a Cargo feature and its own client in `anthropic::platforms`. The docs page above lists them, and the crate's `src/platforms/<module>/mod.rs` shows each one's setup. For example, after `cargo add anthropic --features bedrock`, use `anthropic::platforms::bedrock_mantle::ClientBuilder::from_env().region("us-east-1").build()?`. Models on `bedrock-runtime` only, such as Claude Opus 5.6, need the `bedrock` module instead.
 
 - Start from the platform's `Client::from_env()` or `ClientBuilder::from_env()`, which find the default AWS or Google credentials. `Client::builder()` doesn't look for any.
 - For Claude 4.6 and earlier on Amazon Bedrock, there is no older Rust release to pin. Add `.header("anthropic-version", "bedrock-2023-05-31")` to the call (`"2023-06-01"` with `bedrock_mantle`).

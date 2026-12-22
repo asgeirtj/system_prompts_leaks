@@ -3,8 +3,8 @@ import { walk } from "./node.mjs";
 import { LIMITED } from "./host-fetch.mjs";
 import { ZONE } from "./limits.mjs";
 import { PRIVACY_TEXT, lettersOf } from "./runtime.mjs";
-import { ASK_TRIES, FACE_PARTS, FACE_REACH, FACE_RELOAD, FEED_RELOAD, FEED_WAIT, LEAST_POLL, LEAST_STEP, isNewFed } from "./updates.mjs";
-import { dateOf, prefix, str } from "./values.mjs";
+import { ASK_TRIES, FACE_PARTS, FACE_REACH, FACE_RELOAD, FEED_RELOAD, FEED_WAIT, LEAST_POLL, LEAST_STEP, isLive, isNewFed } from "./updates.mjs";
+import { dateOf, prefix, str, zoneOf } from "./values.mjs";
 const HOUR = 3600000;
 const when = (at) => new Intl.DateTimeFormat("en-US", {
   weekday: "short",
@@ -19,6 +19,8 @@ function textOf(tree, now) {
     const range = node.props?.timerInterval;
     if (Array.isArray(range) && Math.abs(dateOf(range[0]) - now) < 1)
       range[0] = "now";
+    if (node.type === "Text" && zoneOf(node.props?.liveClock))
+      node.text = "";
   });
   return JSON.stringify(tree);
 }
@@ -225,6 +227,7 @@ class UpdatesCheck {
     this.late = this.firstLate(changes);
     this.checkClock();
     this.checkClockStep();
+    this.notePlainTime();
     this.checkPoll();
     this.checkRoutine();
     this.checkNewFeed();
@@ -328,7 +331,7 @@ class UpdatesCheck {
       this.say(undefined, "`timeline` gives " + first.length + ' later pictures in the first state, so the widget follows the clock. Add the row {"kind": "clock", "origin": "inferred", "every": the minutes between 2 of them}');
     }
     if (this.clocks.some((one) => one.every === "second") && !this.v.hasLive) {
-      this.say("clock", '"every" is "second", and no picture has a text or a bar that iOS counts itself: `Text({ date, style: "timer" | "relative" | "offset" })`, `Text({ timerInterval })` or `Progress({ timerInterval })`');
+      this.say("clock", '"every" is "second", and no picture has a text or a bar that iOS counts itself: `Text({ date, style: "timer" | "relative" | "offset" })`, `Text({ timerInterval })`, a Text with `liveClock` or `Progress({ timerInterval })`');
     }
   }
   checkClockStep() {
@@ -346,6 +349,33 @@ class UpdatesCheck {
     } else if (steps.length >= 2 && (every > most * 3 || every < least / 3)) {
       this.say("clock", '"every" is ' + every + ", and the entries of `timeline` are " + Math.round(least) + " to " + Math.round(most) + ` minutes apart. The person's line goes by "every": write what the code does`);
     }
+  }
+  notePlainTime() {
+    const { v } = this;
+    if (this.clocks.some((one) => one.every < LEAST_STEP))
+      return;
+    const draws = v.runtime.draws();
+    const minutesShown = (family, ahead) => {
+      const tree = this.drawn(v.state, ahead * 60000, family)?.[0]?.tree, found = [];
+      v.runtime.setDraws(draws);
+      if (tree)
+        walk(tree, (node) => {
+          if (node.type !== "Text" || isLive(node))
+            return;
+          const date = dateOf(node.props.date);
+          if (date === undefined)
+            found.push(...(node.text?.match(/(?<=\d:)[0-5]\d/g) ?? []).map(Number));
+          else if (node.props.style !== "date")
+            found.push(Math.floor(date / 60000) % 60);
+        });
+      return found;
+    };
+    const stale = [...v.families, ...v.lockScreen.map((size) => size.family)].filter((family) => {
+      const now = minutesShown(family, 0), later = now.length ? [minutesShown(family, 1), minutesShown(family, 2)] : [];
+      return now.some((minute, i) => later.every((shown, n) => shown[i] === (minute + n + 1) % 60));
+    });
+    if (stale.length)
+      v.report.notes.push("the time in " + stale.join(", ") + " is a plain text, which stands still on the iPhone. If it shows the time of day now, it is WRONG 1 minute later. Mend that before you go on: give its Text `liveClock`, or make it a clock face if it must show 24 hours (run `check.mjs --updates`)" + (stale.includes("inline") ? ". inline takes no liveClock, so show no minutes there" : ""));
   }
   checkFace(every) {
     const state = ([...this.entriesOf].find(([, list]) => list.length) ?? [this.v.state])[0];

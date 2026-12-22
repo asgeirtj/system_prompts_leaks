@@ -40,6 +40,14 @@ function cellsChanged(scenes) {
   const grids = scenes.map(cellsOf);
   return Math.max(...grids.flatMap((a) => grids.map((b) => a.filter((cell, at) => cell.some((value, n) => Math.abs(value - b[at][n]) > 60)).length)));
 }
+export function changeLines(moments, names) {
+  const [today, ...others] = moments, still = FAMILIES.filter((_, i) => others.every((scenes) => percentChanged(today[i], scenes[i]) < LEAST_PERCENT)), lines = [];
+  if (still.length)
+    lines.push("In " + still.join(", ") + " only the words change between " + names + ".");
+  if (!still.includes("small") && cellsChanged(moments.map(([small]) => small)) < LEAST_CELLS)
+    lines.push("In small, what the data changes in the art is too fine or faint to see at arm's length.");
+  return lines;
+}
 const merged = (old, patch) => isObject(old) && isObject(patch) && Object.keys(patch).length ? { ...old, ...Object.fromEntries(Object.entries(patch).map(([key, value]) => [key, merged(old[key], value)])) } : patch;
 function scenesAt(v, { hours = 0, state, swap }) {
   const { code } = v.input;
@@ -84,11 +92,7 @@ export function drawStates(v) {
     }
   if (moments.length < 2)
     return;
-  const [today, ...others] = moments, still = FAMILIES.filter((_, i) => others.every((scenes) => percentChanged(today[i], scenes[i]) < LEAST_PERCENT));
-  if (still.length)
-    lines.push("In " + still.join(", ") + " only the words change between the moments of states.json.");
-  if (!still.includes("small") && cellsChanged(moments.map(([small]) => small)) < LEAST_CELLS)
-    lines.push("In small, what the data changes in the art is too fine or faint to see at arm's length.");
+  lines.push(...changeLines(moments, "the moments of states.json"));
   if (!v.actions.size && !updates?.length)
     lines.push("Nothing brings new data into this widget: no button, and no row in updates. How will it change?");
   const file = pngOf(sheetOf(moments, { ...kitOf(v), hasTime: true }));

@@ -6,6 +6,7 @@ import { exact, finite, held, intervalOf, isObject, jsonText, own, quote, shareO
 import { MARGINS, ROOM } from './checker/limits.mjs';
 import { controlOf, isIn, isList, nameOf, nodeAt, walk } from './checker/node.mjs';
 import { join, meet, placed } from './checker/paint.mjs';
+import { paintingOf } from './checker/paintings.mjs';
 
 export const CORNER = 24;
 const ROLES = Object.entries({
@@ -107,7 +108,8 @@ function flat(ops, state, wider, out = []) {
         shape = shapeOf(op.outline);
       if (trim && shape.shape === 'circle') Object.assign(shape, { trim: [...trim], share: trim[1] - trim[0] });
       out.push({ op: op.stroke ? 'stroke' : 'fill', ...shape, style: styleOf(op.fill), lineWidth, cap, dash, cut: trim, ...at });
-    } else if (op.icon !== undefined) out.push({ op: 'symbol', name: op.icon, local: [...op.box], style: styleOf(op.fill), isBold: op.isBold, ...at });
+    } else if (op.painting !== undefined) out.push({ op: 'fill', shape: 'rect', local: [...op.box], radius: 0, style: '#808080FF', painting: op.painting, ...at });
+    else if (op.icon !== undefined) out.push({ op: 'symbol', name: op.icon, local: [...op.box], style: styleOf(op.fill), isBold: op.isBold, ...at });
     else {
       const line = { text: op.text.trimEnd(), x: op.x, y: op.y, width: widthOfLine(op.text, op.font, wider) },
         last = out.at(-1);
@@ -142,6 +144,25 @@ function asOne(node, seen, parts, now) {
   return { op: 'progress', value: range ? held((now - range[0]) / (range[1] - range[0]), 0, 1) : (shareOf(p.progress) ?? 0), circular: p.circular === true, ...at };
 }
 
+function paintedWords({ painting, local: [left, top, w, h], t, path, room }) {
+  const { words, size } = paintingOf(painting),
+    [across, down] = [w / size[0], h / size[1]],
+    gap = (a, b, axis) => Math.max(a[axis] - b[axis] - b[axis + 2], b[axis] - a[axis] - a[axis + 2]),
+    stacks = words.map((_, i) => i);
+  words.forEach((one, i) =>
+    words.slice(0, i).forEach((other, k) => {
+      const [from, to] = [stacks[i], stacks[k]];
+      if (from !== to && [0, 1].every(axis => gap(one.box, other.box, axis) < Math.min(one.size, other.size))) stacks.forEach((stack, at) => stack === from && (stacks[at] = to));
+    }),
+  );
+  return words.map(({ text, box: [x, y, width, height], size: letters }, i) => {
+    const local = [left + x * across, top + y * down, width * across, height * down],
+      font = { size: letters * down, design: letters * down, weight: 400, face: 'System' },
+      stack = stacks.filter(one => one === stacks[i]).length > 3 ? words.length + i : stacks[i];
+    return { op: 'text', lines: [{ text, x: local[0], y: local[1] + local[3], width: local[2] }], whole: text, full: font.size, font, local, t, path: [path, stack, 0, i].join('.'), room, style: '#000000FF', opacity: 1, fx: [], isPainted: true };
+  });
+}
+
 export function measure(root, options, laid = laidOut(root, options)) {
   const { size, now = Date.now(), wider = 1, margins: asksMargins = true } = options,
     { list } = laid,
@@ -156,7 +177,7 @@ export function measure(root, options, laid = laidOut(root, options)) {
   const told = (op, getsNear) => {
     const seen = nodes.get(op.path),
       node = nodeAt(root, op.path ?? '0');
-    if (op.op !== 'text' || !seen) return Object.assign(op, { isPicture: node.type === 'Image' && op.op === 'fill' });
+    if (op.op !== 'text' || !seen) return Object.assign(op, { isPicture: (node.type === 'Image' || node.type === 'Painting') && op.op === 'fill' });
     const words = op.lines.map(line => line.text).join(' '),
       margins = seen.isCut || !getsNear ? [] : op.lines.length === 1 ? MARGINS : MARGINS.slice(0, 1);
     return Object.assign(op, {
@@ -208,6 +229,7 @@ export function measure(root, options, laid = laidOut(root, options)) {
   walk(root, (node, _, path) => isList(node) && (listPath ??= path));
   return {
     size, inset: ROOM.margin, grounds, ground: grounds.at(-1), paint, marks, inks, listPath, list: list && { box: [...list.box], rows: rows.length },
+    read: paint.flatMap(op => (op.painting ? [op, ...paintedWords(op)] : op)),
     below: inRows(false).filter(op => op.op === 'text').map(op => told(op, false)),
     taps,
     controls: taps.filter(tap => !tap.isOff && tap.shows !== false),
@@ -394,6 +416,12 @@ export function svg(root, options, zoom, { scheme, icons, widthOf: freeWidth }) 
           `<feFlood${tone(argb, 'flood-color', 'flood-opacity')}/><feComposite in2="s" operator="in"/>` +
           '<feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>',
       );
+    }
+    if (op.painting !== undefined) {
+      const [x, y, w, h] = op.box.map(n),
+        { images, isLowest } = paintingOf(op.painting),
+        place = `x="${x}" y="${y}" width="${w}" height="${h}"`;
+      return images?.[zoom] ? `<image ${place} preserveAspectRatio="none" href="${images[zoom]}"/>` : isLowest ? `<rect ${place} fill="#808080"/>` : '';
     }
     if (op.icon !== undefined) {
       const [x, y, side] = op.box,

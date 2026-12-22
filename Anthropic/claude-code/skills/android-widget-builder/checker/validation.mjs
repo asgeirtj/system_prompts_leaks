@@ -52,6 +52,10 @@ export class Validation {
     this.input = input;
     this.runtime = runtime;
     this.report = new Report();
+    this.isPainted = runtime.paints;
+    this.drawnWhole = new Map();
+    this.kindsSeen = new Set();
+    this.wholeMs = 0;
     this.sizes = input.sizes ?? sizesOf(input.cells);
     this.actions = new Set(runtime.info.actions);
     this.leftOut = runtime.info.leftOut ?? {};
@@ -189,7 +193,9 @@ export class Validation {
 
   addPicture(tree, size, scheme, more) {
     const { art, widthOf, hide } = this.input.pictures,
-      options = { size: [size.width, size.height], now: Date.now() + this.ahead };
-    this.report.pictures.push(lazily({ family: size.family, scheme, ...more }, () => svg(hide ? hide(tree) : tree, options, size.height < 280 ? 3 : 2, { scheme, icons: art, widthOf })));
+      options = { size: [size.width, size.height], now: Date.now() + this.ahead },
+      painted = this.isPainted ? { tree } : undefined,
+      zoom = size.height < 280 && !painted ? 3 : 2;
+    this.report.pictures.push(lazily({ family: size.family, scheme, ...painted, ...more }, () => svg(hide ? hide(tree) : tree, options, zoom, { scheme, icons: art, widthOf })));
   }
 }

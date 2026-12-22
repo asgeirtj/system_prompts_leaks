@@ -54,6 +54,7 @@ export function costOf(items, { width, height }) {
 }
 export const sumOf = (costs, key) => costs.reduce((sum, cost) => sum + cost[key], 0);
 export const fitsTimeline = (costs) => sumOf(costs, "bytes") <= ROOM * MOST.timelineBytes;
+export const percentOfBudget = (cost) => Math.round(100 * cost.bytes / (ROOM * MOST.bytes));
 export function refusalOf(costs) {
   if (sumOf(costs, "bytes") > ROOM * MOST.bytes)
     return sumOf(costs, "dashBytes") > sumOf(costs, "bytes") / 2 ? "the drawing has too many dashes, and those outside the picture count too. Make the dashes longer or the lines shorter" : "the drawing is too large. Use fewer shapes, points, dashes and large letters, and call beginPath() before each new shape";

@@ -15,7 +15,9 @@ import { freeFontWidths, icons } from './fonts.mjs';
 import { shapeOf } from './updates.mjs';
 import { fullDay } from './room.mjs';
 import { hasManner } from './pick.mjs';
-import { PHONE_HELP, READ_HELP, REVIEW_HELP, SAMPLE_HELP, lettersFor, lettersHash, lookHelp, printOf, sheetsOf } from './review.mjs';
+import { drawAll, isPainted } from './paintings.mjs';
+import { hasNoPictures } from './pixels.mjs';
+import { PAINTED_REVIEW, PHONE_HELP, READ_HELP, REVIEW_HELP, SAMPLE_HELP, lettersFor, lettersHash, lookHelp, printOf, sheetsOf } from './review.mjs';
 
 function lookIn(file) {
   try {
@@ -32,7 +34,8 @@ export async function runChecks(argv, folder, { input, replies, raw }) {
     isChange = counts && !fs.existsSync(lookFile),
     look = lookIn(lookFile),
     isNamed = input.look?.manner === true || hasManner(look),
-    play = pickFor(look).play,
+    painted = isPainted(input.code),
+    play = !painted && pickFor(look).play,
     oldFile = path.join(folder, 'before.js');
   const started = Date.now();
   const art = icons();
@@ -51,7 +54,7 @@ export async function runChecks(argv, folder, { input, replies, raw }) {
     isNamed,
     play,
     isPaged: Boolean(before.paged),
-    oldCode: play && fs.existsSync(oldFile) ? fs.readFileSync(oldFile, 'utf8') : undefined,
+    oldCode: (play || painted) && fs.existsSync(oldFile) ? fs.readFileSync(oldFile, 'utf8') : undefined,
     weeks: true,
     otherHours: true,
     pictures: !argv.includes('--no-pictures') && { schemes: ['light', 'dark'], art, widthOf },
@@ -128,7 +131,7 @@ export async function runChecks(argv, folder, { input, replies, raw }) {
       (past.rounds <= ROUNDS ? ' of ' + ROUNDS : '') +
       '. Next: ' +
       (owesTask ? 'a scheduled task feeds this widget, and each change can bring that task up to date, also a change of color. So first run check.mjs --updates, and do what TO CHANGE says. Then: ' : '') +
-      (canGoOn && hasPage ? 'these files have their page: no new review, no --page. Publish them only if they are not published yet, and go on as --page said.' : nextStep(report, past.rounds, canGoOn, hadGood, wrote)),
+      (canGoOn && hasPage ? 'these files have their page: no new review, no --page. Publish them only if they are not published yet, and go on as --page said.' : nextStep(report, past.rounds, canGoOn, hadGood, wrote, painted)),
   );
   printRules(report);
   if (replies !== undefined || input.dataFile !== undefined)
@@ -172,7 +175,7 @@ export async function runChecks(argv, folder, { input, replies, raw }) {
           .join('\n') +
         (report.laterWords ?? []).map(w => '\n' + w.family + ', ' + plain(w.label) + ':\n' + w.rows.map(row => '  | ' + row).join('\n')).join('') +
         '\n\n' +
-        (wrote.some(name => name.endsWith('.png')) ? (canGoOn ? REVIEW_HELP + '\n\n' : '') + lookHelp(!isChange && !isNamed, play) + '\n' : '') +
+        (!wrote.some(name => name.endsWith('.png')) ? '' : painted ? PAINTED_REVIEW + '\n\n' : (canGoOn ? REVIEW_HELP + '\n\n' : '') + lookHelp(!isChange && !isNamed, play) + '\n') +
         READ_HELP,
     );
   console.log(
@@ -266,6 +269,8 @@ function writePictures(folder, report, print, art) {
     for (const name of fs.readdirSync(folder))
       if (/^(?:(?:small|wide|tall|large)(?:-dark|-later|-least|-high|-flat)?|sheet-\d+)\.(?:svg|png)$/.test(name))
         fs.rmSync(path.join(folder, name), { force: true });
+  drawAll(report.pictures.flatMap(p => p.tree ?? []), 2);
+  if (hasNoPictures()) report.notes.push('the art could not be drawn here, so there is no sheet to view, and its contrast may not have been measured');
   const inLight = new Map(report.pictures.filter(p => p.scheme === 'light' && !p.later && !p.isSmallest).map(p => [p.family, p.svg]));
   const shown = report.pictures
     .filter(p => !(p.scheme === 'dark' && (p.svg === inLight.get(p.family) || (p.family !== 'small' && p.family !== 'large'))))
@@ -275,7 +280,7 @@ function writePictures(folder, report, print, art) {
       file = path.join(folder, name + '.svg'),
       png = path.join(folder, name + '.png');
     fs.writeFileSync(file, sheet.svg);
-    const isPng = toPng(file, png);
+    const isPng = !hasNoPictures() && toPng(file, png);
     fs.rmSync(file, { force: true });
     if (isPng) {
       for (const one of sheet.names) codes[one] = lettersHash(print, one, lettersFor(print, one));
@@ -297,8 +302,8 @@ function writePictures(folder, report, print, art) {
         holds.join(', ') +
         ': the first picture of each size' +
         (has('-dark') ? ', small and large in dark mode' : ' (dark mode looks the same)') +
-        (has('-later') ? ', each size after taps' : '') +
-        (has('-least') ? ', each size in its smallest cell, wide in a flat one, large in a high one' : '') +
+        (!has('-later') ? '' : report.pictures[0].tree ? ', 2 after taps' : ', each size after taps') +
+        (!has('-least') ? '' : report.pictures[0].tree ? ', and 3 smaller cells' : ', each size in its smallest cell, wide in a flat one, large in a high one') +
         ". A free font stands for the phone's, and " +
         (art ? 'the icons are the real ones' : 'the icons are left out'),
     );
@@ -312,9 +317,9 @@ function toPng(file, png) {
   return spawnSync(process.execPath, ['-e', script, path.resolve(file), path.resolve(png)], { cwd: ROOT, timeout: 20000 }).status === 0;
 }
 
-function nextStep(report, rounds, canGoOn, hadGood, wrote) {
+function nextStep(report, rounds, canGoOn, hadGood, wrote, painted) {
   const plain = 'the label, the hero, 1 line of context, and the main control if the widget has one';
-  const hasBugOfRoom = report.faults.some(fault => fault.isBug && !fault.isWrong);
+  const hasBugOfRoom = !painted && report.faults.some(fault => fault.isBug && !fault.isWrong);
   return canGoOn
     ? wrote.some(name => name.endsWith('.png'))
       ? 'view the sheets that this run wrote, all in 1 turn, write review.json as the text below says, and go through the lists below, as step 5 says.'
@@ -324,7 +329,7 @@ function nextStep(report, rounds, canGoOn, hadGood, wrote) {
           ? 'step 5.'
           : 'step 5, with the widget as it is.'
     : report.kind !== 'hard'
-      ? 'mend these lines and run again.'
+      ? 'mend these lines and run again.' + (painted ? ' With --pictures a run shows the art too.' : '')
       : rounds >= ROUNDS
         ? hadGood
           ? 'take back the last files that could go on: run check.mjs with --back, and go on with step 5. Do not publish these files. If the person asked for a change that does not come now, say so in step 7.'

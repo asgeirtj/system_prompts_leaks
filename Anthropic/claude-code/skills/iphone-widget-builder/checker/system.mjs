@@ -232,7 +232,11 @@ function noMotif(tree, layout, family) {
     };
 }
 function touching(layout) {
-  const plates = (layout.paint ?? []).filter((op) => ["fill", "stroke"].includes(op.op) && op.shape !== "path" && Array.isArray(op.local) && strength(op) >= 0.08).map((op) => placed(op.t, [op.local[0], op.local[1], op.local[0] + op.local[2], op.local[1] + op.local[3]])).filter((box) => box[3] - box[1] >= 28 && box[3] - box[1] <= 48 && box[2] - box[0] <= 120);
+  const boxOf = ({ t, local: [x, y, w, h] }) => placed(t, [x, y, x + w, y + h]), painted = (layout.paint ?? []).filter((op) => Array.isArray(op.local) && strength(op) >= 0.08), middles = [
+    ...painted.filter((op) => ["text", "symbol"].includes(op.op) || op.isPicture).map(boxOf),
+    ...layout.controls.map(({ frame }) => boxOf({ local: frame }))
+  ].map((box) => [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2]);
+  const plates = painted.filter((op) => ["fill", "stroke"].includes(op.op) && op.shape !== "path").map(boxOf).filter((box) => box[3] - box[1] >= 28 && box[3] - box[1] <= 48 && box[2] - box[0] <= 120).filter((box) => middles.some(([x, y]) => x > box[0] && x < box[2] && y > box[1] && y < box[3]));
   for (const a of plates)
     for (const b of plates)
       if (Math.abs(a[0] - b[0]) < 1.5 && Math.abs(a[2] - b[2]) < 1.5 && b[1] - a[3] > -1 && b[1] - a[3] < 6.4)

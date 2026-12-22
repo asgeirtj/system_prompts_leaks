@@ -1,6 +1,6 @@
 # Claude Models on Google Cloud (Anthropic managed)
 
-**Anthropic-operated** Claude API, reached through a Google Cloud project - Google credentials, Google Cloud IAM access control, and Google Cloud Marketplace billing. Request bodies, streaming, responses, and the `anthropic-version` / `anthropic-beta` headers are the Claude API's. The URL is not: see Required configuration. Model IDs are the Claude API's too (`claude-opus-5-5`, `claude-sonnet-5-5`) - **no prefix and no `@` date separator**. For per-feature availability, see `shared/platform-availability.md`.
+**Anthropic-operated** Claude API, reached through a Google Cloud project - Google credentials, Google Cloud IAM access control, and Google Cloud Marketplace billing. Request bodies, streaming, responses, and the `anthropic-version` / `anthropic-beta` headers are the Claude API's. The URL is not: see Required configuration. Model IDs are the Claude API's too (`claude-opus-5-6`, `claude-sonnet-5-6`) - **no prefix and no `@` date separator**. For per-feature availability, see `shared/platform-availability.md`.
 
 > **Not the same as Google Vertex AI.** Google operates Vertex AI, and the docs now call Claude there "Claude Models on Google Cloud (Google managed)", part of Google Cloud's Agent Platform. It has its own endpoints, request format, and feature set, and its client is `AnthropicVertex`.
 

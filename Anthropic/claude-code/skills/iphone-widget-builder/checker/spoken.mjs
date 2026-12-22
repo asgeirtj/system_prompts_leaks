@@ -1,10 +1,10 @@
-import { bool, jsonText, quote, str } from "./values.mjs";
+import { bool, jsonText, quote, str, zoneOf } from "./values.mjs";
 import { CONTROLS, SHAPES } from "./kinds.mjs";
 import { hasControls } from "./node.mjs";
 const SPEAK = new Set(["Chart", "Dots", "Gauge", "Progress"]), NOT_DRAWN = new Set(["label", "args", "id", "animation", "transition", "contentTransition", "effect"]);
 const isSilent = (n) => bool(n.props.hidden) === true || bool(n.props.privacy) === true;
 const labelOf = (n) => n.type === "Gauge" ? undefined : str(n.props.label) || undefined;
-const isLive = (n) => n.type === "Text" && (n.props.date !== undefined || n.props.timerInterval !== undefined);
+const isLive = (n) => n.type === "Text" && (n.props.date !== undefined || n.props.timerInterval !== undefined || zoneOf(n.props.liveClock) !== undefined);
 const SIGNS = new Map([
   ["add", "+"],
   ["addbold", "+"],

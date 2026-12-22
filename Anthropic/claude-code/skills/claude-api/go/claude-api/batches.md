@@ -23,7 +23,7 @@ batch, err := client.Messages.Batches.New(ctx, anthropic.MessageBatchNewParams{
         {
             CustomID: "request-1",
             Params: anthropic.MessageBatchNewParamsRequestParams{
-                Model:     "claude-opus-5-5",
+                Model:     "claude-opus-5-6",
                 MaxTokens: 16000,
                 Messages: []anthropic.MessageParam{
                     anthropic.NewUserMessage(anthropic.NewTextBlock("Summarize climate change impacts")),
@@ -110,4 +110,4 @@ if err := iter.Err(); err != nil {
 
 ## Beta Features in a Batch
 
-A batch that needs a beta feature goes through `client.Beta.Messages.Batches`, with the `Beta` twin of every type above: `BetaMessageBatchNewParams` (which carries `Betas`), `BetaMessageBatchNewParamsRequest`, `BetaMessageBatchNewParamsRequestParams` (its `Messages` are `BetaMessageParam`), `BetaMessageBatchGetParams`, `BetaMessageBatchResultsParams` and `BetaMessageBatchSucceededResult`. For example, `Betas: []anthropic.AnthropicBeta{"output-300k-2026-03-24"}` raises the `max_tokens` cap to 300,000 for batches on supported models.
+A batch that needs a beta feature goes through `client.Beta.Messages.Batches`, with the `Beta` twin of every type above: `BetaMessageBatchNewParams` (which carries `Betas`), `BetaMessageBatchNewParamsRequest`, `BetaMessageBatchNewParamsRequestParams` (its `Messages` are `BetaMessageParam`), `BetaMessageBatchGetParams`, `BetaMessageBatchResultsParams` and `BetaMessageBatchSucceededResult`. For example, `Betas: []anthropic.AnthropicBeta{"output-300k-2026-03-24"}` raises the `max_tokens` cap to 300,000 for batches on supported models (not Claude Opus 5.6 or Claude Sonnet 5.6).

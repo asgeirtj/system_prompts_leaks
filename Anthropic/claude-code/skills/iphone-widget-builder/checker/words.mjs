@@ -2,7 +2,8 @@ import path from "node:path";
 import fs from "node:fs";
 import { chartPlot } from "../picture.mjs";
 import { ROOT } from "./root.mjs";
-import { dateOf, dbl, finite, intervalOf, isObject, prefix, quote, str } from "./values.mjs";
+import { dateOf, dbl, finite, intervalOf, isObject, jsonText, prefix, quote, str, zoneOf } from "./values.mjs";
+import { walk } from "./node.mjs";
 import { placed, strength } from "./paint.mjs";
 import {
   BARE_DATE,
@@ -471,7 +472,7 @@ export function wordsAfterLive(tree) {
     const inside = ["VStack", "HStack", "ZStack"].includes(child.type) ? parts(child, props) : [];
     return inside.length === 1 && inside[0].type === "Text" ? inside : [{ ...child, props }];
   });
-  const isBounded = (p) => dbl(p.width) !== undefined || dbl(p.maxWidth) !== undefined, fillsItsSample = (p, range = intervalOf(p.timerInterval)) => range ? range[1] - range[0] < 3600000 : p.style === "timer";
+  const isBounded = (p) => dbl(p.width) !== undefined || dbl(p.maxWidth) !== undefined, fillsItsSample = (p, range = intervalOf(p.timerInterval)) => range ? range[1] - range[0] < 3600000 : p.style === "timer" || zoneOf(p.liveClock) !== undefined;
   let found;
   (function visit(node, side, hugs) {
     const p = node.props ?? {};
@@ -524,9 +525,18 @@ export function timerClocks(tree, now, code = "") {
     {
       id: "W21",
       amount: 1,
-      text: 'the clocks are made of live timers that count up from midnight. A timer is no clock: in the hour after midnight iOS prints "5:29" for 0:05:29, and it knows no AM and PM. Write the time as words (hours and minutes, by ctx.units.hours) in each entry of `timeline`, 1 entry for each minute of the next hour, or use Text with `date` and `style: "time"` for the time of the person\'s own zone'
+      text: 'the clocks are made of live timers that count up from midnight. A timer is no clock: in the hour after midnight iOS prints "5:29" for 0:05:29, and it knows no AM and PM. Use Text with `liveClock`: run `check.mjs --updates`'
     }
   ] : [];
+}
+export function stillClocks(tree) {
+  const found = [];
+  walk(tree, (node) => {
+    const zone = node.props?.liveClock;
+    if (node.type === "Text" && zone !== undefined && zoneOf(zone) === undefined)
+      found.push({ id: "W23", amount: 1, text: "`liveClock` is " + jsonText(zone) + ', so this clock stands still. Give it an IANA time zone, such as "Asia/Tokyo"' });
+  });
+  return found;
 }
 export function stillDots(layout, old) {
   const textsOf = (m) => new Map(m.paint.filter((op) => op.op === "text" && op.lines.length && typeof op.path === "string").map((op) => [

@@ -30,7 +30,7 @@ const top = row => Math.min(...row.map(t => t.frame[1])),
 const placeOf = (path, layout) => Number(path.slice(layout.listPath.length + 1).split('.')[0]),
   isChild = (c, layout) => c.inList && c.path === layout.listPath + '.' + placeOf(c.path, layout);
 
-function itemsOf(list) {
+export function itemsOf(list) {
   const formOf = node => node.type + '(' + node.children.map(formOf) + ')',
     forms = list.children.map(formOf),
     longest = Math.max(...forms.map(form => form.length));
@@ -249,7 +249,7 @@ export function unnamedWrites(tree, layout, writers, family, code) {
       return { ...c, texts, words: texts.filter(isWord), icons: iconsIn(c.node) };
     });
   const lines = [],
-    isDrawn = c => (c.shows === false ? holds(c.node, /^Canvas$/) : layout.paint.some(op => (op.shape === 'path' || op.isPicture) && isIn(op.path, c.path))),
+    isDrawn = c => (c.shows === false ? holds(c.node, /^Canvas$/) : layout.paint.some(op => (op.shape === 'path' || (op.isPicture && !op.painting)) && isIn(op.path, c.path))),
     isBare = c => !c.texts.length && (c.icons.length ? c.icons.every(isRing) : !isDrawn(c)),
     hasLabel = c => /Button$/.test(nameOf(c.node)) && c.texts.length === 1 && !c.icons.length && !holds(c.node, /^(Box|Canvas)$/),
     hasOnlyTitle = c => c.words.length && c.icons.every(isRing) && !c.words.some(isAct(hasLabel(c))),

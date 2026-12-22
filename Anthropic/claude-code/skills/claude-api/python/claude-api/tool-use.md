@@ -43,7 +43,7 @@ def get_weather(location: str, unit: str = "celsius") -> str:
 
 # The tool runner handles the agentic loop automatically
 runner = client.beta.messages.tool_runner(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     tools=[get_weather],
     messages=[{"role": "user", "content": "What's the weather in Paris?"}],
@@ -110,7 +110,7 @@ async with stdio_client(StdioServerParameters(command="mcp-server")) as (read, w
         tools_result = await mcp_client.list_tools()
         # tool_runner is sync - returns the runner, not a coroutine
         runner = client.beta.messages.tool_runner(
-            model="claude-opus-5-5",
+            model="claude-opus-5-6",
             max_tokens=16000,
             messages=[{"role": "user", "content": "Use the available tools"}],
             tools=[async_mcp_tool(t, mcp_client) for t in tools_result.tools],
@@ -128,7 +128,7 @@ from anthropic.lib.tools.mcp import mcp_message
 
 prompt = await mcp_client.get_prompt(name="my-prompt")
 response = await client.beta.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     messages=[mcp_message(m) for m in prompt.messages],
 )
@@ -141,7 +141,7 @@ from anthropic.lib.tools.mcp import mcp_resource_to_content
 
 resource = await mcp_client.read_resource(uri="file:///path/to/doc.txt")
 response = await client.beta.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     messages=[{
         "role": "user",
@@ -188,7 +188,7 @@ messages = [{"role": "user", "content": user_input}]
 # Agentic loop: keep going until Claude stops calling tools
 while True:
     response = client.messages.create(
-        model="claude-opus-5-5",
+        model="claude-opus-5-6",
         max_tokens=16000,
         tools=tools,
         messages=messages
@@ -203,6 +203,10 @@ while True:
     if response.stop_reason == "pause_turn":
         messages.append({"role": "assistant", "content": response.content})
         continue
+
+    # Any other stop (max_tokens, refusal, schema_enforcement_failed) can leave calls that must not run
+    if response.stop_reason != "tool_use":
+        raise RuntimeError(f"stopped early: {response.stop_reason}")
 
     # Extract tool use blocks from the response
     tool_use_blocks = [b for b in response.content if b.type == "tool_use"]
@@ -233,14 +237,14 @@ final_text = next(b.text for b in response.content if b.type == "text")
 
 ```python
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     tools=tools,
     messages=[{"role": "user", "content": "What's the weather in Paris?"}]
 )
 
 for block in response.content:
-    if block.type == "tool_use":
+    if block.type == "tool_use" and response.stop_reason == "tool_use":
         tool_name = block.name
         tool_input = block.input
         tool_use_id = block.id
@@ -248,7 +252,7 @@ for block in response.content:
         result = execute_tool(tool_name, tool_input)
 
         followup = client.messages.create(
-            model="claude-opus-5-5",
+            model="claude-opus-5-6",
             max_tokens=16000,
             tools=tools,
             messages=[
@@ -274,7 +278,7 @@ for block in response.content:
 tool_results = []
 
 for block in response.content:
-    if block.type == "tool_use":
+    if block.type == "tool_use" and response.stop_reason == "tool_use":
         result = execute_tool(block.name, block.input)
         tool_results.append({
             "type": "tool_result",
@@ -285,7 +289,7 @@ for block in response.content:
 # Send all results back at once
 if tool_results:
     followup = client.messages.create(
-        model="claude-opus-5-5",
+        model="claude-opus-5-6",
         max_tokens=16000,
         tools=tools,
         messages=[
@@ -313,16 +317,16 @@ tool_result = {
 
 ## Tool Choice
 
-`tool_choice` is `{"type": "auto"}` by default. Forcing a call (`{"type": "any"}` or `{"type": "tool", "name": ...}`) returns a 400 on Claude Opus 5.5, Claude Sonnet 5.5, Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, and Claude Mythos 5.1; Claude Opus 5, Claude Sonnet 5, and older models accept it. Steer with the prompt instead, and keep the schema guarantee with `strict: true`:
+`tool_choice` is `{"type": "auto"}` by default. Forcing a call (`{"type": "any"}` or `{"type": "tool", "name": ...}`) returns a 400 on Claude Opus 5.6, Claude Sonnet 5.6, Claude Opus 5.5, Claude Sonnet 5.5, Claude Fable 5.2, Claude Mythos 5.2, Claude Fable 5.1, and Claude Mythos 5.1; Claude Opus 5, Claude Sonnet 5, and older models accept it. Steer with the prompt instead, and enforce the schema with `strict: true`:
 
 ```python
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     tools=[{**tool, "strict": True} for tool in tools],  # schemas must set additionalProperties: false
     messages=[{"role": "user", "content": "What's the weather in Paris? Use the get_weather tool."}]
 )
-# auto does not guarantee a call - check for a tool_use block and re-prompt if none came back
+# auto does not guarantee a call - run one only if stop_reason is "tool_use", and re-prompt if none came back
 ```
 
 ---
@@ -337,7 +341,7 @@ import anthropic
 client = anthropic.Anthropic()
 
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     messages=[{
         "role": "user",
@@ -366,7 +370,7 @@ uploaded = client.files.upload(file=open("sales_data.csv", "rb"))
 
 # 2. Pass to code execution via container_upload block
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     messages=[{
         "role": "user",
@@ -410,7 +414,7 @@ for block in response.content:
 ```python
 # First request: set up environment
 response1 = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     messages=[{"role": "user", "content": "Install tabulate and create data.json with sample data"}],
     tools=[{"type": "code_execution_20260120", "name": "code_execution"}]
@@ -422,7 +426,7 @@ container_id = response1.container.id
 # Second request: reuse the same container
 response2 = client.messages.create(
     container=container_id,
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     messages=[{"role": "user", "content": "Read data.json and display as a formatted table"}],
     tools=[{"type": "code_execution_20260120", "name": "code_execution"}]
@@ -462,7 +466,7 @@ import anthropic
 client = anthropic.Anthropic()
 
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     messages=[{"role": "user", "content": "Remember that my preferred language is Python."}],
     tools=[{"type": "memory_20250818", "name": "memory"}],
@@ -480,7 +484,7 @@ memory = BetaLocalFilesystemMemoryTool(base_path="./memory")
 
 # Use with tool runner
 runner = client.beta.messages.tool_runner(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     tools=[memory],
     messages=[{"role": "user", "content": "Remember my preferences"}],
@@ -517,7 +521,7 @@ class ContactInfo(BaseModel):
 client = anthropic.Anthropic()
 
 response = client.messages.parse(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     messages=[{
         "role": "user",
@@ -525,6 +529,10 @@ response = client.messages.parse(
     }],
     output_format=ContactInfo,
 )
+
+# parse() raises pydantic.ValidationError on cut-off JSON, but not on an empty reply
+if response.stop_reason != "end_turn":
+    raise RuntimeError(f"no usable output: {response.stop_reason}")
 
 # response.parsed_output is a validated ContactInfo instance
 contact = response.parsed_output
@@ -536,7 +544,7 @@ print(contact.interests)      # ["API", "SDKs"]
 
 ```python
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     messages=[{
         "role": "user",
@@ -561,16 +569,20 @@ response = client.messages.create(
 )
 
 import json
-# output_config.format guarantees the first block is text with valid JSON
-text = next(b.text for b in response.content if b.type == "text")
+if response.stop_reason != "end_turn":  # e.g. max_tokens, schema_enforcement_failed
+    raise RuntimeError(f"no usable output: {response.stop_reason}")
+# The last text block holds the JSON
+text = next(b.text for b in reversed(response.content) if b.type == "text")
 data = json.loads(text)
 ```
 
 ### Strict Tool Use
 
+Run the calls only when `stop_reason` is `tool_use` (`shared/tool-use-concepts.md` -> When output doesn't match the schema).
+
 ```python
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     messages=[{"role": "user", "content": "Book a flight to Tokyo for 2 passengers on March 15"}],
     tools=[{
@@ -595,7 +607,7 @@ response = client.messages.create(
 
 ```python
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     messages=[{"role": "user", "content": "Plan a trip to Paris next month"}],
     output_config={

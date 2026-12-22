@@ -37,7 +37,7 @@ propagation.setGlobalPropagator(
 
 const client = new Anthropic();
 const message = await client.messages.create({
-  model: "claude-opus-5-5",
+  model: "claude-opus-5-6",
   max_tokens: 1024,
   messages: [{ role: "user", content: "Hello, Claude" }],
 });
@@ -53,7 +53,7 @@ const quietClient = new Anthropic({ openTelemetry: false });
 
 // Conversation ID in the request options of one call.
 const message = await client.messages.create(
-  { model: "claude-opus-5-5", max_tokens: 1024, messages: [{ role: "user", content: "Hello, Claude" }] },
+  { model: "claude-opus-5-6", max_tokens: 1024, messages: [{ role: "user", content: "Hello, Claude" }] },
   { openTelemetry: { conversationId: "conv_42" } },
 );
 ```

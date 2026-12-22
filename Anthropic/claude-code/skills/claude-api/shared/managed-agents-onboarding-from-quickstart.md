@@ -131,7 +131,7 @@ SID=$(ant beta:sessions create --transform id -r < agents/<name>/session.yaml)
 ```
 
    - **Message first, outcome second, in the one request.** That is what the Console sends. These outcomes describe the result in general terms ("answers the user's question"), so the question itself has to arrive as the message. It is the exception to "an outcome replaces the kickoff message" in `shared/managed-agents-outcomes.md`.
-   - In a body piped to `ant`, a string that starts with `@` is read as a file: write a leading `@` as `\@`.
+   - In a body sent on stdin, a string that starts with `@` is read as a file: write a leading `@` as `\@`.
    - Print the session's Console URL (`shared/managed-agents-core.md`). A 403: say the key can't start sessions, skip the test, go to step 6.
 3. **Say in one line** what was sent, and if an outcome was, what it asks for and that a grader scores the result against its rubric.
 4. **Watch:** `ant beta:sessions connect <session-id>` in the user's terminal. Don't move on while it runs. **"Stop":** send `{type: user.interrupt}`, then `ant beta:sessions archive --session-id "$SID"`. A run that ends by itself is left as it is.

@@ -29,7 +29,7 @@ FileMetadata meta = await client.Files.Upload(new FileUploadParams
 
 var message = await client.Messages.Create(new MessageCreateParams
 {
-    Model = "claude-opus-5-5",
+    Model = "claude-opus-5-6",
     MaxTokens = 1024,
     Messages =
     [

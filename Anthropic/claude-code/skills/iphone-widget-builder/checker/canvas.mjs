@@ -31,7 +31,7 @@ export function boundsOf(m, x0, y0, x1, y1) {
   return [Math.min, Math.max].flatMap((pick) => [0, 1].map((axis) => pick(...corners.map((corner) => corner[axis]))));
 }
 const BARE_SIGN = /(?![\d#*©®™\p{Emoji_Presentation}])\p{Emoji}(?![\uFE0E\uFE0F\u200D\p{Emoji_Modifier}])/u;
-function textProblems(drawing) {
+export function textProblems(drawing) {
   const { texts } = factsOf(drawing), found = [];
   for (const { text } of texts)
     if (/\b(NaN|Invalid Date)\b|\[object /.test(text) || text.trim().length <= 16 && /\b(undefined|null)\b/.test(text))
@@ -101,7 +101,7 @@ function addLaterHour({ v, entries, tree, size }) {
   v.addPicture(asRoot(entry.tree, false), size, "light", { at });
   v.ahead = kept;
 }
-const SLOW_MS = 250;
+export const SLOW_MS = 250;
 function keptCount(entries) {
   const lists = entries.map((entry) => drawingsIn(entry.tree));
   let bytes = 0;

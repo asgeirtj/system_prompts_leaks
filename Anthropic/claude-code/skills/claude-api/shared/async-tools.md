@@ -29,7 +29,7 @@ This is the body of request 3. Request 2 has the same `tools` and the first thre
 
 ```json
 {
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "max_tokens": 16000,
   "tools": [
     {
@@ -71,7 +71,7 @@ Results differ in two ways: when you send them and whether they end the call. Th
 - Write the tool loop yourself and call the Messages API directly. The SDK's tool runner doesn't support async tools: it answers a wait call with its error for an unknown tool, such as `Error: Tool 'wait' not found`. A tool function also can't return a running result.
 - Don't end the loop when Claude ends its turn while a call is running, whether the loop tests for `end_turn` or runs `while stop_reason == "tool_use"`. Wait for the result and send it ("Continue after Claude ends its turn" below).
 - Raise the client's retries, as the loop below does with `max_retries=10` (the SDK table under it has the other SDKs). With the SDK's default of 2, a short API overload can end the loop within seconds, and the loop's `finally` block then stops the work that's still running.
-- The model must support async tools. Claude Opus 4.8 and newer models do: `claude-fable-5-2`, `claude-mythos-5-2`, `claude-fable-5-1`, `claude-mythos-5-1`, `claude-fable-5`, `claude-mythos-5`, `claude-opus-5-5`, `claude-opus-5`, `claude-opus-4-8`, `claude-sonnet-5-5`, `claude-sonnet-5`, `claude-haiku-5-5`. On an older model, a request with the wait tool, a running result, or a late result returns a 400 error. On the Claude API, to check a model in code before you send a request, read its `capabilities.async_tools.supported` value from the Models API. Do that for a model that's newer than this list.
+- The model must support async tools. Claude Opus 4.8 and newer models do: `claude-fable-5-2`, `claude-mythos-5-2`, `claude-fable-5-1`, `claude-mythos-5-1`, `claude-fable-5`, `claude-mythos-5`, `claude-opus-5-6`, `claude-opus-5-5`, `claude-opus-5`, `claude-opus-4-8`, `claude-sonnet-5-6`, `claude-sonnet-5-5`, `claude-sonnet-5`, `claude-haiku-5-5`. On an older model, a request with the wait tool, a running result, or a late result returns a 400 error. On the Claude API, to check a model in code before you send a request, read its `capabilities.async_tools.supported` value from the Models API. Do that for a model that's newer than this list.
 - Use the latest version of the SDK, which has the types for `status` and the wait tool. If the installed SDK lacks the types, ask the user before upgrading it (an upgrade across a major version or to a new API version goes through this skill's `upgrade` or `api-version` subcommand).
 - A call can be async only if its tool is a custom tool that the request defines. These calls can't be async: a call to a server tool or to a tool of the MCP connector; a call to an Anthropic-schema client tool, such as the bash, text editor, memory, or computer use tool; a call to the wait tool; a call that Claude's code made (programmatic tool calling); a call whose tool the request no longer defines; a call whose result has `tool_reference` blocks, as in custom tool search (once the tool has finished, answer it with one final result that has only those blocks). If your agent runs slow commands through an Anthropic-schema client tool, such as the bash tool, give it a custom tool for them.
 - Async tools aren't available with batch processing or compaction on demand. The `thread` field, server tools, the MCP connector, programmatic tool calling and server-side fallback have limits. See "Use with other features" below.
@@ -346,7 +346,7 @@ def add_results(results: list[ToolResultBlockParam]) -> None:
 
 def run_loop() -> None:
     while True:
-        response = client.messages.create(model="claude-opus-5-5", max_tokens=16000, tools=tools, messages=messages)
+        response = client.messages.create(model="claude-opus-5-6", max_tokens=16000, tools=tools, messages=messages)
         for block in response.content:
             if block.type == "text":
                 print(block.text)

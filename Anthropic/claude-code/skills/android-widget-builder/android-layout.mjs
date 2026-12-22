@@ -195,6 +195,17 @@ class AbstractMutableCollection extends AbstractCollection {
   static new_kotlin_collections_AbstractMutableCollection_jgoj1k_k$() {
     return this.new_kotlin_collections_AbstractCollection_s1tlv0_k$();
   }
+  remove_cedx0m_k$(element) {
+    this.checkIsMutable_jn1ih0_k$();
+    var iterator = this.iterator_jk1svi_k$();
+    while (iterator.hasNext_bitz1p_k$()) {
+      if (equals(iterator.next_20eer_k$(), element)) {
+        iterator.remove_ldkf9o_k$();
+        return true;
+      }
+    }
+    return false;
+  }
   addAll_h3ej1q_k$(elements) {
     this.checkIsMutable_jn1ih0_k$();
     var modified = false;
@@ -315,7 +326,7 @@ class AbstractMutableList extends AbstractMutableCollection {
     return new ListIteratorImpl(this, index);
   }
   subList_xle3r2_k$(fromIndex, toIndex) {
-    return SubList.new_kotlin_collections_AbstractMutableList_SubList_axtkfy_k$(this, fromIndex, toIndex);
+    return SubList.new_kotlin_collections_AbstractMutableList_SubList_s4x9by_k$(this, fromIndex, toIndex);
   }
   removeRange_sm1kzt_k$(fromIndex, toIndex) {
     var iterator = this.listIterator_70e65o_k$(fromIndex);
@@ -344,9 +355,9 @@ class AbstractMutableList extends AbstractMutableCollection {
 class RandomAccess {}
 class SubList extends AbstractMutableList {
   constructor(list, fromIndex, toIndex) {
-    return new.target.new_kotlin_collections_AbstractMutableList_SubList_axtkfy_k$(list, fromIndex, toIndex);
+    return new.target.new_kotlin_collections_AbstractMutableList_SubList_s4x9by_k$(list, fromIndex, toIndex);
   }
-  static new_kotlin_collections_AbstractMutableList_SubList_axtkfy_k$(list, fromIndex, toIndex) {
+  static new_kotlin_collections_AbstractMutableList_SubList_s4x9by_k$(list, fromIndex, toIndex) {
     var $this = this.new_kotlin_collections_AbstractMutableList_ddn594_k$();
     $this.list_1 = list;
     $this.fromIndex_1 = fromIndex;
@@ -676,6 +687,23 @@ class ArrayList extends AbstractMutableList {
       tmp = this.array_1.splice(index, 1)[0];
     }
     return tmp;
+  }
+  remove_cedx0m_k$(element) {
+    this.checkIsMutable_jn1ih0_k$();
+    var inductionVariable = 0;
+    var last = this.array_1.length - 1 | 0;
+    if (inductionVariable <= last)
+      do {
+        var index = inductionVariable;
+        inductionVariable = inductionVariable + 1 | 0;
+        if (equals(this.array_1[index], element)) {
+          this.array_1.splice(index, 1);
+          this.modCount_1 = this.modCount_1 + 1 | 0;
+          return true;
+        }
+      }
+       while (inductionVariable <= last);
+    return false;
   }
   removeRange_sm1kzt_k$(fromIndex, toIndex) {
     this.checkIsMutable_jn1ih0_k$();
@@ -3643,6 +3671,7 @@ class Words {
     this.phone_1 = phone;
     this.unavailable_1 = 'unavailable';
     this.unnamedControl_1 = '';
+    this.hiddenImage_1 = '';
   }
   get_unavailable_2w02jr_k$() {
     return this.unavailable_1;
@@ -3650,11 +3679,20 @@ class Words {
   get_unnamedControl_sacovu_k$() {
     return this.unnamedControl_1;
   }
+  get_hiddenImage_eeqvs_k$() {
+    return this.hiddenImage_1;
+  }
   more_d8r7tv_k$(count) {
     return '';
   }
   dotsFilled_vi0i44_k$(filled, count) {
-    return '' + filled + ' of ' + count;
+    return '\u25CF ' + filled + '/' + count;
+  }
+  dotsFaded_yd6ssi_k$(faded, count) {
+    return '\u25D0 ' + faded + '/' + count;
+  }
+  dotsInColors_m9h0vb_k$(filled, count, colors) {
+    return repeat('\u25CF', colors) + (' ' + filled + '/' + count);
   }
   clock_tnw9s1_k$(pattern, timeZone, epochMillis) {
     return this.phone_1.clock(pattern, timeZone, toNumber(epochMillis));
@@ -3974,16 +4012,20 @@ class LiveTimer {
 class Room extends Enum {}
 class ListStyle extends Enum {}
 class PaintSettings {
-  constructor(languageTag, timeZoneId, uses24Hours, isRightToLeft, fontScale, roles) {
+  constructor(languageTag, timeZoneId, uses24Hours, isRightToLeft, fontScale, roles, isContrastRaised, isBold) {
+    isContrastRaised = isContrastRaised === VOID ? false : isContrastRaised;
+    isBold = isBold === VOID ? false : isBold;
     this.languageTag_1 = languageTag;
     this.timeZoneId_1 = timeZoneId;
     this.uses24Hours_1 = uses24Hours;
     this.isRightToLeft_1 = isRightToLeft;
     this.fontScale_1 = fontScale;
     this.roles_1 = roles;
+    this.isContrastRaised_1 = isContrastRaised;
+    this.isBold_1 = isBold;
   }
   toString() {
-    return 'PaintSettings(languageTag=' + this.languageTag_1 + ', timeZoneId=' + this.timeZoneId_1 + ', uses24Hours=' + this.uses24Hours_1 + ', isRightToLeft=' + this.isRightToLeft_1 + ', fontScale=' + this.fontScale_1 + ', roles=' + toString_1(this.roles_1) + ')';
+    return 'PaintSettings(languageTag=' + this.languageTag_1 + ', timeZoneId=' + this.timeZoneId_1 + ', uses24Hours=' + this.uses24Hours_1 + ', isRightToLeft=' + this.isRightToLeft_1 + ', fontScale=' + this.fontScale_1 + ', roles=' + toString_1(this.roles_1) + ', isContrastRaised=' + this.isContrastRaised_1 + ', isBold=' + this.isBold_1 + ')';
   }
   hashCode() {
     var result = getStringHashCode(this.languageTag_1);
@@ -3992,6 +4034,8 @@ class PaintSettings {
     result = imul_0(result, 31) + getBooleanHashCode(this.isRightToLeft_1) | 0;
     result = imul_0(result, 31) + getNumberHashCode(this.fontScale_1) | 0;
     result = imul_0(result, 31) + hashCode_0(this.roles_1) | 0;
+    result = imul_0(result, 31) + getBooleanHashCode(this.isContrastRaised_1) | 0;
+    result = imul_0(result, 31) + getBooleanHashCode(this.isBold_1) | 0;
     return result;
   }
   equals(other) {
@@ -4010,6 +4054,10 @@ class PaintSettings {
     if (!equals(this.fontScale_1, other.fontScale_1))
       return false;
     if (!equals(this.roles_1, other.roles_1))
+      return false;
+    if (!(this.isContrastRaised_1 === other.isContrastRaised_1))
+      return false;
+    if (!(this.isBold_1 === other.isBold_1))
       return false;
     return true;
   }
@@ -5653,6 +5701,39 @@ class Image {
     return true;
   }
 }
+class Painting {
+  constructor(ops, width, height, box) {
+    this.ops_1 = ops;
+    this.width_1 = width;
+    this.height_1 = height;
+    this.box_1 = box;
+  }
+  toString() {
+    return 'Painting';
+  }
+  hashCode() {
+    var result = getStringHashCode(this.ops_1);
+    result = imul_0(result, 31) + getNumberHashCode(this.width_1) | 0;
+    result = imul_0(result, 31) + getNumberHashCode(this.height_1) | 0;
+    result = imul_0(result, 31) + this.box_1.hashCode() | 0;
+    return result;
+  }
+  equals(other) {
+    if (this === other)
+      return true;
+    if (!(other instanceof Painting))
+      return false;
+    if (!(this.ops_1 === other.ops_1))
+      return false;
+    if (!equals(this.width_1, other.width_1))
+      return false;
+    if (!equals(this.height_1, other.height_1))
+      return false;
+    if (!this.box_1.equals(other.box_1))
+      return false;
+    return true;
+  }
+}
 class Layer {
   constructor(effect, parts, reach) {
     this.effect_1 = effect;
@@ -5800,13 +5881,21 @@ class Edge {
     this.halfLine_1 = halfLine;
   }
 }
+class Sign {
+  constructor(op, among, place) {
+    this.op_1 = op;
+    this.among_1 = among;
+    this.place_1 = place;
+  }
+}
 class DrawPass {
-  constructor(scheme, bounds, widgetCorner, budget, behind, controlFills, foot, zoom, growthBudget) {
+  constructor(scheme, bounds, widgetCorner, budget, behind, controlFills, foot, zoom, growthBudget, isContrastRaised) {
     behind = behind === VOID ? new Backdrop(null) : behind;
     controlFills = controlFills === VOID ? new ControlFills() : controlFills;
     foot = foot === VOID ? bounds.bottom_1 : foot;
     zoom = zoom === VOID ? 1.0 : zoom;
     growthBudget = growthBudget === VOID ? null : growthBudget;
+    isContrastRaised = isContrastRaised === VOID ? false : isContrastRaised;
     this.scheme_1 = scheme;
     this.bounds_1 = bounds;
     this.widgetCorner_1 = widgetCorner;
@@ -5816,6 +5905,7 @@ class DrawPass {
     this.foot_1 = foot;
     this.zoom_1 = zoom;
     this.growthBudget_1 = growthBudget;
+    this.isContrastRaised_1 = isContrastRaised;
     var tmp = this;
     tmp.ops_1 = ArrayList.new_kotlin_collections_ArrayList_ony0vx_k$();
     var tmp_0 = this;
@@ -5876,6 +5966,10 @@ class DrawPass {
     tmp_16.lines_1 = ArrayList.new_kotlin_collections_ArrayList_ony0vx_k$();
     this.hasStretched_1 = false;
     this.isNextStretched_1 = false;
+    var tmp_17 = this;
+    tmp_17.signs_1 = ArrayList.new_kotlin_collections_ArrayList_ony0vx_k$();
+    var tmp_18 = this;
+    tmp_18.paintings_1 = ArrayList.new_kotlin_collections_ArrayList_ony0vx_k$();
   }
   get_openTaps_uvpug3_k$() {
     var tmp0 = this.taps_1;
@@ -6009,7 +6103,7 @@ class DrawPass {
     return $super === VOID ? this.fill_5juj8q_k$(paint, box, opacity) : $super.fill_5juj8q_k$.call(this, paint, box, opacity);
   }
   ink_9509m5_k$(paint, place, box, isSmallText, isForMarks) {
-    var ratio = isSmallText && !this.isInDisabledControl_1 ? 4.5 : 3.0;
+    var ratio = this.isInDisabledControl_1 || isForMarks ? 3.0 : this.isContrastRaised_1 ? 7.0 : isSmallText ? 4.5 : 3.0;
     var _destruct__k2r9zo = to(this.fill$default_c2reza_k$(paint, box), backdrops(this, place));
     var fill = _destruct__k2r9zo.component1_7eebsc_k$();
     var backdrops_0 = _destruct__k2r9zo.component2_7eebsb_k$();
@@ -6547,6 +6641,27 @@ class DrawPass {
     }
     painted(this, tmp_1, op.fill_1, tmp_2);
   }
+  sign_hqia7m_k$(op) {
+    var this_0 = this.onBitmap_k3t7w2_k$(op.box_1);
+    var tmp;
+    if (liesIn(this_0, this.visible_1) && this.budget_1.spend_w6o5i_k$(cost(this, this_0))) {
+      tmp = this_0;
+    } else {
+      tmp = null;
+    }
+    var tmp0_elvis_lhs = tmp;
+    var tmp_0;
+    if (tmp0_elvis_lhs == null) {
+      return Unit_instance;
+    } else {
+      tmp_0 = tmp0_elvis_lhs;
+    }
+    var place = tmp_0;
+    this.ops_1.add_utx5q5_k$(op);
+    var tmp0 = this.signs_1;
+    var element = new Sign(op, this.ops_1, place);
+    tmp0.add_utx5q5_k$(element);
+  }
   icon_xb9sz2_k$(op) {
     add_0(this, op, op.box_1, VOID, op.box_1);
     painted(this, new Edge(new Rounded(op.box_1), this.matrix_1.get_inverse_xofmfb_k$()), op.fill_1, get_width(op.box_1) * this.get_scale_iyf28x_k$() * 0.8);
@@ -6563,6 +6678,43 @@ class DrawPass {
     }
     var tmp$ret$0 = tmp_0;
     painted(this, tmp, tmp$ret$0, VOID, VOID, true);
+  }
+  painting_ibim6c_k$(op) {
+    var before = this.get_marks_iv3db1_k$();
+    add_0(this, op, op.box_1, VOID, op.box_1);
+    painted(this, new Edge(new Rounded(op.box_1), this.matrix_1.get_inverse_xofmfb_k$()), null, VOID, VOID, true);
+    if (this.get_marks_iv3db1_k$() > before) {
+      var tmp0 = this.paintings_1;
+      var element = grown(within(this.onBitmap_k3t7w2_k$(op.box_1), this.visible_1), 1.0);
+      tmp0.add_utx5q5_k$(element);
+    }
+  }
+  liesOnPainting_oojd8p_k$(area) {
+    var tmp0 = this.paintings_1;
+    var tmp2_any_this = area.box_1;
+    var tmp$ret$0;
+    $l$block_0: {
+      var tmp;
+      if (isInterface(tmp0, Collection)) {
+        tmp = tmp0.isEmpty_y1axqb_k$();
+      } else {
+        tmp = false;
+      }
+      if (tmp) {
+        tmp$ret$0 = false;
+        break $l$block_0;
+      }
+      var _iterator__ex2g4s = tmp0.iterator_jk1svi_k$();
+      while (_iterator__ex2g4s.hasNext_bitz1p_k$()) {
+        var element = _iterator__ex2g4s.next_20eer_k$();
+        if (liesIn(tmp2_any_this, element)) {
+          tmp$ret$0 = true;
+          break $l$block_0;
+        }
+      }
+      tmp$ret$0 = false;
+    }
+    return tmp$ret$0;
   }
   transformed_21mzru_k$(by, draw) {
     var before = this.matrix_1;
@@ -6794,31 +6946,38 @@ class DrawPass {
     }
     return tmp_1;
   }
-  tap_az4ear_k$(area, marks, index, words) {
-    var tmp0 = this.marked_1.subList_xle3r2_k$(marks, this.marked_1.get_size_woubt6_k$());
-    var tmp$ret$0;
-    $l$block_0: {
-      var tmp;
-      if (isInterface(tmp0, Collection)) {
-        tmp = tmp0.isEmpty_y1axqb_k$();
-      } else {
-        tmp = false;
-      }
-      if (tmp) {
-        tmp$ret$0 = true;
-        break $l$block_0;
-      }
-      var _iterator__ex2g4s = tmp0.iterator_jk1svi_k$();
-      while (_iterator__ex2g4s.hasNext_bitz1p_k$()) {
-        var element = _iterator__ex2g4s.next_20eer_k$();
-        if (this.budget_1.get_isSpent_ziid8l_k$() || showsIn(this, element, area.box_1, this.marked_1.get_c1px32_k$(marks).over_1)) {
-          tmp$ret$0 = false;
+  tap_wlzl6m_k$(area, marks, index, words, isNamed) {
+    var isPainted = isNamed && this.liesOnPainting_oojd8p_k$(area);
+    var tmp;
+    if (!isPainted) {
+      var tmp0 = this.marked_1.subList_xle3r2_k$(marks, this.marked_1.get_size_woubt6_k$());
+      var tmp$ret$0;
+      $l$block_0: {
+        var tmp_0;
+        if (isInterface(tmp0, Collection)) {
+          tmp_0 = tmp0.isEmpty_y1axqb_k$();
+        } else {
+          tmp_0 = false;
+        }
+        if (tmp_0) {
+          tmp$ret$0 = true;
           break $l$block_0;
         }
+        var _iterator__ex2g4s = tmp0.iterator_jk1svi_k$();
+        while (_iterator__ex2g4s.hasNext_bitz1p_k$()) {
+          var element = _iterator__ex2g4s.next_20eer_k$();
+          if (this.budget_1.get_isSpent_ziid8l_k$() || showsIn(this, element, area.box_1, this.marked_1.get_c1px32_k$(marks).over_1)) {
+            tmp$ret$0 = false;
+            break $l$block_0;
+          }
+        }
+        tmp$ret$0 = true;
       }
-      tmp$ret$0 = true;
+      tmp = tmp$ret$0;
+    } else {
+      tmp = false;
     }
-    if (tmp$ret$0)
+    if (tmp)
       return Unit_instance;
     var tmp0_0 = this.timerLines_1;
     var destination = ArrayList.new_kotlin_collections_ArrayList_ony0vx_k$();
@@ -6835,13 +6994,13 @@ class DrawPass {
     }
     var tmp$ret$7;
     $l$block_3: {
-      var tmp_0;
+      var tmp_1;
       if (isInterface(destination, Collection)) {
-        tmp_0 = destination.isEmpty_y1axqb_k$();
+        tmp_1 = destination.isEmpty_y1axqb_k$();
       } else {
-        tmp_0 = false;
+        tmp_1 = false;
       }
-      if (tmp_0) {
+      if (tmp_1) {
         tmp$ret$7 = false;
         break $l$block_3;
       }
@@ -6851,26 +7010,26 @@ class DrawPass {
         var line = element_0.component1_7eebsc_k$();
         var size = element_0.component2_7eebsb_k$();
         var after = element_0.component3_7eebsa_k$();
-        var tmp_1;
         var tmp_2;
+        var tmp_3;
         if (!(after == null) && after <= marks) {
           var tmp0_1 = get_width(area.box_1);
           var b = get_height(area.box_1);
-          tmp_2 = Math.min(tmp0_1, b) <= size;
+          tmp_3 = Math.min(tmp0_1, b) <= size;
         } else {
-          tmp_2 = false;
+          tmp_3 = false;
         }
-        if (tmp_2) {
+        if (tmp_3) {
           var tmp0_2 = grid(area.box_1);
           var tmp$ret$10;
           $l$block_2: {
-            var tmp_3;
+            var tmp_4;
             if (isInterface(tmp0_2, Collection)) {
-              tmp_3 = tmp0_2.isEmpty_y1axqb_k$();
+              tmp_4 = tmp0_2.isEmpty_y1axqb_k$();
             } else {
-              tmp_3 = false;
+              tmp_4 = false;
             }
-            if (tmp_3) {
+            if (tmp_4) {
               tmp$ret$10 = 0;
               break $l$block_2;
             }
@@ -6885,11 +7044,11 @@ class DrawPass {
             }
             tmp$ret$10 = count;
           }
-          tmp_1 = imul_0(5, tmp$ret$10) <= 35;
+          tmp_2 = imul_0(5, tmp$ret$10) <= 35;
         } else {
-          tmp_1 = false;
+          tmp_2 = false;
         }
-        if (tmp_1) {
+        if (tmp_2) {
           tmp$ret$7 = true;
           break $l$block_3;
         }
@@ -6913,7 +7072,7 @@ class DrawPass {
     while (_iterator__ex2g4s_4.hasNext_bitz1p_k$()) {
       var element_3 = _iterator__ex2g4s_4.next_20eer_k$();
       var tmp0_elvis_lhs = this.taken_1.get_wei43m_k$(element_3);
-      var tmp_4 = tmp0_elvis_lhs == null ? emptySet() : tmp0_elvis_lhs;
+      var tmp_5 = tmp0_elvis_lhs == null ? emptySet() : tmp0_elvis_lhs;
       var tmp0_4 = withIndex(grid(element_3.box_1));
       var destination_1 = ArrayList.new_kotlin_collections_ArrayList_ony0vx_k$();
       var _iterator__ex2g4s_5 = tmp0_4.iterator_jk1svi_k$();
@@ -6921,15 +7080,15 @@ class DrawPass {
         var element_4 = _iterator__ex2g4s_5.next_20eer_k$();
         var at_0 = element_4.component1_7eebsc_k$();
         var point = element_4.component2_7eebsb_k$();
-        var tmp_5;
+        var tmp_6;
         if (holds(area.box_1, point)) {
           var tmp0_safe_receiver = this.showing_1.get_wei43m_k$(element_3);
           var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : tmp0_safe_receiver[at_0];
-          tmp_5 = (tmp1_elvis_lhs == null ? 1.0 : tmp1_elvis_lhs) > 1 - 0.9;
+          tmp_6 = (tmp1_elvis_lhs == null ? 1.0 : tmp1_elvis_lhs) > 1 - 0.9;
         } else {
-          tmp_5 = false;
+          tmp_6 = false;
         }
-        if (tmp_5) {
+        if (tmp_6) {
           destination_1.add_utx5q5_k$(element_4);
         }
       }
@@ -6940,22 +7099,22 @@ class DrawPass {
         var tmp$ret$24 = item_0.index_1;
         destination_2.add_utx5q5_k$(tmp$ret$24);
       }
-      var tmp$ret$17 = plus_1(tmp_4, destination_2);
+      var tmp$ret$17 = plus_1(tmp_5, destination_2);
       result.put_4fpzoq_k$(element_3, tmp$ret$17);
     }
     var takes = result;
-    var tmp_6 = this.taps_1.subList_xle3r2_k$(index, this.taps_1.get_size_woubt6_k$());
-    var hidesWords = removeAll(tmp_6, DrawPass$tap$lambda(words));
+    var tmp_7 = this.taps_1.subList_xle3r2_k$(index, this.taps_1.get_size_woubt6_k$());
+    var hidesWords = removeAll(tmp_7, DrawPass$tap$lambda(words));
     var tmp0_5 = takes.get_values_ksazhn_k$();
     var tmp$ret$25;
     $l$block_5: {
-      var tmp_7;
+      var tmp_8;
       if (isInterface(tmp0_5, Collection)) {
-        tmp_7 = tmp0_5.isEmpty_y1axqb_k$();
+        tmp_8 = tmp0_5.isEmpty_y1axqb_k$();
       } else {
-        tmp_7 = false;
+        tmp_8 = false;
       }
-      if (tmp_7) {
+      if (tmp_8) {
         tmp$ret$25 = false;
         break $l$block_5;
       }
@@ -6983,15 +7142,16 @@ class DrawPass {
     tmp0_7.put_4fpzoq_k$(area, value);
     this.taps_1.add_dl6gt3_k$(index, area);
   }
-  tap$default_kz9u24_k$(area, marks, index, words, $super) {
+  tap$default_m76c12_k$(area, marks, index, words, isNamed, $super) {
     index = index === VOID ? this.taps_1.get_size_woubt6_k$() : index;
     words = words === VOID ? emptyList() : words;
+    isNamed = isNamed === VOID ? false : isNamed;
     var tmp;
     if ($super === VOID) {
-      this.tap_az4ear_k$(area, marks, index, words);
+      this.tap_wlzl6m_k$(area, marks, index, words, isNamed);
       tmp = Unit_instance;
     } else {
-      tmp = $super.tap_az4ear_k$.call(this, area, marks, index, words);
+      tmp = $super.tap_wlzl6m_k$.call(this, area, marks, index, words, isNamed);
     }
     return tmp;
   }
@@ -7029,6 +7189,7 @@ class DrawPass {
     var tmp$ret$1 = tmp_3;
     var element_0 = new Triple(tmp_1, tmp_2, tmp$ret$1);
     tmp0_0.add_utx5q5_k$(element_0);
+    dropSignsAt(this, place);
     var tmp0_1 = this.timers_1;
     var element_1 = new LiveTimer(place, clock.baseEpochMillis_1, clock.countsDown_1, font.size_1 * this.get_scale_iyf28x_k$(), font.weight_1, font.face_1.live_1, get_entries_1().get_c1px32_k$(numberToInt(2 * left)), color, color, clock.pattern_1, clock.timeZone_1);
     tmp0_1.add_utx5q5_k$(element_1);
@@ -7056,6 +7217,7 @@ class DrawPass {
       tmp_0 = tmp0_elvis_lhs;
     }
     var place = tmp_0;
+    dropSignsAt(this, place);
     var _destruct__k2r9zo = to(backdrop(this, place), this.get_scale_iyf28x_k$());
     var ground = _destruct__k2r9zo.component1_7eebsc_k$();
     var by = _destruct__k2r9zo.component2_7eebsb_k$();
@@ -7537,6 +7699,7 @@ class Modifiers {
     var tmp0_elvis_lhs = tmp$ret$4;
     var role = tmp0_elvis_lhs == null ? TapRole_Button_getInstance() : tmp0_elvis_lhs;
     var area = {_v: null};
+    var marks = {_v: 0};
     var accumulator = core;
     if (!steps.isEmpty_y1axqb_k$()) {
       var iterator = steps.listIterator_70e65o_k$(steps.get_size_woubt6_k$());
@@ -7572,7 +7735,7 @@ class Modifiers {
           }
           var tmp1_elvis_lhs = tmp_0;
           var edge = tmp1_elvis_lhs == null ? node.type_1 === 'Canvas' && !role.equals(TapRole_Button_getInstance()) ? Companion_getInstance_29().Capsule_1 : Companion_getInstance_29().Rectangle_1 : tmp1_elvis_lhs;
-          tmp$ret$7 = tmp4.drawnBy_7j0j77_k$(Modifiers$around$lambda(area, edge, target, path, node));
+          tmp$ret$7 = tmp4.drawnBy_7j0j77_k$(Modifiers$around$lambda(area, edge, target, path, this, marks, inside, node));
         }
         accumulator = tmp$ret$7;
       }
@@ -7606,7 +7769,7 @@ class Modifiers {
       }
       var group = toString_0(tmp_3);
       var tmp_4 = view;
-      view = tmp_4.drawnBy_7j0j77_k$(Modifiers$around$lambda_0(area, group, target, label, saysLabel, this, isChecked, role, path));
+      view = tmp_4.drawnBy_7j0j77_k$(Modifiers$around$lambda_0(marks, area, group, target, label, saysLabel, this, isChecked, role, path));
     } else if (!(label == null) && !saysLabel) {
       var holdsControls = node.contains_dwqvbo_k$(Modifiers$around$lambda_1);
       var tmp_5 = view;
@@ -7632,6 +7795,44 @@ class Modifiers {
     return new Part(tmp_6, tmp_8, tmp_9, tmp_11, tmp_12, (place == null ? null : get_name(place)) === 'matchParentSize');
   }
 }
+class Pill {
+  constructor(view, box, short) {
+    this.view_1 = view;
+    this.box_1 = box;
+    this.short_1 = short;
+  }
+  component1_7eebsc_k$() {
+    return this.view_1;
+  }
+  component2_7eebsb_k$() {
+    return this.box_1;
+  }
+  component3_7eebsa_k$() {
+    return this.short_1;
+  }
+  toString() {
+    return 'Pill(view=' + toString_1(this.view_1) + ', box=' + this.box_1.toString() + ', short=' + this.short_1 + ')';
+  }
+  hashCode() {
+    var result = hashCode_0(this.view_1);
+    result = imul_0(result, 31) + this.box_1.hashCode() | 0;
+    result = imul_0(result, 31) + (this.short_1 == null ? 0 : getStringHashCode(this.short_1)) | 0;
+    return result;
+  }
+  equals(other) {
+    if (this === other)
+      return true;
+    if (!(other instanceof Pill))
+      return false;
+    if (!equals(this.view_1, other.view_1))
+      return false;
+    if (!this.box_1.equals(other.box_1))
+      return false;
+    if (!(this.short_1 == other.short_1))
+      return false;
+    return true;
+  }
+}
 class Companion_20 {
   constructor() {
     Companion_instance_20 = this;
@@ -7640,21 +7841,23 @@ class Companion_20 {
   }
 }
 class NoticeViews {
-  constructor(services, textGrowth, isRightToLeft, isTapped) {
+  constructor(services, textGrowth, isTextLarge, isRightToLeft, isTapped) {
     Companion_getInstance_20();
     this.services_1 = services;
     this.textGrowth_1 = textGrowth;
+    this.isTextLarge_1 = isTextLarge;
     this.isRightToLeft_1 = isRightToLeft;
     this.isTapped_1 = isTapped;
     this.colors_1 = this.services_1.noticeColors_1;
   }
   placeOf_r0jzz5_k$(notice, canvas) {
-    return pill(this, notice, canvas).second_1;
+    return pill(this, notice, canvas).box_1;
   }
   drawOverPicture_pwdj6u_k$(notice, pass) {
     var _destruct__k2r9zo = pill(this, notice, pass.bounds_1);
     var pill_0 = _destruct__k2r9zo.component1_7eebsc_k$();
     var box = _destruct__k2r9zo.component2_7eebsb_k$();
+    var short = _destruct__k2r9zo.component3_7eebsa_k$();
     pass.notice_1 = box;
     var tmp0 = pass.get_openTaps_uvpug3_k$();
     var destination = ArrayList.new_kotlin_collections_ArrayList_ony0vx_k$();
@@ -7670,47 +7873,90 @@ class NoticeViews {
     pass.shape$default_tljjya_k$(pass.outline_bz33gr_k$(shape, box), notice.offer_1 == null ? this.colors_1.pill_1 : this.colors_1.text_1);
     pass.strokeInside_lf9b5k_k$(shape, box, new Solid(pass.color_ika3yj_k$(notice.offer_1 == null ? this.colors_1.border_1 : this.colors_1.page_1.faded_i2m1pa_k$(0.6))), new Stroke(0.5));
     var area = notice.offer_1 == null ? box : box.copy$default_6ytg3d_k$(VOID, VOID, VOID, pass.bounds_1.bottom_1);
-    tell(this, notice, pass, area, NoticeViews$drawOverPicture$lambda(pill_0, pass, box));
+    tell(this, notice, pass, area, short, NoticeViews$drawOverPicture$lambda(pill_0, pass, box));
     var _iterator__ex2g4s_0 = waiting.iterator_jk1svi_k$();
     while (_iterator__ex2g4s_0.hasNext_bitz1p_k$()) {
       var element_0 = _iterator__ex2g4s_0.next_20eer_k$();
       pass.keepOpen_qo444m_k$(element_0);
     }
   }
-  drawInPlaceOfWidget_68z4ou_k$(notice, pass) {
+  drawInPlaceOfWidget_h1p2kd_k$(notice, pass, isBare) {
     var canvas = pass.bounds_1;
+    if (isBare && !(notice == null)) {
+      return tell(this, notice, pass, canvas, VOID, NoticeViews$drawInPlaceOfWidget$lambda(this, notice, pass, canvas));
+    }
     pass.shape$default_tljjya_k$(new Rounded(canvas), this.colors_1.page_1);
     if (notice == null)
       return Unit_instance;
     var isSmall = get_width(canvas) < 250;
     var words = isSmall ? drawInPlaceOfWidget$words(this, notice, 15.0, 13.0) : drawInPlaceOfWidget$words(this, notice, 20.0, 15.0);
     var icon_0 = icon(this.services_1, notice.icon_1, false, get_paint(this.colors_1.secondaryText_1), this.isRightToLeft_1, VOID, isSmall ? 28.0 : 32.0);
-    var tmp0 = listOf_0([drawInPlaceOfWidget$padded(isSmall, stack(this, false, isSmall ? 16.0 : 20.0, 0.5, [icon_0, words])), drawInPlaceOfWidget$padded(isSmall, words)]);
-    var tmp$ret$0;
+    var tmp0_safe_receiver = notice.button_1;
+    var tmp;
+    if (tmp0_safe_receiver == null) {
+      tmp = null;
+    } else {
+      var _destruct__k2r9zo = isSmall ? to(13.0, 12.0) : to(15.0, 16.0);
+      var size = _destruct__k2r9zo.component1_7eebsc_k$();
+      var side = _destruct__k2r9zo.component2_7eebsb_k$();
+      var tmp_0 = text(this, tmp0_safe_receiver, size, 600, this.colors_1.page_1, 'Center').padded$default_8hpv9b_k$(side, 8.0, side, 8.0);
+      tmp = tmp_0.drawnBy_7j0j77_k$(NoticeViews$drawInPlaceOfWidget$lambda_0(pass, this));
+    }
+    var tmp1_safe_receiver = tmp;
+    var tmp_1;
+    if (tmp1_safe_receiver == null) {
+      tmp_1 = null;
+    } else {
+      var tmp_2;
+      if (drawInPlaceOfWidget$padded(isSmall, tmp1_safe_receiver).measure_luen6c_k$(new Constraints(VOID, get_width(canvas))).squeezed_1 === 0) {
+        tmp_2 = tmp1_safe_receiver;
+      } else {
+        tmp_2 = null;
+      }
+      tmp_1 = tmp_2;
+    }
+    var button = tmp_1;
+    var tmp0 = listOf_0([button, null]);
+    var destination = ArrayList.new_kotlin_collections_ArrayList_ony0vx_k$();
+    var _iterator__ex2g4s = tmp0.iterator_jk1svi_k$();
+    while (_iterator__ex2g4s.hasNext_bitz1p_k$()) {
+      var element = _iterator__ex2g4s.next_20eer_k$();
+      var this_0 = listOf_0([icon_0, null]);
+      var destination_0 = ArrayList.new_kotlin_collections_ArrayList_tdd6ob_k$(collectionSizeOrDefault(this_0, 10));
+      var _iterator__ex2g4s_0 = this_0.iterator_jk1svi_k$();
+      while (_iterator__ex2g4s_0.hasNext_bitz1p_k$()) {
+        var item = _iterator__ex2g4s_0.next_20eer_k$();
+        var tmp$ret$9 = drawInPlaceOfWidget$padded(isSmall, stack(this, false, isSmall ? 16.0 : 20.0, 0.5, [item, words, element]));
+        destination_0.add_utx5q5_k$(tmp$ret$9);
+      }
+      var list = destination_0;
+      addAll(destination, list);
+    }
+    var tmp$ret$10;
     $l$block: {
-      var _iterator__ex2g4s = tmp0.iterator_jk1svi_k$();
-      while (_iterator__ex2g4s.hasNext_bitz1p_k$()) {
-        var element = _iterator__ex2g4s.next_20eer_k$();
-        if (element.measure_luen6c_k$(new Constraints(VOID, get_width(canvas))).height_1 <= get_height(canvas)) {
-          tmp$ret$0 = element;
+      var _iterator__ex2g4s_1 = destination.iterator_jk1svi_k$();
+      while (_iterator__ex2g4s_1.hasNext_bitz1p_k$()) {
+        var element_0 = _iterator__ex2g4s_1.next_20eer_k$();
+        if (element_0.measure_luen6c_k$(new Constraints(VOID, get_width(canvas))).height_1 <= get_height(canvas)) {
+          tmp$ret$10 = element_0;
           break $l$block;
         }
       }
-      tmp$ret$0 = null;
+      tmp$ret$10 = null;
     }
-    var tmp0_elvis_lhs = tmp$ret$0;
-    var tmp;
-    if (tmp0_elvis_lhs == null) {
-      var this_0 = drawInPlaceOfWidget$words(this, notice, 13.0, 11.0).padded$default_8hpv9b_k$(8.0, 8.0, 8.0, 8.0);
+    var tmp2_elvis_lhs = tmp$ret$10;
+    var tmp_3;
+    if (tmp2_elvis_lhs == null) {
+      var this_1 = drawInPlaceOfWidget$words(this, notice, 13.0, 11.0).padded$default_8hpv9b_k$(8.0, 8.0, 8.0, 8.0);
       var tmp0_0 = pass.notes_1;
-      var element_0 = 'the notice is in its smallest type';
-      tmp0_0.add_utx5q5_k$(element_0);
-      tmp = this_0;
+      var element_1 = 'the notice is in its smallest type';
+      tmp0_0.add_utx5q5_k$(element_1);
+      tmp_3 = this_1;
     } else {
-      tmp = tmp0_elvis_lhs;
+      tmp_3 = tmp2_elvis_lhs;
     }
-    var content = tmp;
-    tell(this, notice, pass, canvas, NoticeViews$drawInPlaceOfWidget$lambda(content, pass, canvas));
+    var content = tmp_3;
+    tell(this, notice, pass, canvas, VOID, NoticeViews$drawInPlaceOfWidget$lambda_1(content, pass, canvas));
   }
 }
 class Part {
@@ -8266,6 +8512,9 @@ class ViewBuilder {
       case 'Canvas':
         tmp_2 = canvas(this.services_1, props, inside);
         break;
+      case 'Painting':
+        tmp_2 = painting(this.services_1, props);
+        break;
       case 'Progress':
         tmp_2 = progress(this.services_1, props, inside, label, this.request_1.nowEpochMillis_1);
         break;
@@ -8294,14 +8543,14 @@ class ViewBuilder {
         break;
     }
     var core = tmp_2;
-    var isJudged = this.request_1.settings_1.fontScale_1 > 1 && setOf_0(['Icon', 'Image', 'Canvas', 'Progress', 'Dots', 'Chart', 'LazyColumn']).contains_aljjnj_k$(node.type_1);
+    var isJudged = this.request_1.settings_1.fontScale_1 > 1 && setOf_0(['Icon', 'Image', 'Canvas', 'Painting', 'Progress', 'Dots', 'Chart', 'LazyColumn']).contains_aljjnj_k$(node.type_1);
     var tmp_9;
     if (isJudged) {
       tmp_9 = core.drawnBy_7j0j77_k$(ViewBuilder$part$lambda_0(path));
     } else {
       tmp_9 = core;
     }
-    return this.modifiers_1.around_kvzqyh_k$(this.services_1.watched_1(path, false, tmp_9), node, steps, path, above.inside_6w9k7g_k$(node, true), !setOf_0(['Row', 'Column', 'Box', 'Canvas', 'LazyColumn']).contains_aljjnj_k$(node.type_1));
+    return this.modifiers_1.around_kvzqyh_k$(this.services_1.watched_1(path, false, tmp_9), node, steps, path, above.inside_6w9k7g_k$(node, true), !setOf_0(['Row', 'Column', 'Box', 'Canvas', 'Painting', 'LazyColumn']).contains_aljjnj_k$(node.type_1));
   }
   part$default_zho3b_k$(node, path, above, steps, sign, layers, $super) {
     steps = steps === VOID ? node.get_steps_iyq03i_k$() : steps;
@@ -10768,56 +11017,63 @@ class WidgetSize extends Enum {
   }
 }
 class LayoutCut {
-  constructor(fault, text) {
+  constructor(fault, text, isPlainToSee) {
     text = text === VOID ? null : text;
+    isPlainToSee = isPlainToSee === VOID ? false : isPlainToSee;
     this.fault_1 = fault;
     this.text_1 = text;
+    this.isPlainToSee_1 = isPlainToSee;
   }
 }
 class Companion_34 {
   constructor() {
+    this.CONTROL_1 = 'control';
     this.LEAST_SCALE_1 = 0.8;
     this.OFFER_ROOM_1 = 30;
     this.LEAST_SCALE_ABOVE_OFFER_1 = 0.7;
   }
 }
 class WidgetCanvas {
-  constructor(width, height, size, scale) {
+  constructor(width, height, size, scale, part) {
     size = size === VOID ? Companion_instance_33.of_xga7kn_k$(width, height) : size;
     scale = scale === VOID ? 1.0 : scale;
+    part = part === VOID ? null : part;
     this.width_1 = width;
     this.height_1 = height;
     this.size_1 = size;
     this.scale_1 = scale;
+    this.part_1 = part;
   }
   get_zoom_woywws_k$() {
     var a = this.scale_1;
     return Math.max(a, 1.0);
   }
   get_aboveOffer_at5phk_k$() {
-    var tmp0 = 1 - 30 / this.height_1;
-    var b = 0.7 / this.scale_1;
+    var tmp0 = 1 - 30 * this.get_zoom_woywws_k$() / this.height_1;
+    var b = 0.7 * this.get_zoom_woywws_k$() / this.scale_1;
     var it = Math.max(tmp0, b);
-    return this.copy$default_419t0n_k$(VOID, this.height_1 * it, VOID, this.scale_1 * it);
+    return this.copy$default_4r9kj3_k$(VOID, this.height_1 * it, VOID, this.scale_1 * it);
   }
-  copy_463c4e_k$(width, height, size, scale) {
-    return new WidgetCanvas(width, height, size, scale);
+  copy_jpn0bt_k$(width, height, size, scale, part) {
+    return new WidgetCanvas(width, height, size, scale, part);
   }
-  copy$default_419t0n_k$(width, height, size, scale, $super) {
+  copy$default_4r9kj3_k$(width, height, size, scale, part, $super) {
     width = width === VOID ? this.width_1 : width;
     height = height === VOID ? this.height_1 : height;
     size = size === VOID ? this.size_1 : size;
     scale = scale === VOID ? this.scale_1 : scale;
-    return $super === VOID ? this.copy_463c4e_k$(width, height, size, scale) : $super.copy_463c4e_k$.call(this, width, height, size, scale);
+    part = part === VOID ? this.part_1 : part;
+    return $super === VOID ? this.copy_jpn0bt_k$(width, height, size, scale, part) : $super.copy_jpn0bt_k$.call(this, width, height, size, scale, part);
   }
   toString() {
-    return 'WidgetCanvas(width=' + this.width_1 + ', height=' + this.height_1 + ', size=' + this.size_1.toString() + ', scale=' + this.scale_1 + ')';
+    return 'WidgetCanvas(width=' + this.width_1 + ', height=' + this.height_1 + ', size=' + this.size_1.toString() + ', scale=' + this.scale_1 + ', part=' + this.part_1 + ')';
   }
   hashCode() {
     var result = getNumberHashCode(this.width_1);
     result = imul_0(result, 31) + getNumberHashCode(this.height_1) | 0;
     result = imul_0(result, 31) + this.size_1.hashCode() | 0;
     result = imul_0(result, 31) + getNumberHashCode(this.scale_1) | 0;
+    result = imul_0(result, 31) + (this.part_1 == null ? 0 : getStringHashCode(this.part_1)) | 0;
     return result;
   }
   equals(other) {
@@ -10832,6 +11088,8 @@ class WidgetCanvas {
     if (!this.size_1.equals(other.size_1))
       return false;
     if (!equals(this.scale_1, other.scale_1))
+      return false;
+    if (!(this.part_1 == other.part_1))
       return false;
     return true;
   }
@@ -10884,7 +11142,7 @@ class Link_0 {
 class Companion_35 {
   constructor() {
     Companion_instance_35 = this;
-    this.knownTypes_1 = setOf_0(['Row', 'Column', 'Box', 'Text', 'Chronometer', 'TextClock', 'Icon', 'Image', 'Canvas', 'Chart', 'Dots', 'Progress', 'LazyColumn']);
+    this.knownTypes_1 = setOf_0(['Row', 'Column', 'Box', 'Text', 'Chronometer', 'TextClock', 'Icon', 'Image', 'Canvas', 'Painting', 'Chart', 'Dots', 'Progress', 'LazyColumn']);
   }
   of_j3brrd_k$(json) {
     var tmp0_safe_receiver = json instanceof JsonObject ? json : null;
@@ -10996,15 +11254,17 @@ class Companion_35 {
   }
 }
 class WidgetNode {
-  constructor(type, props, text, children) {
+  constructor(type, props, text, children, isHidden) {
     Companion_getInstance_35();
     props = props === VOID ? new JsonObject(emptyMap()) : props;
     text = text === VOID ? '' : text;
     children = children === VOID ? emptyList() : children;
+    isHidden = isHidden === VOID ? false : isHidden;
     this.type_1 = type;
     this.props_1 = props;
     this.text_1 = text;
     this.children_1 = children;
+    this.isHidden_1 = isHidden;
   }
   get_isList_ew1iwh_k$() {
     return this.type_1 === 'LazyColumn';
@@ -11154,6 +11414,9 @@ class WidgetNode {
     }
     return tmp;
   }
+  get_paints_hxz7by_k$() {
+    return this.contains_dwqvbo_k$(WidgetNode$_get_paints_$lambda_41dmbb);
+  }
   toString() {
     return 'WidgetNode';
   }
@@ -11162,6 +11425,7 @@ class WidgetNode {
     result = imul_0(result, 31) + this.props_1.hashCode() | 0;
     result = imul_0(result, 31) + getStringHashCode(this.text_1) | 0;
     result = imul_0(result, 31) + hashCode_0(this.children_1) | 0;
+    result = imul_0(result, 31) + getBooleanHashCode(this.isHidden_1) | 0;
     return result;
   }
   equals(other) {
@@ -11176,6 +11440,8 @@ class WidgetNode {
     if (!(this.text_1 === other.text_1))
       return false;
     if (!equals(this.children_1, other.children_1))
+      return false;
+    if (!(this.isHidden_1 === other.isHidden_1))
       return false;
     return true;
   }
@@ -14189,6 +14455,15 @@ function isLetter(_this__u8e3s4) {
   }
   return isLetterImpl(_this__u8e3s4);
 }
+function isLetterOrDigit(_this__u8e3s4) {
+  if ((_Char___init__impl__6a9atx(97) <= _this__u8e3s4 ? _this__u8e3s4 <= _Char___init__impl__6a9atx(122) : false) || (_Char___init__impl__6a9atx(65) <= _this__u8e3s4 ? _this__u8e3s4 <= _Char___init__impl__6a9atx(90) : false) || (_Char___init__impl__6a9atx(48) <= _this__u8e3s4 ? _this__u8e3s4 <= _Char___init__impl__6a9atx(57) : false)) {
+    return true;
+  }
+  if (Char__compareTo_impl_ypi4mb(_this__u8e3s4, _Char___init__impl__6a9atx(128)) < 0) {
+    return false;
+  }
+  return isDigitImpl(_this__u8e3s4) || isLetterImpl(_this__u8e3s4);
+}
 function isDigit(_this__u8e3s4) {
   if (_Char___init__impl__6a9atx(48) <= _this__u8e3s4 ? _this__u8e3s4 <= _Char___init__impl__6a9atx(57) : false) {
     return true;
@@ -14298,6 +14573,41 @@ function _init_properties_stringJs_kt__bg7zye() {
     var tmp = STRING_CASE_INSENSITIVE_ORDER$lambda;
     STRING_CASE_INSENSITIVE_ORDER = new sam$kotlin_Comparator$0(tmp);
   }
+}
+function repeat(_this__u8e3s4, n) {
+  if (!(n >= 0)) {
+    var message = "Count 'n' must be non-negative, but was " + n + '.';
+    throw IllegalArgumentException.new_kotlin_IllegalArgumentException_sfqr8_k$(toString_1(message));
+  }
+  var tmp;
+  switch (n) {
+    case 0:
+      tmp = '';
+      break;
+    case 1:
+      tmp = toString_1(_this__u8e3s4);
+      break;
+    default:
+      var result = '';
+
+      if (!(charSequenceLength(_this__u8e3s4) === 0)) {
+        var s = toString_1(_this__u8e3s4);
+        var count = n;
+        $l$loop: while (true) {
+          if ((count & 1) === 1) {
+            result = result + s;
+          }
+          count = count >>> 1 | 0;
+          if (count === 0) {
+            break $l$loop;
+          }
+          s = s + s;
+        }
+      }
+
+      return result;
+  }
+  return tmp;
 }
 function endsWith(_this__u8e3s4, suffix, ignoreCase) {
   ignoreCase = ignoreCase === VOID ? false : ignoreCase;
@@ -16294,34 +16604,40 @@ function plain_3(_this__u8e3s4, op) {
           var message = 'the checker loads no picture';
           throw IllegalStateException.new_kotlin_IllegalStateException_w47ei6_k$(toString_1(message));
         } else {
-          if (op instanceof Layer) {
-            var this_1 = json([to('parts', plain_4(_this__u8e3s4, op.parts_1))]);
-            var effect = op.effect_1;
-            if (effect instanceof Transform) {
-              var $this$with = effect.by_1;
-              this_1['transform'] = [$this$with.a_1, $this$with.b_1, $this$with.c_1, $this$with.d_1, $this$with.dx_1, $this$with.dy_1];
-            } else {
-              if (effect instanceof Clip) {
-                this_1['clip'] = plain_2(effect.outline_1);
+          if (op instanceof Painting) {
+            var tmp_7 = to('painting', op.ops_1);
+            var tmp$ret$12 = [op.width_1, op.height_1];
+            tmp = json([tmp_7, to('size', tmp$ret$12), to('box', plain(op.box_1))]);
+          } else {
+            if (op instanceof Layer) {
+              var this_1 = json([to('parts', plain_4(_this__u8e3s4, op.parts_1))]);
+              var effect = op.effect_1;
+              if (effect instanceof Transform) {
+                var $this$with = effect.by_1;
+                this_1['transform'] = [$this$with.a_1, $this$with.b_1, $this$with.c_1, $this$with.d_1, $this$with.dx_1, $this$with.dy_1];
               } else {
-                if (effect instanceof Fade) {
-                  this_1['fade'] = effect.alpha_1;
+                if (effect instanceof Clip) {
+                  this_1['clip'] = plain_2(effect.outline_1);
                 } else {
-                  if (effect instanceof Shadow) {
-                    this_1['shadow'] = [effect.color_1, effect.radius_1, effect.x_1, effect.y_1];
+                  if (effect instanceof Fade) {
+                    this_1['fade'] = effect.alpha_1;
                   } else {
-                    if (effect instanceof Blur) {
-                      this_1['blur'] = effect.radius_1;
+                    if (effect instanceof Shadow) {
+                      this_1['shadow'] = [effect.color_1, effect.radius_1, effect.x_1, effect.y_1];
                     } else {
-                      noWhenBranchMatchedException();
+                      if (effect instanceof Blur) {
+                        this_1['blur'] = effect.radius_1;
+                      } else {
+                        noWhenBranchMatchedException();
+                      }
                     }
                   }
                 }
               }
+              tmp = this_1;
+            } else {
+              noWhenBranchMatchedException();
             }
-            tmp = this_1;
-          } else {
-            noWhenBranchMatchedException();
           }
         }
       }
@@ -16746,8 +17062,84 @@ function ListStyle_Clipped_getInstance() {
   static_init_5();
   return ListStyle_Clipped_instance;
 }
+function painting(_this__u8e3s4, props) {
+  return new View(_this__u8e3s4.budget_1, painting$lambda(props));
+}
 function canvas(_this__u8e3s4, props, inside) {
   return new View(_this__u8e3s4.budget_1, canvas$lambda(props, inside, _this__u8e3s4));
+}
+function painting$lambda$lambda($room, $props) {
+  return (pass, left, top) => {
+    var box = boxAt(left, top, $room.minWidth_1, $room.minHeight_1);
+    var tmp0_safe_receiver = get_array($props.get_wei43m_k$('size'));
+    var tmp;
+    if (tmp0_safe_receiver == null) {
+      tmp = null;
+    } else {
+      var destination = ArrayList.new_kotlin_collections_ArrayList_ony0vx_k$();
+      var _iterator__ex2g4s = tmp0_safe_receiver.iterator_jk1svi_k$();
+      while (_iterator__ex2g4s.hasNext_bitz1p_k$()) {
+        var element = _iterator__ex2g4s.next_20eer_k$();
+        var tmp0_safe_receiver_0 = get_length(element);
+        var tmp_0;
+        if (tmp0_safe_receiver_0 == null) {
+          tmp_0 = null;
+        } else {
+          var tmp_1;
+          if (tmp0_safe_receiver_0 >= 1) {
+            tmp_1 = tmp0_safe_receiver_0;
+          } else {
+            tmp_1 = null;
+          }
+          tmp_0 = tmp_1;
+        }
+        var tmp0_safe_receiver_1 = tmp_0;
+        if (tmp0_safe_receiver_1 == null)
+          null;
+        else {
+          destination.add_utx5q5_k$(tmp0_safe_receiver_1);
+        }
+      }
+      tmp = destination;
+    }
+    var tmp1_safe_receiver = tmp;
+    var tmp_2;
+    if (tmp1_safe_receiver == null) {
+      tmp_2 = null;
+    } else {
+      var tmp_3;
+      if (tmp1_safe_receiver.get_size_woubt6_k$() === 2) {
+        tmp_3 = tmp1_safe_receiver;
+      } else {
+        tmp_3 = null;
+      }
+      tmp_2 = tmp_3;
+    }
+    var tmp2_elvis_lhs = tmp_2;
+    var tmp_4;
+    if (tmp2_elvis_lhs == null) {
+      return Unit_instance;
+    } else {
+      tmp_4 = tmp2_elvis_lhs;
+    }
+    var _destruct__k2r9zo = tmp_4;
+    var width = _destruct__k2r9zo.get_c1px32_k$(0);
+    var height = _destruct__k2r9zo.get_c1px32_k$(1);
+    var tmp_5;
+    if (get_isEmpty(box)) {
+      pass.judgeRoom_qpk27s_k$('a Painting', box);
+      tmp_5 = Unit_instance;
+    } else {
+      var tmp0_elvis_lhs = get_string($props.get_wei43m_k$('ops'));
+      var tmp$ret$13 = tmp0_elvis_lhs == null ? '' : tmp0_elvis_lhs;
+      pass.painting_ibim6c_k$(new Painting(tmp$ret$13, width, height, box));
+      tmp_5 = Unit_instance;
+    }
+    return Unit_instance;
+  };
+}
+function painting$lambda($props) {
+  return (room) => new Measured(room.minWidth_1, room.minHeight_1, VOID, VOID, painting$lambda$lambda(room, $props));
 }
 function canvas$lambda$lambda$draw$moved$lambda($op, $depth, $opsLeft, $least, $box, $wide, $tall, $pass, $byX, $byY, $inside, $this_canvas) {
   return () => {
@@ -18577,6 +18969,15 @@ function painted($this, edge, fill, largest, isGround, isPicture) {
     tmp_13.groundColor_1 = tmp2_elvis_lhs == null ? $this.groundColor_1 : tmp2_elvis_lhs;
   }
 }
+function dropSignsAt($this, place) {
+  var tmp;
+  if ($this.budget_1.spend_w6o5i_k$($this.signs_1.get_size_woubt6_k$() / 4 | 0)) {
+    tmp = removeAll($this.signs_1, DrawPass$dropSignsAt$lambda(place));
+  } else {
+    tmp = false;
+  }
+  return tmp;
+}
 function showsIn($this, $receiver, box, before) {
   var part = within($receiver.place_1, box);
   var tmp;
@@ -18783,66 +19184,75 @@ function add_0($this, op, box, inked, glyph) {
   var tmp1_elvis_lhs = tmp0_safe_receiver == null ? null : with_0(tmp0_safe_receiver, place);
   tmp.reach_1 = tmp1_elvis_lhs == null ? place : tmp1_elvis_lhs;
   $this.ops_1.add_utx5q5_k$(op);
+  var tmp_0;
+  if (op instanceof Text) {
+    tmp_0 = true;
+  } else {
+    tmp_0 = op instanceof Icon;
+  }
+  if (tmp_0) {
+    dropSignsAt($this, $this.onBitmap_k3t7w2_k$(inked));
+  }
   var tmp2_safe_receiver = op instanceof Shape ? op : null;
   var tmp3_elvis_lhs = tmp2_safe_receiver == null ? null : tmp2_safe_receiver.fill_1;
-  var tmp_0;
+  var tmp_1;
   if (tmp3_elvis_lhs == null) {
     var tmp4_safe_receiver = op instanceof Text ? op : null;
-    tmp_0 = tmp4_safe_receiver == null ? null : tmp4_safe_receiver.fill_1;
+    tmp_1 = tmp4_safe_receiver == null ? null : tmp4_safe_receiver.fill_1;
   } else {
-    tmp_0 = tmp3_elvis_lhs;
+    tmp_1 = tmp3_elvis_lhs;
   }
-  var tmp5_elvis_lhs = tmp_0;
-  var tmp_1;
+  var tmp5_elvis_lhs = tmp_1;
+  var tmp_2;
   if (tmp5_elvis_lhs == null) {
     var tmp6_safe_receiver = op instanceof Icon ? op : null;
-    tmp_1 = tmp6_safe_receiver == null ? null : tmp6_safe_receiver.fill_1;
+    tmp_2 = tmp6_safe_receiver == null ? null : tmp6_safe_receiver.fill_1;
   } else {
-    tmp_1 = tmp5_elvis_lhs;
+    tmp_2 = tmp5_elvis_lhs;
   }
-  var fill = tmp_1;
+  var fill = tmp_2;
   var seen = within(place, $this.visible_1);
-  var tmp_2;
   var tmp_3;
+  var tmp_4;
   if (!get_isEmpty(seen)) {
-    var tmp_4;
+    var tmp_5;
     if (glyph == null) {
-      tmp_4 = null;
+      tmp_5 = null;
     } else {
-      tmp_4 = isFlat($this, glyph);
+      tmp_5 = isFlat($this, glyph);
     }
-    tmp_3 = !(tmp_4 === true);
+    tmp_4 = !(tmp_5 === true);
+  } else {
+    tmp_4 = false;
+  }
+  if (tmp_4) {
+    var tmp0 = get_width(seen);
+    var b = get_height(seen);
+    var tmp_6 = Math.max(tmp0, b);
+    var b_0 = $this.blur_1;
+    tmp_3 = tmp_6 >= Math.max(4.0, b_0);
   } else {
     tmp_3 = false;
   }
-  if (tmp_3) {
-    var tmp0 = get_width(seen);
-    var b = get_height(seen);
-    var tmp_5 = Math.max(tmp0, b);
-    var b_0 = $this.blur_1;
-    tmp_2 = tmp_5 >= Math.max(4.0, b_0);
-  } else {
-    tmp_2 = false;
-  }
-  var isLarge = tmp_2;
-  var tmp_6;
+  var isLarge = tmp_3;
   var tmp_7;
   var tmp_8;
+  var tmp_9;
   if (!isLarge) {
-    tmp_8 = true;
+    tmp_9 = true;
   } else {
     var tmp9_safe_receiver = fill == null ? null : get_alphas(fill);
     var tmp10_elvis_lhs = tmp9_safe_receiver == null ? null : max_0(tmp9_safe_receiver);
-    tmp_8 = !isStrong($this, tmp10_elvis_lhs == null ? 1.0 : tmp10_elvis_lhs);
+    tmp_9 = !isStrong($this, tmp10_elvis_lhs == null ? 1.0 : tmp10_elvis_lhs);
   }
-  if (tmp_8) {
-    tmp_7 = true;
+  if (tmp_9) {
+    tmp_8 = true;
   } else {
     var tmp11_safe_receiver = op instanceof Text ? op : null;
     var tmp12_safe_receiver = tmp11_safe_receiver == null ? null : tmp11_safe_receiver.text_1;
-    var tmp_9;
+    var tmp_10;
     if (tmp12_safe_receiver == null) {
-      tmp_9 = null;
+      tmp_10 = null;
     } else {
       var tmp$ret$7;
       $l$block: {
@@ -18857,23 +19267,23 @@ function add_0($this, op, box, inked, glyph) {
         }
         tmp$ret$7 = false;
       }
-      tmp_9 = tmp$ret$7;
+      tmp_10 = tmp$ret$7;
     }
-    tmp_7 = tmp_9 === false;
+    tmp_8 = tmp_10 === false;
   }
-  if (tmp_7) {
-    tmp_6 = true;
+  if (tmp_8) {
+    tmp_7 = true;
   } else {
     var tmp0_0 = samples(seen);
     var tmp$ret$9;
     $l$block_1: {
-      var tmp_10;
+      var tmp_11;
       if (isInterface(tmp0_0, Collection)) {
-        tmp_10 = tmp0_0.isEmpty_y1axqb_k$();
+        tmp_11 = tmp0_0.isEmpty_y1axqb_k$();
       } else {
-        tmp_10 = false;
+        tmp_11 = false;
       }
-      if (tmp_10) {
+      if (tmp_11) {
         tmp$ret$9 = true;
         break $l$block_1;
       }
@@ -18887,9 +19297,9 @@ function add_0($this, op, box, inked, glyph) {
       }
       tmp$ret$9 = true;
     }
-    tmp_6 = tmp$ret$9;
+    tmp_7 = tmp$ret$9;
   }
-  if (tmp_6)
+  if (tmp_7)
     return Unit_instance;
   var tmp0_1 = $this.marked_1;
   var element_1 = new Mark(within($this.onBitmap_k3t7w2_k$(inked), $this.visible_1), $this.grounds_1.get_size_woubt6_k$(), $this.blur_1, isStretched);
@@ -18898,7 +19308,7 @@ function add_0($this, op, box, inked, glyph) {
   if (tmp13_safe_receiver == null)
     null;
   else {
-    var tmp_11;
+    var tmp_12;
     var tmp0_safe_receiver_0 = op instanceof Shape ? op : null;
     var tmp1_safe_receiver = tmp0_safe_receiver_0 == null ? null : tmp0_safe_receiver_0.stroke_1;
     var tmp2_elvis_lhs = tmp1_safe_receiver == null ? null : tmp1_safe_receiver.width_1;
@@ -18906,11 +19316,11 @@ function add_0($this, op, box, inked, glyph) {
       var tmp3_safe_receiver = op instanceof Text ? op : null;
       var tmp4_safe_receiver_0 = tmp3_safe_receiver == null ? null : tmp3_safe_receiver.font_1;
       var tmp5_elvis_lhs_0 = tmp4_safe_receiver_0 == null ? null : tmp4_safe_receiver_0.size_1;
-      tmp_11 = liesUnder(grown(seen, -(tmp5_elvis_lhs_0 == null ? 0.0 : tmp5_elvis_lhs_0) / 2 * $this.get_scale_iyf28x_k$()), tmp13_safe_receiver.box_1);
+      tmp_12 = liesUnder(grown(seen, -(tmp5_elvis_lhs_0 == null ? 0.0 : tmp5_elvis_lhs_0) / 2 * $this.get_scale_iyf28x_k$()), tmp13_safe_receiver.box_1);
     } else {
-      tmp_11 = false;
+      tmp_12 = false;
     }
-    if (tmp_11) {
+    if (tmp_12) {
       tmp13_safe_receiver.isHidden_1 = true;
     }
   }
@@ -19115,6 +19525,17 @@ function painted$opacity(place, this$0, $edge, isWide, $fill, point) {
   }
   return tmp;
 }
+function DrawPass$dropSignsAt$lambda($place) {
+  return (sign) => {
+    var isCovered = !get_isEmpty(within(sign.place_1, $place));
+    var tmp;
+    if (isCovered) {
+      sign.among_1.remove_cedx0m_k$(sign.op_1);
+      tmp = Unit_instance;
+    }
+    return isCovered;
+  };
+}
 function DrawPass$transformed$lambda($by) {
   return () => new Transform($by);
 }
@@ -19316,7 +19737,7 @@ function DrawPass$scroll$row$lambda($part, $row) {
   };
 }
 function scroll$row(this$0, $box, by, ground, part) {
-  var this_0 = new DrawPass(this$0.scheme_1, new Box(0.0, 0.0, get_width($box) * by, part.height_1 * by), null, this$0.budget_1, ground, this$0.controlFills_1, VOID, VOID, this$0.growthBudget_1);
+  var this_0 = new DrawPass(this$0.scheme_1, new Box(0.0, 0.0, get_width($box) * by, part.height_1 * by), null, this$0.budget_1, ground, this$0.controlFills_1, VOID, VOID, this$0.growthBudget_1, this$0.isContrastRaised_1);
   this_0.timersBefore_1 = this$0.timersBefore_1 + this$0.timers_1.get_size_woubt6_k$() | 0;
   var tmp = Companion_instance_18.scaled$default_7msbkm_k$(by);
   this_0.transformed_21mzru_k$(tmp, DrawPass$scroll$row$lambda(part, this_0));
@@ -19614,7 +20035,7 @@ function list$lambda$lambda$lambda$lambda($width, $words) {
     if (tmp0_safe_receiver == null)
       null;
     else {
-      row.tap$default_kz9u24_k$(tmp0_safe_receiver, 0);
+      row.tap$default_m76c12_k$(tmp0_safe_receiver, 0);
     }
     return Unit_instance;
   };
@@ -19945,57 +20366,86 @@ function dots(_this__u8e3s4, props, inside, label) {
   var ink = inside.get_ink_18j3ib_k$();
   var wide = dots.columns_1 + (dots.columns_1 - 1 | 0) * dots.gap_1;
   var tall = dots.rows_1 + (dots.rows_1 - 1 | 0) * dots.gap_1;
-  var tmp0 = dots.marks_1;
-  var tmp$ret$0;
-  $l$block: {
-    var tmp_0;
-    if (isInterface(tmp0, Collection)) {
-      tmp_0 = tmp0.isEmpty_y1axqb_k$();
-    } else {
-      tmp_0 = false;
-    }
-    if (tmp_0) {
-      tmp$ret$0 = 0;
-      break $l$block;
-    }
-    var count = 0;
-    var _iterator__ex2g4s = tmp0.iterator_jk1svi_k$();
-    while (_iterator__ex2g4s.hasNext_bitz1p_k$()) {
-      var element = _iterator__ex2g4s.next_20eer_k$();
-      if (!equals(element, Blank_instance)) {
-        count = count + 1 | 0;
-        checkCountOverflow(count);
+  var tmp_0;
+  if (label == null) {
+    tmp_0 = true;
+  } else {
+    var tmp0 = dots.marks_1;
+    var tmp$ret$0;
+    $l$block_0: {
+      var tmp_1;
+      if (isInterface(tmp0, Collection)) {
+        tmp_1 = tmp0.isEmpty_y1axqb_k$();
+      } else {
+        tmp_1 = false;
       }
+      if (tmp_1) {
+        tmp$ret$0 = true;
+        break $l$block_0;
+      }
+      var _iterator__ex2g4s = tmp0.iterator_jk1svi_k$();
+      while (_iterator__ex2g4s.hasNext_bitz1p_k$()) {
+        var element = _iterator__ex2g4s.next_20eer_k$();
+        if (element instanceof Colored) {
+          tmp$ret$0 = false;
+          break $l$block_0;
+        }
+      }
+      tmp$ret$0 = true;
     }
-    tmp$ret$0 = count;
+    tmp_0 = tmp$ret$0;
   }
-  var count_0 = tmp$ret$0;
-  var tmp_1 = new View(_this__u8e3s4.budget_1, dots$lambda(wide, tall, inside, props, dots, ink));
-  var tmp0_0 = dots.marks_1;
-  var tmp$ret$2;
-  $l$block_0: {
-    var tmp_2;
-    if (isInterface(tmp0_0, Collection)) {
-      tmp_2 = tmp0_0.isEmpty_y1axqb_k$();
-    } else {
-      tmp_2 = false;
-    }
-    if (tmp_2) {
-      tmp$ret$2 = 0;
-      break $l$block_0;
-    }
-    var count_1 = 0;
+  var saysCount = tmp_0;
+  var tmp_2 = new View(_this__u8e3s4.budget_1, dots$lambda(wide, tall, inside, props, dots, ink));
+  var tmp_3;
+  if (saysCount) {
+    var tmp0_0 = dots.marks_1;
+    var destination = ArrayList.new_kotlin_collections_ArrayList_ony0vx_k$();
     var _iterator__ex2g4s_0 = tmp0_0.iterator_jk1svi_k$();
     while (_iterator__ex2g4s_0.hasNext_bitz1p_k$()) {
       var element_0 = _iterator__ex2g4s_0.next_20eer_k$();
-      if (equals(element_0, Empty_instance)) {
-        count_1 = count_1 + 1 | 0;
-        checkCountOverflow(count_1);
+      if (!equals(element_0, Blank_instance)) {
+        destination.add_utx5q5_k$(element_0);
       }
     }
-    tmp$ret$2 = count_1;
+    tmp_3 = counted(_this__u8e3s4.words_1, destination);
+  } else {
+    tmp_3 = null;
   }
-  return spoken_0(tmp_1, label, _this__u8e3s4.words_1.dotsFilled_vi0i44_k$(count_0 - tmp$ret$2 | 0, count_0));
+  return spoken_0(tmp_2, label, tmp_3);
+}
+function counted(_this__u8e3s4, marks) {
+  var destination = ArrayList.new_kotlin_collections_ArrayList_ony0vx_k$();
+  var _iterator__ex2g4s = marks.iterator_jk1svi_k$();
+  while (_iterator__ex2g4s.hasNext_bitz1p_k$()) {
+    var element = _iterator__ex2g4s.next_20eer_k$();
+    if (!equals(element, Empty_instance)) {
+      destination.add_utx5q5_k$(element);
+    }
+  }
+  var first = ArrayList.new_kotlin_collections_ArrayList_ony0vx_k$();
+  var second = ArrayList.new_kotlin_collections_ArrayList_ony0vx_k$();
+  var _iterator__ex2g4s_0 = destination.iterator_jk1svi_k$();
+  while (_iterator__ex2g4s_0.hasNext_bitz1p_k$()) {
+    var element_0 = _iterator__ex2g4s_0.next_20eer_k$();
+    var tmp;
+    if (element_0 instanceof Strength) {
+      tmp = element_0.fraction_1 < 1;
+    } else {
+      tmp = false;
+    }
+    if (tmp) {
+      first.add_utx5q5_k$(element_0);
+    } else {
+      second.add_utx5q5_k$(element_0);
+    }
+  }
+  var _destruct__k2r9zo = new Pair(first, second);
+  var faded = _destruct__k2r9zo.component1_7eebsc_k$();
+  var filled = _destruct__k2r9zo.component2_7eebsb_k$();
+  var colors = toSet_0(filled).get_size_woubt6_k$();
+  var full = colors > 1 ? _this__u8e3s4.dotsInColors_m9h0vb_k$(filled.get_size_woubt6_k$(), marks.get_size_woubt6_k$(), colors) : _this__u8e3s4.dotsFilled_vi0i44_k$(filled.get_size_woubt6_k$(), marks.get_size_woubt6_k$());
+  return faded.isEmpty_y1axqb_k$() ? full : full + ', ' + _this__u8e3s4.dotsFaded_yd6ssi_k$(faded.get_size_woubt6_k$(), marks.get_size_woubt6_k$());
 }
 function spoken$lambda$lambda($pass, $draw) {
   return () => {
@@ -20608,19 +21058,48 @@ function wrapped($this, inner, step, node, inside) {
 function sized($this, inner, minWidth, maxWidth, minHeight, maxHeight, isHeld, shows) {
   return inner.wrapped_5ifyjw_k$(Modifiers$sized$lambda(minWidth, maxWidth, minHeight, maxHeight, isHeld, shows));
 }
-function Modifiers$around$lambda($area, $edge, $target, $path, $node) {
+function Modifiers$around$lambda($area, $edge, $target, $path, this$0, $marks, $inside, $node) {
   return (pass, box, draw) => {
     $area._v = pass.area_hn2p7p_k$(box, $edge, '', $target, $path);
     draw();
     var tmp;
-    if (!($area._v == null)) {
-      pass.judgeEdge_uwx8x6_k$('a control', box);
+    var tmp_0;
+    var tmp_1;
+    var tmp0 = this$0.request_1.tapped_1;
+    var key = $path;
+    if ((isInterface(tmp0, KtMap) ? tmp0 : THROW_CCE()).containsKey_aw81wo_k$(key)) {
+      tmp_1 = pass.get_marks_iv3db1_k$() === $marks._v;
+    } else {
+      tmp_1 = false;
+    }
+    if (tmp_1) {
+      var tmp0_safe_receiver = $area._v;
+      var tmp_2;
+      if (tmp0_safe_receiver == null) {
+        tmp_2 = null;
+      } else {
+        tmp_2 = pass.liesOnPainting_oojd8p_k$(tmp0_safe_receiver);
+      }
+      tmp_0 = tmp_2 === true;
+    } else {
+      tmp_0 = false;
+    }
+    if (tmp_0) {
+      var tmp0_0 = get_width(box);
+      var b = get_height(box);
+      var tmp$ret$4 = Math.min(tmp0_0, b);
+      pass.shape$default_tljjya_k$(new Rounded(box, tmp$ret$4 / 4), $inside.role_wr68n8_k$('outline'));
       tmp = Unit_instance;
     }
-    var tmp_0;
+    var tmp_3;
+    if (!($area._v == null)) {
+      pass.judgeEdge_uwx8x6_k$('a control', box);
+      tmp_3 = Unit_instance;
+    }
+    var tmp_4;
     if (!($node.type_1 === 'Text')) {
       pass.showsSide_fa053j_k$($path, box);
-      tmp_0 = Unit_instance;
+      tmp_4 = Unit_instance;
     }
     return Unit_instance;
   };
@@ -20645,11 +21124,10 @@ function Modifiers$around$lambda$lambda_0(it) {
 function Modifiers$around$lambda$lambda_1(it) {
   return it.uncut_1;
 }
-function Modifiers$around$lambda_0($area, $group, $target, $label, $saysLabel, this$0, $isChecked, $role, $path) {
+function Modifiers$around$lambda_0($marks, $area, $group, $target, $label, $saysLabel, this$0, $isChecked, $role, $path) {
   return (pass, _unused_var__etf5q3, draw) => {
-    var _destruct__k2r9zo = to(pass.taps_1.get_size_woubt6_k$(), pass.get_marks_iv3db1_k$());
-    var index = _destruct__k2r9zo.component1_7eebsc_k$();
-    var marks = _destruct__k2r9zo.component2_7eebsb_k$();
+    var index = pass.taps_1.get_size_woubt6_k$();
+    $marks._v = pass.get_marks_iv3db1_k$();
     $area._v = null;
     var tmp = equals($target, Unavailable_instance);
     var heard = pass.inControl_sr6fvp_k$($group, tmp, Modifiers$around$lambda$lambda(this$0, $path, pass, draw));
@@ -20695,7 +21173,7 @@ function Modifiers$around$lambda_0($area, $group, $target, $label, $saysLabel, t
       null;
     else {
       var tmp_5 = name + state;
-      pass.tap_az4ear_k$(tmp1_safe_receiver.copy$default_3jvov5_k$(VOID, VOID, tmp_5, VOID, VOID, $isChecked, $role, uncut == null ? null : uncut + state), marks, index, heard);
+      pass.tap_wlzl6m_k$(tmp1_safe_receiver.copy$default_3jvov5_k$(VOID, VOID, tmp_5, VOID, VOID, $isChecked, $role, uncut == null ? null : uncut + state), $marks._v, index, heard, !($label == null));
     }
     return Unit_instance;
   };
@@ -21179,25 +21657,111 @@ function Modifiers$sized$lambda($minWidth, $maxWidth, $minHeight, $maxHeight, $i
 function pill($this, notice, canvas) {
   var room = grown(canvas, -8.0);
   var ink = notice.offer_1 == null ? $this.colors_1.text_1 : $this.colors_1.page_1;
-  var tmp0_safe_receiver = notice.offer_1;
-  var tmp;
-  if (tmp0_safe_receiver == null) {
-    tmp = null;
-  } else {
-    tmp = stack($this, true, 6.0, 0.5, [pill$icon($this, notice, ink, 15.0), text($this, tmp0_safe_receiver, 13.0, 600, ink, 'Start', 1)]).padded_qxywwl_k$(10.0, 6.0, 13.0, 6.0, $this.isRightToLeft_1);
+  var this_0 = listOf_0([11.0, 10.5, 10.0, 9.5]);
+  var destination = ArrayList.new_kotlin_collections_ArrayList_tdd6ob_k$(collectionSizeOrDefault(this_0, 10));
+  var _iterator__ex2g4s = this_0.iterator_jk1svi_k$();
+  while (_iterator__ex2g4s.hasNext_bitz1p_k$()) {
+    var item = _iterator__ex2g4s.next_20eer_k$();
+    var tmp;
+    if ($this.isTextLarge_1) {
+      var b = 11 / $this.textGrowth_1;
+      tmp = Math.max(item, b);
+    } else {
+      tmp = item;
+    }
+    var tmp$ret$2 = tmp;
+    destination.add_utx5q5_k$(tmp$ret$2);
   }
-  var tmp1_elvis_lhs = tmp;
-  var view = tmp1_elvis_lhs == null ? stack($this, true, 4.0, 0.5, [pill$icon($this, notice, ink, 13.0), text($this, notice.line_1, 11.0, 400, ink, 'Start')]).padded$default_8hpv9b_k$(8.0, 4.0, 8.0, 4.0) : tmp1_elvis_lhs;
+  var sizes = destination;
+  var tmp0_safe_receiver = notice.short_1;
+  var tmp_0;
+  if (tmp0_safe_receiver == null) {
+    tmp_0 = null;
+  } else {
+    var tmp_1;
+    if (pill$fitting(pill$forms(sizes, $this, notice, ink, notice.line_1), room) == null) {
+      tmp_1 = tmp0_safe_receiver;
+    } else {
+      tmp_1 = null;
+    }
+    tmp_0 = tmp_1;
+  }
+  var short = tmp_0;
+  var tmp1_safe_receiver = notice.offer_1;
+  var tmp_2;
+  if (tmp1_safe_receiver == null) {
+    tmp_2 = null;
+  } else {
+    var this_1 = notice.line_1;
+    var tmp_3;
+    if (notice.offersLine_1) {
+      tmp_3 = this_1;
+    } else {
+      tmp_3 = null;
+    }
+    var tmp$ret$8 = tmp_3;
+    var this_2 = listOfNotNull([tmp$ret$8, tmp1_safe_receiver]);
+    var destination_0 = ArrayList.new_kotlin_collections_ArrayList_tdd6ob_k$(collectionSizeOrDefault(this_2, 10));
+    var _iterator__ex2g4s_0 = this_2.iterator_jk1svi_k$();
+    while (_iterator__ex2g4s_0.hasNext_bitz1p_k$()) {
+      var item_0 = _iterator__ex2g4s_0.next_20eer_k$();
+      var tmp$ret$12 = pill$offer($this, ink, notice, item_0);
+      destination_0.add_utx5q5_k$(tmp$ret$12);
+    }
+    var tmp0_elvis_lhs = pill$fitting(destination_0, room);
+    tmp_2 = tmp0_elvis_lhs == null ? last(destination_0) : tmp0_elvis_lhs;
+  }
+  var tmp2_elvis_lhs = tmp_2;
+  var tmp_4;
+  if (tmp2_elvis_lhs == null) {
+    var $this$run = pill$forms(sizes, $this, notice, ink, short == null ? notice.line_1 : short);
+    var tmp0_elvis_lhs_0 = pill$fitting($this$run, room);
+    tmp_4 = tmp0_elvis_lhs_0 == null ? short == null ? first($this$run) : last($this$run) : tmp0_elvis_lhs_0;
+  } else {
+    tmp_4 = tmp2_elvis_lhs;
+  }
+  var view = tmp_4;
   var a = get_width(room);
-  var tmp_0 = Math.max(a, 0.0);
+  var tmp_5 = Math.max(a, 0.0);
   var a_0 = get_height(room) / 2;
-  var tmp$ret$3 = Math.max(a_0, 0.0);
-  var pill = view.measure_luen6c_k$(new Constraints(VOID, tmp_0, VOID, tmp$ret$3));
-  return to(pill, boxAt(get_centerX(room) - pill.width_1 / 2, room.bottom_1 - pill.height_1, pill.width_1, pill.height_1));
+  var tmp$ret$18 = Math.max(a_0, 0.0);
+  var pill = view.measure_luen6c_k$(new Constraints(VOID, tmp_5, VOID, tmp$ret$18));
+  return new Pill(pill, boxAt(get_centerX(room) - pill.width_1 / 2, room.bottom_1 - pill.height_1, pill.width_1, pill.height_1), short);
 }
-function tell($this, notice, pass, box, draw) {
+function bare($this, notice, pass) {
+  var canvas = pass.bounds_1;
+  var beside = stack($this, true, 8.0, 0.5, [bare$icon($this, notice, 20.0), text($this, notice.line_1, 12.0, 600, $this.colors_1.text_1, 'Start')]).padded$default_8hpv9b_k$(16.0, 8.0, 16.0, 8.0);
+  var tmp;
+  if (get_width(canvas) >= 2 * get_height(canvas)) {
+    var $this$run = beside.measure_luen6c_k$(new Constraints(VOID, get_width(canvas)));
+    tmp = ($this$run.height_1 <= get_height(canvas) && $this$run.squeezed_1 === 0);
+  } else {
+    tmp = false;
+  }
+  var fits = tmp;
+  var tmp_0;
+  if (fits) {
+    tmp_0 = beside;
+  } else {
+    var this_0 = bare$icon($this, notice, 28.0);
+    var tmp0 = pass.notes_1;
+    var element = 'the notice has no room for words';
+    tmp0.add_utx5q5_k$(element);
+    tmp_0 = this_0;
+  }
+  return tmp_0;
+}
+function tell($this, notice, pass, box, short, draw) {
+  short = short === VOID ? null : short;
   pass.heard_yr84c2_k$(NoticeViews$tell$lambda($this, pass, draw));
-  var words = bounded(notice.get_words_j0u8w0_k$(), 500);
+  var tmp;
+  if (notice.takesTap_1) {
+    tmp = short;
+  } else {
+    tmp = null;
+  }
+  var tmp$ret$0 = tmp;
+  var words = bounded(joinToString_0(listOfNotNull([tmp$ret$0, notice.get_words_j0u8w0_k$()])), 500);
   if (notice.takesTap_1) {
     var tmp0_safe_receiver = pass.area_hn2p7p_k$(box, Companion_getInstance_20().pillShape_1, words, Notice_instance, emptyList());
     if (tmp0_safe_receiver == null)
@@ -21234,9 +21798,48 @@ function Companion_getInstance_20() {
 function pill$icon(this$0, $notice, ink, side) {
   return icon(this$0.services_1, $notice.icon_1, false, get_paint(ink), this$0.isRightToLeft_1, VOID, side * this$0.textGrowth_1);
 }
+function pill$line(this$0, ink, words, size, icon) {
+  icon = icon === VOID ? null : icon;
+  return stack(this$0, true, 4.0, 0.5, [icon, text(this$0, words, size, 400, ink, 'Start')]).padded$default_8hpv9b_k$(8.0, 4.0, 8.0, 4.0);
+}
+function pill$forms(sizes, this$0, $notice, ink, words) {
+  var tmp = listOf(pill$line(this$0, ink, words, 11.0, pill$icon(this$0, $notice, ink, 13.0)));
+  var destination = ArrayList.new_kotlin_collections_ArrayList_tdd6ob_k$(collectionSizeOrDefault(sizes, 10));
+  var _iterator__ex2g4s = sizes.iterator_jk1svi_k$();
+  while (_iterator__ex2g4s.hasNext_bitz1p_k$()) {
+    var item = _iterator__ex2g4s.next_20eer_k$();
+    var tmp$ret$2 = pill$line(this$0, ink, words, item);
+    destination.add_utx5q5_k$(tmp$ret$2);
+  }
+  return plus_0(tmp, destination);
+}
+function pill$fitting(_this__u8e3s4, room) {
+  var tmp$ret$0;
+  $l$block: {
+    var _iterator__ex2g4s = _this__u8e3s4.iterator_jk1svi_k$();
+    while (_iterator__ex2g4s.hasNext_bitz1p_k$()) {
+      var element = _iterator__ex2g4s.next_20eer_k$();
+      if (element.measure_luen6c_k$(new Constraints()).width_1 <= get_width(room)) {
+        tmp$ret$0 = element;
+        break $l$block;
+      }
+    }
+    tmp$ret$0 = null;
+  }
+  return tmp$ret$0;
+}
+function pill$offer(this$0, ink, $notice, words) {
+  return stack(this$0, true, 6.0, 0.5, [pill$icon(this$0, $notice, ink, 15.0), text(this$0, words, 13.0, 600, ink, 'Start', 1)]).padded_qxywwl_k$(10.0, 6.0, 13.0, 6.0, this$0.isRightToLeft_1);
+}
 function NoticeViews$drawOverPicture$lambda($pill, $pass, $box) {
   return () => {
     $pill.draw_1($pass, $box.left_1, $box.top_1);
+    return Unit_instance;
+  };
+}
+function NoticeViews$drawInPlaceOfWidget$lambda(this$0, $notice, $pass, $canvas) {
+  return () => {
+    bare(this$0, $notice, $pass).drawIn_w6ctnu_k$($pass, $canvas);
     return Unit_instance;
   };
 }
@@ -21255,11 +21858,21 @@ function drawInPlaceOfWidget$padded(isSmall, view) {
   var it = isSmall ? 12.0 : 24.0;
   return view.padded$default_8hpv9b_k$(it, 16.0, it, 16.0);
 }
-function NoticeViews$drawInPlaceOfWidget$lambda($content, $pass, $canvas) {
+function NoticeViews$drawInPlaceOfWidget$lambda_0($pass, this$0) {
+  return (_unused_var__etf5q3, box, draw) => {
+    $pass.shape$default_tljjya_k$($pass.outline_bz33gr_k$(Rounded_0.new_com_anthropic_claude_madewidget_bitmaprenderer_tree_ShapeKind_Rounded_f0ulz2_k$(24.0), box), this$0.colors_1.text_1);
+    draw();
+    return Unit_instance;
+  };
+}
+function NoticeViews$drawInPlaceOfWidget$lambda_1($content, $pass, $canvas) {
   return () => {
     $content.drawIn_w6ctnu_k$($pass, $canvas);
     return Unit_instance;
   };
+}
+function bare$icon(this$0, $notice, side) {
+  return icon(this$0.services_1, $notice.icon_1, false, get_paint(this$0.colors_1.text_1), this$0.isRightToLeft_1, VOID, side);
 }
 function NoticeViews$tell$lambda(this$0, $pass, $draw) {
   return () => {
@@ -21936,13 +22549,102 @@ function draw_0($this, pass, box, laid, block, isClipped) {
     var isDotted = block.isCut_1 && $this.look_1.overflow_1.equals(Overflow_Ellipsis_getInstance());
     if (block.isCut_1 || isClipped) {
       var tmp0_4 = pass.cuts_1;
-      var element_4 = new LayoutCut((isDotted ? 'ends in dots' : 'is cut off') + '. Give it more room, fewer words, smaller type or `autoSize`', $this.text_1);
-      tmp0_4.add_utx5q5_k$(element_4);
+      var tmp_8 = (isDotted ? 'ends in dots' : 'is cut off') + '. Give it more room, fewer words, smaller type or `autoSize`';
+      var tmp_9;
+      if (isDotted && !isClipped) {
+        var tmp$ret$23;
+        $l$block_1: {
+          var tmp_10;
+          if (isInterface(seen, Collection)) {
+            tmp_10 = seen.isEmpty_y1axqb_k$();
+          } else {
+            tmp_10 = false;
+          }
+          if (tmp_10) {
+            tmp$ret$23 = false;
+            break $l$block_1;
+          }
+          var _iterator__ex2g4s_1 = seen.iterator_jk1svi_k$();
+          while (_iterator__ex2g4s_1.hasNext_bitz1p_k$()) {
+            var element_4 = _iterator__ex2g4s_1.next_20eer_k$();
+            var tmp$ret$25;
+            $l$block_0: {
+              var inductionVariable_0 = 0;
+              while (inductionVariable_0 < charSequenceLength(element_4)) {
+                var element_5 = charSequenceGet(element_4, inductionVariable_0);
+                inductionVariable_0 = inductionVariable_0 + 1 | 0;
+                if (isLetterOrDigit(element_5)) {
+                  tmp$ret$25 = true;
+                  break $l$block_0;
+                }
+              }
+              tmp$ret$25 = false;
+            }
+            if (tmp$ret$25) {
+              tmp$ret$23 = true;
+              break $l$block_1;
+            }
+          }
+          tmp$ret$23 = false;
+        }
+        tmp_9 = tmp$ret$23;
+      } else {
+        tmp_9 = false;
+      }
+      var element_6 = new LayoutCut(tmp_8, $this.text_1, tmp_9);
+      tmp0_4.add_utx5q5_k$(element_6);
     }
     if (block.breaksAWord_1) {
-      var tmp0_5 = pass.cuts_1;
-      var element_5 = new LayoutCut('has a word that is broken in its middle. Give it more width, smaller type or `autoSize`', $this.text_1);
-      tmp0_5.add_utx5q5_k$(element_5);
+      var tmp_11;
+      var tmp_12 = seen.get_size_woubt6_k$();
+      var tmp0_5 = block.lines_1;
+      var tmp$ret$28;
+      $l$block_2: {
+        var tmp_13;
+        if (isInterface(tmp0_5, Collection)) {
+          tmp_13 = tmp0_5.isEmpty_y1axqb_k$();
+        } else {
+          tmp_13 = false;
+        }
+        if (tmp_13) {
+          tmp$ret$28 = 0;
+          break $l$block_2;
+        }
+        var count_0 = 0;
+        var _iterator__ex2g4s_2 = tmp0_5.iterator_jk1svi_k$();
+        while (_iterator__ex2g4s_2.hasNext_bitz1p_k$()) {
+          var element_7 = _iterator__ex2g4s_2.next_20eer_k$();
+          var this_1 = element_7.text_1;
+          if (charSequenceLength(this_1) > 0) {
+            count_0 = count_0 + 1 | 0;
+            checkCountOverflow(count_0);
+          }
+        }
+        tmp$ret$28 = count_0;
+      }
+      if (tmp_12 === tmp$ret$28) {
+        var tmp0_6 = $this.text_1;
+        var tmp$ret$31;
+        $l$block_3: {
+          var inductionVariable_1 = 0;
+          while (inductionVariable_1 < charSequenceLength(tmp0_6)) {
+            var element_8 = charSequenceGet(tmp0_6, inductionVariable_1);
+            inductionVariable_1 = inductionVariable_1 + 1 | 0;
+            if (isDigit(element_8)) {
+              tmp$ret$31 = false;
+              break $l$block_3;
+            }
+          }
+          tmp$ret$31 = true;
+        }
+        tmp_11 = tmp$ret$31;
+      } else {
+        tmp_11 = false;
+      }
+      var isAllThere = tmp_11;
+      var tmp0_7 = pass.cuts_1;
+      var element_9 = new LayoutCut('has a word that is broken in its middle. Give it more width, smaller type or `autoSize`', $this.text_1, isAllThere);
+      tmp0_7.add_utx5q5_k$(element_9);
     }
   }
   if (!isDrawn)
@@ -21959,55 +22661,55 @@ function draw_0($this, pass, box, laid, block, isClipped) {
     }
   }
   var words = pass.isInControl_1 && !isWhole ? joinToString_0(seen, ' ') : spoken;
-  var tmp_8;
+  var tmp_14;
   if (block.isCut_1) {
-    var tmp_9 = seen.get_size_woubt6_k$();
-    var tmp0_6 = block.lines_1;
-    var tmp$ret$27;
-    $l$block: {
-      var tmp_10;
-      if (isInterface(tmp0_6, Collection)) {
-        tmp_10 = tmp0_6.isEmpty_y1axqb_k$();
+    var tmp_15 = seen.get_size_woubt6_k$();
+    var tmp0_8 = block.lines_1;
+    var tmp$ret$36;
+    $l$block_4: {
+      var tmp_16;
+      if (isInterface(tmp0_8, Collection)) {
+        tmp_16 = tmp0_8.isEmpty_y1axqb_k$();
       } else {
-        tmp_10 = false;
+        tmp_16 = false;
       }
-      if (tmp_10) {
-        tmp$ret$27 = 0;
-        break $l$block;
+      if (tmp_16) {
+        tmp$ret$36 = 0;
+        break $l$block_4;
       }
-      var count_0 = 0;
-      var _iterator__ex2g4s_1 = tmp0_6.iterator_jk1svi_k$();
-      while (_iterator__ex2g4s_1.hasNext_bitz1p_k$()) {
-        var element_6 = _iterator__ex2g4s_1.next_20eer_k$();
-        var this_1 = element_6.text_1;
-        if (charSequenceLength(this_1) > 0) {
-          count_0 = count_0 + 1 | 0;
-          checkCountOverflow(count_0);
+      var count_1 = 0;
+      var _iterator__ex2g4s_3 = tmp0_8.iterator_jk1svi_k$();
+      while (_iterator__ex2g4s_3.hasNext_bitz1p_k$()) {
+        var element_10 = _iterator__ex2g4s_3.next_20eer_k$();
+        var this_2 = element_10.text_1;
+        if (charSequenceLength(this_2) > 0) {
+          count_1 = count_1 + 1 | 0;
+          checkCountOverflow(count_1);
         }
       }
-      tmp$ret$27 = count_0;
+      tmp$ret$36 = count_1;
     }
-    tmp_8 = tmp_9 === tmp$ret$27;
+    tmp_14 = tmp_15 === tmp$ret$36;
   } else {
-    tmp_8 = false;
+    tmp_14 = false;
   }
-  var lacksOnlyItsEnd = tmp_8;
-  var tmp_11 = with_0(box, ink);
-  var tmp_12 = _get_ownLine__8r1j61($this) * block.scale_1;
-  var tmp_13;
+  var lacksOnlyItsEnd = tmp_14;
+  var tmp_17 = with_0(box, ink);
+  var tmp_18 = _get_ownLine__8r1j61($this) * block.scale_1;
+  var tmp_19;
   if (lacksOnlyItsEnd) {
-    var tmp_14;
+    var tmp_20;
     if (contains_2(spoken, $this.text_1)) {
-      tmp_14 = spoken;
+      tmp_20 = spoken;
     } else {
-      tmp_14 = null;
+      tmp_20 = null;
     }
-    var tmp8_elvis_lhs = tmp_14;
-    tmp_13 = tmp8_elvis_lhs == null ? $this.text_1 : tmp8_elvis_lhs;
+    var tmp8_elvis_lhs = tmp_20;
+    tmp_19 = tmp8_elvis_lhs == null ? $this.text_1 : tmp8_elvis_lhs;
   } else {
-    tmp_13 = words;
+    tmp_19 = words;
   }
-  pass.say_fi9yg8_k$(tmp_11, words, true, tmp_12, tmp_13);
+  pass.say_fi9yg8_k$(tmp_17, words, true, tmp_18, tmp_19);
 }
 function wrap($this, scale, width, mostLines) {
   if (!$this.services_1.budget_1.spend_w6o5i_k$(1 + ($this.text_1.length / 4 | 0) | 0))
@@ -22849,14 +23551,34 @@ function image($this, node, inside, label) {
   if (url == null) {
     tmp = null;
   } else {
-    tmp = $this.services_1.imageRatio_1(url);
+    var tmp_0;
+    var tmp_1;
+    if (node.isHidden_1) {
+      tmp_1 = true;
+    } else {
+      var tmp0_safe_receiver = $this.request_1.root_1;
+      tmp_1 = (tmp0_safe_receiver == null ? null : tmp0_safe_receiver.get_paints_hxz7by_k$()) === true;
+    }
+    if (!tmp_1) {
+      tmp_0 = url;
+    } else {
+      tmp_0 = null;
+    }
+    tmp = tmp_0;
   }
-  var ratio = tmp;
-  var tmp1_elvis_lhs = Companion_getInstance_27().of_ml0nxs_k$(node.props_1.get_6bo4tg_k$('alignment'));
-  var _destruct__k2r9zo = tmp1_elvis_lhs == null ? Companion_getInstance_27().Center_1 : tmp1_elvis_lhs;
+  var tmp1_safe_receiver = tmp;
+  var tmp_2;
+  if (tmp1_safe_receiver == null) {
+    tmp_2 = null;
+  } else {
+    tmp_2 = $this.services_1.imageRatio_1(tmp1_safe_receiver);
+  }
+  var ratio = tmp_2;
+  var tmp2_elvis_lhs = Companion_getInstance_27().of_ml0nxs_k$(node.props_1.get_6bo4tg_k$('alignment'));
+  var _destruct__k2r9zo = tmp2_elvis_lhs == null ? Companion_getInstance_27().Center_1 : tmp2_elvis_lhs;
   var x = _destruct__k2r9zo.component1_7eebsc_k$();
   var y = _destruct__k2r9zo.component2_7eebsb_k$();
-  return new View($this.services_1.budget_1, ViewBuilder$image$lambda(ratio, node, x, inside, y, label, url, $this));
+  return new View($this.services_1.budget_1, ViewBuilder$image$lambda(ratio, node, x, inside, y, label, $this, url));
 }
 function ViewBuilder$part$lambda(it) {
   return new Measured(0.0, 0.0, VOID, VOID, ViewBuilder$part$lambda$lambda);
@@ -22920,7 +23642,7 @@ function ViewBuilder$image$lambda$lambda$lambda($pass, $url, $ratio, $drawn, $in
     return Unit_instance;
   };
 }
-function ViewBuilder$image$lambda$lambda($width, $height, $node, $ratio, $x, $inside, $y, $label, $url, this$0) {
+function ViewBuilder$image$lambda$lambda($width, $height, $node, $ratio, $x, $inside, $y, $label, this$0, $url) {
   return (pass, left, top) => {
     var it = boxAt(left, top, $width, $height);
     var box = $node.string_m28nxz_k$('contentScale') === 'Crop' ? pass.toEdge_ntpsfs_k$(it) : it;
@@ -22965,14 +23687,34 @@ function ViewBuilder$image$lambda$lambda($width, $height, $node, $ratio, $x, $in
     var tmp_8 = new Rounded(box);
     pass.clipped_ycr04n_k$(tmp_8, ViewBuilder$image$lambda$lambda$lambda(pass, $url, $ratio, drawn, $inside, this$0));
     var tmp_9;
-    if (!($label == null)) {
-      pass.say$default_spnk3r_k$(box, $label, false);
+    if ($node.isHidden_1) {
+      var tmp_10 = get_centerX(box);
+      var tmp_11 = get_centerY(box);
+      var tmp0_1 = get_width(box);
+      var b_1 = get_height(box);
+      var a = Math.min(tmp0_1, b_1) / 4;
+      var tmp$ret$9 = Math.min(a, 14.0);
+      var it_1 = boxAround(tmp_10, tmp_11, tmp$ret$9);
+      pass.sign_hqia7m_k$(new Icon('eyeSlash', it_1, pass.ink$default_e0xa8i_k$(get_paint($inside.role_wr68n8_k$('onSurfaceVariant')), it_1, it_1), false));
       tmp_9 = Unit_instance;
+    }
+    var this_1 = this$0.services_1.words_1.get_hiddenImage_eeqvs_k$();
+    var tmp_12;
+    if ($node.isHidden_1) {
+      tmp_12 = this_1;
+    } else {
+      tmp_12 = null;
+    }
+    var tmp$ret$12 = tmp_12;
+    var _iterator__ex2g4s = listOfNotNull([$label, tmp$ret$12]).iterator_jk1svi_k$();
+    while (_iterator__ex2g4s.hasNext_bitz1p_k$()) {
+      var words = _iterator__ex2g4s.next_20eer_k$();
+      pass.say$default_spnk3r_k$(box, words, false);
     }
     return Unit_instance;
   };
 }
-function ViewBuilder$image$lambda($ratio, $node, $x, $inside, $y, $label, $url, this$0) {
+function ViewBuilder$image$lambda($ratio, $node, $x, $inside, $y, $label, this$0, $url) {
   return (room) => {
     var tmp;
     if (isFinite(room.maxWidth_1)) {
@@ -22995,7 +23737,7 @@ function ViewBuilder$image$lambda($ratio, $node, $x, $inside, $y, $label, $url, 
       tmp_0 = Math.min(wide, b);
     }
     var width = room.width_h0xe6_k$(tmp_0);
-    return new Measured(width, height, VOID, VOID, ViewBuilder$image$lambda$lambda(width, height, $node, $ratio, $x, $inside, $y, $label, $url, this$0));
+    return new Measured(width, height, VOID, VOID, ViewBuilder$image$lambda$lambda(width, height, $node, $ratio, $x, $inside, $y, $label, this$0, $url));
   };
 }
 var textSteps;
@@ -23035,7 +23777,7 @@ function draw_1($this, scheme, fills) {
     tmp_0 = null;
   }
   var tmp$ret$0 = tmp_0;
-  var pass = new DrawPass(scheme, $this.canvas_1, $this.request_1.cornerRadius_1, $this.services_1.budget_1, tmp, fills, $this.room_1, $this.zoom_1, tmp$ret$0);
+  var pass = new DrawPass(scheme, $this.canvas_1, $this.request_1.cornerRadius_1, $this.services_1.budget_1, tmp, fills, $this.room_1, $this.zoom_1, tmp$ret$0, $this.request_1.settings_1.isContrastRaised_1);
   var tmp_1;
   if ($this.fitted_1 == null) {
     tmp_1 = $this.textGrowth_1;
@@ -23047,59 +23789,60 @@ function draw_1($this, scheme, fills) {
     tmp_1 = Math.min(tmp0, tmp2, c);
   }
   var noticeGrowth = tmp_1;
+  var tmp_2 = $this.request_1.settings_1.fontScale_1 > 1;
   var tmp0_0 = $this.request_1.tapped_1;
   var key = emptyList();
   var tmp$ret$4 = (isInterface(tmp0_0, KtMap) ? tmp0_0 : THROW_CCE()).containsKey_aw81wo_k$(key);
-  var notices = new NoticeViews($this.services_1, noticeGrowth, $this.request_1.settings_1.isRightToLeft_1, tmp$ret$4);
+  var notices = new NoticeViews($this.services_1, noticeGrowth, tmp_2, $this.request_1.settings_1.isRightToLeft_1, tmp$ret$4);
   var tmp0_elvis_lhs = $this.fitted_1;
-  var tmp_2;
+  var tmp_3;
   if (tmp0_elvis_lhs == null) {
-    notices.drawInPlaceOfWidget_68z4ou_k$($this.request_1.notice_1, pass);
+    notices.drawInPlaceOfWidget_h1p2kd_k$($this.request_1.notice_1, pass, !($this.request_1.canvas_1.part_1 == null));
     return pass;
   } else {
-    tmp_2 = tmp0_elvis_lhs;
+    tmp_3 = tmp0_elvis_lhs;
   }
-  var _destruct__k2r9zo = tmp_2;
+  var _destruct__k2r9zo = tmp_3;
   var step = _destruct__k2r9zo.component1_7eebsc_k$();
   var content = _destruct__k2r9zo.component2_7eebsb_k$();
-  var tmp_3 = pass;
+  var tmp_4 = pass;
   var tmp1_safe_receiver = $this.request_1.notice_1;
-  var tmp_4;
+  var tmp_5;
   if (tmp1_safe_receiver == null) {
-    tmp_4 = null;
+    tmp_5 = null;
   } else {
-    var tmp_5;
+    var tmp_6;
     if (!(tmp1_safe_receiver.offer_1 == null)) {
-      tmp_5 = tmp1_safe_receiver;
+      tmp_6 = tmp1_safe_receiver;
     } else {
-      tmp_5 = null;
+      tmp_6 = null;
     }
-    tmp_4 = tmp_5;
+    tmp_5 = tmp_6;
   }
-  var tmp2_safe_receiver = tmp_4;
-  var tmp_6;
+  var tmp2_safe_receiver = tmp_5;
+  var tmp_7;
   if (tmp2_safe_receiver == null) {
-    tmp_6 = null;
+    tmp_7 = null;
   } else {
-    tmp_6 = notices.placeOf_r0jzz5_k$(tmp2_safe_receiver, $this.canvas_1);
+    tmp_7 = notices.placeOf_r0jzz5_k$(tmp2_safe_receiver, $this.canvas_1);
   }
-  tmp_3.offer_1 = tmp_6;
+  tmp_4.offer_1 = tmp_7;
   var tmp3_safe_receiver = $this.ground_1;
   var paint = $this.inside_1.paint_c7kytl_k$(tmp3_safe_receiver == null ? null : getOrNull_1(tmp3_safe_receiver, 1));
   var tmp5_safe_receiver = paint == null ? null : paint.get_colors_c05661_k$();
-  var tmp_7;
+  var tmp_8;
   if (tmp5_safe_receiver == null) {
-    tmp_7 = null;
+    tmp_8 = null;
   } else {
     var tmp$ret$12;
     $l$block_0: {
-      var tmp_8;
+      var tmp_9;
       if (isInterface(tmp5_safe_receiver, Collection)) {
-        tmp_8 = tmp5_safe_receiver.isEmpty_y1axqb_k$();
+        tmp_9 = tmp5_safe_receiver.isEmpty_y1axqb_k$();
       } else {
-        tmp_8 = false;
+        tmp_9 = false;
       }
-      if (tmp_8) {
+      if (tmp_9) {
         tmp$ret$12 = true;
         break $l$block_0;
       }
@@ -23113,9 +23856,9 @@ function draw_1($this, scheme, fills) {
       }
       tmp$ret$12 = true;
     }
-    tmp_7 = tmp$ret$12;
+    tmp_8 = tmp$ret$12;
   }
-  if (!(tmp_7 === true)) {
+  if (!(tmp_8 === true)) {
     pass.shape$default_g5u755_k$(new Rounded($this.canvas_1), new Solid(under.get_argb_woj09h_k$()));
   }
   var told = new Box(0.0, 0.0, get_width($this.canvas_1) / $this.scale_1, get_height($this.canvas_1) / $this.scale_1);
@@ -23164,33 +23907,33 @@ function draw_1($this, scheme, fills) {
   else {
     notices.drawOverPicture_pwdj6u_k$(tmp8_safe_receiver, pass);
   }
-  var tmp_9 = pass;
-  var tmp_10;
+  var tmp_10 = pass;
+  var tmp_11;
   if (list == null) {
-    tmp_10 = null;
+    tmp_11 = null;
   } else {
     var box = aboveNotice(pass, list.box_1);
-    var tmp_11;
-    var tmp_12 = get_height(box);
+    var tmp_12;
+    var tmp_13 = get_height(box);
     var tmp0_4 = get_height(list.box_1);
     var tmp0_safe_receiver = firstOrNull(list.rows_1);
     var tmp1_safe_receiver_0 = tmp0_safe_receiver == null ? null : tmp0_safe_receiver.pass_1;
     var tmp2_safe_receiver_0 = tmp1_safe_receiver_0 == null ? null : tmp1_safe_receiver_0.bounds_1;
     var tmp3_elvis_lhs = tmp2_safe_receiver_0 == null ? null : get_height(tmp2_safe_receiver_0);
     var b = tmp3_elvis_lhs == null ? 0.0 : tmp3_elvis_lhs;
-    if (tmp_12 < Math.min(tmp0_4, b)) {
-      tmp_11 = true;
+    if (tmp_13 < Math.min(tmp0_4, b)) {
+      tmp_12 = true;
     } else {
       var tmp0_5 = pass.taps_1;
       var tmp$ret$33;
       $l$block_2: {
-        var tmp_13;
+        var tmp_14;
         if (isInterface(tmp0_5, Collection)) {
-          tmp_13 = tmp0_5.isEmpty_y1axqb_k$();
+          tmp_14 = tmp0_5.isEmpty_y1axqb_k$();
         } else {
-          tmp_13 = false;
+          tmp_14 = false;
         }
-        if (tmp_13) {
+        if (tmp_14) {
           tmp$ret$33 = false;
           break $l$block_2;
         }
@@ -23204,9 +23947,9 @@ function draw_1($this, scheme, fills) {
         }
         tmp$ret$33 = false;
       }
-      tmp_11 = tmp$ret$33;
+      tmp_12 = tmp$ret$33;
     }
-    if (tmp_11) {
+    if (tmp_12) {
       list.isHidden_1 = true;
     }
     if (list.isHidden_1) {
@@ -23214,9 +23957,9 @@ function draw_1($this, scheme, fills) {
       var element_5 = new LayoutCut("the list can't scroll. Use one list, whole inside the widget, not in a control, alpha, rotate, scale, blur or an uneven clip, with nothing under or over it");
       tmp0_6.add_utx5q5_k$(element_5);
     }
-    tmp_10 = list;
+    tmp_11 = list;
   }
-  tmp_9.list_1 = tmp_10;
+  tmp_10.list_1 = tmp_11;
   return pass;
 }
 function Picture$above$lambda($services, this$0) {
@@ -23761,40 +24504,53 @@ function legible(top, alpha, grounds, ratio) {
   var tmp_0;
   if (!near.equals(Companion_getInstance_25().White_1)) {
     tmp_0 = Math.max(ratio, 3.0);
-  } else if (ratio > 3.0) {
-    tmp_0 = 3.0;
   } else {
-    tmp_0 = 2.0;
+    var tmp0_0 = listOf_0([4.5, 3.0]);
+    var tmp$ret$8;
+    $l$block_2: {
+      var _iterator__ex2g4s_0 = tmp0_0.iterator_jk1svi_k$();
+      while (_iterator__ex2g4s_0.hasNext_bitz1p_k$()) {
+        var element_0 = _iterator__ex2g4s_0.next_20eer_k$();
+        if (element_0 < ratio) {
+          tmp$ret$8 = element_0;
+          break $l$block_2;
+        }
+      }
+      tmp$ret$8 = null;
+    }
+    var tmp2_elvis_lhs = tmp$ret$8;
+    tmp_0 = tmp2_elvis_lhs == null ? 2.0 : tmp2_elvis_lhs;
   }
   var enough = tmp_0;
   if (near.leastRatioOn_j9hwyh_k$(grounds) >= enough)
     return near;
-  var tmp0_0 = legible$steps(worst, far);
-  var tmp$ret$8;
-  $l$block_2: {
-    var _iterator__ex2g4s_0 = tmp0_0.iterator_jk1svi_k$();
-    while (_iterator__ex2g4s_0.hasNext_bitz1p_k$()) {
-      var element_0 = _iterator__ex2g4s_0.next_20eer_k$();
-      if (legible$seen(alpha, grounds, element_0) >= 4.5) {
-        tmp$ret$8 = element_0;
-        break $l$block_2;
+  var tmp0_1 = legible$steps(worst, far);
+  var tmp$ret$10;
+  $l$block_3: {
+    var _iterator__ex2g4s_1 = tmp0_1.iterator_jk1svi_k$();
+    while (_iterator__ex2g4s_1.hasNext_bitz1p_k$()) {
+      var element_1 = _iterator__ex2g4s_1.next_20eer_k$();
+      var tmp_1 = legible$seen(alpha, grounds, element_1);
+      if (tmp_1 >= Math.max(ratio, 4.5)) {
+        tmp$ret$10 = element_1;
+        break $l$block_3;
       }
     }
-    tmp$ret$8 = null;
+    tmp$ret$10 = null;
   }
-  var tmp2_elvis_lhs = tmp$ret$8;
-  var tmp_1;
-  if (tmp2_elvis_lhs == null) {
-    var tmp0_1 = plus_0(listOf_0([near, far]), legible$steps(worst, far));
-    var tmp$ret$10;
-    $l$block_3: {
-      var iterator_0 = tmp0_1.iterator_jk1svi_k$();
+  var tmp3_elvis_lhs = tmp$ret$10;
+  var tmp_2;
+  if (tmp3_elvis_lhs == null) {
+    var tmp0_2 = plus_0(listOf_0([near, far]), legible$steps(worst, far));
+    var tmp$ret$13;
+    $l$block_4: {
+      var iterator_0 = tmp0_2.iterator_jk1svi_k$();
       if (!iterator_0.hasNext_bitz1p_k$())
         throw NoSuchElementException.new_kotlin_NoSuchElementException_wy3d4q_k$();
       var maxElem = iterator_0.next_20eer_k$();
       if (!iterator_0.hasNext_bitz1p_k$()) {
-        tmp$ret$10 = maxElem;
-        break $l$block_3;
+        tmp$ret$13 = maxElem;
+        break $l$block_4;
       }
       var p0 = maxElem;
       var maxValue = legible$seen(alpha, grounds, p0);
@@ -23807,13 +24563,13 @@ function legible(top, alpha, grounds, ratio) {
         }
       }
        while (iterator_0.hasNext_bitz1p_k$());
-      tmp$ret$10 = maxElem;
+      tmp$ret$13 = maxElem;
     }
-    tmp_1 = tmp$ret$10;
+    tmp_2 = tmp$ret$13;
   } else {
-    tmp_1 = tmp2_elvis_lhs;
+    tmp_2 = tmp3_elvis_lhs;
   }
-  return tmp_1;
+  return tmp_2;
 }
 function separatedFills(fills, behind) {
   var end = behind.luminance_1 > 0.18 ? Companion_getInstance_25().Black_1 : Companion_getInstance_25().White_1;
@@ -24300,6 +25056,9 @@ function Companion_getInstance_35() {
     new Companion_35();
   return Companion_instance_35;
 }
+function WidgetNode$_get_paints_$lambda_41dmbb(it) {
+  return it.type_1 === 'Painting';
+}
 initMetadataForInterface(CharSequence, 'CharSequence');
 initMetadataForInterface(Comparable, 'Comparable');
 initMetadataForClass(Number_0, 'Number');
@@ -24324,24 +25083,24 @@ initMetadataForClass(AbstractCollection, 'AbstractCollection', VOID, VOID, [Coll
 initMetadataForClass(AbstractMutableCollection, 'AbstractMutableCollection', VOID, VOID, [Collection, MutableIterable]);
 initMetadataForClass(IteratorImpl, 'IteratorImpl');
 initMetadataForClass(ListIteratorImpl, 'ListIteratorImpl');
-initMetadataForClass(AbstractMutableList, 'AbstractMutableList', VOID, VOID, [KtList, Collection, MutableIterable]);
+initMetadataForClass(AbstractMutableList, 'AbstractMutableList', VOID, VOID, [Collection, KtList, MutableIterable]);
 initMetadataForInterface(RandomAccess, 'RandomAccess');
 initMetadataForClass(SubList, 'SubList', VOID, VOID, [RandomAccess]);
 initMetadataForClass(AbstractMap, 'AbstractMap', VOID, VOID, [KtMap]);
 initMetadataForClass(AbstractMutableMap, 'AbstractMutableMap', VOID, VOID, [KtMap]);
-initMetadataForClass(AbstractMutableSet, 'AbstractMutableSet', VOID, VOID, [KtSet, Collection, MutableIterable]);
+initMetadataForClass(AbstractMutableSet, 'AbstractMutableSet', VOID, VOID, [Collection, KtSet, MutableIterable]);
 initMetadataForCompanion(Companion_2);
-initMetadataForClass(ArrayList, 'ArrayList', ArrayList.new_kotlin_collections_ArrayList_ony0vx_k$, VOID, [KtList, Collection, MutableIterable, RandomAccess]);
+initMetadataForClass(ArrayList, 'ArrayList', ArrayList.new_kotlin_collections_ArrayList_ony0vx_k$, VOID, [Collection, KtList, MutableIterable, RandomAccess]);
 initMetadataForClass(HashMap, 'HashMap', HashMap.new_kotlin_collections_HashMap_2a5kxx_k$, VOID, [KtMap]);
-initMetadataForClass(HashMapKeys, 'HashMapKeys', VOID, VOID, [KtSet, Collection, MutableIterable]);
+initMetadataForClass(HashMapKeys, 'HashMapKeys', VOID, VOID, [Collection, KtSet, MutableIterable]);
 initMetadataForClass(HashMapValues, 'HashMapValues', VOID, VOID, [Collection, MutableIterable]);
-initMetadataForClass(HashMapEntrySetBase, 'HashMapEntrySetBase', VOID, VOID, [KtSet, Collection, MutableIterable]);
+initMetadataForClass(HashMapEntrySetBase, 'HashMapEntrySetBase', VOID, VOID, [Collection, KtSet, MutableIterable]);
 initMetadataForClass(HashMapEntrySet, 'HashMapEntrySet');
 initMetadataForClass(HashMapKeysDefault$iterator$1);
 initMetadataForClass(HashMapKeysDefault, 'HashMapKeysDefault');
 initMetadataForClass(HashMapValuesDefault$iterator$1);
 initMetadataForClass(HashMapValuesDefault, 'HashMapValuesDefault');
-initMetadataForClass(HashSet, 'HashSet', HashSet.new_kotlin_collections_HashSet_ovxcsm_k$, VOID, [KtSet, Collection, MutableIterable]);
+initMetadataForClass(HashSet, 'HashSet', HashSet.new_kotlin_collections_HashSet_ovxcsm_k$, VOID, [Collection, KtSet, MutableIterable]);
 initMetadataForCompanion(Companion_3);
 initMetadataForClass(Itr, 'Itr');
 initMetadataForClass(KeysItr, 'KeysItr');
@@ -24352,7 +25111,7 @@ initMetadataForInterface(InternalMap, 'InternalMap');
 protoOf(InternalHashMap).containsAllEntries_m9iqdx_k$ = containsAllEntries;
 initMetadataForClass(InternalHashMap, 'InternalHashMap', InternalHashMap.new_kotlin_collections_InternalHashMap_iefrky_k$, VOID, [InternalMap]);
 initMetadataForClass(LinkedHashMap, 'LinkedHashMap', LinkedHashMap.new_kotlin_collections_LinkedHashMap_ga0any_k$, VOID, [KtMap]);
-initMetadataForClass(LinkedHashSet, 'LinkedHashSet', LinkedHashSet.new_kotlin_collections_LinkedHashSet_ahyf7j_k$, VOID, [KtSet, Collection, MutableIterable]);
+initMetadataForClass(LinkedHashSet, 'LinkedHashSet', LinkedHashSet.new_kotlin_collections_LinkedHashSet_ahyf7j_k$, VOID, [Collection, KtSet, MutableIterable]);
 initMetadataForClass(Exception, 'Exception', Exception.new_kotlin_Exception_f32mds_k$);
 initMetadataForClass(RuntimeException, 'RuntimeException', RuntimeException.new_kotlin_RuntimeException_29f9zq_k$);
 initMetadataForClass(UnsupportedOperationException, 'UnsupportedOperationException', UnsupportedOperationException.new_kotlin_UnsupportedOperationException_cv3bvm_k$);
@@ -24524,6 +25283,7 @@ initMetadataForClass(Shape, 'Shape');
 initMetadataForClass(Text, 'Text');
 initMetadataForClass(Icon, 'Icon');
 initMetadataForClass(Image, 'Image');
+initMetadataForClass(Painting, 'Painting');
 initMetadataForClass(Layer, 'Layer');
 initMetadataForClass(Said, 'Said');
 initMetadataForClass(RowPass, 'RowPass');
@@ -24532,6 +25292,7 @@ initMetadataForClass(Repair, 'Repair');
 initMetadataForClass(Ground, 'Ground');
 initMetadataForClass(Mark, 'Mark');
 initMetadataForClass(Edge, 'Edge');
+initMetadataForClass(Sign, 'Sign');
 initMetadataForClass(DrawPass, 'DrawPass');
 initMetadataForClass(Viewport, 'Viewport');
 initMetadataForCompanion(Companion_19);
@@ -24539,6 +25300,7 @@ initMetadataForClass(Inherited, 'Inherited');
 initMetadataForClass(NoticeColors, 'NoticeColors');
 initMetadataForClass(LayoutServices, 'LayoutServices');
 initMetadataForClass(Modifiers, 'Modifiers');
+initMetadataForClass(Pill, 'Pill');
 initMetadataForCompanion(Companion_20);
 initMetadataForClass(NoticeViews, 'NoticeViews');
 initMetadataForClass(Part, 'Part');

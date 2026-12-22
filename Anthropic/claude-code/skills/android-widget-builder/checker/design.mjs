@@ -39,7 +39,7 @@ export function designFacts(tree, layout) {
   return facts;
 }
 
-export function designProblems(tree, family, look, layout, night) {
+export function designProblems(tree, family, look, layout, night, code = '') {
   const all = [];
   const facts = designFacts(tree, layout);
   const archetype = look?.archetype ?? '';
@@ -75,7 +75,8 @@ export function designProblems(tree, family, look, layout, night) {
   all.push(...principleLines(tree, facts, layout, family, archetype));
   all.push(...ownDesign(tree, family, layout, night, archetype));
   if (look?.level && !look.manner && !look.isKept) all.push(...systemLines(tree, facts, layout, look));
-  return /^(level|split)$/.test(look?.move) ? all.filter(p => !['G5', 'G11', 'G12', 'T20'].includes(p.id)) : all;
+  const isBar = look?.move === 'level' && !look.isKept && !look.manner && /\.track\b/.test(code) && !/\.band\b/.test(code);
+  return /^(level|split)$/.test(look?.move) && !isBar ? all.filter(p => !['G5', 'G11', 'G12', 'T20'].includes(p.id)) : all;
 }
 
 export function weakTextLine(found, where) {

@@ -4,7 +4,7 @@
 
 ```python
 with client.messages.stream(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=64000,
     messages=[{"role": "user", "content": "Write a story"}]
 ) as stream:
@@ -16,7 +16,7 @@ with client.messages.stream(
 
 ```python
 async with async_client.messages.stream(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=64000,
     messages=[{"role": "user", "content": "Write a story"}]
 ) as stream:
@@ -30,7 +30,7 @@ async with async_client.messages.stream(
 
 ```python
 for event in client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=64000,
     messages=[{"role": "user", "content": "Write a story"}],
     stream=True,
@@ -46,13 +46,13 @@ No final-message accumulation is done for you in this form.
 
 Claude may return text, thinking blocks, or tool use. Handle each appropriately:
 
-> **Fable / Mythos 5/5.1/5.2 / Claude Opus 5.5 / Claude Opus 5 / Opus 4.8 / Opus 4.7 / Opus 4.6:** Use `thinking: {type: "adaptive"}`. On Claude Opus 5.5 and Claude Opus 5 adaptive is also what you get by omitting `thinking` entirely (Claude Opus 5.5 accepts no other setting - `disabled` and `budget_tokens` both 400). On older models, use `thinking: {type: "enabled", budget_tokens: N}` instead.
+> **Fable / Mythos 5/5.1/5.2 / Opus 4.6+ / Sonnet 4.6+:** Use `thinking: {type: "adaptive"}`. On Opus 5+ and Sonnet 5+ adaptive is also what you get by omitting `thinking` entirely (Claude Opus 5.6, Claude Sonnet 5.6, and Claude Opus 5.5 accept no other setting - `disabled` and `budget_tokens` both 400). On older models, use `thinking: {type: "enabled", budget_tokens: N}` instead. On Claude Opus 5.6 and Claude Sonnet 5.6 a summary arrives only when its thinking block finishes.
 
 ```python
 with client.messages.stream(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=64000,
-    thinking={"type": "adaptive", "display": "summarized"},  # display opt-in: default is omitted (empty thinking text) on Fable 5/5.1/5.2, Mythos 5/5.1/5.2, Claude Opus 5.5, Claude Opus 5, Opus 4.8/4.7, Claude Sonnet 5.5, and Claude Sonnet 5
+    thinking={"type": "adaptive", "display": "summarized"},  # display opt-in: default is omitted (empty thinking text) on Fable 5/5.1/5.2, Mythos 5/5.1/5.2, Opus 4.7+, and Sonnet 5+
     messages=[{"role": "user", "content": "Analyze this problem"}]
 ) as stream:
     for event in stream:
@@ -73,7 +73,7 @@ with client.messages.stream(
 
 ## Streaming with Tool Use
 
-The Python tool runner supports streaming: pass `stream=True` to `client.beta.messages.tool_runner(...)` and each iteration yields a stream you consume event-by-event, with `get_final_message()` for the accumulated message per turn (see `shared/tool-use-concepts.md` -> Tool Runner vs Manual Loop). Declare tool-runner tools with `@beta_tool(eager_input_streaming=True)` so their inputs stream as they are generated (default rule: `shared/tool-use-concepts.md` -> Eager input streaming). The runner never calls your function on unparseable input; the `ValueError` surfaces while you iterate the per-turn stream, so wrap the `for ... in runner` loop and, on failure, restart a new runner from a history you mirror while iterating, in this order for each yielded stream: take `message = stream.get_final_message()`, append it (the assistant turn), then check its `stop_reason` - on `max_tokens` with a `tool_use` present or on `refusal`, stop right there and never call `generate_tool_call_response()` for that turn (it executes the tools) - and only for a turn that continues append `runner.generate_tool_call_response()` (the matching `tool_result` user turn) when it is not `None` (a paused turn has none). The Python runner exposes no `params` read, a consumed runner cannot be iterated again, and a history missing the tool-result half of a continued turn is rejected by the API. From `anthropic` 1.1.0 the runner resumes `pause_turn` itself (earlier releases: `tool-use.md` -> Server tools with the tool runner); a truncated text answer is simply the final message.
+The Python tool runner supports streaming: pass `stream=True` to `client.beta.messages.tool_runner(...)` and each iteration yields a stream you consume event-by-event, with `get_final_message()` for the accumulated message per turn (see `shared/tool-use-concepts.md` -> Tool Runner vs Manual Loop). Declare tool-runner tools with `@beta_tool(eager_input_streaming=True)` so their inputs stream as they are generated (default rule: `shared/tool-use-concepts.md` -> Eager input streaming). The runner never calls your function on unparseable input; the `ValueError` surfaces while you iterate the per-turn stream, so wrap the `for ... in runner` loop and, on failure, restart a new runner from a history you mirror while iterating, in this order for each yielded stream: take `message = stream.get_final_message()`, append it (the assistant turn), then check its `stop_reason` - on anything but `tool_use` or `pause_turn`, stop right there and never call `generate_tool_call_response()` for that turn (it executes the tools) - and only for a turn that continues append `runner.generate_tool_call_response()` (the matching `tool_result` user turn) when it is not `None` (a paused turn has none). The Python runner exposes no `params` read, a consumed runner cannot be iterated again, and a history missing the tool-result half of a continued turn is rejected by the API. From `anthropic` 1.1.0 the runner resumes `pause_turn` itself (earlier releases: `tool-use.md` -> Server tools with the tool runner); a truncated text answer is simply the final message.
 
 Use the manual-loop pattern below only when you're not using the tool runner and need per-token streaming with tools. Set `eager_input_streaming: True` on each user-defined tool. With eager streaming the server no longer validates the input: the Python SDK's tolerant parser returns a partial object for a truncated input (check `stop_reason == "max_tokens"`) and can return a silently truncated one for malformed JSON (validate the parsed input before running the tool); only JSON it cannot parse at all raises `ValueError` **from the stream iterator**, so that guard wraps the stream, not the final-message read. Schema validation is not path validation: the model-supplied `path` is untrusted output, so confine it to a project root before writing (`shared/tool-use-concepts.md` -> the text-editor security note):
 
@@ -105,7 +105,7 @@ json_retries = 0
 while True:
     try:
         with client.messages.stream(
-            model="claude-opus-5-5",
+            model="claude-opus-5-6",
             max_tokens=64000,
             tools=tools,
             messages=messages,
@@ -132,14 +132,19 @@ while True:
         messages.append({"role": "assistant", "content": response.content})
         continue
 
+    if response.stop_reason == "schema_enforcement_failed":
+        raise RuntimeError("output never matched the schema")
+
     tool_uses = [b for b in response.content if b.type == "tool_use"]
-    if response.stop_reason == "refusal" or not tool_uses:
+    if response.stop_reason in ("end_turn", "refusal") or not tool_uses:
         # end_turn, a text-only answer, or a refusal (which can cut a
         # tool_use off mid-input): nothing to run
         break
     if response.stop_reason == "max_tokens":
         # A truncated tool input parses as a valid partial object; don't run it.
         raise RuntimeError("tool input truncated; retry with a higher max_tokens")
+    if response.stop_reason != "tool_use":
+        raise RuntimeError(f"stopped early: {response.stop_reason}")
 
     # The SDK's tolerant parser can return a silently truncated or mistyped
     # input (for example at an unescaped inner quote), so validate first.
@@ -171,7 +176,7 @@ while True:
 
 ```python
 with client.messages.stream(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=64000,
     messages=[{"role": "user", "content": "Hello"}]
 ) as stream:
@@ -192,7 +197,7 @@ The SDK assembles the text, tool inputs and usage, so don't collect them from ev
 ```python
 try:
     with client.messages.stream(
-        model="claude-opus-5-5",
+        model="claude-opus-5-6",
         max_tokens=64000,
         messages=[{"role": "user", "content": "Write a story"}]
     ) as stream:

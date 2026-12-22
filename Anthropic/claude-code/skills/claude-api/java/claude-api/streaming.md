@@ -11,7 +11,7 @@ import com.anthropic.models.messages.Message;
 import com.anthropic.models.messages.RawMessageStreamEvent;
 
 MessageCreateParams params = MessageCreateParams.builder()
-    .model("claude-opus-5-5")
+    .model("claude-opus-5-6")
     .maxTokens(64000L)
     .addUserMessage("Write a haiku")
     .build();

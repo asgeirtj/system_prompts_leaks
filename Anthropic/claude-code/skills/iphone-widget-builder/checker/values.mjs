@@ -24,6 +24,16 @@ export function intervalOf(value) {
   const range = Array.isArray(value) && value.length === 2 ? value.map(dateOf) : [];
   return range[0] < range[1] ? range : undefined;
 }
+export function zoneOf(value) {
+  if (typeof value !== "string" || !/^(UTC|[A-Z][A-Za-z]+(\/[A-Z][A-Za-z0-9_+-]*)+)$/.test(value))
+    return;
+  try {
+    const known = new Intl.DateTimeFormat("en-US", { timeZone: value }).resolvedOptions().timeZone;
+    return known !== value && known.toLowerCase() === value.toLowerCase() ? undefined : value;
+  } catch {
+    return;
+  }
+}
 export const bool = (v) => typeof v === "boolean" ? v : undefined;
 export const obj = (v) => isObject(v) ? v : undefined;
 export const arr = (v) => Array.isArray(v) ? v : undefined;

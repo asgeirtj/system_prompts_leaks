@@ -16,6 +16,8 @@ import { ownSums, stillDots, timerClocks, wordsOn, wrongLines } from './words.mj
 import { isLive } from './updates.mjs';
 import { tickProblems } from './finger.mjs';
 import { Fault, onWords } from './fault.mjs';
+import { textsOf } from './paintings.mjs';
+import { asRows, checkPainting, drawFirstWhole, drawLaterWhole } from './painted.mjs';
 
 
 export const newLook = () => ({ taps: new Map(), shown: {}, links: {}, texts: {} });
@@ -53,13 +55,14 @@ class Drawing {
     if (!this.tree || isTooLarge(this.tree)) return;
     this.layOut();
     this.noteUnsure();
-    if (v.input.pictures && this.isFirst) for (const scheme of v.input.pictures.schemes) v.addPicture(this.tree, this.size, scheme);
+    if (v.input.pictures && this.isFirst) for (const scheme of v.input.pictures.schemes) v.addPicture(this.whole ?? this.tree, this.size, scheme);
     this.checkColors();
     this.checkMargins();
     this.checkDesign();
     this.checkSpoken();
     this.checkLayout();
     this.checkBugs();
+    if (v.isPainted) checkPainting(this);
     if (v.input.pictures) this.keepForAuthor();
     this.drawLaterEntries();
   }
@@ -87,6 +90,7 @@ class Drawing {
   }
 
   draw() {
+    if (this.v.isPainted && this.isFirst) return drawFirstWhole(this);
     const cpu = process.cpuUsage(),
       formats = this.v.runtime.formats();
     this.entries = this.only ? [this.only] : this.v.timeline(this.state, this.family);
@@ -101,6 +105,7 @@ class Drawing {
         'slow',
       );
     }
+    if (this.v.isPainted && !this.only) drawLaterWhole(this);
   }
 
   checkTrees() {
@@ -141,7 +146,7 @@ class Drawing {
       walk(entry.tree, node => {
         if (isLive(node)) v.hasLive = true;
         if (index === 0 && controlOf(node)?.url) look.links[family] = (look.links[family] ?? 0) + 1;
-        if (index === 0 && node.type === 'Text' && node.text !== undefined) (look.texts[family] ??= new Set()).add(node.text);
+        if (index === 0) for (const text of textsOf(node)) (look.texts[family] ??= new Set()).add(text);
         const tap = tapOf(node, v.actions);
         if (!tap) return;
         const { action, shown } = tap;
@@ -201,7 +206,7 @@ class Drawing {
             { head: 'contrast(' + scheme + ' mode)' },
           ),
         );
-      const found = v.input.design ? faintWords(m) : [];
+      const found = v.input.design && !v.isPainted ? faintWords(m) : [];
       const halves = found.filter(f => f.isSplit),
         faintOnes = found.filter(f => !f.isSplit && !f.isWeak),
         weak = found.filter(f => f.isWeak);
@@ -296,7 +301,7 @@ class Drawing {
       { design, look, textInput } = v.input;
     if (!this.isFirst || !design) return;
     if (design !== 'sized') v.facts[family] = designFacts(this.tree, layout);
-    for (const p of designProblems(this.tree, family, look, layout, this.night))
+    for (const p of designProblems(this.tree, family, look, layout, this.night, v.input.code))
       if (design === 'sized' ? SIZED.has(p.id) : !(textInput && p.id === 'S7')) v.weak.push({ ...p, family });
   }
 
@@ -325,8 +330,8 @@ class Drawing {
       ...(this.kept.broken ??= brokenLines(m, op => v.replyTexts.isFromConnector(op), code)),
       ...(v.ahead > 91 * DAY || v.hasOldData
         ? []
-        : wrongLines(m, this.only ? Date.now() + v.ahead : v.shownAt, v.replyTexts.long, v.ahead > 0, v.replyTexts.short, isFirst ? v.askedTimes : [])),
-      ...(namesDoses(v.input.prompt ?? '') && !/keep doses due/i.test(v.input.prompt) ? dueAtAnotherHour(this.tree, this.only ? Date.now() + v.ahead : v.shownAt) : []),
+        : wrongLines({ ...m, paint: m.read }, this.only ? Date.now() + v.ahead : v.shownAt, v.replyTexts.long, v.ahead > 0, v.replyTexts.short, isFirst ? v.askedTimes : [])),
+      ...(namesDoses(v.input.prompt ?? '') && !/keep doses due/i.test(v.input.prompt) ? dueAtAnotherHour(v.isPainted ? asRows(m.read) : this.tree, this.only ? Date.now() + v.ahead : v.shownAt) : []),
       ...(isFirst ? [...sharesSubstance(v.input.prompt ?? ''), ...ownSums(code), ...timerClocks(this.tree, Date.now(), code)] : []),
       ...(this.tapped && old ? stillDots(m, old) : []),
     ];
@@ -342,7 +347,7 @@ class Drawing {
     }
     if (!/ after (?!\d+ taps, )/.test(label) || label.includes(' taps, the last one ')) return;
     const state = laterBy.get(label) ?? {};
-    state[family] = { label, m, tree: this.tree, size: this.size, isOther: this.key !== v.firstSaid[family] };
+    state[family] = { label, m, tree: this.tree, size: this.size, isOther: this.key !== v.firstSaid[family], saved: [this.state, new Map(v.runtime.storage)] };
     laterBy.delete(label);
     laterBy.set(label, state);
     const kept = [...laterBy]

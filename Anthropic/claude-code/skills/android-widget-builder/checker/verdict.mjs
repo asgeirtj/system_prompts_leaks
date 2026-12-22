@@ -8,6 +8,7 @@ import { inputOf, inputProblem, nameProblem } from './input.mjs';
 import { } from './config.mjs';
 import { FIRM } from './limits.mjs';
 import { validate } from './validate.mjs';
+import { isPainted } from './paintings.mjs';
 
 const HOURS_END = 65000;
 
@@ -177,7 +178,8 @@ export async function check(input, options = {}) {
     if (keys) return hard('updates', [keys], { id: writer });
     fresh = JSON.stringify({ ...value, at: now });
   }
-  const design = options.design !== false;
+  const design = options.design !== false,
+    painted = isPainted(input.code);
   const { look, problem } = parseLook(input.look);
   const widget = {
     code: input.code,
@@ -198,8 +200,8 @@ export async function check(input, options = {}) {
   const isSound = report.faults.every(fault => fault.isBug || fault.isSoft || fault.id === 'G35');
   let isShort = false;
   const checkIn = async (cells, fontScale, hours) => {
-    if (cells === 'between' && options.keepsLook) return;
-    const isShown = { least: () => true, high: p => p.family === 'large', flat: p => p.family === 'wide' }[cells],
+    if (cells === 'between' && (options.keepsLook || painted)) return;
+    const isShown = { least: p => !painted || /small|large/.test(p.family), high: painted ? undefined : p => p.family === 'large', flat: p => p.family === 'wide' }[cells],
       there = await validate({
         ...widget,
         cells,
@@ -229,7 +231,7 @@ export async function check(input, options = {}) {
   for (const [cells, fontScale] of isSound ? (options.others ?? []) : []) await checkIn(cells, fontScale);
   if (options.otherHours && [...report.faults, ...more].every(fault => fault.isBug || fault.isSoft)) {
     const hours = await checkIn('most', undefined, true);
-    for (const cells of hours?.length ? Object.keys(CELLS) : []) if (cells !== 'most') await checkIn(cells, undefined, hours);
+    for (const cells of hours?.length ? (painted ? ['least'] : Object.keys(CELLS)) : []) if (cells !== 'most') await checkIn(cells, undefined, hours);
     if (doubts.length)
       report.notes.push(
         'with the data on file, at other hours: ' +
@@ -253,7 +255,7 @@ export async function check(input, options = {}) {
   ];
   report.faults.splice(firstLook < 0 ? report.faults.length : firstLook, 0, ...shown);
   report.faults = mergedBugs(report.faults);
-  if (problem && design) report.add('design', problem, { head: 'design(look)' });
+  if (problem && design && !painted) report.add('design', problem, { head: 'design(look)' });
   report.kind = !report.faults.length
     ? 'pass'
     : report.faults.every(fault => fault.kind === 'design')

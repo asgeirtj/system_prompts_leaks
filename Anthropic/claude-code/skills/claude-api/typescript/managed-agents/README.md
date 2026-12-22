@@ -56,7 +56,7 @@ The examples on this page turn both web tools off. Set `enabled` to true on `web
 const agent = await client.beta.agents.create(
   {
     name: "Coding Assistant",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     tools: [
       {
         type: "agent_toolset_20260401",
@@ -88,7 +88,7 @@ console.log(`Trace: https://platform.claude.com/workspaces/default/agents/sessio
 const agent = await client.beta.agents.create(
   {
     name: "Code Reviewer",
-    model: "claude-opus-5-5",
+    model: "claude-opus-5-6",
     system: "You are a senior code reviewer.",
     tools: [
       {
@@ -606,6 +606,9 @@ List files the agent wrote to `/mnt/session/outputs/` during a session, then dow
 ```typescript
 import fs from "fs";
 
+const outDir = `session_files/${session.id}`;
+fs.mkdirSync(outDir, { recursive: true });
+
 // List files associated with a session
 const files = await client.beta.files.list({
   scope_id: session.id,
@@ -613,12 +616,12 @@ const files = await client.beta.files.list({
 });
 for (const f of files.data) {
   if (!f.downloadable) continue; // the list also holds the files you mounted
-  console.log(f.filename, f.size_bytes);
-
-  // Download and save to disk
   const resp = await client.beta.files.download(f.id);
   const buffer = Buffer.from(await resp.arrayBuffer());
-  fs.writeFileSync(f.filename, buffer);
+  // f.filename is untrusted, so don't use it as a path
+  const outPath = `${outDir}/${f.id}`;
+  fs.writeFileSync(outPath, buffer);
+  console.log(`Saved ${f.filename} to ${outPath}`);
 }
 ```
 
@@ -651,7 +654,7 @@ await client.beta.sessions.archive("sesn_011CZxAbc123Def456");
 // Agent declares MCP server (no auth here - auth goes in a vault)
 const agent = await client.beta.agents.create({
   name: "MCP Agent",
-  model: "claude-opus-5-5",
+  model: "claude-opus-5-6",
   mcp_servers: [
     { type: "url", name: "my-tools", url: "https://my-mcp-server.example.com/sse" },
   ],

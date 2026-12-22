@@ -20,10 +20,12 @@ import (
     "github.com/anthropics/anthropic-sdk-go/v2/option"
 )
 
-// Default (uses ANTHROPIC_API_KEY env var)
+// Default - resolves credentials from the environment:
+// ANTHROPIC_API_KEY, or ANTHROPIC_AUTH_TOKEN, or an `ant auth login` profile.
+// Prefer this for local dev; don't hardcode a key.
 client := anthropic.NewClient()
 
-// Explicit API key
+// Explicit API key (only when you must inject a specific key)
 client := anthropic.NewClient(
     option.WithAPIKey("your-api-key"),
 )
@@ -70,7 +72,7 @@ The examples on this page turn both web tools off. Set `enabled` to true on `web
 agent, err := client.Beta.Agents.New(ctx, anthropic.BetaAgentNewParams{
     Name: "Coding Assistant",
     Model: anthropic.BetaManagedAgentsModelConfigParams{
-        ID: "claude-opus-5-5",
+        ID: "claude-opus-5-6",
     },
     System: anthropic.String("You are a helpful coding assistant."),
     Tools: []anthropic.BetaAgentNewParamsToolUnion{{
@@ -502,7 +504,7 @@ if err != nil {
 agent, err := client.Beta.Agents.New(ctx, anthropic.BetaAgentNewParams{
     Name: "GitHub Assistant",
     Model: anthropic.BetaManagedAgentsModelConfigParams{
-        ID: "claude-opus-5-5",
+        ID: "claude-opus-5-6",
     },
     MCPServers: []anthropic.BetaManagedAgentsURLMCPServerParams{{
         Name: "github",

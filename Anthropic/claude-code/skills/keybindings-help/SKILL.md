@@ -216,7 +216,7 @@ Claude Code validates `~/.claude/keybindings.json` when it loads; warnings go to
 | `chat:submit` | `enter` | Chat |
 | `chat:queueSubmit` | `ctrl+x enter` | Chat |
 | `chat:sendNow` | `ctrl+x ctrl+s`, `ctrl+enter` | Chat |
-| `chat:reviewOffer` | `ctrl+x ctrl+p`, `ctrl+x p` | Chat |
+| `chat:reviewOffer` | `ctrl+x p`, `ctrl+x ctrl+p` | Chat |
 | `chat:newline` | `ctrl+j` | Chat |
 | `chat:undo` | `ctrl+_`, `ctrl+-`, `ctrl+shift+-`, `ctrl+shift+_` | Chat |
 | `chat:externalEditor` | `ctrl+x ctrl+e`, `ctrl+g` | Chat |

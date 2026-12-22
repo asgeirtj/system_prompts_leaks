@@ -11,7 +11,7 @@ using Anthropic.Models.Messages;
 
 var parameters = new MessageCreateParams
 {
-    Model = "claude-opus-5-5",
+    Model = "claude-opus-5-6",
     MaxTokens = 64000,
     Messages = [new UserMessageParam { Content = "Write a haiku" }]
 };

@@ -54,7 +54,7 @@ print(f"Expires at: {temporary.expires_at}")
 
 ```python
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     messages=[{
         "role": "user",
@@ -82,7 +82,7 @@ image_file = client.files.upload(
 )
 
 response = client.messages.create(
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     max_tokens=16000,
     messages=[{
         "role": "user",
@@ -161,7 +161,7 @@ questions = [
 
 for question in questions:
     response = client.messages.create(
-        model="claude-opus-5-5",
+        model="claude-opus-5-6",
         max_tokens=16000,
         messages=[{
             "role": "user",

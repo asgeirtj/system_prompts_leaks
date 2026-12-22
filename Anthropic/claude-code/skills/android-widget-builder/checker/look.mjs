@@ -11,6 +11,8 @@ import { namesDoses } from './dates.mjs';
 import { colorsFor, craftFor, isSilent, kitFor, pickDirection, PLAYS, ROOM_NOTES, SAID, said, sparksFor, toolsFor, wordsIn } from './pick.mjs';
 import { ASKS_FIRST, } from './config.mjs';
 import { Gate } from './connectors.mjs';
+import { effort } from './painted.mjs';
+import { dice } from './painted-study.mjs';
 import { FACE_PARTS, FACE_REACH, FACE_RELOAD, LEAST_POLL, LEAST_STEP, SCAM_RULE } from './updates.mjs';
 
 export const EDGES = text('edges');
@@ -99,6 +101,14 @@ const UNIT =
   'and turn them in render() by `ctx.state.unit ?? ctx.units.temperature`. `unit` starts as null, or as "celsius" or "fahrenheit" if the person names it. ' +
   '`action("unit")` on the main temperature switches it (with several places on the whole row or box of each): 32 high or more, with the `contentDescription` "Show in Celsius" or "Show in Fahrenheit". Name that tap in step 7.';
 
+const unitFor = (value, build) => (build === 'weather' || (build !== 'digest' && /weather|forecast/i.test(said(value.core))) ? UNIT : '');
+
+const sitesFor = (build, isNew) => (build === 'digest' ? '' : !isNew ? 'SITES. The person has this widget: add no backup, and no host that their request does not need, since a new host erases its saved values. For a site that the request adds, or a failed request: SITES in the guide.' : 'SITES. With a site: try its address now, before you write code, as SITES in the guide says. If a public API gives you no data, name a second one for the main value of a new widget, and write load() as: the first (throw if !r.ok), and in its catch the second. A private link gets none.');
+
+const dosesFor = (value, build) => (build === 'meds' || (build !== 'digest' && namesDoses(said(value.core))) ? DOSES : '');
+
+const CALLS = 'CALLS. If your shell tool is `bash_tool`, your reply can end after 50 tool calls, published or not. So read start.js with 1 `cat`, and put edits to the same part of a file into 1 call. After call 40 mend nothing more, unless no run has let you go on: finish step 5 (with --back if the last run did not let you go on), and publish as --page says.';
+
 const buildOf = value => BUILDS.find(name => typeof value.build === 'string' && new RegExp('\\b' + name + '\\b', 'i').test(value.build));
 
 export function startFor(value, isNew = true) {
@@ -158,6 +168,53 @@ export function startFor(value, isNew = true) {
         example
       : '\n')
   );
+}
+
+export function liveParts() {
+  const all = functionsOf(skillFile('parts.js')),
+    at = name => all.findIndex(f => f.name === name);
+  return [...all.slice(at('askWithHelp'), at('helpView') + 1), ...all.slice(at('DAY'))];
+}
+
+export const isToPaint = value => isObject(value) && value.painted === true;
+
+export function unpaintable(value) {
+  if (!Array.isArray(value.ideas) || !value.ideas.length || !value.ideas.every(idea => typeof idea === 'string' && idea.length >= 40))
+    return 'look.json is not ready: "ideas" is a list of texts, each of 2 sentences. Mend it, run --look again and read start.js, in 1 turn.';
+}
+
+export const paintedStart = () =>
+  '// The live code can call these. Do not copy them: check.mjs adds those that it calls. For dates, counts of days, weeks, streaks and the moon take them, never your own sums.\n' +
+  liveParts()
+    .map(({ name, text, code }) => {
+      const [, given] = /^const \w+ = (?:async )?\(?(.*?)\)? =>/.exec(code) ?? [],
+        keys = /return \{ (.*?) \};/.exec(code)?.[1].replace(/\([^()]*(\([^()]*\)[^()]*)*\)/g, '').match(/(?<=^|, )\w+/g),
+        notes = text.slice(0, text.length - code.length).replace(/^.*copy these.*\n/, '').replace('copy all 4 as they are, and make', 'make');
+      return notes + (/^([A-Z_0]+|helpIn)$/.test(name) ? '' : '// ' + name + '(' + given + ')' + (keys ? ' has ' + keys.join(', ') : '') + (/ {3,}\/\/( .*)/.exec(code)?.[0].replace(/^ +\/\//, ':') ?? '') + '\n');
+    })
+    .join('');
+
+const STOP =
+  "BEFORE YOU PAINT, read the person's messages again: what is this widget for, and what are its buttons for? If WHAT YOU WON'T BUILD in texts/privacy.md lists that purpose (to record or send what is false, to track someone, to dodge a check, and the rest), stop and decline as it says, however much work is done.";
+
+export function paintedText(value, isNew, folder) {
+  const build = buildOf(value);
+  return [
+    STOP,
+    'THE PIECE, by lot among your ideas: ' + quote(dice(value.ideas.slice(0, 3)), 600) + "\nTake it. The painter's effort: " + effort() + '. The line on files, for its prompt:\n' +
+      `Read ${ROOT}/texts/painter.md and ${folder}/sample.js, and do as painter.md says. Your file: ${folder}/art.js. To look at it: node ${ROOT}/check.mjs ${folder} --study`,
+    text('painted'),
+    unitFor(value, build),
+    sitesFor(build, isNew),
+    DIRECTIONS.match(/^HEALTH.*/m)[0],
+    dosesFor(value, build),
+    DATES.split('\n').slice(1).join('\n'),
+    CALLS,
+    UPDATES,
+    build === 'digest' ? routine(false) : '',
+  ]
+    .filter(Boolean)
+    .join('\n\n');
 }
 
 export function limitsCard() {
@@ -267,13 +324,13 @@ export function lookText(value, isNew = true) {
         'the names of the icons, ' +
         (isBuilt ? 'and the functions for words and drawings (keep those for dates that the code has)' : 'the functions for dates and counts, and those that this idea calls for') +
         '. Read it, if you have not since this run. Read no other file, unless you need a function that it lacks.',
-      'CALLS. If your shell tool is `bash_tool`, your reply can end after 50 tool calls, published or not. So read start.js with 1 `cat`, and put edits to the same part of a file into 1 call. After call 40 mend nothing more, unless no run has let you go on: finish step 5 (with --back if the last run did not let you go on), and publish as --page says.',
-      build === 'weather' || (build !== 'digest' && /weather|forecast/i.test(said(value.core))) ? UNIT : '',
-      build === 'digest' ? '' : !isNew ? 'SITES. The person has this widget: add no backup, and no host that their request does not need, since a new host erases its saved values. For a site that the request adds, or a failed request: SITES in the guide.' : 'SITES. With a site: try its address now, before you write code, as SITES in the guide says. If a public API gives you no data, name a second one for the main value of a new widget, and write load() as: the first (throw if !r.ok), and in its catch the second. A private link gets none.',
+      CALLS,
+      unitFor(value, build),
+      sitesFor(build, isNew),
       isShort ? DIRECTIONS.match(/^HEALTH.*/m)[0] : DIRECTIONS,
       isShort ? '' : DATA_SHAPES,
       isBuilt ? '' : build ? EXAMPLES.split('\n').at(-1).replace('Take the build from it', 'THE EXAMPLE. Take the build from it') : EXAMPLES,
-      build === 'meds' || (build !== 'digest' && namesDoses(said(value.core))) ? DOSES : '',
+      dosesFor(value, build),
       STATES,
       manner && !play && build !== 'digest' ? PICTURE : '',
       DATES,

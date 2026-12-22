@@ -32,6 +32,7 @@ if (process.argv[1] && fs.realpathSync(process.argv[1]) === fileURLToPath(import
       env: {
         PATH: process.env.PATH ?? '',
         NODE_PATH: process.env.NODE_PATH ?? '',
+        CLAUDE_EFFORT: process.env.CLAUDE_EFFORT ?? '',
         TZ: /^(|UTC0?|GMT0?|Universal|Zulu|Etc\/(UTC|GMT|Universal|Zulu))$/.test(process.env.TZ ?? '') ? SAMPLE_ZONE : process.env.TZ,
         WIDGET_CHECK_CHILD: '1',
       },

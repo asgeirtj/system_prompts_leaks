@@ -31,7 +31,7 @@ var toolset = new BetaManagedAgentsAgentToolset20260401Params
 var agent = await client.Beta.Agents.Create(new()
 {
     Name = "Coding Assistant",
-    Model = new BetaManagedAgentsModelConfigParams { ID = "claude-opus-5-5" },
+    Model = new BetaManagedAgentsModelConfigParams { ID = "claude-opus-5-6" },
     System = "You are a helpful coding assistant.",
     Tools = [toolset],
 });

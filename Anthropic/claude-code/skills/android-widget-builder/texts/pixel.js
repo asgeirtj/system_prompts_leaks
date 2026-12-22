@@ -46,7 +46,7 @@ widget = {
   render(ctx) {
     const W = ctx.width, H = ctx.height, done = ctx.state.done, left = PLANTS.filter(id => !done[id]).length, rest = M.weight(1).fillMaxSize(), inks = { d: O.ink, m: MID };
     const sprout = m => stage(m, 12, 11, null, sprite(left > 3 ? DOWN : UP, inks, 0, 0, true), sprite(POT, inks, 0, 5, true));   // it grows at half
-    const again = key8("New round", "arrowCounterClockwise", action("reset"), [O.key, MID, O.onKey], M.width(42));
+    const again = key8("New round", "arrowCounterClockwise", action("reset"), [PALE, MID, O.ink], M.width(42));
     const head = (m, high) => Column(m, { verticalArrangement: Arrangement.spacedBy(5) }, slim(W < 170 ? "DRY" : "TO WATER", 14, O.ink), number(M.height(high), left, O.ink, MID));
     const box8 = on => Box(M.size(20).semantics({ contentDescription: on ? "Watered" : "Dry" }), { contentAlignment: Alignment.Center }, notch(on ? O.ink : PALE, O.ink), on && Icon("check", M.size(14), { tint: PALE, bold: true }));
     const row = n => id => Row(M.fillMaxWidth().fillParentMaxHeight(1 / n).toggleable(!!done[id], action("tick", { id })), { verticalAlignment: Alignment.CenterVertically, horizontalArrangement: Arrangement.spacedBy(8) }, box8(done[id]), slim(id, 16, O.ink, M.weight(1), { fontWeight: FontWeight.Black }));

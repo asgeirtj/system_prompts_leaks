@@ -1,6 +1,6 @@
 import { loadsByTap } from "./connectors.mjs";
 import { SWIFT } from "./swift.mjs";
-import { chars, dateOf, intervalOf, isObject } from "./values.mjs";
+import { chars, dateOf, intervalOf, isObject, zoneOf } from "./values.mjs";
 import { oneLine, unquoted } from "./connectors.mjs";
 export const DATA_LIMIT = SWIFT.ArtifactFeed.maximumBytes;
 export const LEAST_POLL = 5, LEAST_STEP = 5;
@@ -9,7 +9,7 @@ export const FEED_WAIT = SWIFT.ArtifactFeed.maximumInterval / 60;
 export const FEED_RELOAD = 60;
 export const isNewFed = (input) => input.feed && input.holdsWords !== false && !input.hasStamp;
 export const ASK_TRIES = 2;
-export const isLive = (node) => (node.type === "Text" || node.type === "Progress") && intervalOf(node.props?.timerInterval) !== undefined || node.type === "Text" && dateOf(node.props?.date) !== undefined && ["timer", "relative", "offset"].includes(node.props?.style);
+export const isLive = (node) => (node.type === "Text" || node.type === "Progress") && intervalOf(node.props?.timerInterval) !== undefined || node.type === "Text" && dateOf(node.props?.date) !== undefined && ["timer", "relative", "offset"].includes(node.props?.style) || node.type === "Text" && zoneOf(node.props?.liveClock) !== undefined;
 export function cronOf(text) {
   const m = /^CRON_TZ=([A-Za-z0-9_+\-/]+) (\S+) (\S+) (\S+) (\S+) (\S+)$/.exec(typeof text === "string" ? text.trim() : "");
   if (!m)
@@ -241,7 +241,7 @@ export function ending(input, rows) {
     hasConnector && loadsByTap(code) && '- **If it shows "Load":** it updates only when you tap, up to 2 times. For automatic updates, ask the maker of the connector to mark its tools as read-only, then tell me.',
     exact && "- **Location:** " + exact,
     counted.length && "- **Usage:** " + counted.join(" and ") + (counted.length > 1 ? " count" : " counts") + " toward your plan, then your usage credits if they're on." + (perDay > 1 ? " That can take a large part of your limits, so tell me if once a day is enough." : ""),
-    task && '- **To stop the task:** ask me, or delete it under "Scheduled" in Claude. Until then it runs and counts toward your plan, also if you remove the widget from the Home Screen or do not open the app.',
+    task && '- **To stop the task:** ask me, or delete it under "Scheduled" in Claude. Until then it may keep running and counting toward your plan, also if you remove the widget from the Home Screen or do not open the app.',
     'For a widget that the person already has, leave out "Add it", and "Updates" if it is as before.',
     'Only if this chat is in Claude Duet: the Claude app does not have this chat or its card. So say "page" for "card", send them to Artifacts in later help too, and use this in place of the "Get it" of step 7: "- **Get it:** open this widget from Artifacts in the newest Claude app (a separate app, not Duet) on your iPhone or iPad (iOS 26.4 or later), with the same account. On another device you cannot place it. If the page tells you to open it in Claude, close the page and open it again." In any other chat, step 7 says when its own "Get it" comes first.',
     "Not for this reply: if they later cannot find it in Add Widget or Edit Widget, guess no cause and never say to sign out, which can erase the data of their widgets. Give these steps: update Claude on its own page in the App Store (it needs iOS 26.4 or later), open this chat in that app, tap the card of the widget, tap Review, Allow or Fix with Claude if it shows, then add the widget again. If Claude itself is not in Add Widget, add that iOS hides its widgets while Require Face ID (or Touch ID) is on in the menu of its icon, and that turning it off also unlocks their chats."

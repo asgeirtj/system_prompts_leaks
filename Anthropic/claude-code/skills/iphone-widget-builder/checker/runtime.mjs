@@ -6,7 +6,7 @@ import { decodeNode } from "./node.mjs";
 import { LIMITED, NO_WRITE, isOverride, refusal, siteLimit } from "./host-fetch.mjs";
 import { Gate } from "./connectors.mjs";
 import { askedFor } from "./long-lists.mjs";
-import { goneSource } from "./sources.mjs";
+import { ESPN, goneSource, scheduleBytes } from "./sources.mjs";
 import { SWIFT } from "./swift.mjs";
 const PRELUDE = skillFile("checker/prelude.js");
 export const lettersOf = (text) => text.replace(/\\u[\da-f]{4}|\\[nrt]|\P{L}/giu, "");
@@ -98,15 +98,17 @@ const ASKS = {
 };
 const isMarkedAsWrite = (method, headers) => method === "GET" && Object.keys(headers).some((name) => /^[ -~]+$/.test(name) && isOverride(name));
 const SITE_REQUESTS = 24, PER_GROUP = 8, GROUPS = 3;
+const TOO_LARGE = "the reply is over " + SWIFT.Limits.fetchBytes / 1024 * (1 + SWIFT.Limits.extraFetchBlocksPerRun) + " KB, alone or with this run's other replies over " + SWIFT.Limits.fetchBytes / 1024 + " KB. Ask the server for less";
 
 export class Runtime {
   constructor(code, options) {
     this.options = options;
     this.asksClaude = code.includes("claude.ask");
     this.sendsShortReads = this.asksClaude || options.feed === true;
-    this.beginSiteCount();
     this.console = [];
     this.failedFetches = [];
+    this.replacedFetches = new Set;
+    this.beginSiteCount();
     this.fetches = 0;
     this.unanswered = 0;
     this.storage = new Map;
@@ -281,7 +283,7 @@ export class Runtime {
     return url;
   }
   beginSiteCount() {
-    this.site = { requests: 0, asked: new Map, waves: [], depth: 0, answered: new Map };
+    this.site = { requests: 0, asked: new Map, waves: [], depth: 0, answered: new Map, blocks: 0, failures: 0, lasting: this.failedFetches.length };
   }
   countForSites(site, depth, text, headers) {
     const address = text.split("#")[0], request = JSON.stringify([address, headers]);
@@ -324,12 +326,11 @@ export class Runtime {
     if (long)
       body = long.of(body, askedFor(url.searchParams), Math.floor(0.8 * SWIFT.Limits.fetchBytes / bytesOf(body).length));
     const bytes = bytesOf(body);
-    if (bytes.length > SWIFT.Limits.fetchBytes)
-      throw "the reply is over " + SWIFT.Limits.fetchBytes / 1024 + " KB. Ask the server for less";
+    const extraBlocks = Math.max(0, Math.ceil(Math.max(bytes.length, marked && reply.__status >= 300 ? 0 : scheduleBytes(url)) / SWIFT.Limits.fetchBytes) - 1);
     const headers = { "content-type": typeof body === "string" ? "text/plain" : "application/json" };
     for (const [key, value] of Object.entries(marked && obj(own(reply, "__headers")) || {}))
       headers[key.toLowerCase()] = String(value);
-    return { status: marked ? Number(reply.__status) : 200, headers: JSON.stringify(headers), body: bytes.toString("utf8") };
+    return { status: marked ? Number(reply.__status) : 200, headers: JSON.stringify(headers), body: bytes.toString("utf8"), extraBlocks };
   }
   host() {
     const { options } = this;
@@ -390,20 +391,24 @@ export class Runtime {
     });
     const install = (name, what, work) => {
       host[name] = (json, answered, failed) => {
-        const turn = this.gate?.run ? this.gate.turn : 0, isInAction = this.kind === "action", { site } = this, { depth } = site;
+        const turn = this.gate?.run ? this.gate.turn : 0, isInAction = this.kind === "action", { site } = this, { depth, failures } = site;
         mark(what);
         later(name, () => {
           const ask = parse(json);
           if (!Object.entries(ASKS[name]).every(([key, fits]) => fits(own(ask, key))))
             return failed(name + ": an argument has the wrong type", false);
           const caught = (call) => (a, b) => entering("the answer to " + name, () => call(a, b));
-          work(ask, caught(answered), caught((words, confirm = false) => failed(String(words), confirm)), turn, isInAction, site, depth);
+          work(ask, caught(answered), caught((words, confirm = false) => failed(String(words), confirm)), turn, isInAction, site, depth, failures);
         });
       };
     };
-    install("fetch", "fetch", ({ url, method, headers, body }, answered, failed, turn, isInAction, site, depth) => {
+    install("fetch", "fetch", ({ url, method, headers, body }, answered, failed, turn, isInAction, site, depth, failures) => {
       method = method.toUpperCase();
       site.depth = Math.max(site.depth, depth + 1);
+      const fail = (reason) => {
+        site.failures += 1;
+        this.fail("fetch(" + prefix(url, 160) + "): " + reason);
+      };
       let r;
       try {
         const address = this.checked(url, method);
@@ -428,15 +433,23 @@ export class Runtime {
         }
         r = this.replies.get(url) ?? this.perform(url, address);
       } catch (reason) {
-        this.fail("fetch(" + prefix(url, 160) + "): " + reason);
+        fail(reason);
+        this.site.lasting = this.failedFetches.length;
         return failed(reason);
       }
       this.replies.set(url, r);
+      if (r.extraBlocks && (site.blocks += r.extraBlocks) > SWIFT.Limits.extraFetchBlocksPerRun) {
+        fail(TOO_LARGE + (scheduleBytes(new URL(url)) ? ". " + ESPN : ""));
+        return failed(TOO_LARGE);
+      }
       site.answered.set(url, r.status);
       if (r.status === 429 || r.status >= 500)
         this.unanswered += 1;
       else if (r.status >= 400)
-        this.fail("fetch(" + prefix(url, 160) + "): HTTP " + r.status);
+        fail("HTTP " + r.status);
+      else if (r.status < 300 && this.kind && site === this.site && failures === site.failures)
+        for (const line of this.failedFetches.splice(site.lasting))
+          this.replacedFetches.add(line);
       answered('{"status":' + r.status + ',"headers":' + r.headers + "}", r.body);
     });
     install("claude.ask", "ask", (ask, answered, failed) => {

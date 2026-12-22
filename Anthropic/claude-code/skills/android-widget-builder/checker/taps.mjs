@@ -197,7 +197,7 @@ export function checkLeftOut(v) {
 }
 
 export function checkItems(v) {
-  for (const gap of itemGaps(v.state, v.seen)) {
+  for (const gap of v.isPainted ? [] : itemGaps(v.state, v.seen)) {
     noteReach(
       v,
       gap.family,

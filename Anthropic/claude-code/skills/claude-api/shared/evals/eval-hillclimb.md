@@ -53,10 +53,10 @@ If you have a choice of which eval or slice to climb on, **pick the one with the
 
 **First, the goal.** "Make the number go up" is only one of the things a hillclimb is for, and the loop behaves differently for each - so always ask before anything else, via `AskUserQuestion`, listing the metrics and perf fields the eval actually records:
 
-> What should this hillclimb optimize?  
-> - **Raise `<headline metric>`** (Recommended when the eval is new and the score has obvious room)  
-> - **Cut cost per request** - hold `<headline metric>` within noise of baseline  
-> - **Cut latency** - hold `<headline metric>` within noise of baseline  
+> What should this hillclimb optimize?
+> - **Raise `<headline metric>`** (Recommended when the eval is new and the score has obvious room)
+> - **Cut cost per request** - hold `<headline metric>` within noise of baseline
+> - **Cut latency** - hold `<headline metric>` within noise of baseline
 > - **Move to `<other model>`** and recover `<headline metric>` on it
 
 The answer sets three things for the rest of the loop: the **primary target** the analyzer is pointed at each round (Step 4), the metric the **stopping condition** is phrased against (Step 2), and the **guardrails** - every other recorded metric becomes a must-not-regress-outside-noise constraint rather than something to improve. If the goal is cost or latency, make sure `cost_usd` / `latency_s` is in `_state.json`'s `perf_fields` whether or not it was picked as a display column in build-eval - the goal forces the column. Record the goal in `_state.json` (e.g. `"approve_each_round": false,  
@@ -64,14 +64,14 @@ The answer sets three things for the rest of the loop: the **primary target** th
 
 Then ask which part of the app is on the table:
 
-> What do you want me to iterate on? For example:  
-> - The system prompt  
-> - A specific skill or instruction file the agent reads  
-> - Tool descriptions  
-> - Model choice or API parameters (`effort`, `thinking`, `max_tokens`)  
-> - The agent loop / harness code itself  
-> - All of the above - whatever moves the target  
->  
+> What do you want me to iterate on? For example:
+> - The system prompt
+> - A specific skill or instruction file the agent reads
+> - Tool descriptions
+> - Model choice or API parameters (`effort`, `thinking`, `max_tokens`)
+> - The agent loop / harness code itself
+> - All of the above - whatever moves the target
+>
 > And is there anything that's off-limits - parts of the prompt or code I should leave alone even if I think changing them would help?
 
 Record the answer. This defines what you'll be editing each round; the off-limits list is a hard constraint. Also have the user name the **harness paths** - the runner script, grader, and any file the eval command executes - and record them in `_state.json.harness_paths` (repo-relative); the runner refuses to start when any of them changed since the user last ran it with `--approve-harness`, so an unreviewed edit to a listed file surfaces as a stopped round rather than a silently different eval (the gate detects changes to the files it digests - the session allowlist for the runner command is the boundary itself). If the user says "whatever moves it," that's fine - but still ask about off-limits, because there's almost always something (a compliance disclaimer, a tone requirement, a tool that's contractually required). For a cost or latency goal, model choice and API parameters (`effort`, `max_tokens`, caching) are usually the biggest levers - make sure they're explicitly in or out.
@@ -86,9 +86,9 @@ Two things you can choose freely unless the user objects: the model that *reads 
 
 Ask via `AskUserQuestion` how many rounds to run before checking back in:
 
-> One pass over the full set is N cases × R reps on `<model>`, roughly ~Y minutes. How many rounds before I check back in?  
-> - **Until plateau (Recommended):** keep going until the Step 1 target improves by less than delta for K consecutive rounds (K >= 3 - two flat rounds is too few to call a plateau), or a guardrail metric regresses outside noise, then report.  
-> - **One round at a time:** propose, run, report, ask again. Pick this to steer each change.  
+> One pass over the full set is N cases × R reps on `<model>`, roughly ~Y minutes. How many rounds before I check back in?
+> - **Until plateau (Recommended):** keep going until the Step 1 target improves by less than delta for K consecutive rounds (K >= 3 - two flat rounds is too few to call a plateau), or a guardrail metric regresses outside noise, then report.
+> - **One round at a time:** propose, run, report, ask again. Pick this to steer each change.
 > - **N rounds:** run N, report, ask whether to continue. (User types N.)
 
 This is both the stopping condition and the check-in cadence - the loop runs autonomously between check-ins.
@@ -175,7 +175,7 @@ The loop will run for multiple rounds, possibly across multiple sessions. Keep s
   "tags": ["topic-a", "hard"],
   "grade": {"pass": 1, "quality": 7.2, "verbosity": 3.0},
   "explanation": {"quality": "Cites two sources; balanced."},
-  "model": "claude-opus-5-5",
+  "model": "claude-opus-5-6",
   "latency_s": 12.4,
   "tool_calls": 2, "web_searches": 1,
   "usage": {"input_tokens": 1200, "output_tokens": 480} }
@@ -253,12 +253,12 @@ Infra health per round - retries, timeouts, served-model mismatches - is in `err
 
 **Record and report.** Update `_state.json` (round number, and `best` if this round's test score beats it). A number you'll report - including privately-authored held-out cases and their raw results - must land in the recorded `vN/` layout, never only in a run log. If the session or machine is ephemeral (a CI runner, a remote session), also copy each round's `vN/` to storage that survives it. Don't report a round's score until every case has landed - partial reads can show a sign that flips when the batch finishes; if you must report mid-run, flag it as `N/total`. After every round, write the status table (row layout below) at the top of `narrative.md` and keep it current - it is the per-round record, on disk even when the run is headless - then report in chat a one-line headline ("v3 test 0.71 -> 0.74, change: `<one line>`"). With the full viewer, follow the headline with a pointer to `report.html#tab=summary` instead of the table - the Summary tab is exactly this table, sortable and with the diff drawer one click away. With the lite report, which shows only the primary metric, paste the markdown table under the headline, since it is what carries the guardrail, perf, `$/run` and `spend` columns. `$/run` and `spend` come from `cost_usd` (Step 3: derived by the full viewer when it is on disk, otherwise computed by you from each row's `model` × `usage`). If tracking spend against a budget, cumulative spend is `sum(cost_usd)` over every `vN/results.jsonl`, plus the billed `usage` recorded on failed attempts in each variant's `errors.jsonl` sidecar (failed spend is still spend) - never a maintained counter. The row layout:
 
-> | round | change (one line)    | test  | train | s/turn | out toks      | tool calls   | $/run          | spend  |  
-> |-------|----------------------|-------|-------|--------|---------------|--------------|----------------|--------|  
-> | 0     | baseline             | 0.62  | 0.60  | 19.8   | 480           | 3.1          | $2.60          |  2.60  |  
-> | 1     | when-to-search rule  | 0.70  | 0.73  | 19.5   | 492 (1.0×)    | 4.2 (1.4×) (up) | $2.97 (1.1×)   |  9.70  |  
-> | 2     | effort=medium        | 0.68  | 0.71  | 11.2   | 310 (0.6×) (down)  | 3.0 (1.0×)   | $1.40 (0.5×) (down) | 12.90  |  
->  
+> | round | change (one line)    | test  | train | s/turn | out toks      | tool calls   | $/run          | spend  |
+> |-------|----------------------|-------|-------|--------|---------------|--------------|----------------|--------|
+> | 0     | baseline             | 0.62  | 0.60  | 19.8   | 480           | 3.1          | $2.60          |  2.60  |
+> | 1     | when-to-search rule  | 0.70  | 0.73  | 19.5   | 492 (1.0×)    | 4.2 (1.4×) (up) | $2.97 (1.1×)   |  9.70  |
+> | 2     | effort=medium        | 0.68  | 0.71  | 11.2   | 310 (0.6×) (down)  | 3.0 (1.0×)   | $1.40 (0.5×) (down) | 12.90  |
+>
 > Best so far: round 1 (test 0.70). Next: combine round-1 rule with `effort=medium` and re-check latency.
 
 After each round is scored, also **rewrite `narrative.md`** - a model-authored running exec summary of every harness change and its effect so far, not just this round's. Read all of the `vN/change.md` rationales and `vN/summary.json` results and write one short paragraph that says which variant is currently winning and *why*, in terms of the changes ("v4 has the best recall, but v3's prompt tightening traded a little recall for precision and nets the higher overall score"). Overwrite it wholesale each round - it's a snapshot of the story so far, not an append-only log. Keep the current status table above the paragraph. The full viewer's NARRATIVE panel renders this file, and without the full viewer `narrative.md` is the file to open - either way, keeping it current means the user (or a resumed session) can read the state of play at any point in one screen.
@@ -312,7 +312,7 @@ When the loop ends, put the codebase at the version that won on test. The headli
 - **A failure taxonomy, when zeros have mixed causes:** how many failures were refusals, harness or serving errors, and timeouts, versus genuine capability misses - a single rate hides it. And when the loop compared models, classify failures per model before quoting a gap: a failure mode only one model triggers (say, a tool-calling convention the harness rejects from that model) is a harness bug confounding the comparison, not a capability difference; report the gap with and without those attempts.
 - **A second-model check, if the artifact will serve more than one model:** re-run the winner once on the other model(s) before recommending it, and report per-model numbers - failures are model-dependent, and a win measured on one model doesn't transfer by default.
 - **Two or three before/after transcript pairs** - the same prompt under baseline and under the winning version, side by side - so the user can see the quality change with their own eyes rather than taking the number on faith. Pick cases that illustrate the behavior the changes were targeting.
-- **What you'd try next.** Proactively list the concrete levers still on the table - "`effort=medium` looked promising on latency but I didn't re-tune the prompt for it; the `summarize` tool description is still vague; judge could move to `claude-sonnet-5-5`" - rather than waiting for the user to ask whether there's more. Include anything that seemed to need a bigger change than the target allowed.
+- **What you'd try next.** Proactively list the concrete levers still on the table - "`effort=medium` looked promising on latency but I didn't re-tune the prompt for it; the `summarize` tool description is still vague; judge could move to `claude-sonnet-5-6`" - rather than waiting for the user to ask whether there's more. Include anything that seemed to need a bigger change than the target allowed.
 - **The next workflow, where there is one.** If the Step 1 goal was neither cost nor latency and either still matters to the user, name `/claude-api cost-optimize` or `/claude-api latency-optimize`: each starts from where the money or the time goes rather than from the eval's failures, and uses this eval to check that quality holds.
 
 The report is what lets the user trust the diff enough to merge it. Be specific about *why* each change helps; "reworded the system prompt" is not enough.

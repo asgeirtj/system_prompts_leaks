@@ -86,7 +86,7 @@ If the code calls an older model on Bedrock (one numbered below 4.7, such as Cla
 
 | Signal | What it finds | Change |
 |---|---|---|
-| `temperature`, `top_p`, `top_k` (keyword arguments, quoted keys, and the per-SDK spellings in `shared/model-migration.md` -> Per-SDK Syntax Reference -> Sampling parameters, e.g. `topP`, `TopK`); `extra_body` | sampling parameters sent on Messages requests, batch request `params`, and `extra_body` escape hatches | 1 |
+| `temperature`, `top_p`, `top_k` (keyword arguments, quoted keys, and the per-SDK spellings in `shared/model-migration.md` -> Per-SDK Syntax Reference -> Sampling parameters, e.g. `topP`, `TopK`, and `ant`'s `--top-p`, `--top-k`); `extra_body` | sampling parameters sent on Messages requests, batch request `params`, and `extra_body` escape hatches | 1 |
 | C#: `ChatOptions` `Temperature` / `TopP` / `TopK` on a client from `AsIChatClient()` | sampling settings that the new C# major's `IChatClient` adapter ignores without an error | 1 |
 | `"document"` / `'document'` block types, `DocumentBlockParam` and the SDK's equivalents, and code that builds or replays `assistant` messages from stored history | documents placed in assistant turns | 2 |
 | `citations`, `search_result`, and code that puts Claude's response `content` (or its `text` blocks) into a `user` message or into `search_result` or `tool_result` content - for example one agent's output passed to another as input | cited text sent back as user input | 3 |

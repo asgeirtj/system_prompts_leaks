@@ -12,7 +12,7 @@ $file = $client->files->upload(
 );
 
 $message = $client->messages->create(
-    model: 'claude-opus-5-5',
+    model: 'claude-opus-5-6',
     maxTokens: 1024,
     messages: [['role' => 'user', 'content' => [
         ['type' => 'document', 'source' => ['type' => 'file', 'fileID' => $file->id]],

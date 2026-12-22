@@ -12,13 +12,17 @@ gem install anthropic
 
 ## Client Initialization
 
+> **Sign-in, through at least gem 2.22.0:** the client never renews an `ant auth login` sign-in. See `ruby/claude-api/README.md`.
+
 ```ruby
 require "anthropic"
 
-# Default (uses ANTHROPIC_API_KEY env var)
+# Default - resolves credentials from the environment:
+# ANTHROPIC_API_KEY, or ANTHROPIC_AUTH_TOKEN, or an `ant auth login` profile.
+# Prefer this for local dev; don't hardcode a key.
 client = Anthropic::Client.new
 
-# Explicit API key
+# Explicit API key (only when you must inject a specific key)
 client = Anthropic::Client.new(api_key: "your-api-key")
 ```
 
@@ -53,7 +57,7 @@ The examples on this page turn both web tools off. Set `enabled` to true on `web
 # 1. Create the agent (reusable, versioned)
 agent = client.beta.agents.create(
   name: "Coding Assistant",
-  model: :"claude-opus-5-5",
+  model: :"claude-opus-5-6",
   system_: "You are a helpful coding assistant.",
   tools: [
     {
@@ -303,7 +307,7 @@ client.beta.sessions.delete(session.id)
 # Agent declares MCP server (no auth here - auth goes in a vault)
 agent = client.beta.agents.create(
   name: "GitHub Assistant",
-  model: :"claude-opus-5-5",
+  model: :"claude-opus-5-6",
   mcp_servers: [
     {
       type: "url",

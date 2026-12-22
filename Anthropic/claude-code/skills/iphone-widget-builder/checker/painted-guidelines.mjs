@@ -117,6 +117,7 @@ function readingLines(all) {
   });
   return rows.length ? ["At arm's length these are hard to read. The fix is yours." + rows.join("")] : [];
 }
+export const guidelineLines = (scenes) => [...readingLines(scenes), ...ruleLines(scenes)];
 export const kitOf = ({ input }) => ({ ...input.pictures, profile: input.profiles[0] });
 export const sceneOf = (styled, size, now, when, scheme = "light") => ({
   family: size.family,

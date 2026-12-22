@@ -1,5 +1,5 @@
 import { SWIFT } from "./checker/swift.mjs";
-import { bool, dateOf, dbl, held, intervalOf, isObject, jsonText, own, shareOf, str } from "./checker/values.mjs";
+import { bool, dateOf, dbl, held, intervalOf, isObject, jsonText, own, shareOf, str, zoneOf } from "./checker/values.mjs";
 import { CONTROLS, MAX_DEPTH, MAX_ROWS, SHAPES } from "./checker/kinds.mjs";
 import { allowedLink, hasControls } from "./checker/node.mjs";
 import { color } from "./checker/contrast.mjs";
@@ -2471,8 +2471,12 @@ class Builder {
   }
   textNode(node, env, path) {
     const p = node.props, side = env.textAlign === "center" || env.textAlign === "trailing" ? env.textAlign : "leading", live = (sample, value, valueEnv = env) => {
-      const text = env.hugs ? this.text(sample, env, path) : this.text(value, valueEnv, path);
-      return env.hugs || env.app ? text : new Flex(text, { minW: 0, maxW: 1 / 0 }, [side, "center"]);
+      if (env.hugs) {
+        const shown = this.text(value, { ...valueEnv, lineLimit: 1, minScale: 0.6 }, path);
+        return new Overlay(this.text(sample, { ...env, hidden: true }, path), shown, ["leading", "center"]);
+      }
+      const text = this.text(value, valueEnv, path);
+      return env.app ? text : new Flex(text, { minW: 0, maxW: 1 / 0 }, [side, "center"]);
     };
     const clock = (s) => Math.abs(s) >= 36000 ? "00:00:00" : Math.abs(s) >= 3600 ? "0:00:00" : "00:00";
     const range = intervalOf(p.timerInterval) && (this.hide ? [this.now, this.now] : intervalOf(p.timerInterval));
@@ -2526,6 +2530,14 @@ class Builder {
         default:
           return this.text(new Date(date).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: this.timeZone }).replace(" ", " "), env, path);
       }
+    }
+    const zone = zoneOf(p.liveClock);
+    if (zone !== undefined) {
+      const say = (at, timeZone) => {
+        const [digits, half] = new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone }).split(/\s/);
+        return str(p.style) === "digits" ? digits : digits + " " + half;
+      }, sample = say(22 * 3600000, "UTC");
+      return live(sample, this.hide ? sample : say(this.now, zone));
     }
     return this.text(node.text ?? "", bool(p.strikethrough) === true ? { ...env, strike: true } : env, path);
   }

@@ -53,7 +53,7 @@ The examples on this page turn both web tools off. Set `enabled` to true on `web
 # 1. Create the agent (reusable, versioned)
 agent = client.beta.agents.create(
     name="Coding Assistant",
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     tools=[
         {
             "type": "agent_toolset_20260401",
@@ -83,7 +83,7 @@ import os
 
 agent = client.beta.agents.create(
     name="Code Reviewer",
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     system="You are a senior code reviewer.",
     tools=[
         {
@@ -539,6 +539,11 @@ session = client.beta.sessions.create(
 List files the agent wrote to `/mnt/session/outputs/` during a session, then download them.
 
 ```python
+import os
+
+out_dir = os.path.join("session_files", session.id)
+os.makedirs(out_dir, exist_ok=True)
+
 # List files associated with a session
 files = client.beta.files.list(
     scope_id=session.id,
@@ -547,10 +552,11 @@ files = client.beta.files.list(
 for f in files.data:
     if not f.downloadable:
         continue  # the list also holds the files you mounted
-    print(f.filename, f.size_bytes)
-    # Download each file and save to disk
     file_content = client.beta.files.download(f.id)
-    file_content.write_to_file(f.filename)
+    # f.filename is untrusted, so don't use it as a path
+    out_path = os.path.join(out_dir, f.id)
+    file_content.write_to_file(out_path)
+    print(f"Saved {f.filename} to {out_path}")
 ```
 
 > Tip: There's a brief indexing lag (~1-3s) between `session.status_idle` and output files appearing in `files.list`. Retry once or twice if the list is empty.
@@ -582,7 +588,7 @@ client.beta.sessions.archive(session_id="sesn_011CZxAbc123Def456")
 # Agent declares MCP server (no auth here - auth goes in a vault)
 agent = client.beta.agents.create(
     name="MCP Agent",
-    model="claude-opus-5-5",
+    model="claude-opus-5-6",
     mcp_servers=[
         {"type": "url", "name": "my-tools", "url": "https://my-mcp-server.example.com/sse"},
     ],

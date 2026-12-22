@@ -37,6 +37,8 @@ export const SAMPLE_HELP = text('sample-help');
 
 export const REVIEW_HELP = text('review-help', { edges: EDGES });
 
+export const PAINTED_REVIEW = text('painted-review');
+
 export const lookHelp = (isFlat, play) => text('look-help', { isFlat, play });
 
 export const READ_HELP = text('read-help');

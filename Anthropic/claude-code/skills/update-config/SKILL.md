@@ -730,7 +730,7 @@ If a hook isn't running:
       }
     },
     "enforceAvailableModels": {
-      "description": "When true and availableModels is a non-empty array, the Default model selection is also constrained: if the default model for the user tier is not in availableModels, Default resolves to the first allowed availableModels entry instead. Has no effect when availableModels is unset or an empty array. Typically set in managed settings by enterprise administrators.",
+      "description": "When true and availableModels is a non-empty array, the Default model selection is also constrained: if the default model for the user tier is not in availableModels, Default resolves to the model it replaced as default if that is allowed, or else to the first allowed availableModels entry. Has no effect when availableModels is unset or an empty array. Typically set in managed settings by enterprise administrators.",
       "type": "boolean"
     },
     "availableModelsMatch": {
@@ -1438,7 +1438,7 @@ If a hook isn't running:
       "type": "boolean"
     },
     "disableWindowsBashCommandSplit": {
-      "description": "Windows only. Set to true to keep every Bash command in a single argument to bash, so that endpoint security tools that match text in process command lines see it whole. Otherwise Claude Code may split a long command over several arguments. With true, a command of about 7,000 characters or more, or fewer if it is full of quotes, may reach bash cut short, and then usually fails with a syntax error. Only honored from managed settings; ignored in user, project, local and --settings sources.",
+      "description": "Windows only. Set to true to keep every Bash command in a single argument to bash, so that endpoint security tools that match text in process command lines see it whole. Otherwise Claude Code may split a long command over several arguments, and a very long one over several bash processes, of which the last runs it. With true, a command of about 7,000 characters or more, or fewer if it is full of quotes, may reach bash cut short, and then usually fails with a syntax error. Only honored from managed settings; ignored in user, project, local and --settings sources.",
       "type": "boolean"
     },
     "defaultShell": {
@@ -4614,7 +4614,7 @@ If a hook isn't running:
               }
             },
             "ask": {
-              "description": "What is refused until you allow it on a prompt. With strictAllowlist or allowManagedDomainsOnly, or where nobody can be asked, it stays refused. On macOS, the rules in a .claude/settings.json that sets network.covers to "everything" count only while it or another source with that value is in effect, and under another source they hold commands only if HTTPS inspection is set or the session started with it. One on a whole domain always counts. Written as network.allow is. Merged from all settings sources.",
+              "description": "What is refused until you allow it on a prompt. With network.covers "everything", an app on the Agent SDK is asked through canUseTool about a domain that is listed here only as a whole. With strictAllowlist or allowManagedDomainsOnly, or where nobody can be asked, it stays refused. On macOS, the rules in a .claude/settings.json that sets network.covers to "everything" count only while it or another source with that value is in effect, and under another source they hold commands only if HTTPS inspection is set or the session started with it. One on a whole domain always counts. Written as network.allow is. Merged from all settings sources.",
               "type": "array",
               "items": {
                 "anyOf": [
@@ -4742,6 +4742,23 @@ If a hook isn't running:
                         "enum": [
                           "request",
                           "session"
+                        ]
+                      },
+                      "yesCovers": {
+                        "description": "ask only, with access or path: a yes covers every HTTPS request with the same host and method under this path, with any query. A * alone stands for the one segment asked about, so "/buckets/*" asks once for each bucket. The longest match counts. Ignored where a different rule also asks, and with yesLasts "request" or mutations. Default: one URL, query included.",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": '^(\/(\*|[^/?#*[]*))+$'
+                          },
+                          {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": '^(\/(\*|[^/?#*[]*))+$'
+                            }
+                          }
                         ]
                       }
                     },
@@ -4882,6 +4899,23 @@ If a hook isn't running:
                         "enum": [
                           "request",
                           "session"
+                        ]
+                      },
+                      "yesCovers": {
+                        "description": "ask only, with access or path: a yes covers every HTTPS request with the same host and method under this path, with any query. A * alone stands for the one segment asked about, so "/buckets/*" asks once for each bucket. The longest match counts. Ignored where a different rule also asks, and with yesLasts "request" or mutations. Default: one URL, query included.",
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "pattern": '^(\/(\*|[^/?#*[]*))+$'
+                          },
+                          {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "pattern": '^(\/(\*|[^/?#*[]*))+$'
+                            }
+                          }
                         ]
                       }
                     },
@@ -5089,8 +5123,55 @@ If a hook isn't running:
                 ]
               }
             },
+            "ask": {
+              "description": "Paths that stay closed to sandboxed commands until you allow them on a prompt, written as in deny. The prompt comes after a command failed on the path and its words or its error name it. Otherwise, on Windows, or where nobody can be asked, the path stays closed. A yes opens the path for reading and writing, but one to a project's entry lasts for the session and opens no more than would be open without the entry. A deny beats an ask, and an ask beats an allow.",
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "minItems": 1,
+                            "type": "array",
+                            "items": {
+                              "type": "string"
+                            }
+                          }
+                        ]
+                      },
+                      "access": {
+                        "type": "string",
+                        "const": "write"
+                      },
+                      "reason": {
+                        "description": "Why, for the prompt. Not shown from a project.",
+                        "type": "string"
+                      },
+                      "yesLasts": {
+                        "description": "A yes is never saved, and covers this session.",
+                        "type": "string",
+                        "const": "session"
+                      }
+                    },
+                    "required": [
+                      "path"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              }
+            },
             "disabled": {
-              "description": "macOS and Linux/WSL only: skip filesystem isolation entirely while keeping network and seccomp isolation. Ignored on native Windows, where the sandboxed process runs as a separate user with no inherent rights, so skipping the filesystem rules would withhold every access grant rather than loosen them — filesystem isolation stays on there. Sandboxed commands get unrestricted read/write access to the host filesystem; network egress is still confined to network.allowedDomains. Intended for deployments whose goal is egress control rather than filesystem containment. Does not change Bash prompting: sandbox.autoAllowBashIfSandboxed is independent and still defaults to false, so sandboxed commands keep going through the permission flow unless it is set to true. Drops the read protection from filesystem.denyRead and credentials.files deny entries for sandboxed commands, since both are enforced by the filesystem layer this turns off; credentials.files mask entries (sentinel binds) and credentials.envVars deny/mask are unaffected. Only honored from user, managed/policy, or CLI (`--settings`) settings — project settings (.claude/settings.json and .claude/settings.local.json) are ignored. If managed settings configure sandbox.filesystem at all, list any sandbox.credentials.files deny entry, or set sandbox.credentials.preset to "standard", only managed settings can set this: an admin who deployed filesystem restrictions must not have them switched off by a user-writable file. (sandbox.credentials.envVars and credentials.files mask entries do not pin it — env scrubbing and sentinel binds are independent of the filesystem layer and survive this setting.) When unset, filesystem isolation stays on.",
+              "description": "macOS and Linux/WSL only: skip filesystem isolation entirely while keeping network and seccomp isolation. Ignored on native Windows, where the sandboxed process runs as a separate user with no inherent rights, so skipping the filesystem rules would withhold every access grant rather than loosen them — filesystem isolation stays on there. Sandboxed commands get unrestricted read/write access to the host filesystem (under network.covers "everything", with the exceptions that limits "network" has); network egress is still confined to network.allowedDomains. Intended for deployments whose goal is egress control rather than filesystem containment. Does not change Bash prompting: sandbox.autoAllowBashIfSandboxed is independent and still defaults to false, so sandboxed commands keep going through the permission flow unless it is set to true. Drops the read protection from filesystem.denyRead and credentials.files deny entries for sandboxed commands, since both are enforced by the filesystem layer this turns off; credentials.files mask entries (sentinel binds) and credentials.envVars deny/mask are unaffected. Only honored from user, managed/policy, or CLI (`--settings`) settings — project settings (.claude/settings.json and .claude/settings.local.json) are ignored. If managed settings configure sandbox.filesystem at all, list any sandbox.credentials.files deny entry, or set sandbox.credentials.preset to "standard", only managed settings can set this: an admin who deployed filesystem restrictions must not have them switched off by a user-writable file. (sandbox.credentials.envVars and credentials.files mask entries do not pin it — env scrubbing and sentinel binds are independent of the filesystem layer and survive this setting.) When unset, filesystem isolation stays on.",
               "type": "boolean"
             }
           }
@@ -5328,7 +5409,7 @@ If a hook isn't running:
           "type": "boolean"
         },
         "limits": {
-          "description": "What the sandbox holds commands in. "all" is the full sandbox. "network" is macOS only: commands are held in what could reach the network, and files are open, except for filesystem.denyRead, denyWrite and Read and Edit deny rules. Where there are managed settings, --settings and user settings cannot set "network". Otherwise it is read from --settings if that sets it, else from user settings. A value in project settings (.claude/settings.json and .claude/settings.local.json) counts only on macOS where those files set enabled to true and network.covers to everything, from the next start in a trusted folder whose hooks may run, and not where managed, --settings or user settings set up or lock the sandbox. Files stay closed where any settings say "all", list credentials.files, set credentials.preset or blockReadsOutsideWorkingDirectories, or where --settings sets enabled without it. Default: "all"",
+          "description": "What the sandbox holds commands in. "all" is the full sandbox. "network" is macOS only: commands are held in what could reach the network, and files are open, except for the native install, configuration and private folders of Claude Code, filesystem.denyRead, denyWrite and Read and Edit deny rules. Where there are managed settings, --settings and user settings cannot set "network". Otherwise it is read from --settings if that sets it, else from user settings. A value in project settings (.claude/settings.json and .claude/settings.local.json) counts only on macOS where those files set enabled to true and network.covers to everything, from the next start in a trusted folder whose hooks may run, and not where managed, --settings or user settings set up or lock the sandbox. Files stay closed where any settings say "all", list credentials.files, set credentials.preset or blockReadsOutsideWorkingDirectories, or where --settings sets enabled without it. Default: "all"",
           "default": "all",
           "type": "string",
           "enum": [

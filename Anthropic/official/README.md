@@ -10,6 +10,8 @@ Anthropic's description of these pages:
 
 | Model | Model release date | Archived prompt versions |
 |-------|--------------------|--------------------------|
+| **Claude Opus 5.6** | December 21, 2026 | [December 21, 2026](2026-12-21-claude-opus-5.6.md) |
+| **Claude Sonnet 5.6** | December 21, 2026 | [December 21, 2026](2026-12-21-claude-sonnet-5.6.md) |
 | **Claude Fable 5.2** | November 9, 2026 | [November 9, 2026](2026-11-09-claude-fable-5.2.md) |
 | **Claude Haiku 5.5** | October 7, 2026 | [October 7, 2026](2026-10-07-claude-haiku-5.5.md) · [October 26, 2026](2026-10-26-claude-haiku-5.5.md) · [November 9, 2026](2026-11-09-claude-haiku-5.5.md) |
 | **Claude Sonnet 5.5** | September 28, 2026 | [September 28, 2026](2026-09-28-claude-sonnet-5.5.md) · [October 7, 2026](2026-10-07-claude-sonnet-5.5.md) · [October 27, 2026](2026-10-27-claude-sonnet-5.5.md) · [November 9, 2026](2026-11-09-claude-sonnet-5.5.md) |
@@ -56,6 +58,7 @@ Anthropic dates each entry to the day the prompt version took effect (a model's 
 - **Claude Haiku 5.5, Claude Sonnet 5.5, Claude Opus 5.5, Claude Opus 5, Claude Sonnet 5, Claude Fable 5, Claude Opus 4.8, Claude Opus 4.7, Claude Sonnet 4.6, Claude Opus 4.6, Claude Opus 4.5, Claude Haiku 4.5** — entries labeled November 9, 2026; actually published November 19, 2026 (10 days after the label)
 - **Claude Fable 5.1** — entry labeled November 13, 2026; actually published November 19, 2026 (6 days after the label)
 - **Claude Opus 3** — entry labeled May 29, 2026; actually published November 19, 2026 (174 days after the label)
+- **Claude Opus 5.6, Claude Sonnet 5.6** — entries labeled December 21, 2026; published December 21, 2026 (same day)
 
 Entries older than the monitoring have unknown actual publication dates.
 

@@ -30,6 +30,7 @@ Used as the definitive source in:
 
 | What | Date | Link |
 |------|------|------|
+| **ChatGPT Skydive** | December&nbsp;22,&nbsp;2026 | [ChatGPT Skydive system prompt](OpenAI/skydive.md) |
 | **Claude Opus 5.6 and Sonnet 5.6** | December&nbsp;22,&nbsp;2026 | [Claude Opus 5.6 system prompt](Anthropic/claude-opus-5.6.md) · [Sonnet 5.6](Anthropic/claude-sonnet-5.6.md) · [Claude Code (Opus 5.6)](Anthropic/claude-code/claude-code-opus-5.6.md) · [Claude Code (Sonnet 5.6)](Anthropic/claude-code/claude-code-sonnet-5.6.md) |
 | **Claude Science** | December&nbsp;17,&nbsp;2026 | [Claude Science system prompt and tools](Anthropic/claude-science/claude-science.md) · [Skills](Anthropic/claude-science/skills/) |
 | **Claude Duet** | December&nbsp;17,&nbsp;2026 | [Claude Duet system prompt](Anthropic/claude-duet/claude-duet.md) · [Thread Claude](Anthropic/claude-duet/claude-duet-thread.md) · [Morning brief](Anthropic/claude-duet/claude-duet-morning-brief.md) · [Check-in](Anthropic/claude-duet/claude-duet-check-in.md) · [Skills](Anthropic/claude-duet/skills/) |
@@ -41,7 +42,6 @@ Used as the definitive source in:
 | **GPT-6.3 Astra (Codex)** | December&nbsp;13,&nbsp;2026 | [GPT-6.3-Astra Codex system prompt](OpenAI/Codex/gpt-6.3-astra.md) · [Persistent mode](OpenAI/Codex/persistent-mode.md) |
 | **GPT-6.2 Astra and Sol (Codex)** | December&nbsp;13,&nbsp;2026 | [GPT-6.2-Astra Codex system prompt](OpenAI/Codex/gpt-6.2-astra.md) · [Sol](OpenAI/Codex/gpt-6.2-sol.md) |
 | **GLM-5.4 (chat.z.ai)** | December&nbsp;10,&nbsp;2026 | [GLM-5.4 system prompt](GLM/glm-5.4.md) · [Skills](GLM/skills/) |
-| **Gemini 4 Hydrogen, Neon and Carbon** | December&nbsp;9,&nbsp;2026 | [Gemini 4 system prompt](Google/gemini-4-hydrogen-neon-carbon.md) · [Skills](Google/skills/) |
 
 ---
 ## Anthropic — Claude
@@ -161,6 +161,7 @@ Used as the definitive source in:
 |-------|--------|----------|
 | **ChatGPT 5.6 Sol** | [ChatGPT 5.6 system prompt (Sol, extra high)](OpenAI/gpt-5.6-sol.md) | August&nbsp;22,&nbsp;2026 |
 | **GPT-Live-1.1** | [ChatGPT and Codex voice system prompts (frontend, backend, task coordinator)](OpenAI/gpt-live-1.1.md) | October&nbsp;29,&nbsp;2026 |
+| **ChatGPT Skydive** | [ChatGPT Skydive system prompt](OpenAI/skydive.md) | December&nbsp;22,&nbsp;2026 |
 | Voice modes | [ChatGPT advanced voice mode system prompt](OpenAI/gpt-4o-advanced-voice-mode.md) · [Legacy voice mode](OpenAI/gpt-4o-legacy-voice-mode.md) | May&nbsp;7,&nbsp;2025 |
 | **ChatGPT Dots** | [Dreamer system prompt](OpenAI/dots/dreamer.md) · [Voice](OpenAI/dots/voice.md) · [Tools](OpenAI/dots/tools.md) · [Available skills](OpenAI/dots/available-skills.md) · [Skills](OpenAI/dots/skills/) | October&nbsp;5,&nbsp;2026 |
 | Personalities | [ChatGPT personality instructions](OpenAI/chatgpt-personality-instructions.md) | July&nbsp;17,&nbsp;2026 |

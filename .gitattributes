@@ -7,3 +7,5 @@ Anthropic/**/raw/*.txt -whitespace
 Anthropic/claude-code/skills/morning/assets/fonts/Fraunces-OFL.txt -text
 Anthropic/claude-code/skills/iphone-widget-builder/THIRD_PARTY_NOTICES.txt -text
 Anthropic/claude-code/skills/iphone-widget-builder/phosphor/LICENSE -text
+# Python files are left out of the language statistics.
+*.py -linguist-detectable

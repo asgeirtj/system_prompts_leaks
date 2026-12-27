@@ -1,1 +1,1 @@
-export const settingsProblems = (raw) => raw === undefined || raw === null || Array.isArray(raw) && !raw.length ? [] : ["settings: a widget has no settings. Leave the list empty, or out"];
+export const settingsProblems = (raw) => raw === undefined || raw === null || Array.isArray(raw) && !raw.length ? [] : ["settings: they stand in widget.js, as texts/settings.md says. Leave this list empty"];

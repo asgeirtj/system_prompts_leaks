@@ -21,7 +21,6 @@ function addMarks() {
       strokeText: marked(real.strokeText),
       lettering: (text, x, y, w, h) => withFont("10px lettering", methods.fillText, [[+x, +y, +w, +h, String(text).slice(0, 80)].join(" "), 0, 0])
     };
-    c.ornament = false;
     return Object.setPrototypeOf(c, methods);
   }
   const wrapped = (draw) => Object.assign((context, w, h) => draw(begin(context), w, h), { toString: () => String(draw) });

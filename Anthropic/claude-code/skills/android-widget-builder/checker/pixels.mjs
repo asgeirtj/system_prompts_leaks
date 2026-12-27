@@ -5,23 +5,35 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { ROOT } from './root.mjs';
 
-const SHARP = "Promise.all(process.argv.slice(1).map(file => require('sharp')(file, { unlimited: true }).png({ compressionLevel: 1 }).toFile(file + '.png')))";
-let hasFailed = false;
-export const hasNoPictures = () => hasFailed;
+const SHARP = "Promise.allSettled(process.argv.slice(1).map(file => require('sharp')(file, { unlimited: true }).png({ compressionLevel: 1 }).toFile(file + '.png')))";
+let tool,
+  lost = 0;
+export const hasNoPictures = () => tool === false;
+export const lostPictures = () => lost;
 
 export function picturesOf(svgs) {
-  if (hasFailed || !svgs.length) return hasFailed ? undefined : [];
+  if (!svgs.length) return [];
+  tool ??= ['rsvg', 'sharp'].find(one => drawnBy(one, ['<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>'], 20000)[0]) ?? false;
+  if (!tool) return undefined;
+  const timeout = Math.min(40, lost ? 55 - process.uptime() : 40) * 1000,
+    pictures = timeout > 2000 ? drawnBy(tool, svgs, Math.round(timeout)) : svgs.map(() => undefined);
+  lost += pictures.filter(one => !one).length;
+  return pictures;
+}
+
+function drawnBy(tool, svgs, timeout) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'painting-')),
     files = svgs.map((svg, i) => path.join(folder, i + '.svg'));
   try {
     files.forEach((file, i) => fs.writeFileSync(file, svgs[i]));
-    const options = { cwd: ROOT, timeout: 40000 };
-    if (spawnSync('rsvg-convert', ['--version'], options).status === 0) spawnSync('xargs', ['-P', '4', '-I', '%', 'timeout', '20', 'rsvg-convert', '-u', '-o', '%.png', '%'], { ...options, input: files.join('\n') });
+    const options = { cwd: ROOT, timeout };
+    if (tool === 'rsvg') spawnSync('xargs', ['-P', '4', '-I', '%', 'timeout', '20', 'rsvg-convert', '-u', '-o', '%.png', '%'], { ...options, input: files.join('\n') });
     else spawnSync(process.execPath, ['-e', SHARP, ...files], options);
-    return files.map(file => readPng(fs.readFileSync(file + '.png')));
-  } catch {
-    hasFailed = true;
-    return undefined;
+    return files.map(file => {
+      try {
+        return readPng(fs.readFileSync(file + '.png'));
+      } catch {}
+    });
   } finally {
     fs.rmSync(folder, { recursive: true, force: true });
   }

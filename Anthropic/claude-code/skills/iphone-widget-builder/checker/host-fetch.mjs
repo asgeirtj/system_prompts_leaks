@@ -24,7 +24,7 @@ export function refusal(url, hosts) {
     if (isIn(domain))
       return domain + " is not reachable from widgets";
   if (hosts && !hosts.has(host))
-    return "the host is not in this widget's hosts";
+    return NOT_LISTED;
   return;
 }
 export function isValidHostName(host) {
@@ -89,6 +89,7 @@ function canHoldCredential(text, headers) {
   return textOf(decoded(text.split("#")[0])).toLowerCase().split(/[/?&;]/).filter((part) => part.includes("=")).map((part) => part.split(/[=[]/)[0].replace(/\P{Alphabetic}/gu, "")).some((name) => /(keys?|auth|sig|appid|pass|pwd)$|token|secret|passw|signature|session|jwt|credential|authorization|bearer|cookie/.test(name));
 }
 export const LIMITED = "with claude.ask or a feed, ";
+export const NOT_LISTED = "the host is not in this widget's hosts";
 export const NO_WRITE = 'A change (lights, a feeder, a push) is not allowed as a plain GET either: the iPhone sends each GET at install, with no tap. The guide says what to do, at "With `claude.ask` or `feed`"';
 export function siteLimit(text, { method = "GET", headers = {}, body, isMarked } = {}) {
   const sent = sentHeaders(headers), most = SWIFT.Limits.shortReadBytes;

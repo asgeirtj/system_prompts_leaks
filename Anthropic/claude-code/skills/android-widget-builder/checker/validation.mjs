@@ -12,6 +12,10 @@ const bare = s => s.replace(/\s+/g, '').toLowerCase();
 class ReplyTexts {
   constructor(replies, connector, textInput, data, location, app) {
     this.domains = data?.toLowerCase().match(/@[^\s"\\]+/g) ?? [];
+    this.fed = [];
+    try {
+      JSON.parse(data, (_, value) => (typeof value === 'string' && this.fed.push(value.replace(/\s+/g, ' ')), value));
+    } catch {}
     this.long = [];
     this.short = new Map();
     this.gather(typeof replies === 'function' ? undefined : replies, 0);
@@ -61,6 +65,7 @@ export class Validation {
     this.leftOut = runtime.info.leftOut ?? {};
     this.replyTexts = new ReplyTexts(input.replies, input.connector, input.textInput, input.data, input.location, input.app);
     this.textsSent = 0;
+    this.replyTexts.ofConnector.push(...(input.typed ?? []).map(bare));
     this.askedTimes = clockTimesIn(input.prompt, true);
 
     this.loadError = undefined;

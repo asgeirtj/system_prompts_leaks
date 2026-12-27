@@ -20,3 +20,5 @@ export const HARNESS = config.harness;
 
 
 export const TYPES = config.types;
+
+export const WITH_SETTINGS = '2.8';

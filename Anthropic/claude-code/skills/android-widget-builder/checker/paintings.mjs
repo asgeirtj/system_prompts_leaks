@@ -5,6 +5,8 @@ import { imagesOf, wordsOf } from './painting.mjs';
 export const PAINTED = '2.7';
 
 export const isPainted = code => code.includes('=> Painting(Modifier.size(W, H)');
+export const paintsBesideClaude = ({ code, oldCode, feed, hosts, connector }) =>
+  isPainted(code) && ((feed && (hosts.length || connector)) || (code + (connector ? oldCode : '')).includes('claude.ask'));
 
 export const MARK = '\u0001';
 const hashOf = text => createHash('sha1').update(text).digest('hex');

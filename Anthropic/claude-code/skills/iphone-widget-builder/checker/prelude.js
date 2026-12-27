@@ -142,9 +142,46 @@
   };
 
   const clone = x => JSON.parse(JSON.stringify(x === undefined ? {} : x));
+  // Skips what is not a setting: an older widget can use the name `settings` for data of its own.
+  function declaredSettings() {
+    const number = x => (Number.isFinite(x) ? x : null), text = x => (typeof x === 'string' ? x.slice(0, 100).toWellFormed() : '');
+    return Object.entries(isProps(widget.settings) ? widget.settings : {}).flatMap(([key, s]) => {
+      if (!/^[a-z][A-Za-z0-9]{0,23}$/.test(key) || !text(s?.title)) return [];
+      const choices = [...new Set((Array.isArray(s.choices) ? s.choices : []).slice(0, 50).map(text).filter(Boolean))];
+      const min = number(s.min), max = number(s.max), step = s.step > 0 ? number(s.step) : null;
+      // Edit Widget starts each slider in the middle.
+      const defaultValue = new Map([
+        ['list', choices.includes(s.default) ? s.default : choices[0]], ['toggle', s.default === true], ['text', text(s.default)], ['number', number(s.default)],
+        ['date', text(s.default) || null], ['slider', min !== null && max !== null && min < max ? (s.hidden === true ? number(s.default) : null) ?? min / 2 + max / 2 : undefined],
+      ]).get(s.type);
+      return defaultValue === undefined ? [] : [{ key, title: text(s.title), type: s.type, choices, defaultValue, min, max, step, reload: s.reload === true, isHidden: s.hidden === true }];
+    }).slice(0, 6);
+  }
+  const savedState = stateJSON => (stateJSON ? JSON.parse(stateJSON) : clone(widget.initialState));
+  // The keys in `widget.perSettings` are kept for each `loadKey`. All copies share the rest.
+  const isPerSettings = key => key === '__pages' || (Array.isArray(widget.perSettings) && widget.perSettings.includes(key));
+  // A key that a copy's part already holds stays there.
+  const statePart = (state, perSettings, part = {}) => Object.fromEntries(Object.entries(state ?? {}).filter(([key]) => (isPerSettings(key) || own(part, key)) === perSettings));
+  // With the first defaults the state is that of a widget with no settings, so it outlasts adding or removing them.
+  const hasOwnPart = loadKey => !!loadKey && loadKey !== 'values-default';
+  function stateToSave(state, stateJSON, loadKey) {
+    if (!loadKey) return state;
+    const { __bySettings, ...saved } = savedState(stateJSON) ?? {};
+    const { [loadKey]: before, ...others } = __bySettings ?? (stateJSON ? { 'values-default': {} } : {});
+    const [shared, loaded] = hasOwnPart(loadKey) ? [{ ...statePart(saved, true, before), ...statePart(state, false, before) }, statePart(state, true, before)] : [state, {}];
+    // The oldest go first, so that the state stays under the host's 64 KB.
+    const kept = [...Object.entries(others).slice(-7), [loadKey, loaded]];
+    while (kept.length > 1 && encodeURI(JSON.stringify([shared, kept])).replace(/%../g, '.').length > 60000) kept.shift();
+    return { ...shared, __bySettings: Object.fromEntries(kept) };
+  }
   function context(stateJSON, ctxJSON) {
     const ctx = JSON.parse(ctxJSON);
-    ctx.state = stateJSON ? JSON.parse(stateJSON) : clone(widget.initialState);
+    ctx.state = savedState(stateJSON);
+    if (ctx.loadKey || ctx.state?.__bySettings) {
+      const { __bySettings, ...saved } = ctx.state ?? {};
+      ctx.state = clone(hasOwnPart(ctx.loadKey) ? { ...widget.initialState, ...statePart(saved, false), ...__bySettings?.[ctx.loadKey] } : saved);
+    }
+    if (ctx.settings) ctx.settings = clone(Object.fromEntries(declaredSettings().map(s => [s.key, own(ctx.settings, s.key) ? ctx.settings[s.key] : s.defaultValue])));
     return ctx;
   }
   const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
@@ -170,6 +207,8 @@
       leftOut: Object.fromEntries(Object.entries(isProps(widget.leftOut) ? widget.leftOut : {})
         .map(([family, names]) => [family, (Array.isArray(names) ? names : []).map(String)])),
       layouts: layouts(),
+      settings: declaredSettings(),
+      paintsLargeText: widget.largeText === true,
     });
   };
   globalThis.__run = async function (kind, name, argsJSON, stateJSON, ctxJSON) {
@@ -189,7 +228,7 @@
       r = await widget.actions[name](ctx, argsJSON ? JSON.parse(argsJSON) : null);
     }
     if (isProps(r)) Object.assign(ctx.state, r);
-    return JSON.stringify(ctx.state);
+    return JSON.stringify(stateToSave(ctx.state, stateJSON, ctx.loadKey));
   };
   function renderOne(ctx) {
     const layout = layouts().find(family => family === ctx.family);

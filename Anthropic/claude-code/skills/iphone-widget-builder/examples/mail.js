@@ -1,5 +1,5 @@
 // EXAMPLE, level 2. Build: a list from a connector of the person, with a tap that changes it. The request: "my unread mail, newest first, tap to archive. as a widget"
-// An envelope, the count on its seal. Rows: a disc, 2 lines, a quiet key or, from large on, a check Toggle (only because the request asks for it). Learn: load() and its failure; Gmail's {} is "nothing there"; a call that changes something and its second tap; the states in 1 skeleton; texts of any length; no word of a mail in the code.
+// An envelope, the count on its seal. Rows: a disc, 2 lines, a quiet key (only because the request asks for it). Learn: load() and its failure; Gmail's {} is "nothing there"; a call that changes something and its second tap; the states in 1 skeleton; texts of any length; no word of a mail in the code.
 // THE TOOL NAMES, THE INPUTS AND THE SHAPE OF THE RESULT ARE MADE UP. Take yours from the real call in the chat.
 // widget.json: "connector": {"name": "Gmail", "tools": ["search_threads", "archive_thread"]}, "hosts": ["mail.google.com"] (only where the Links go)
 // replies.json, never published: {"search_threads": {"threads": [{"id": "t1", "from": "Ana Ruiz <ana@example.com>", "subject": "..."}, ...]}}
@@ -66,10 +66,7 @@ widget = {
       return ZStack(base, flap(tall ? 96 : 48, Icon(icon, { font: tall ? 44 : 28, style: "bold", color: ON }), H * 0.55, tall ? 0.3 : 0.6), HStack({ padding: 20, ...FULL, frameAlign: "bottomLeading" }, hero(note, big, small ? 17 : 28)), again); }
     const open = m => "https://mail.google.com/mail/u/0/#inbox/" + encodeURIComponent(m.id);
     const count = s.more ? "8+" : list.length, size = f === "extraLarge" ? 15 : 13;
-    const key = m => { const on = !!s.armed && s.armed.id === m.id && s.armed.until > ctx.now; const word = on ? "Tap again" : "Archive";
-      // From large on a Toggle: a Button on each row runs the iPhone out of memory.
-      if (tall) return Toggle({ isOn: false, style: "check", action: "archive", args: { id: m.id }, font: 17, width: size > 13 ? 116 : 108, height: 44, frameAlign: "trailing", padding: { trailing: 4 } }, t(word, size, "semibold"));
-      return (on ? main : quiet)(word, "archive", { id: m.id }, { width: 80, height: 32, padding: 0, font: size, margin: { leading: small ? -4 : 0 } }); };
+    const key = m => { const on = !!s.armed && s.armed.id === m.id && s.armed.until > ctx.now; return (on ? main : quiet)(on ? "Tap again" : "Archive", "archive", { id: m.id }, { width: tall ? 88 : 80, height: 32, padding: 0, font: size, margin: { leading: small ? -4 : 0 } }); };
     const n = small ? 1 : f === "medium" ? 2 : f === "large" ? 4 : Math.max(6, list.length), top = tall ? 48 : 16, bottom = tall ? 14 : 16, rh = Math.floor((H - 32 - top - bottom) / n);
     const words = m => VStack({ align: "leading", spacing: size > 13 ? 6 : 4, ...LEFT }, t(m.from, size, "semibold", { privacy: true, ...LEFT }), second(m.subject, size, { privacy: true, lineLimit: rh >= (size > 13 ? 75 : 66) ? 2 : 1, textAlign: "leading", ...LEFT }));
     const head = Header({ height: 32, padding: { trailing: small || tall ? 0 : 40 } }, t(tall ? "Unread" : count + (small ? " new" : " unread"), tall ? 17 : 15, "semibold", { contentTransition: "numericText", accentable: true, ...LEFT }));

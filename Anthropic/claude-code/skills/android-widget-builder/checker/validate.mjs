@@ -10,7 +10,11 @@ import { Validation } from './validation.mjs';
 import { render } from './render.mjs';
 import { checkItems, checkLeftOut, checkReach, fillFromInput, repeatEachAction, walkEachFamily, walkFarther } from './taps.mjs';
 import { drawBackup, drawConnectorStates, drawFedStates, drawFullLists, drawLaterHoursAndDays, drawOffline, drawOtherForms, checkListedReads } from './states.mjs';
+import { checkControl } from './control.mjs';
+import { checkLockSizes } from './lock-sizes.mjs';
 import { checkHelp } from './help.mjs';
+import { checkSettings } from './settings.mjs';
+import { paintsBesideClaude } from './paintings.mjs';
 import { checkEdge, checkKept } from './playful.mjs';
 import { drawHours } from './hours.mjs';
 import { playWeeksOfUse } from './weeks.mjs';
@@ -59,6 +63,9 @@ const PASSES = [
   checkInput,
   checkPlaces,
   checkIcons,
+  checkControl,
+  checkLockSizes,
+  checkSettings,
   gatherFaults,
   addPicturesAfterTaps,
 ];
@@ -71,7 +78,7 @@ export async function validate(options) {
   const { code, hosts, connector, location, app, replies, feed, data } = input;
   let runtime;
   try {
-    runtime = new Runtime(code, { hosts: new Set(connector ? [] : hosts), connector, location, app, replies, feed, data: feed && !input.isBare ? data : undefined });
+    runtime = new Runtime(code, { hosts: new Set(connector ? [] : hosts), connector, location, app, replies, feed, data: feed && !input.isBare ? data : undefined, values: input.values });
   } catch (error) {
     return new Report([new Fault('script', error.message, { head: 'script' })]);
   }
@@ -82,10 +89,12 @@ export async function validate(options) {
   return input.hours ? drawHours(v) : v.report;
 }
 
-function faultsOfInput({ code, hosts, connector }) {
+function faultsOfInput(input) {
+  const { code, hosts } = input;
   const whole = (kind, line) => new Fault(kind, line, { head: '' });
   if (Buffer.byteLength(code) > APP.codeBytes) return [whole('code', 'code is over ' + APP.codeBytes / 1024 + ' KB')];
   if (hosts.length > 8) return [whole('input', 'at most 8 hosts')];
+  if (input.textInput && paintsBesideClaude(input)) return [whole('input', 'a painted widget takes no typed or shared text beside claude.ask, feed with a host or a connector, or another way to Claude. Make the standard look as texts/two-ways.md says. Take "input" out only of a new widget that does not need it: a widget that has it keeps it, else all that the person typed is lost')];
   const faults = hosts
     .filter(host => !isValidHostName(host))
     .map(host => whole('input', "each host must be a plain public host name such as api.example.com: '" + host + "' is not"));

@@ -188,6 +188,8 @@ export async function check(input, options = {}) {
     feed,
     location,
     textInput,
+    named: input.name,
+    hasMark: input.textSettings === true,
     prompt: typeof input.prompt === 'string' ? input.prompt : '',
     look: look && { ...look, isKept: options.keepsLook === true, manner: look.manner || options.isNamed === true },
     ...options,

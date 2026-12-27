@@ -72,6 +72,16 @@ export const daysBetween = (from, to) =>
     (new Date(to.getFullYear(), to.getMonth(), to.getDate(), 12) - new Date(from.getFullYear(), from.getMonth(), from.getDate(), 12)) / DAY,
   );
 
+export const timesInZones = (code, now) =>
+  [...new Set(code.match(/(?<=["'`])(?:Africa|America|Antarctica|Asia|Atlantic|Australia|Europe|Indian|Pacific)\/[A-Za-z_\/-]+(?=["'`])/g))].flatMap(timeZone => {
+    try {
+      const [hours, minutes, seconds] = new Intl.DateTimeFormat('en-US', { timeZone, timeStyle: 'medium', hourCycle: 'h23' }).format(now).split(':');
+      return [hours * 3600 + minutes * 60 + Number(seconds)];
+    } catch {
+      return [];
+    }
+  });
+
 export const HOURS_TOO = /\d\s*(?:h|hr|hrs|hours?)\b/i;
 
 const MONTH = '(?:jan|feb|mar|apr|may|jun|jul|aug|sept?|oct|nov|dec)[a-z]*',

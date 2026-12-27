@@ -1,4 +1,5 @@
 import { loadsByTap } from "./connectors.mjs";
+import { settingsLine } from "./edit-widget.mjs";
 import { SWIFT } from "./swift.mjs";
 import { chars, dateOf, intervalOf, isObject, zoneOf } from "./values.mjs";
 import { oneLine, unquoted } from "./connectors.mjs";
@@ -237,6 +238,7 @@ export function ending(input, rows) {
     '- **Add it:** add "Widgets" from Claude to your Home Screen, then choose this widget (touch and hold it, Edit Widget). If Claude has no "Widgets" there, update the Claude app (it needs iOS 26.4 or later).',
     /\blockScreen["']?\s*[:=]/.test(code) && '- **Lock Screen** (needs the newest Claude app): touch and hold it, tap Customize, add "Widgets" from Claude, then tap that to choose this widget.',
     /(?<!function\s+)\bcontrol["']?\s*(?::\s*(?:function\b|(?:\w+|\([^)]*\))\s*=>)|\(\w*\)\s*\{)/.test(code) && '- **Control** (needs the newest Claude app): in Control Center tap +, Add a Control, add "Widget action" from Claude, then choose this widget. It can also be a Lock Screen button or the Action button.',
+    settingsLine(code),
     fresh && "- **Updates:** " + fresh,
     hasConnector && loadsByTap(code) && '- **If it shows "Load":** it updates only when you tap, up to 2 times. For automatic updates, ask the maker of the connector to mark its tools as read-only, then tell me.',
     exact && "- **Location:** " + exact,

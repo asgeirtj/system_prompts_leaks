@@ -899,12 +899,16 @@
   }
   const own = (o, k) => !!o && Object.prototype.hasOwnProperty.call(o, k);
 
-  globalThis.__describe = function () {
+  // "a" names widget.a, and "a.b" names widget.a.b.
+  const partOf = name => { const [a, b] = name.split('.'), home = b ? widget[a] : widget, made = home?.[b ?? a]; return typeof made === 'function' ? ctx => made.call(home, ctx) : null; };
+  globalThis.__describe = function (parts = []) {
     if (typeof widget !== 'object' || !widget) throw new Error('the script must assign a global object named widget');
     if (typeof widget.render !== 'function') throw new Error('widget.render must be a function');
     return JSON.stringify({
       actions: Object.keys(widget.actions || {}).filter(k => typeof widget.actions[k] === 'function'),
       hasLoad: typeof widget.load === 'function',
+      parts: parts.filter(partOf),
+      settings: (() => { try { return JSON.stringify(widget.settings); } catch (e) { return null; } })(),
       refreshMinutes: typeof widget.refreshMinutes === 'number' ? widget.refreshMinutes : null,
       leftOut: Object.fromEntries(Object.entries(isProps(widget.leftOut) ? widget.leftOut : {})
         .map(([size, names]) => [size, (Array.isArray(names) ? names : []).map(String)])),
@@ -922,9 +926,16 @@
     if (isProps(r)) Object.assign(ctx.state, r);
     return JSON.stringify(ctx.state);
   };
+  const ours = { Button, Icon, Text, Spacer, action };
   function renderOne(ctx) {
     keysInTree.clear();
     roomInTree = 400000;
+    if (ctx.part) {
+      const made = partOf(ctx.part)?.(ctx);
+      if (ctx.part.includes('.')) return isNode(made) ? made : made ? stop(ctx.part + ' must return one node') : ours.Spacer();
+      const p = made && call(ctx.part, 'title value icon action args privacy', [made]);
+      return p ? ours.Button({ onClick: ours.action(p.action, p.args) }, ours.Icon({ name: p.icon }), ours.Text(p.title), ours.Text(p.privacy ? '' : p.value)) : ours.Spacer();
+    }
     const tree = widget.render(ctx);
     if (!isNode(tree)) throw new Error('widget.render must return one node, for example Column(...)');
     const holds = (n, type) => n.type === type || n.children.some(k => holds(k, type));

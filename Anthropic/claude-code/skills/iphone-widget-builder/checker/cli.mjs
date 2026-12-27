@@ -6,6 +6,7 @@ import { oneLine } from "./connectors.mjs";
 import { Rounds } from "./rounds.mjs";
 import { KEEP_OFFER, KEEP_QUESTION, ending, keysProblem, parseUpdates, routineArgs } from "./updates.mjs";
 import { findIcons } from "./icons.mjs";
+import { writeInput } from "./edit-widget.mjs";
 import { CLOCK_FACE, CONNECTOR, ICONS, ROUTINE, SMART_STACK, UPDATES, lookText, pickDirection, startFor } from "./look.mjs";
 import * as painted from "./painted.mjs";
 import { printOf } from "./review.mjs";
@@ -80,8 +81,10 @@ export async function main(argv) {
     painted.joinArt?.(folder);
     if (argv.includes("--back") && !takeBack(folder))
       return 1;
-    if (!["--no-rounds", "--page", "--phone", "--routine"].some((flag) => argv.includes(flag)))
+    if (!["--no-rounds", "--page", "--phone", "--routine"].some((flag) => argv.includes(flag))) {
       writeHarness(folder);
+      writeInput(folder);
+    }
     dropTask(folder);
     files = readFiles(folder);
     const order = (files.raw["task.txt"] ?? "").replace(/(%[\da-f]{2})+/gi, (part) => {

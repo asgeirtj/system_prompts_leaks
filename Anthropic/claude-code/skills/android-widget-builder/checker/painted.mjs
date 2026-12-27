@@ -1,9 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import vm from 'node:vm';
+import { ZONE } from './limits.mjs';
 import { boxOf, meet, wordsOf } from './paint.mjs';
 import { linesOn } from './painted-words.mjs';
 import { budgetOf } from './painting.mjs';
 import { MARK, paintingsIn } from './paintings.mjs';
+import { lostPictures } from './pixels.mjs';
 import { controlOf, isIn, nodeAt, stepsOf, walk } from './node.mjs';
 import { quote, unique } from './values.mjs';
 
@@ -15,17 +18,25 @@ const SLOW = 300,
   SOON = 20 * 60000,
   LATER = 4000;
 
-const isLate = () => process.uptime() > 30;
+const isLate = () => process.uptime() > 30,
+  LATE = 'the time ran out, so some pictures were not measured (a later size, after taps, no data, other days). Look at these in the art yourself',
+  tellLate = ({ notes }) => notes.includes(LATE) || notes.push(LATE);
 
 function whole(drawing, ctx, onlyFirst) {
   const cpu = process.cpuUsage(),
     entries = drawing.v.runtime.timeline(drawing.state, ctx, onlyFirst, true),
     ms = process.cpuUsage(cpu).user / 1000;
   drawing.whole = entries[0].tree;
-  for (const [i, { ops, size }] of (onlyFirst ? paintingsIn(drawing.whole) : []).entries()) {
-    const { name, share } = budgetOf(ops, size, i ? [] : paintingsIn(drawing.whole).slice(1).map(one => one.ops));
-    if (share > 0.95) drawing.fails("the picture is too near to the phone's limit (" + name + '). Paint with fewer points, samples, layers or shadows');
-  }
+  const frontOf = entry => paintingsIn(entry.tree)[1]?.ops.length ?? 0,
+    unlike = new Map((onlyFirst ? entries : entries.slice(1)).toSorted((a, b) => frontOf(a) - frontOf(b)).map(entry => [paintingsIn(entry.tree)[0], entry]));
+  for (const { tree, date } of unlike.values())
+    for (const [i, { ops, size }] of paintingsIn(tree).entries()) {
+      const { name, share } = budgetOf(ops, size, i ? [] : paintingsIn(tree).slice(1).map(one => one.ops)),
+        when = onlyFirst ? '' : ' of ' + new Date(date).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: ZONE });
+      if (share <= 0.95) continue;
+      drawing.fails('the picture' + when + " is too near to the phone's limit (" + name + '). Paint with fewer points, samples, layers or shadows');
+      return { entries, ms };
+    }
   return { entries, ms };
 }
 
@@ -48,7 +59,8 @@ export function drawLaterWhole(drawing) {
     [name] = paintingsIn(drawing.entries[0].tree),
     isMany = /^ after (?!.* (x6|items)$)| later$| so far\)$/.test(label);
   drawing.whole = v.drawnWhole.get(name);
-  if (v.input.light || !name || drawing.whole || isLate() || (isMany && (v.wholeMs > LATER || !/small|large/.test(family)))) return;
+  if (v.input.light || !name || drawing.whole || (isMany && (v.wholeMs > LATER || !/small|large/.test(family)))) return;
+  if (isLate()) return tellLate(v.report);
   const { ms } = whole(drawing, v.context(family), true);
   v.drawnWhole.set(name, drawing.whole);
   if (isMany) v.wholeMs += ms;
@@ -68,7 +80,8 @@ export function checkPainting(drawing) {
     own = layout.paint.filter(op => (op.op === 'text' || op.op === 'symbol') && typeof op.style === 'string'),
     kind = family + own.map(op => op.path + op.style),
     isEnd = / x6$| initial state/.test(drawing.label) || (/ x\d$/.test(drawing.label) && !drawing.isFresh),
-    isSeen = v.input.design === true && !!drawing.whole && (isFirst || (!isLate() && ((family === 'large' && isEnd) || (!v.kindsSeen.has(kind) && v.kindsSeen.size < 8)))),
+    lost = lostPictures(),
+    isSeen = v.input.design === true && !!drawing.whole && ((isFirst && !(lost && isLate())) || (!isLate() && ((family === 'large' && isEnd) || (!v.kindsSeen.has(kind) && v.kindsSeen.size < 8)))),
     layers = paintingsIn(isSeen ? drawing.whole : drawing.tree);
   if (isSeen) v.kindsSeen.add(kind);
   if (v.input.design === true) checkAfterTap(drawing);
@@ -83,10 +96,15 @@ export function checkPainting(drawing) {
   for (const line of linesOn(layers.map(one => one.ops), layers[0].size, isSeen ? places : [], isSeen ? undefined : null).filter(one => !/^P(1|8|9|10)$/.test(one.id)))
     if (isBug(line)) drawing.noteBug({ ...line, amount: 1 });
     else if (v.input.design === true && !v.weak.some(old => old.id === line.id && old.family === family)) v.weak.push({ ...line, text: line.text + (isFirst ? '' : ' (' + drawing.label.trim() + ')'), family });
+  if (lostPictures() > lost) v.weak.unshift({ id: 'P30', family, text: 'the picture could not be drawn here, so its contrast was not measured. Paint with fewer layers, blurs and blends' });
+  else if (isFirst && lost && !isSeen) tellLate(v.report);
   let controls = 0;
   walk(drawing.tree, node => (controls += !!controlOf(node)));
   if (controls > layout.taps.length && !layout.list) drawing.noteBug({ id: 'P23', amount: 1, text: 'a control takes no tap on the phone: its place lies outside the picture or under another one, or it has no contentDescription' });
-  const cut = layout.read.find(op => op.isPainted && op.whole.endsWith('…') && !v.replyTexts.isFromConnector(op) && !v.replyTexts.long.some(text => text.startsWith(op.whole.slice(0, -1).trim())));
+  const { long, fed } = v.replyTexts,
+    placeIn = (text, part, at = (' ' + text).indexOf(' ' + part)) => (/\d[.,:]?$/.test(part) && /^[.,:]?\d/.test(text.slice(at + part.length)) ? -1 : at),
+    isTheirs = part => long.some(text => placeIn(text, part) === 0) || (part.length > 5 && /\p{L}{3}/u.test(part) && [...long, ...fed].some(text => placeIn(text, part) >= 0)),
+    cut = layout.read.find(op => op.isPainted && op.whole.endsWith('…') && !v.replyTexts.isFromConnector(op) && !isTheirs(op.whole.slice(0, -1).trim()));
   if (cut && /\d[:.,]?…$/.test(cut.whole)) drawing.noteBug({ id: 'P22', amount: 1, text: quote(cut.whole, 30) + ' is cut in a number. Give the art a shorter text' });
   else if (cut && isFirst) v.note(family + ' P22', 1, drawing.faultOf('layout', quote(cut.whole, 30) + ' is cut. Give the art a shorter text, or the text more room', { id: 'P22', wasBug: true }));
   if (v.input.design === true) checkSaid(drawing, layout.read.filter(op => op.isPainted));
@@ -148,7 +166,9 @@ function checkAfterTap(drawing) {
     name = quote(was.label, 24),
     heard = m => m.spoken.map(one => one.text).join(),
     [oldName, newName] = [was, now].map(c => c?.label.replace(/\S*\s?[\p{Nd}:.]*\p{Nd}\s?\S*/gu, '').trim());
-  if (!now && !isTick && old.layout.taps.filter(c => c.action === was.action).length === 1)
+  if (was.action === 'more' && was.args.includes('"by"') && JSON.parse(drawing.state)?.from > 0 && !layout.taps.some(c => c.action === 'more' && !c.isOff))
+    note(drawing, 'P31', 'after its tap no "more" acts here, so the first items are out of reach. Keep it on each page, enabled: on the last page it sets `from` to 0');
+  else if (!now && !isTick && old.layout.taps.filter(c => c.action === was.action).length === 1)
     note(drawing, 'P28', 'after its tap the control ' + name + ' is gone, so TalkBack loses its place. Keep its place in the art and its node, with `enabled: false`. Acts that take turns share 1 place, but for one that removes data');
   else if (isTick && !layout.taps.some(isTapped) && now?.label !== was.label && !/move ticked rows/i.test(v.input.prompt))
     note(drawing, 'P29', 'after a tick ' + name + ' leaves its place, so the next tap hits another item. A ticked item stays where it is (if they ask to move it, add "move ticked rows" to their request in widget.json)');
@@ -197,11 +217,18 @@ export function addParts(folder, all) {
   if (from === LIVE.length - 1) return;
   const plain = code => code.replace(/(^|\s)\/\/.*$/gm, ''),
     live = plain(text.slice(from)),
-    names = (part, before) => new RegExp(before + '(?:' + part.names.join('|') + ')(?![\\w$"\':])', 'm'),
+    calls = (part, code) => new RegExp('(?<![\\w$"\'])(?<![^.]\\.)(?:' + part.names.join('|') + ')(?![\\w$"\':])').test(code),
+    compiles = code => {
+      try {
+        return !!new vm.Script(code);
+      } catch {
+        return false;
+      }
+    },
     wanted = new Set();
+  if (!compiles(text.slice(from))) return;
   const want = code => {
-    for (const part of all)
-      if (!wanted.has(part) && names(part, '(?<![\\w$"\'])(?<![^.]\\.)').test(code) && !names(part, '(?:(?:const|,)\\s+(?=[\\w$]+ *=(?!=))|(?:let|var|function) +|^(?:const|let|var) [{[][^=]*\\b)').test(live)) want(plain(wanted.add(part) && part.code));
+    for (const part of all) if (!wanted.has(part) && calls(part, code) && compiles('let ' + part.names + ';\n' + text.slice(from))) want(plain(wanted.add(part) && part.code));
   };
   want(live);
   if (wanted.size) fs.writeFileSync(file, text.slice(0, from) + all.filter(part => wanted.has(part)).map(part => plain(part.code).trimEnd() + '\n').join('') + text.slice(from));

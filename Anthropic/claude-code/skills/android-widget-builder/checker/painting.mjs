@@ -424,5 +424,5 @@ function enlarged({ width, height, data }) {
 }
 
 export function imagesOf(paintings, { zoom = 2, isLowest, isSmall } = {}) {
-  return picturesOf(paintings.map(({ ops, size }) => svgOf(ops, ...size, { zoom, isLowest })))?.map(picture => (isSmall ? 'data:image/jpeg;base64,' + jpeg(picture).toString('base64') : dataOf(picture)));
+  return picturesOf(paintings.map(({ ops, size }) => svgOf(ops, ...size, { zoom, isLowest })))?.map(picture => picture && (isSmall ? 'data:image/jpeg;base64,' + jpeg(picture).toString('base64') : dataOf(picture)));
 }

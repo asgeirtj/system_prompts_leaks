@@ -217,6 +217,11 @@ export class Runtime {
     }
   }
   call(name, args) {
+    const at = this.info?.settings && this.options.values !== null && { __run: 4, __timeline: 1 }[name];
+    if (at) {
+      this.values ??= JSON.stringify({ ...Object.fromEntries(Object.entries(JSON.parse(this.info.settings) ?? {}).map(([key, s]) => [key, s?.default])), ...this.options.values });
+      args = args.with(at, '{"settings":' + this.values + ',' + args[at].slice(1));
+    }
     return this.evaluate(name + '(' + args.map(a => JSON.stringify(a ?? null)).join(', ') + ')', 'host.js');
   }
   firstState() {

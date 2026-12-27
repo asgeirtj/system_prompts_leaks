@@ -5702,20 +5702,34 @@ class Image {
   }
 }
 class Painting {
-  constructor(ops, width, height, box) {
+  constructor(ops, width, height, box, isInRow) {
+    isInRow = isInRow === VOID ? false : isInRow;
     this.ops_1 = ops;
     this.width_1 = width;
     this.height_1 = height;
     this.box_1 = box;
+    this.isInRow_1 = isInRow;
   }
   toString() {
     return 'Painting';
+  }
+  copy_i9sm80_k$(ops, width, height, box, isInRow) {
+    return new Painting(ops, width, height, box, isInRow);
+  }
+  copy$default_9gh4ij_k$(ops, width, height, box, isInRow, $super) {
+    ops = ops === VOID ? this.ops_1 : ops;
+    width = width === VOID ? this.width_1 : width;
+    height = height === VOID ? this.height_1 : height;
+    box = box === VOID ? this.box_1 : box;
+    isInRow = isInRow === VOID ? this.isInRow_1 : isInRow;
+    return $super === VOID ? this.copy_i9sm80_k$(ops, width, height, box, isInRow) : $super.copy_i9sm80_k$.call(this, ops, width, height, box, isInRow);
   }
   hashCode() {
     var result = getStringHashCode(this.ops_1);
     result = imul_0(result, 31) + getNumberHashCode(this.width_1) | 0;
     result = imul_0(result, 31) + getNumberHashCode(this.height_1) | 0;
     result = imul_0(result, 31) + this.box_1.hashCode() | 0;
+    result = imul_0(result, 31) + getBooleanHashCode(this.isInRow_1) | 0;
     return result;
   }
   equals(other) {
@@ -5730,6 +5744,8 @@ class Painting {
     if (!equals(this.height_1, other.height_1))
       return false;
     if (!this.box_1.equals(other.box_1))
+      return false;
+    if (!(this.isInRow_1 === other.isInRow_1))
       return false;
     return true;
   }
@@ -5970,6 +5986,8 @@ class DrawPass {
     tmp_17.signs_1 = ArrayList.new_kotlin_collections_ArrayList_ony0vx_k$();
     var tmp_18 = this;
     tmp_18.paintings_1 = ArrayList.new_kotlin_collections_ArrayList_ony0vx_k$();
+    var tmp_19 = this;
+    tmp_19.ofPaintings_1 = LinkedHashSet.new_kotlin_collections_LinkedHashSet_ahyf7j_k$();
   }
   get_openTaps_uvpug3_k$() {
     var tmp0 = this.taps_1;
@@ -6681,13 +6699,16 @@ class DrawPass {
   }
   painting_ibim6c_k$(op) {
     var before = this.get_marks_iv3db1_k$();
-    add_0(this, op, op.box_1, VOID, op.box_1);
+    add_0(this, op.copy$default_9gh4ij_k$(VOID, VOID, VOID, VOID, this.widgetCorner_1 == null), op.box_1, VOID, op.box_1);
     painted(this, new Edge(new Rounded(op.box_1), this.matrix_1.get_inverse_xofmfb_k$()), null, VOID, VOID, true);
-    if (this.get_marks_iv3db1_k$() > before) {
-      var tmp0 = this.paintings_1;
-      var element = grown(within(this.onBitmap_k3t7w2_k$(op.box_1), this.visible_1), 1.0);
-      tmp0.add_utx5q5_k$(element);
-    }
+    if (this.get_marks_iv3db1_k$() === before)
+      return Unit_instance;
+    var tmp0 = this.paintings_1;
+    var element = grown(within(this.onBitmap_k3t7w2_k$(op.box_1), this.visible_1), 1.0);
+    tmp0.add_utx5q5_k$(element);
+    var tmp0_0 = this.ofPaintings_1;
+    var element_0 = last(this.marked_1);
+    tmp0_0.add_utx5q5_k$(element_0);
   }
   liesOnPainting_oojd8p_k$(area) {
     var tmp0 = this.paintings_1;

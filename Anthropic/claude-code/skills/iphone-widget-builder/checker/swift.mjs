@@ -4,6 +4,7 @@ export const SWIFT = {
   Contrast: { minimumTextRatio: 3, smallTextRatio: 4.5, homeScreenShine: 0.12, mostOffsetBlack: 0.2, mostOffsetColors: 9, decorationOpacity: 0.35, stateOpacity: 0.6, deepeningStep: 0.04, deepeningSteps: 3, lightestMiddleTone: 2.5, darkestMiddleTone: 8, minimumWhiteTextRatio: 2, invertedTextRatio: 4.5, minimumFillRatio: 1.15, minimumStateRatio: 1.25, axisLabelOpacity: 0.7, iconFillRatio: 1.25 },
   CanvasDrawing: { mostTimelineBytes: 30000000, blendArea: 50000, mostDepth: 32 },
   Modifiers: { minimumFontSize: 11 },
+  TextPages: { smallestFont: 22 },
   Connectors: { maximumCallsPerRun: 8, inputLimit: 16384, resultLimit: 262144, confirmWindow: 20 },
   ArtifactFeed: { maximumBytes: 16384, maximumInterval: 1800 },
   Limits: { codeBytes: 65536, savedJSONBytes: 65536, treeDepth: 128, fetchBytes: 524288, extraFetchBlocksPerRun: 7, fetchesPerRun: 100, timelineIconCharacters: 2000000, fontIconCharacters: 2000, timelineArtBytes: 9000000, shortReadBytes: 400 },

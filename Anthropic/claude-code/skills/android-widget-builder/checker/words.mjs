@@ -18,6 +18,7 @@ import {
   daysBetween,
   monthDaysIn,
   namesOfCalendar,
+  timesInZones,
   weekdaysOf,
   weeksOf,
 } from './dates.mjs';
@@ -196,10 +197,12 @@ function barsOf(layout) {
   return bars;
 }
 
-export const MISSING = /NaN|\b(undefined|Infinity|null|Invalid Date)\b|\[object /;
+const MISSING = /NaN|\b(undefined|Infinity|null|Invalid Date)\b|\[object /g;
 const standsIn = (source, text, { 0: word, index }, near = text.slice(Math.max(index - 4, 0), index + word.length + 4).replace('…', '').trim()) => near !== word && source.includes(near);
+export const missingIn = (text, sources) => [...text.matchAll(MISSING)].find(found => !sources.some(s => standsIn(s, text, found)));
+export const quotedIn = code => code.replace(/\$\{[^{}]*\}/g, ' ').match(/(["'`])(?:\\.|(?!\1)[^\\\n])*\1/g) ?? [];
 
-export function wrongLines(layout, now, sources = [], isLater = false, items = new Map(), asked = []) {
+export function wrongLines(layout, now, sources = [], isLater = false, items = new Map(), asked = [], own = []) {
   const all = [],
     add = (id, text) => {
       if (!all.some(p => p.id === id)) all.push({ id, amount: 1, text });
@@ -290,7 +293,7 @@ export function wrongLines(layout, now, sources = [], isLater = false, items = n
   }
   for (const { text, op } of texts) {
     const dud = op.isPainted
-      ? [MISSING.exec(text)].find(found => found && !sources.some(s => standsIn(s, text, found)))
+      ? missingIn(text, [...sources, ...items.keys(), ...own])
       : (/\bNaN\b|\bInvalid Date\b|\[object Object\]/.exec(text) ?? (text.trim().length <= 16 ? /\b(undefined|Infinity|null)\b/.exec(text) : null));
     if (dud)
       add(
@@ -724,22 +727,7 @@ export function laterDays(text, now) {
 }
 
 export function timerClocks(tree, now, code = '') {
-  const midnights = new Set();
-  for (const name of new Set(
-    (code.match(/["'`](?:Africa|America|Antarctica|Asia|Atlantic|Australia|Europe|Indian|Pacific)\/[A-Za-z_\/-]+["'`]/g) ?? []).map(s =>
-      s.slice(1, -1),
-    ),
-  )) {
-    try {
-      const p = Object.fromEntries(
-        new Intl.DateTimeFormat('en-US', { timeZone: name, hour: 'numeric', minute: 'numeric', second: 'numeric', hourCycle: 'h23' })
-          .formatToParts(new Date(now))
-          .map(x => [x.type, Number(x.value)]),
-      );
-      midnights.add(Math.floor(now / 1000) * 1000 - ((p.hour % 24) * 3600 + p.minute * 60 + p.second) * 1000);
-    } catch {
-    }
-  }
+  const midnights = new Set(timesInZones(code, now).map(seconds => (Math.floor(now / 1000) - seconds) * 1000));
   const starts = new Set();
   walk(tree, node => {
     if (node.type === 'Chronometer' && node.props.countDown !== true && midnights.has(dateOf(node.props.base))) starts.add(dateOf(node.props.base));

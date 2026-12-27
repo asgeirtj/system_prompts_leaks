@@ -106,6 +106,7 @@ export function nameProblem(name) {
   if (word) return 'take ' + quote(word, 40) + ' out of it: it holds no word of a sign-in';
 }
 
+export { mixesAlphabets, readsAsOurs, signInWords };
 export const inputOf = json => json.input ?? undefined;
 
 export function inputProblem({ input, name, code, hosts, connector }) {

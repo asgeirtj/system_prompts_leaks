@@ -2,6 +2,7 @@ import { walk } from './node.mjs';
 import { ZONE } from './limits.mjs';
 import { FACE_PARTS, FACE_REACH, FACE_RELOAD, FEED_RELOAD, FEED_WAIT, LEAST_POLL, LEAST_STEP } from './updates.mjs';
 import { dateOf, quote } from './values.mjs';
+import { clockTimesIn, timesInZones } from './dates.mjs';
 
 const HOUR = 3600000;
 const TIMELINES = 40;
@@ -160,6 +161,7 @@ class UpdatesCheck {
     this.checkClockStep();
     this.checkPoll();
     this.checkRoutine();
+    this.noteClocks();
   }
 
   row(kind) {
@@ -391,6 +393,28 @@ class UpdatesCheck {
           heavy.map(one => one.family + ' has ' + one.parts).join(', ') +
           '. Each node counts in each entry. Draw a dial or a ground in ONE Canvas, many marks as `Dots`, and take the rest out',
       );
+  }
+
+  noteClocks() {
+    const { v, t0 } = this,
+      nodesAt = (family, ms, all = []) => ((this.drawn(v.state, ms, family, true) ?? []).forEach(entry => walk(entry.tree, node => void all.push(node))), all),
+      first = new Map(v.families.map(family => [family, nodesAt(family, 0)])),
+      saysNow = (nodes, ms) => {
+        const at = new Date(t0 + ms),
+          there = timesInZones(v.input.code, at).map(seconds => Math.floor(seconds / 60)),
+          here = at.getHours() * 60 + at.getMinutes();
+        return nodes.some(({ type, text, props }) => type === 'Text' && clockTimesIn(text).some(time => [...there, ...((props.autoSize?.[1] ?? props.fontSize ?? props.style?.fontSize) >= 24 ? [here] : [])].some(now => (now - time.at) % (/^(0?[1-9]|1[0-2]):\d\d$/.test(time.said) ? 720 : 1440) === 0)));
+      },
+      later = 421 * 60000,
+      still = v.families.filter(family => saysNow(first.get(family), 0) && saysNow(nodesAt(family, later), later)),
+      withoutAmPm = v.families.filter(family => {
+        const clocks = first.get(family).filter(node => node.type === 'TextClock' && node.props.timeZone && (node.props.timeZone !== ZONE || v.input.code.includes(ZONE))).map(node => node.props);
+        return clocks.some(one => (/small|tall/.test(family) ? /h/ : /h/i).test(one.format12Hour ?? '') && !clocks.some(other => other.timeZone === one.timeZone && /a/.test(other.format12Hour ?? 'a')));
+      });
+    if (still.length)
+      v.report.notes.push(still.join(', ') + ': a Text says what time it is, and on the phone it stands still between 2 entries, which can come late. Mend it now: make it a `TextClock`, and have the row {"kind": "clock", "origin": "inferred", "every": "second"} too. If it says when the data came, save that time in ctx.state. If it is another time (a departure), leave it');
+    if (withoutAmPm.length && v.input.holdsWords !== false)
+      v.report.notes.push(withoutAmPm.join(', ') + ': the clock of another zone has no AM or PM (one in a Text stands still), which a phone that is set to 12 hours needs. Unless the person asked for that, set format12Hour to "h:mm a" now. With no room: if ctx.units.hours is 12, a smaller TextClock "a" of that zone beside its time or name. The last way, in small and tall only: "H:mm"');
   }
 
   checkPoll() {

@@ -47,6 +47,7 @@ export class Validation {
   constructor(input, runtime) {
     this.input = input;
     this.runtime = runtime;
+    this.settings = runtime.info.settings.length ? input.settings ?? {} : undefined;
     this.report = new Report;
     this.sizes = sizesOf(input.screen, input.icons).map(onReference);
     if (runtime.info.layouts.includes("extraWide"))
@@ -108,6 +109,7 @@ export class Validation {
       timeZone: ZONE,
       units: { temperature: "fahrenheit", system: "us", hours: 12 },
       process: "app",
+      settings: this.settings,
       ...this.loadError === undefined ? {} : { loadError: this.loadError }
     };
   }

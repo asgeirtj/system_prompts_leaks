@@ -27,8 +27,8 @@ export function decode(ops) {
     return [rgb >> 16 & 255, rgb >> 8 & 255, rgb & 255, (int() & 255) / 255];
   };
   const text = () => String.fromCharCode(...list(1000, int));
-  function arc([x, y], ax, ay, bx, by, start, whole) {
-    const sweep = Math.min(Math.max(whole, -7), 7), n = Math.max(Math.ceil(Math.abs(sweep) / 1.58), 1), step = sweep / n, handle = Math.tan(step / 4) * 4 / 3;
+  function arc([endX, endY], ax, ay, bx, by, start, whole) {
+    const sweep = Math.min(Math.max(whole, -7), 7), n = Math.max(Math.ceil(Math.abs(sweep) / 1.58), 1), step = sweep / n, handle = Math.tan(step / 4) * 4 / 3, x = endX - ax * Math.cos(start + sweep) - bx * Math.sin(start + sweep), y = endY - ay * Math.cos(start + sweep) - by * Math.sin(start + sweep);
     const place = (angle, along) => {
       const u = Math.cos(angle) - along * Math.sin(angle), v = Math.sin(angle) + along * Math.cos(angle);
       return pair([x + ax * u + bx * v, y + ay * u + by * v]);
@@ -68,7 +68,7 @@ export function decode(ops) {
         case "circle": {
           const [x, y] = point(), r = length();
           d += "M" + pair([x + r, y]);
-          arc([x, y], r, 0, 0, r, 0, 2 * Math.PI);
+          arc([x + r, y], r, 0, 0, r, 0, 2 * Math.PI);
           d += "z";
           break;
         }

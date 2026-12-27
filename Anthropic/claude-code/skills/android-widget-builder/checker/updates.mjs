@@ -1,4 +1,5 @@
 import { APP } from './limits.mjs';
+import { WITH_SETTINGS } from './config.mjs';
 import { chars, intervalOf, isObject, noQuotes } from './values.mjs';
 import { oneLine, unquoted } from './connectors.mjs';
 
@@ -408,6 +409,7 @@ export function ending(input, rows) {
   return [
     'End your reply (step 7) with these lines, word for word. If the person writes another language, translate them whole, the bold words too:',
     '- **Add it:** ' + taps,
+    input.harness === WITH_SETTINGS && '- **Settings:** each copy on the Home screen has its own. Touch and hold it and tap Settings or the pencil, or tap Widget settings on its page in Claude. It needs the newest Claude app.',
     fresh && '- **Updates:** ' + fresh,
     counted.length && '- **Usage:** ' + counted.join(' and ') + (counted.length > 1 ? ' count' : ' counts') + " toward your plan, then your usage credits if they're on." + (perDay > 1 ? ' That can take a large part of your limits, so tell me if once a day is enough.' : ''),
     task && '- **To stop the task:** ask me, or delete it under "Scheduled" in Claude. It may keep running if you remove the widget from the Home screen, or if the widget stops, and then still counts toward your plan.',

@@ -16,7 +16,7 @@ import { shapeOf } from './updates.mjs';
 import { fullDay } from './room.mjs';
 import { hasManner } from './pick.mjs';
 import { drawAll, isPainted } from './paintings.mjs';
-import { hasNoPictures } from './pixels.mjs';
+import { hasNoPictures, lostPictures } from './pixels.mjs';
 import { PAINTED_REVIEW, PHONE_HELP, READ_HELP, REVIEW_HELP, SAMPLE_HELP, lettersFor, lettersHash, lookHelp, printOf, sheetsOf } from './review.mjs';
 
 function lookIn(file) {
@@ -269,8 +269,10 @@ function writePictures(folder, report, print, art) {
     for (const name of fs.readdirSync(folder))
       if (/^(?:(?:small|wide|tall|large)(?:-dark|-later|-least|-high|-flat)?|sheet-\d+)\.(?:svg|png)$/.test(name))
         fs.rmSync(path.join(folder, name), { force: true });
+  const lost = lostPictures();
   drawAll(report.pictures.flatMap(p => p.tree ?? []), 2);
-  if (hasNoPictures()) report.notes.push('the art could not be drawn here, so there is no sheet to view, and its contrast may not have been measured');
+  if (lostPictures() > lost) report.notes.push('some art was not drawn here (too heavy, or no time was left), so a sheet shows it gray or without its front. That is a fault only in a size that a line above names for it');
+  if (hasNoPictures()) report.notes.push('the art could not be drawn here, so there is no sheet to view, and its contrast was not measured');
   const inLight = new Map(report.pictures.filter(p => p.scheme === 'light' && !p.later && !p.isSmallest).map(p => [p.family, p.svg]));
   const shown = report.pictures
     .filter(p => !(p.scheme === 'dark' && (p.svg === inLight.get(p.family) || (p.family !== 'small' && p.family !== 'large'))))

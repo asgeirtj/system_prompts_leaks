@@ -7,6 +7,8 @@ import { usesReddit } from './host-fetch.mjs';
 import { chars, isObject, prefix, whyUnread } from './values.mjs';
 import { MOVES } from './pick.mjs';
 import { Rounds } from './rounds.mjs';
+import { WITH_SETTINGS } from './config.mjs';
+import { hasSettings, writeMark } from './settings.mjs';
 import { KEEP_OFFER, KEEP_QUESTION, ending, keysOnlyIn, keysProblem, limitsOf, parseUpdates, routineArgs, shapeOf } from './updates.mjs';
 import { oneLine } from './connectors.mjs';
 import { allIcons } from './icons.mjs';
@@ -71,7 +73,7 @@ export async function main(argv) {
   try {
     if (!['--back', '--page', '--phone', '--routine'].some(flag => argv.includes(flag)) && !joinParts(folder)) return 1;
     if (argv.includes('--back') && !takeBack(folder)) return 1;
-    if (!['--no-rounds', '--page', '--phone', '--routine'].some(flag => argv.includes(flag))) writeHarness(folder);
+    if (!['--no-rounds', '--page', '--phone', '--routine'].some(flag => argv.includes(flag))) writeHarness(folder), writeMark(folder);
     dropTask(folder);
     dropVerdict(folder);
     files = readFiles(folder, mark);
@@ -115,8 +117,17 @@ function holdsWidget(folder) {
   }
 }
 
+function isLeftOver(folder) {
+  try {
+    return fs.existsSync(path.join(folder, 'live.js')) && !isToPaint(JSON.parse(fs.readFileSync(path.join(folder, 'look.json'), 'utf8')));
+  } catch {
+    return false;
+  }
+}
+
 function joinParts(folder) {
   try {
+    if (isLeftOver(folder)) return console.log('note: live.js is not used, since look.json asks for no painting') ?? true;
     addParts(folder, liveParts());
     const joined = joinArt(folder);
     if (joined) console.log('note: ' + joined);
@@ -188,11 +199,11 @@ function writeHarness(folder) {
     painted = isPainted(code) || undefined;
   if (lacksPlatform && !fs.existsSync(path.join(folder, NEW))) return;
   const pinned = HARNESS,
-    least = painted ? PAINTED : pinned,
+    least = hasSettings(code, value) ? WITH_SETTINGS : painted ? PAINTED : pinned,
     parts = version => /^(\d+)\.(\d+)$/.exec(version)?.slice(1).map(Number),
     [major, minor] = (typeof value.harness === 'string' && parts(value.harness)) || [0, 0],
     [pinnedMajor, pinnedMinor] = parts(least);
-  const stays = [ ].includes(value.harness) || value.harness === PAINTED ? least === value.harness : major > pinnedMajor || (major === pinnedMajor && minor >= pinnedMinor);
+  const stays = [ ].includes(value.harness) || [PAINTED, WITH_SETTINGS].includes(value.harness) ? least === value.harness : major > pinnedMajor || (major === pinnedMajor && minor >= pinnedMinor);
   if (stays && !lacksPlatform && value.painted === painted) return;
   const isPlain = !['harness', 'platform', 'painted'].some(key => key in value) && Object.keys(value).length > 0;
   fs.writeFileSync(

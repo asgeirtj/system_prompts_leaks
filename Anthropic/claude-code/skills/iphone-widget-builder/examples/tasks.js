@@ -68,10 +68,7 @@ widget = {
     const left = x => dayOf(x.due, ctx.timeZone) - today, date = (x, o) => sayDay(today + left(x), ctx.locale, o);
     const when = x => { const n = left(x); return isNaN(n) ? (small ? "Later" : "No date") : n < 0 ? (small ? "Late" : count(-n, "day") + " late") : !n ? "Today" : small && n < 7 ? date(x, { weekday: "short" }) : n === 1 ? "Tomorrow" : date(x, { month: "short", day: "numeric" }); };
     const size = medium ? 15 : 13, due = (x, o) => second(when(x), size, { ...P, color: left(x) < 0 ? RED : gray, ...o });
-    const key = x => { const on = s.armed?.id === x.id && s.armed.until > ctx.now; const word = on ? "Tap again" : "Done";
-      // From large on a Toggle: a Button on each row runs the iPhone out of memory.
-      if (!small && f !== "medium") return Toggle({ isOn: false, style: "check", action: "done", args: { id: x.id }, font: 17, width: 108, height: 44, frameAlign: "trailing", padding: { trailing: 4 } }, t(word, size, "semibold"));
-      return (on || medium ? main : quiet)(word, "done", { id: x.id }, { width: medium ? 88 : 80, height: medium ? 36 : 32, padding: 0, font: size }); };
+    const key = x => { const on = s.armed?.id === x.id && s.armed.until > ctx.now; return (on || medium ? main : quiet)(on ? "Tap again" : "Done", "done", { id: x.id }, { width: medium ? 88 : 80, height: medium ? 36 : 32, padding: 0, font: size }); };
     const title = (x, o) => t(x.name, size, "semibold", { ...P, lineLimit: 2, textAlign: "leading", ...LEFT, ...o });
     // A long project gives way, the date stays whole.
     const words = (x, height) => (x.open ? kid => Link(x.open, kid) : kid => kid)(VStack({ align: "leading", spacing: medium ? 6 : 4, height, ...LEFT }, title(x),

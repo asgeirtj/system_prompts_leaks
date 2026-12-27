@@ -5,9 +5,9 @@ description: "Read this first when the user can't sign in to or open the standal
 
 # Moving from the standalone Claude Science app
 
-Access to the standalone Claude Science app ends December 16, 2026 (January 8, 2027 for Enterprise). Claude Science continues in Claude at https://claude.ai/science.
+Access to the standalone Claude Science app ended December 16, 2026, except on Enterprise, where it ends January 8, 2027. Claude Science continues in Claude at https://claude.ai/science.
 
-The user may think their work is gone. Open your answer by saying their saved work isn't deleted and sending them to https://claude.ai/move-claude-science to add it to Claude. That page walks them through everything, so give it before any explanation or other step. They don't need a backup first: adding uploads a copy and leaves the originals alone.
+The user may think their work is gone. Open your answer by saying their saved work isn't deleted and sending them to https://claude.ai/move-claude-science to add it to Claude. That page walks them through it, so give it before any explanation or other step. They don't need a backup first: adding uploads a copy and leaves the originals alone. The exception is someone who can't add their work, such as when their organization doesn't allow it: say it isn't deleted, and open with the FAQ below, which explains how to download or copy it.
 
 Close your answer with the official FAQ, https://claude.com/docs/claude-science/migration-faq, so they can check what you told them. Give both links in your final answer, even if you also did something for them.
 

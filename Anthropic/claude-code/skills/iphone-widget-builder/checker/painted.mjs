@@ -1,6 +1,7 @@
 export { CanvasHost } from "./canvas-host.mjs";
 export { canvasImage, checkCanvases } from "./canvas.mjs";
 export { addScene, judge } from "./painted-guidelines.mjs";
+export { checkLargeText } from "./painted-large-text.mjs";
 export { withParts } from "./painted-parts.mjs";
 export { oneSheet } from "./painted-sheet.mjs";
 export { drawStates } from "./painted-states.mjs";

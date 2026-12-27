@@ -24,6 +24,11 @@ function textOf(tree, now) {
   });
   return JSON.stringify(tree);
 }
+function canvasesOf({ tree }) {
+  const hashes = [];
+  walk(tree, (node) => void (node.props?.drawing && hashes.push(node.props.drawing)));
+  return hashes;
+}
 export function checkUpdates(v) {
   if (!v.input.updates || v.input.light)
     return;
@@ -395,6 +400,36 @@ class UpdatesCheck {
       this.say("clock", "a clock face needs `refreshMinutes: " + FACE_RELOAD + "`" + (this.row("poll") ? ', and the same "minutes" in the row of kind poll' : ""));
     if (heavy.length)
       this.say("clock", "all entries of a clock face together have " + FACE_PARTS + " parts at the most, or the iPhone can end the widget for its memory: " + heavy.map((one) => one.family + " has " + one.parts).join(", ") + ". Each Text, shape and stack counts in each entry. Draw a dial or a ground as ONE Path, many marks as `Dots`, and take the rest out");
+    if (this.v.runtime.canvas && !this.v.input.mayBeDataOnly)
+      this.checkFaceKeys(state);
+  }
+  checkFaceKeys(state) {
+    const { runtime } = this.v, draws = runtime.draws(), beforeMidnight = new Date(this.t0 + HOUR).setHours(23, 30, 0, 0) - this.t0, still = this.v.families.filter((family) => [0, beforeMidnight].some((ms) => this.keepsOldCanvas(state, ms, family, draws)));
+    runtime.setDraws(draws);
+    if (still.length)
+      this.say("clock", "in " + still.join(", ") + " a Canvas paints the time or the date, and its `key` does not name it, so it stands still on the iPhone. Edit the art: paint those digits, hands or words in its `function front(c, frame, d)` (add it if there is none), and no longer in small, medium, large and tall. render() draws `front` in a second Canvas with no key. Only a sun, moon or sky stays in the first Canvas: round its value to the hour or the day, and name that in the key. Take the time from `ctx.now`, never from the system clock");
+  }
+  keepsOldCanvas(state, ms, family, draws) {
+    const { v } = this;
+    v.runtime.setDraws(draws);
+    const [first, ...later] = (this.drawn(state, ms, family) ?? []).slice(0, -1);
+    if (!later.length)
+      return false;
+    const drawnAnew = ({ date }) => {
+      v.moveClock(date - this.t0);
+      v.runtime.setDraws(draws);
+      return canvasesOf(v.runtime.timeline(state, v.context(family), true)[0]);
+    };
+    try {
+      return drawnAnew(first).some((hash) => {
+        const last = later.findLast((entry) => canvasesOf(entry).includes(hash));
+        return last && !drawnAnew(last).includes(hash);
+      });
+    } catch {
+      return false;
+    } finally {
+      v.moveClock(0);
+    }
   }
   checkPoll() {
     const { gets, asked } = this, row = this.row("poll");

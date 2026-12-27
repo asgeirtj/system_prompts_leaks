@@ -17,6 +17,7 @@ import { checkAsks, checkPrivacyText, checkRetries, checkSteadyAddresses, checkU
 import * as painted from "./painted.mjs";
 import { majors } from "./profiles.mjs";
 import { SWIFT } from "./swift.mjs";
+import { checkSettings } from "./edit-widget.mjs";
 const DEFAULTS = {
   location: false,
   feed: false,
@@ -59,9 +60,14 @@ const PASSES = [
   checkSampleUnit,
   checkIcons,
   gatherFaults,
+  (v) => checkSettings(v, validate),
   addPicturesAfterTaps
 ];
-const PAINTED_PASSES = [...PASSES.filter((pass) => ![checkItems, walkFarther, checkReach, playWeeksOfUse].includes(pass)), (v) => painted.drawStates(v)];
+const PAINTED_PASSES = [
+  ...PASSES.filter((pass) => ![checkItems, walkFarther, checkReach, playWeeksOfUse].includes(pass)),
+  (v) => painted.drawStates(v),
+  (v) => painted.checkLargeText(v)
+];
 export async function validate(options) {
   const input = { ...options };
   for (const [key, value] of Object.entries(DEFAULTS))
@@ -80,6 +86,9 @@ export async function validate(options) {
   } catch (error) {
     return new Report([new Fault("script", error.message, { head: "script" })]);
   }
+  const usesClaude = runtime.asksClaude || /\/\/(www\.)?claude\.(ai|com)\b/i.test(code) || feed && (hosts.length || connector);
+  if (runtime.canvas && usesClaude && runtime.info.settings?.some((s) => !s.isHidden && ["text", "number"].includes(s.type)))
+    return new Report([new Fault("code", "a painted widget with claude.ask or a Link to Claude, or with feed beside a host or a connector, has no text or number setting. Follow texts/two-ways.md: write a new one as a constant, and ask before you take out one that their widget has. If it does not need the Canvas, or that claude.ask, Link, feed, host or connector, keep the setting and take that code out, also from comments", { head: "settings" })]);
   if (input.light && !input.days)
     runtime.evaluate("delete widget.timeline;", "host.js");
   const v = new Validation(input, runtime);
@@ -97,7 +106,7 @@ function faultsOfInput({ code, hosts, location, connector }) {
   if (connector && location)
     faults.push(whole("input", "a widget has a connector or the location, not the two"));
   if (painted.isPainted(code) && /\.lettering\s*\(/.test(code))
-    faults.push(whole("code", 'write c.lettering?.(...), with "?.": the iPhone has no such function'));
+    faults.push(whole("code", 'write c.lettering?.(...), with "?.": an older app has no such function'));
   if (/fahrenheit/i.test(code) && !code.includes("units.temperature")) {
     faults.push(new Fault("code", 'the code has Fahrenheit and does not read `ctx.units.temperature`. That is what the person set in iOS, and the region in `ctx.locale` does not tell it. Use it with no setting for units, and for the "Automatic" option of such a setting', { head: "units" }));
   }

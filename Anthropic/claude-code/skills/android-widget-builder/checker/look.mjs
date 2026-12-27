@@ -171,9 +171,8 @@ export function startFor(value, isNew = true) {
 }
 
 export function liveParts() {
-  const all = functionsOf(skillFile('parts.js')),
-    at = name => all.findIndex(f => f.name === name);
-  return [...all.slice(at('askWithHelp'), at('helpView') + 1), ...all.slice(at('DAY'))];
+  const all = functionsOf(skillFile('parts.js'));
+  return all.slice(all.findIndex(f => f.name === 'DAY'));
 }
 
 export const isToPaint = value => isObject(value) && value.painted === true;
@@ -189,8 +188,8 @@ export const paintedStart = () =>
     .map(({ name, text, code }) => {
       const [, given] = /^const \w+ = (?:async )?\(?(.*?)\)? =>/.exec(code) ?? [],
         keys = /return \{ (.*?) \};/.exec(code)?.[1].replace(/\([^()]*(\([^()]*\)[^()]*)*\)/g, '').match(/(?<=^|, )\w+/g),
-        notes = text.slice(0, text.length - code.length).replace(/^.*copy these.*\n/, '').replace('copy all 4 as they are, and make', 'make');
-      return notes + (/^([A-Z_0]+|helpIn)$/.test(name) ? '' : '// ' + name + '(' + given + ')' + (keys ? ' has ' + keys.join(', ') : '') + (/ {3,}\/\/( .*)/.exec(code)?.[0].replace(/^ +\/\//, ':') ?? '') + '\n');
+        notes = text.slice(0, text.length - code.length).replace(/^.*copy these.*\n/, '');
+      return notes + (/^[A-Z_0]+$/.test(name) ? '' : '// ' + name + '(' + given + ')' + (keys ? ' has ' + keys.join(', ') : '') + (/ {3,}\/\/( .*)/.exec(code)?.[0].replace(/^ +\/\//, ':') ?? '') + '\n');
     })
     .join('');
 

@@ -4,7 +4,7 @@ globalThis.__host.installCanvas = function (now, measureOnHost, svgPathCalls, ma
   function makeRecorder() {
   const BEGIN = 48, MOVE = 49, LINE = 50, QUAD = 51, CUBIC = 52, CLOSE = 53, CIRCLE = 54, ARC = 55, RECT = 56, STASH = 57, UNSTASH = 58,
     FILL = 59, FILL_EVEN_ODD = 60, STROKE = 61, COLOR = 62, GRADIENT = 63, ALPHA = 64, BLEND = 65, WIDTH = 66, LINE_STYLE = 67, MATRIX = 68,
-    SHADOW = 69, FILTERS = 70, FONT = 71, TEXT = 72, CLIP = 73, UNCLIP = 74, LAYER = 75, MASK = 76, END = 77, BASELINE_DROP = 78;
+    SHADOW = 69, FILTERS = 70, FONT = 71, TEXT = 72, CLIP = 73, UNCLIP = 74, LAYER = 75, MASK = 76, END = 77, BASELINE_DROP = 78, LETTERING = 79;
   // Points are in 1/32 pt, as steps from the point before. Most other numbers are in 1/1024.
   const Q = 32, K = 1024, FINE = 16384;
   const { round, abs, sin, cos, sqrt, min, max, floor, imul, atan2, hypot, PI } = Math, TAU = 2 * PI;
@@ -137,6 +137,8 @@ globalThis.__host.installCanvas = function (now, measureOnHost, svgPathCalls, ma
     if (pos > MOST_CHARACTERS) throw new Error('Canvas: the drawing is too large. Use fewer shapes, points, dashes and large letters');
   }
 
+  // Whether (x, y), once transformed, is within rounding error of the recorded point (X, Y). A line between them would draw a spike.
+  const isAt = (x, y, X, Y) => abs((ma * x + mc * y + me) * Q - X) + abs((mb * x + md * y + mf) * Q - Y) < 3;
   function moveTo(x, y) {
     if ((x + y) * 0 !== 0) return;
     moveStart = pos; beforeX = penX; beforeY = penY;
@@ -145,7 +147,7 @@ globalThis.__host.installCanvas = function (now, measureOnHost, svgPathCalls, ma
   }
   function lineTo(x, y) {
     if (!at) return moveTo(x, y);
-    if ((x + y) * 0 !== 0) return;
+    if ((x + y) * 0 !== 0 || (at === 2 && isAt(x, y, endX, endY))) return;
     buffer[pos++] = LINE; point(x, y); at = 1;
   }
   function closePath() { if (at) { buffer[pos++] = CLOSE; at = 2; endX = startX; endY = startY; } }
@@ -158,7 +160,7 @@ globalThis.__host.installCanvas = function (now, measureOnHost, svgPathCalls, ma
     if (isBackwards) sweep = -sweep;
     const co = turn ? cos(turn) : 1, si = turn ? sin(turn) : 0, u = from ? rx * cos(from) : rx, v = from ? ry * sin(from) : 0;
     const x0 = x + u * co - v * si, y0 = y + u * si + v * co;
-    const isThere = at && abs((ma * x0 + mc * y0 + me) * Q - (at === 1 ? penX : endX)) + abs((mb * x0 + md * y0 + mf) * Q - (at === 1 ? penY : endY)) < 3;
+    const isThere = at && isAt(x0, y0, at === 1 ? penX : endX, at === 1 ? penY : endY);
     if (sweep === TAU && rx === ry && !from && !turn && evenScale && !mb && ma > 0 && (!at || (isThere && pos === moveEnd))) {
       if (at) { pos = moveStart; penX = beforeX; penY = beforeY; moveEnd = -1; }
       const r = round(rx * ma * Q);
@@ -168,10 +170,15 @@ globalThis.__host.installCanvas = function (now, measureOnHost, svgPathCalls, ma
     }
     if (!isThere) lineTo(x0, y0);
     const ax = (ma * co + mc * si) * rx * Q, ay = (mb * co + md * si) * rx * Q, bx = (mc * co - ma * si) * ry * Q, by = (md * co - mb * si) * ry * Q;
-    buffer[pos++] = ARC; point(x, y); put(round(ax)); put(round(ay)); put(round(bx)); put(round(by));
+    const u1 = rx * cos(from + sweep), v1 = ry * sin(from + sweep), x1 = x + u1 * co - v1 * si, y1 = y + u1 * si + v1 * co;
+    // An arc is placed by its end, so that the next step starts from a recorded point.
+    buffer[pos++] = ARC;
+    // One that returns to the subpath's start ends exactly on it, so closePath adds no tiny line. Not under 0.1 rad: a thin slice would vanish.
+    if (abs(sweep) > 0.1 && isAt(x1, y1, startX, startY)) { put(startX - penX); put(startY - penY); penX = startX; penY = startY; }
+    else point(x1, y1);
+    put(round(ax)); put(round(ay)); put(round(bx)); put(round(by));
     put(round(from % TAU * FINE)); put(round(sweep * FINE));
-    const ec = cos(from + sweep), es = sin(from + sweep);
-    at = 2; endX = penX + ax * ec + bx * es; endY = penY + ay * ec + by * es;
+    at = 2; endX = penX; endY = penY;
   }
   function rect(x, y, w, h) {
     if ((x + y + w + h) * 0 !== 0) return;
@@ -267,8 +274,8 @@ globalThis.__host.installCanvas = function (now, measureOnHost, svgPathCalls, ma
   const anchor = () => (c.textAlign === 'center' ? 0.5 : c.textAlign === 'right' || c.textAlign === 'end' ? 1 : 0);
   const oneText = given => [...String(given)].slice(0, 500).join('');
   function putFont(f, gap) { buffer[pos++] = FONT; putText(f.families); putK(f.size); put(f.weight / 100 - 1); put(f.italic ? 1 : 0); put(f.stretch); putK(gap); }
-  function putWords(text, isStroked, x, y, maxWidth) {
-    buffer[pos++] = TEXT; put(isStroked ? 1 : 0); putK(x); putK(y); put(anchor() * 2); putK(maxWidth > 0 ? maxWidth : 0); putText(text);
+  function putWords(code, text, isStroked, x, y, maxWidth) {
+    buffer[pos++] = code; put(isStroked ? 1 : 0); putK(x); putK(y); put(anchor() * 2); putK(maxWidth > 0 ? maxWidth : 0); putText(text);
   }
   // Takes what was recorded since `from` out of the buffer.
   function take(from) {
@@ -280,7 +287,7 @@ globalThis.__host.installCanvas = function (now, measureOnHost, svgPathCalls, ma
   function metrics(f, text) {
     if (!f.metrics.has(text)) {
       const from = pos;
-      putFont(f, 0); putWords(text, false, 0, 0, 0);
+      putFont(f, 0); putWords(TEXT, text, false, 0, 0, 0);
       const [width, ascent, descent, cap] = JSON.parse(measureOnHost(take(from)) ?? '[0,0,0,0]');
       f.metrics.set(text, { width, ascent, descent, cap });
     }
@@ -291,7 +298,7 @@ globalThis.__host.installCanvas = function (now, measureOnHost, svgPathCalls, ma
     const { ascent, descent, cap } = metrics(f, ''), top = f.size * ascent / (ascent + descent);
     return { top, hanging: cap, middle: cap / 2, bottom: top - f.size, ideographic: top - f.size }[c.textBaseline] ?? 0;
   }
-  function drawText(isStroked, given, x, y, maxWidth) {
+  function drawText(code, isStroked, given, x, y, maxWidth) {
     const text = oneText(given), f = font(), gap = spacing(f);
     if (!text.trim() || (x + y) * 0 !== 0) return;
     if (sent.font !== f || sent.gap !== gap) putFont(sent.font = f, sent.gap = gap);
@@ -300,7 +307,7 @@ globalThis.__host.installCanvas = function (now, measureOnHost, svgPathCalls, ma
     sendCompositing();
     const drop = baselineDrop(f);
     if (sent.drop !== drop) { buffer[pos++] = BASELINE_DROP; putK(sent.drop = drop); }
-    putWords(text, isStroked, x, y + drop, maxWidth);
+    putWords(code, text, isStroked, x, y + drop, maxWidth);
   }
 
   const PLAIN = { globalAlpha: 1, globalCompositeOperation: 'source-over', filter: 'none', shadowColor: 'transparent', shadowBlur: 0, shadowOffsetX: 0, shadowOffsetY: 0 };
@@ -349,8 +356,14 @@ globalThis.__host.installCanvas = function (now, measureOnHost, svgPathCalls, ma
       return r0 > r1 ? new Gradient(1, [x1, y1, max(r1, 0), r0 + more], true) : new Gradient(1, [x0, y0, max(r0, 0), r1 + more]);
     },
     createConicGradient: (angle, x, y) => new Gradient(2, [x, y, angle % TAU, 0]),
-    fillText: (text, x, y, maxWidth) => drawText(false, text, x, y, maxWidth),
-    strokeText: (text, x, y, maxWidth) => drawText(true, text, x, y, maxWidth),
+    fillText: (text, x, y, maxWidth) => drawText(TEXT, false, text, x, y, maxWidth),
+    strokeText: (text, x, y, maxWidth) => drawText(TEXT, true, text, x, y, maxWidth),
+    // Draws nothing. It reports a line whose letters the code builds from shapes. A capital is 0.7 of its font size high.
+    lettering(text, x, y, width, height) {
+      if (c.ornament || !(width > 0 && height > 0)) return;
+      save(); Object.assign(c, { font: height / 0.7 + 'px system-ui', fillStyle: '#000', textAlign: 'left', textBaseline: 'alphabetic' });
+      drawText(LETTERING, false, text, x, y + height, width); restore();
+    },
     measureText(given) {
       const text = oneText(given), f = font(), m = metrics(f, text), width = m.width + spacing(f) * [...text].length, drop = baselineDrop(f);
       return { width, actualBoundingBoxLeft: width * anchor(), actualBoundingBoxRight: width * (1 - anchor()),
@@ -381,7 +394,7 @@ globalThis.__host.installCanvas = function (now, measureOnHost, svgPathCalls, ma
     pos = at = penX = penY = stackFloor = clips = 0; isBlank = true;
     moveEnd = -1; seed = 1; stack = []; dash = NO_DASH; setMatrix(IDENTITY);
     sent = { style: null, matrix: IDENTITY, alpha: 255, blend: 'source-over', filter: 'none', shadow: '', drop: 0 };
-    c = Object.assign(Object.create(methods), DEFAULTS, { canvas: { width, height } });
+    c = Object.assign(Object.create(methods), DEFAULTS, { canvas: { width, height }, ornament: false });
     const unseeded = Math.random;
     Math.random = random;
     try { draw(c, width, height); checkLength(); } finally { c = null; Math.random = unseeded; }

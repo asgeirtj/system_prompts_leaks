@@ -1,7 +1,7 @@
 import { svgOf, wordsOf } from './painting.mjs';
 import { picturesOf } from './pixels.mjs';
 import { quote } from './values.mjs';
-import { MISSING } from './words.mjs';
+import { missingIn } from './words.mjs';
 
 export const ZOOM = 2;
 const EDGE = 16,
@@ -65,9 +65,9 @@ export function laid(under, over, add) {
   return under;
 }
 
-export const joined = pictures => pictures && [pictures.slice(0, pictures.length / 2).reduce((a, b) => laid(a, b)), pictures.slice(pictures.length / 2).reduce((a, b) => laid(a, b, true))];
+export const joined = pictures => (pictures?.every(Boolean) ? [pictures.slice(0, pictures.length / 2).reduce((a, b) => laid(a, b)), pictures.slice(pictures.length / 2).reduce((a, b) => laid(a, b, true))] : undefined);
 
-export function linesOn(layers, size, places = [], pictures = joined(picturesOf(sheetsFor(layers, size)))) {
+export function linesOn(layers, size, places = [], pictures = joined(picturesOf(sheetsFor(layers, size))), sources = []) {
   const words = layers.flatMap(wordsOf).filter(word => word.size > 0),
     [picture, mask] = pictures ?? [],
     row = size[0] < 250 ? 42 : 32,
@@ -80,7 +80,7 @@ export function linesOn(layers, size, places = [], pictures = joined(picturesOf(
       over = Math.max(...(word.parts.length > 1 ? word.parts.map(({ box }) => [box[0], box[1], box[2] - box[0], box[3] - box[1]]) : [word.box]).map(box => past(box, size, EDGE - 2))),
       narrow = word.parts.find(({ item }) => item.fit < 0.72),
       other = words.slice(0, i).find(one => isUpright(one) && isUpright(word) && Math.min(...meet(one.box, word.box)) > 1.5 && !(one.isLettering ^ word.isLettering));
-    if (MISSING.test(word.text)) add('P1', said + ': a value is missing');
+    if (missingIn(word.text, sources)) add('P1', said + ': a value is missing');
     if (word.size < least - 0.6) add('P2', said + ' has ' + Math.round(word.size) + ' dp. In this face and weight it needs ' + least + ' (a glyph that is only ornament: c.ornament)');
     else if (narrow) add('P3', said + ' is pressed to ' + Math.round(narrow.item.fit * 100) + '% of its width. Wrap it, shorten it with "…", or give it more room');
     if (over > 0) add('P4', said + ' stands ' + Math.ceil(over + 2) + ' dp too near to the edge or a round corner');
@@ -110,9 +110,9 @@ export function linesOn(layers, size, places = [], pictures = joined(picturesOf(
 }
 
 export function looksAlike(recordings, size) {
-  const [first, ...others] = picturesOf(recordings.map(ops => svgOf(ops, ...size, { zoom: 0.5, isLowest: true, isBare: true }))) ?? [],
+  const [first, ...others] = picturesOf(recordings.map(ops => svgOf(ops, ...size, { zoom: 0.5, isLowest: true, isBare: true })))?.filter(Boolean) ?? [],
     differs = other => first.data.reduce((sum, v, i) => sum + (i % 4 === 1 && Math.abs(v - other.data[i]) + Math.abs(first.data[i - 1] - other.data[i - 1]) + Math.abs(first.data[i + 1] - other.data[i + 1]) > 40), 0) > first.data.length / 400;
-  return first && !others.some(differs);
+  return others.length ? !others.some(differs) : undefined;
 }
 
 export function bareBand(picture) {

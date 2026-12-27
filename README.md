@@ -61,7 +61,7 @@ Used as the definitive source in:
 | Claude voice mode | [Claude voice mode system prompt](Anthropic/claude-voice-mode.md) | October 25, 2026 |
 | Visualize | [Imagine visual creation suite](Anthropic/visualize.md) | December 2, 2026 |
 | Reasoning effort | [Claude reasoning effort values](Anthropic/reasoning-effort.md) | December 22, 2026 |
-| Anthropic reminders | [Claude.ai Anthropic reminders](Anthropic/anthropic-reminders.md) | November 24, 2026 |
+| Anthropic reminders | [Claude.ai Anthropic reminders](Anthropic/anthropic-reminders.md) | December 27, 2026 |
 
 <details><summary>More</summary>
 

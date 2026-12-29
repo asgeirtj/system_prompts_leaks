@@ -4,6 +4,10 @@ Widget contents, display text and versioned state.
 
 - Return to the [table index](/opt/muse/skills/muse_db/references/schema.md) or [query rules](/opt/muse/skills/muse_db/references/querying.md).
 
+## Read restrictions
+
+Redacted. Pairing launcher rows are withheld because they carry private invitations. Queries against this table run against the security-barrier view `inspection.widgets`, which projects the columns listed below.
+
 ## Columns
 
 - `widget_id` uses `text` and is required.

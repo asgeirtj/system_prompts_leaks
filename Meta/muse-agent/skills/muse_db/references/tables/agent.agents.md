@@ -36,7 +36,7 @@ Agent identity, kind, session and parent relationships.
 
 - `request_id` uses `text` and is nullable.
 
-  FK → `runtime.requests.request_id`
+  Soft local reference → `runtime.requests.request_id`.
 
 - `model` uses `text` and is required.
 
@@ -81,8 +81,6 @@ Agent identity, kind, session and parent relationships.
 - `handoff_context_high_water_seq` uses `bigint` and is nullable.
 
 ## Keys and relationships
-
-- FOREIGN KEY `agents_request_id_fkey` covers `request_id`. References [runtime.requests](/opt/muse/skills/muse_db/references/tables/runtime.requests.md), columns `request_id`.
 
 - PRIMARY KEY `agents_pkey` covers `agent_id`.
 

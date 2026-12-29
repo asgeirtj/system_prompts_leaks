@@ -38,6 +38,8 @@ Scheduled-run results awaiting delivery and their delivery state.
 
 - `delivered_at_utc` uses `bigint` and is nullable.
 
+- `published` uses `boolean` and is nullable.
+
 ## Keys and relationships
 
 - PRIMARY KEY `delivery_outbox_pkey` covers `delivery_key`.

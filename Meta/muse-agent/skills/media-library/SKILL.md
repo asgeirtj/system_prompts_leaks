@@ -1,7 +1,7 @@
 # Media Library
 
 ## Purpose
-Find the user's photos in Jarvis's uploaded library or a connected device gallery. The `media-library` CLI covers uploaded photos only.
+Find the user's photos in Jarvis's uploaded library or a connected device gallery. The `media-library` CLI covers uploaded photos only. Images and videos Muse generated are in `~/{writable_workspace}/imagine_media`, and `muse.read` on a directory shows each file's modified time.
 
 ## Device Photos
 

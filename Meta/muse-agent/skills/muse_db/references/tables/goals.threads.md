@@ -18,7 +18,7 @@ Goal conversation threads and their originating requests.
 
 - `request_id` uses `text` and is nullable.
 
-  FK → `runtime.requests.request_id`
+  Soft local reference → `runtime.requests.request_id`.
 
 - `created_at` uses `timestamp with time zone` and is required.
 
@@ -27,7 +27,5 @@ Goal conversation threads and their originating requests.
 ## Keys and relationships
 
 - FOREIGN KEY `threads_goal_id_fkey` covers `goal_id`. References [goals.goals](/opt/muse/skills/muse_db/references/tables/goals.goals.md), columns `goal_id`.
-
-- FOREIGN KEY `threads_request_id_fkey` covers `request_id`. References [runtime.requests](/opt/muse/skills/muse_db/references/tables/runtime.requests.md), columns `request_id`.
 
 - PRIMARY KEY `threads_pkey` covers `thread_id`.

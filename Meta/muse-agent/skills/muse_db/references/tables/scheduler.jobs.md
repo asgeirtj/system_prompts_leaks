@@ -84,6 +84,16 @@ Saved schedules, enabled state and their source identity.
 
   Default: `'{}'::text`.
 
+- `public_ref` uses `uuid` and is required.
+
+  Default: `gen_random_uuid()`.
+
+- `dispatch_override_at_utc` uses `bigint` and is nullable.
+
+- `checker` uses `text` and is nullable.
+
+- `checker_since_ms` uses `bigint` and is nullable.
+
 ## Keys and relationships
 
 - PRIMARY KEY `jobs_pkey` covers `job_id`.

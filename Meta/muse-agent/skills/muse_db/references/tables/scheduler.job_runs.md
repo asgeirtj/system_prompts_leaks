@@ -20,7 +20,7 @@ Individual scheduled job runs, definition version and execution times.
 
 - `request_id` uses `text` and is nullable.
 
-  FK → `runtime.requests.request_id`
+  Soft local reference → `runtime.requests.request_id`.
 
 - `scheduled_for` uses `timestamp with time zone` and is required.
 
@@ -90,13 +90,17 @@ Individual scheduled job runs, definition version and execution times.
 
 - `connection_origin_json` uses `text` and is nullable.
 
+- `recovery_not_before_utc` uses `bigint` and is nullable.
+
+- `recovery_backoff_secs` uses `integer` and is required.
+
+  Default: `0`.
+
 ## Keys and relationships
 
 - FOREIGN KEY `job_runs_job_definition_id_fkey` covers `job_definition_id`. References [scheduler.job_definitions](/opt/muse/skills/muse_db/references/tables/scheduler.job_definitions.md), columns `job_definition_id`.
 
 - FOREIGN KEY `job_runs_job_id_fkey` covers `job_id`. References [scheduler.jobs](/opt/muse/skills/muse_db/references/tables/scheduler.jobs.md), columns `job_id`.
-
-- FOREIGN KEY `job_runs_request_id_fkey` covers `request_id`. References [runtime.requests](/opt/muse/skills/muse_db/references/tables/runtime.requests.md), columns `request_id`.
 
 - PRIMARY KEY `job_runs_pkey` covers `run_id`.
 

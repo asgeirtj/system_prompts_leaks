@@ -38,7 +38,7 @@ Child-agent creation and its parent, message and request attribution.
 
 - `request_id` uses `text` and is nullable.
 
-  FK → `runtime.requests.request_id`
+  Soft local reference → `runtime.requests.request_id`.
 
 - `created_at` uses `bigint` and is required.
 
@@ -74,9 +74,9 @@ Child-agent creation and its parent, message and request attribution.
 
 - `handoff_state_json` uses `jsonb` and is nullable.
 
-## Keys and relationships
+- `public_forget_confirmed_at` uses `bigint` and is nullable.
 
-- FOREIGN KEY `subagent_spawns_request_id_fkey` covers `request_id`. References [runtime.requests](/opt/muse/skills/muse_db/references/tables/runtime.requests.md), columns `request_id`.
+## Keys and relationships
 
 - PRIMARY KEY `subagent_spawns_pkey` covers `spawn_id`.
 

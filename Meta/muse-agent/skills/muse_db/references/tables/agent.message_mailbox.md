@@ -44,6 +44,8 @@ Accepted agent submissions, their ordering and routing state.
 
 - `checkpoint_custody` uses `text` and is nullable.
 
+- `owner_words` uses `boolean` and is nullable.
+
 ## Keys and relationships
 
 - FOREIGN KEY `message_mailbox_agent_id_fkey` covers `agent_id`. References [agent.agents](/opt/muse/skills/muse_db/references/tables/agent.agents.md), columns `agent_id`.

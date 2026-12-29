@@ -4,6 +4,10 @@ Flattened fields from recorded runtime events.
 
 - Return to the [table index](/opt/muse/skills/muse_db/references/schema.md) or [query rules](/opt/muse/skills/muse_db/references/querying.md).
 
+## Read restrictions
+
+Redacted. Fields require a parent event visible to inspection, and credential invitation fragments (pc1.) in field text are withheld. Queries against this table run against the security-barrier view `inspection.event_payload_fields`, which projects the columns listed below.
+
 ## Columns
 
 - `event_payload_field_id` uses `bigint` and is required.

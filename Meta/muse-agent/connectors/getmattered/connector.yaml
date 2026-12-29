@@ -1,0 +1,10 @@
+id: getmattered
+title: "GetMattered"
+description: "Find job matches, prepare resumes and cover letters, apply to jobs, track applications and follow-ups, and reply to email."
+aliases: [getmattered]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

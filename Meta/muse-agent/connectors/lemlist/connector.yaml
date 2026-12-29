@@ -1,0 +1,10 @@
+id: lemlist
+title: lemlist
+description: "Connect lemlist for campaign insights, outreach, and sending-domain purchases."
+aliases: [lemlist-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

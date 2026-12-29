@@ -1,0 +1,10 @@
+id: paperoffice_ai
+title: "PaperOffice AI"
+description: "Search and organize documents, extract invoice and receipt data, edit PDFs, query knowledge bases, and manage document tasks."
+aliases: [paperoffice-ai]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

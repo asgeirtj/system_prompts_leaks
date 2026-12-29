@@ -1,0 +1,10 @@
+id: mallary
+title: "Mallary"
+description: "Mallary connects to your social media accounts so you can publish or schedule posts across platforms like TikTok, Instagram, Facebook, and more, all from one place. You can save drafts, edit or delete scheduled posts, view per-post analytics such as likes, comments, and views, fetch comments from your published posts, and draft replies in your voice before choosing to send them. Requires a Mallary account on a Starter, Pro, or Business plan with connected social media accounts."
+aliases: [mallary-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

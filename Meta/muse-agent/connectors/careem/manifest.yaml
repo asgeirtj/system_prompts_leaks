@@ -1,0 +1,164 @@
+connector: careem
+icon: careem
+version: 1
+display_name: Careem
+description: Order food, groceries, and package delivery through Careem
+cli:
+  binary: careem-connector-cli
+  skill: careem
+# Names the worker Sentinel admits a wallet order's approval card from.
+request_quota:
+  workers: [careem-connector-cli]
+shopping:
+  website: https://www.careem.com
+  product_details: true
+  featured_menu_items: true
+  cart: true
+  add_to_cart_quantity: true
+  add_to_cart_configuration: true
+  checkout: agentic
+  cart_checkout: true
+commands:
+  add-to-cart: null
+auth:
+  provider: careem
+  required: true
+  mcp:
+    endpoint: https://mcp.careemapis.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://identity.careem.com/authorize
+      token_url: https://identity.careem.com/token
+      token_endpoint_auth_method: none
+      scope: locations offline_access openid profile xcma
+      resource: https://mcp.careemapis.com/mcp
+    tool_names:
+      catalog.read:
+      - box_get_categories
+      - box_get_config
+      - box_get_vehicle_types
+      - cart_get_order_instructions
+      - food_check_slot_availability
+      - food_dish_search
+      - food_dynamic_search
+      - food_get_item_options
+      - food_get_items_options
+      - food_get_restaurant_menu
+      - food_get_scheduling_slots
+      - food_get_user_discovery_filters
+      - food_merchant_search
+      - food_personalized_search
+      - food_search_restaurant_items
+      - global_search
+      - groceries_get_items_details
+      - is_grocery_area_serviceable
+      - maps_get_resources
+      - search_groceries_get_all_deals
+      - search_groceries_items
+      account.read:
+      - get_activities
+      - reverse_geocode
+      - search_groceries_get_top_user_items
+      - search_locations
+      - search_locations_batch
+      - track_activity
+      - user_info
+      - user_onboarding
+      cart.read:
+      - cart_get_checkout_promos
+      - cart_get_global_view
+      cart.manage:
+      - box_pre_checkout
+      - cart_add_item
+      - cart_add_items
+      - cart_delete_basket
+      - cart_delete_items
+      - cart_get_basket
+      - cart_get_basket_price
+      - cart_get_quik_basket
+      - cart_reorder
+      - cart_reschedule_basket
+      - cart_update_item
+      - create_grocery_cart_with_quantities
+      orders.place:
+      - box_create_order
+      - cart_checkout
+      - cart_grocery_checkout
+      addresses.write:
+      - save_new_address
+    protocol_version: '2025-11-25'
+  client_id: 8e8b3a59-abef-41d9-bfeb-9d719cdd75c4
+gating:
+  allowed_countries:
+    default: [AE]
+    exempt_vm_channels: [prod, prod-cvm, quail, canary, canary-cvm, internal-test]
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      cart.manage:
+        default: allow
+        label: Add, change or remove items in your Careem baskets
+        approval_phrase: change your Careem basket
+      orders.place:
+        purchase: merchant_saved
+        label: Place and pay for Careem orders from your Careem Pay wallet
+        approval_phrase: place and pay for your Careem order from your Careem Pay wallet
+        approval_policy: fresh_consent_always
+      addresses.write:
+        label: Save new addresses to your Careem account
+        approval_phrase: save a new address to your Careem account
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: allow
+    methods:
+      catalog.read:
+        label: Search restaurants, groceries and Box delivery
+        approval_phrase: search Careem restaurants, groceries and Box delivery options
+      account.read:
+        label: View your Careem profile, places, wallet and orders
+        approval_phrase: view your Careem profile, saved places, wallet and orders
+      cart.read:
+        label: View your Careem baskets and promotions
+        approval_phrase: view your Careem baskets and promotions
+surrogation:
+  name: careem
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - identity.careem.com
+  - mcp.careemapis.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Careem
+    text: Muse will access things like your Careem account profile, saved and live location data, restaurant
+      menus, grocery items and deals, cart contents, and order history, and can create and place food,
+      grocery, and package delivery orders, manage cart items, apply promotions, reschedule or reorder,
+      and save new addresses on your account.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Careem. To learn more, view their [terms](https://www.careem.com/en-ae/legal/technology-terms/)
+    and [privacy policy](https://www.careem.com/en-AE/privacy-policy).

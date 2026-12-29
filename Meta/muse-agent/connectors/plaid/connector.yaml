@@ -1,0 +1,24 @@
+id: plaid
+title: "Finances (Plaid)"
+description: "Read linked bank, card, loan and investment accounts through Plaid, including balances, transactions and spending, recurring bills and subscriptions, liabilities and holdings."
+aliases: [plaid]
+search_terms: [banking, budgeting, spending]
+include_in_prompt: true
+non_confidential: true
+features:
+  plaid-us-products:
+    privacy_jurisdictions: [US, PR]
+    description_phrase: ", liabilities and holdings"
+    methods: [investments.read, liabilities.read]
+  plaid-us-account-types:
+    privacy_jurisdictions: [US, PR]
+    description_phrase: ", loan and investment"
+availability:
+  confidential_vm: true
+auth:
+  authorize: "{bin} authorize-url"
+sync:
+  fetch_kind: connector_sync_plaid
+  cadence_minutes: 1440
+  read_methods: [accounts.read, transactions.read]
+  content_hints: [personal_finance]

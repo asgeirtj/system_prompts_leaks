@@ -1,0 +1,18 @@
+id: flightaware
+title: "FlightAware"
+description: "Read dated flight schedules, live status, positions, tracks and airport activity from FlightAware. Check whether a delayed or cancelled flight is owed compensation or a refund."
+aliases: [flightaware]
+include_in_prompt: true
+non_confidential: true
+availability:
+  confidential_vm: true
+features:
+  preflight-brief:
+    gk: hatch_flight_preflight_brief
+    # The check-in notice and the departure brief the status job sends before a
+    # flight; the Flight Tracking skill's preflight-brief blocks describe them.
+  next-leg-reads:
+    gk: hatch_flightaware_next_leg_reads
+    # Status-job runs read the next active leg and legs within two days;
+    # a leg more than two days out is read on every weekly run and at most
+    # weekly on daily runs.

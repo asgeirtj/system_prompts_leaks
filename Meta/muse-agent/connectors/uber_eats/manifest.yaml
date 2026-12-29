@@ -1,0 +1,117 @@
+version: 1
+gating:
+  allowed_countries:
+    default: [US]
+    exempt_vm_channels: [internal-test, external-connectors-test]
+metadata:
+  visible_in_settings: true
+  checkout_footer_links:
+    fees: https://help.uber.com/ubereats/restaurants/article/what-fees-may-apply-to-my-order?nodeId=65d229e2-a2b4-4fa0-b10f-b36c9546cf55
+auth:
+  provider: uber_eats
+  client_id: "R9BHMayz2UPk-ChnFSCx04hBiwwqnsW8"
+  required: true
+  mcp:
+    endpoint: https://mcp.ubereats.com/eats-meta-hatch/mcp
+    protocol_version: "2025-03-26"
+    oauth:
+      type: oauth
+      authorization_url: https://auth.uber.com/oauth/v2/authorize
+      token_url: https://auth.uber.com/oauth/v2/token
+      resource: https://mcp.ubereats.com/eats-meta-hatch/mcp
+      scope: eats.3p.mcp
+      token_endpoint_auth_method: none
+    tool_names:
+      catalog.read: [search, get_store_menu, search_store_menu, get_items_details]
+      addresses.read: [get_user_addresses]
+      addresses.write: [add_address]
+      cart.read: [get_cart, get_checkout]
+      cart.write: [add_to_cart, update_cart, remove_from_cart, update_checkout]
+      orders.submit: [complete_checkout]
+      orders.read: [get_order_status, get_past_orders]
+surrogation:
+  name: uber_eats
+  schema: oauth
+  mode: direct_oauth
+  privsep: true
+  hosts: [mcp.ubereats.com]
+  token_proxy:
+    - field: credentials.access_token
+      placement: bearer_header
+  stripped: [credentials.refresh_token]
+category: productivity
+request_quota:
+  mode: shadow
+  workers: [uber-eats]
+  queries_per_minute: 30
+  burst: 5
+cli:
+  binary: uber-eats
+  skill: uber_eats
+  service: uber_eats
+connector: uber_eats
+display_name: Uber Eats
+icon: uber_eats
+description: Browse Uber Eats menus and manage your linked account’s cart.
+shopping:
+  website: https://www.ubereats.com
+  product_details: true
+  featured_menu_items: true
+  cart: true
+  add_to_cart_quantity: true
+  add_to_cart_configuration: true
+  edit_cart: true
+  direct_cart_updates: true
+  edit_cart_configuration: true
+  checkout: agentic
+  cart_checkout: true
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    response_guard: disabled
+    methods:
+      catalog.read:
+        label: Search food and view menus
+      addresses.read:
+        label: View saved delivery addresses
+      cart.read:
+        label: View your cart and checkout quote
+      orders.read:
+        label: View past Uber Eats orders and receipts
+  write:
+    default: ask
+    label: Write permissions
+    methods:
+      addresses.write:
+        default: allow
+        label: Save a delivery address on your Uber Eats account
+      cart.write:
+        default: allow
+        label: Change cart items or fulfillment
+      orders.submit:
+        default: ask
+        purchase: merchant_saved
+        approval_policy: fresh_consent_always
+        label: Place and pay for an Uber Eats order
+        approval_phrase: place this Uber Eats order at the displayed total
+commands:
+  add-to-cart: null
+  update-cart: null
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Uber Eats"
+      text: "Muse will access things like restaurants, menus, carts, orders, delivery addresses and saved payment methods."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Uber Eats. To learn more, view Uber's [terms](https://www.uber.com/legal/terms/) and [privacy notice](https://www.uber.com/legal/en/document/?name=privacy-notice&country=united-states&lang=en)."

@@ -1,0 +1,10 @@
+id: meang
+title: "覓安居 Meang"
+description: "覓安居 Meang lets you search public information about long-term care facilities across Taiwan, including facility details and counts by city or district. After signing in, you can also create, view, update, and delete your own private notes on any facility to track your research progress."
+aliases: [meang-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

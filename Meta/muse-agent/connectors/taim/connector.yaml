@@ -1,0 +1,10 @@
+id: taim
+title: "Taim"
+description: "Connect Muse to Taim to bring your personal notes, threads, and tasks into the conversation. Search and read context from threads you own or that are shared with you, add notes to any accessible thread, create new threads, manage tasks, and set one-time or recurring reminders—all through your existing Taim account via OAuth, no separate API key needed."
+aliases: [taim-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

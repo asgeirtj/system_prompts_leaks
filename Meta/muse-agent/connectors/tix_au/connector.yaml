@@ -1,0 +1,9 @@
+id: tix_au
+title: "TIX – theatre and live event ticket deals"
+description: "Discover theatre and live event ticket deals with TIX."
+aliases: [tix-theatre-and-live-ev-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

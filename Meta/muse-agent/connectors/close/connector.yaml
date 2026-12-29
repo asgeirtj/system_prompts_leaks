@@ -1,0 +1,10 @@
+id: close
+title: "Close"
+description: "Close lets you work your sales pipeline from Muse. Find leads, contacts and opportunities, see what needs follow-up, report on closed revenue and calls, and create tasks, notes, email drafts and opportunities in your Close account."
+aliases: [close-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

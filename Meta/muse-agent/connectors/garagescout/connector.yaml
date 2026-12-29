@@ -1,0 +1,9 @@
+id: garagescout
+title: "GarageScout"
+description: "Research vehicles for sale, recorded sales and vehicle histories with GarageScout."
+aliases: [garagescout-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,10 @@
+id: klynx
+title: "Klynx"
+description: "Turn your business photos into post packs with Klynx: an enhanced image plus captions for Instagram, Facebook, TikTok and LinkedIn. You can also write captions from a short text and check if a photo is good enough to post. Muse can publish or schedule posts on your connected Facebook Pages and Instagram accounts, and list or cancel scheduled posts. A Klynx account is needed, and captions use your plan allowance."
+aliases: [klynx-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

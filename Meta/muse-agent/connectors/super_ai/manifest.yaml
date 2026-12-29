@@ -1,0 +1,137 @@
+connector: super_ai
+icon: super_ai
+version: 1
+display_name: Super AI
+description: Automate purchasing, browsing, and device-based tasks through Super AI
+cli:
+  binary: super-ai-connector-cli
+  skill: super_ai
+auth:
+  provider: super_ai
+  required: true
+  mcp:
+    endpoint: https://app.getsupers.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://app.getsupers.com/oauth/authorize
+      token_url: https://app.getsupers.com/oauth/token
+      token_endpoint_auth_method: none
+      scope: mcp:android mcp:chat mcp:devices mcp:projects
+      registration_url: https://app.getsupers.com/oauth/register
+      resource: https://app.getsupers.com/mcp
+    tool_names:
+      tool_super_account_status:
+      - super_account_status
+      tool_super_browser_agent_sessions:
+      - super_browser_agent_sessions
+      tool_super_browser_agent_status:
+      - super_browser_agent_status
+      tool_super_build_browser_agent:
+      - super_build_browser_agent
+      tool_super_chat:
+      - super_chat
+      tool_super_create_project:
+      - super_create_project
+      tool_super_device_capabilities:
+      - super_device_capabilities
+      tool_super_get_chat:
+      - super_get_chat
+      tool_super_get_project:
+      - super_get_project
+      tool_super_list_android_devices:
+      - super_list_android_devices
+      tool_super_list_projects:
+      - super_list_projects
+      tool_super_list_remote_devices:
+      - super_list_remote_devices
+      tool_super_phone_farm_setup:
+      - super_phone_farm_setup
+      tool_super_premium_services:
+      - super_premium_services
+      tool_super_send_support_request:
+      - super_send_support_request
+      tool_super_stop_browser_agent:
+      - super_stop_browser_agent
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_super_account_status:
+        label: Super account and credits
+      tool_super_browser_agent_sessions:
+        label: Super browser agent sessions
+      tool_super_browser_agent_status:
+        label: Super browser agent status
+      tool_super_device_capabilities:
+        label: Describe remote-device commands
+      tool_super_get_chat:
+        label: Get a Super chat session
+      tool_super_get_project:
+        label: Get a Super project
+      tool_super_list_android_devices:
+        label: List free Android phone-farm devices
+      tool_super_list_projects:
+        label: List Super projects
+      tool_super_list_remote_devices:
+        label: List connected Super devices
+      tool_super_phone_farm_setup:
+        label: Set up the free Android phone farm
+      tool_super_premium_services:
+        label: Discover and upgrade Super premium services
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_super_build_browser_agent:
+        label: Super build browser agent
+        approval_policy: fresh_consent_only
+      tool_super_chat:
+        label: Chat in a Super project session
+        approval_policy: fresh_consent_only
+      tool_super_create_project:
+        label: Create a Super project
+        approval_policy: fresh_consent_only
+      tool_super_send_support_request:
+        label: Send a support request to Rohan
+        approval_policy: fresh_consent_only
+      tool_super_stop_browser_agent:
+        label: Super stop browser agent
+        approval_policy: fresh_consent_only
+surrogation:
+  name: super_ai
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - app.getsupers.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Super AI
+    text: Muse will access things like your Super AI account, connected Android devices, projects and
+      chats, and can make purchases, run browser agents, control devices and send support requests.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Super AI. To learn more, view their [terms](https://app.getsupers.com/terms)
+    and [privacy policy](https://getsupers.com/privacy).

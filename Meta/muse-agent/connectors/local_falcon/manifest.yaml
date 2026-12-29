@@ -1,0 +1,330 @@
+connector: local_falcon
+version: 1
+display_name: Local Falcon
+icon: local_falcon
+description: "Run local search ranking scans and campaigns, read reports, and manage Google Business Profile content and reviews."
+cli:
+  binary: local-falcon-connector-cli
+  skill: local_falcon
+auth:
+  provider: local_falcon
+  required: true
+  mcp:
+    endpoint: https://mcp.localfalcon.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.localfalcon.com/oauth/authorize
+      token_url: https://mcp.localfalcon.com/oauth/token
+      token_endpoint_auth_method: none
+      scope: api
+      registration_url: https://mcp.localfalcon.com/register
+      resource: https://mcp.localfalcon.com
+    tool_names:
+      tool_id.6164644c6f636174696f6e73546f46616c636f6e4775617264:
+      - addLocationsToFalconGuard
+      tool_id.6372656174654c6f63616c46616c636f6e43616d706169676e:
+      - createLocalFalconCampaign
+      tool_id.6765744c6f63616c46616c636f6e43616d706169676e5265706f7274:
+      - getLocalFalconCampaignReport
+      tool_id.6765744c6f63616c46616c636f6e436f6d70657469746f725265706f7274:
+      - getLocalFalconCompetitorReport
+      tool_id.6765744c6f63616c46616c636f6e436f6d70657469746f725265706f727473:
+      - getLocalFalconCompetitorReports
+      tool_id.6765744c6f63616c46616c636f6e47627041747472696275746573:
+      - getLocalFalconGbpAttributes
+      tool_id.6765744c6f63616c46616c636f6e476270417661696c61626c65416374696f6e5479706573:
+      - getLocalFalconGbpAvailableActionTypes
+      tool_id.6765744c6f63616c46616c636f6e476270417661696c61626c6541747472696275746573:
+      - getLocalFalconGbpAvailableAttributes
+      tool_id.6765744c6f63616c46616c636f6e476270476f6f676c6555706461746573:
+      - getLocalFalconGbpGoogleUpdates
+      tool_id.6765744c6f63616c46616c636f6e476270506572666f726d616e63654d657472696373:
+      - getLocalFalconGbpPerformanceMetrics
+      tool_id.6765744c6f63616c46616c636f6e47627050726f66696c65:
+      - getLocalFalconGbpProfile
+      tool_id.6765744c6f63616c46616c636f6e476270566572696669636174696f6e537461747573:
+      - getLocalFalconGbpVerificationStatus
+      tool_id.6765744c6f63616c46616c636f6e476f6f676c65427573696e6573734c6f636174696f6e73:
+      - getLocalFalconGoogleBusinessLocations
+      tool_id.6765744c6f63616c46616c636f6e47726964:
+      - getLocalFalconGrid
+      tool_id.6765744c6f63616c46616c636f6e47756172645265706f7274:
+      - getLocalFalconGuardReport
+      tool_id.6765744c6f63616c46616c636f6e4b6579776f72644174436f6f7264696e617465:
+      - getLocalFalconKeywordAtCoordinate
+      tool_id.6765744c6f63616c46616c636f6e4b6579776f72645265706f7274:
+      - getLocalFalconKeywordReport
+      tool_id.6765744c6f63616c46616c636f6e4b6e6f776c656467654261736541727469636c65:
+      - getLocalFalconKnowledgeBaseArticle
+      tool_id.6765744c6f63616c46616c636f6e4c6f636174696f6e5265706f7274:
+      - getLocalFalconLocationReport
+      tool_id.6765744c6f63616c46616c636f6e52616e6b696e674174436f6f7264696e617465:
+      - getLocalFalconRankingAtCoordinate
+      tool_id.6765744c6f63616c46616c636f6e5265706f7274:
+      - getLocalFalconReport
+      tool_id.6765744c6f63616c46616c636f6e52657669657773416e616c797369735265706f7274:
+      - getLocalFalconReviewsAnalysisReport
+      tool_id.6765744c6f63616c46616c636f6e5472656e645265706f7274:
+      - getLocalFalconTrendReport
+      tool_id.6c697374416c6c4c6f63616c46616c636f6e4c6f636174696f6e73:
+      - listAllLocalFalconLocations
+      tool_id.6c6973744c6f63616c46616c636f6e4175746f5363616e73:
+      - listLocalFalconAutoScans
+      tool_id.6c6973744c6f63616c46616c636f6e43616d706169676e5265706f727473:
+      - listLocalFalconCampaignReports
+      tool_id.6c6973744c6f63616c46616c636f6e476270416374696f6e4c696e6b73:
+      - listLocalFalconGbpActionLinks
+      tool_id.6c6973744c6f63616c46616c636f6e476270437573746f6d65724d65646961:
+      - listLocalFalconGbpCustomerMedia
+      tool_id.6c6973744c6f63616c46616c636f6e4762704d65646961:
+      - listLocalFalconGbpMedia
+      tool_id.6c6973744c6f63616c46616c636f6e476270506f737473:
+      - listLocalFalconGbpPosts
+      tool_id.6c6973744c6f63616c46616c636f6e47627052657669657773:
+      - listLocalFalconGbpReviews
+      tool_id.6c6973744c6f63616c46616c636f6e4762705365727669636573:
+      - listLocalFalconGbpServices
+      tool_id.6c6973744c6f63616c46616c636f6e47756172645265706f727473:
+      - listLocalFalconGuardReports
+      tool_id.6c6973744c6f63616c46616c636f6e4b6579776f72645265706f727473:
+      - listLocalFalconKeywordReports
+      tool_id.6c6973744c6f63616c46616c636f6e4c6f636174696f6e47726f757073:
+      - listLocalFalconLocationGroups
+      tool_id.6c6973744c6f63616c46616c636f6e4c6f636174696f6e5265706f727473:
+      - listLocalFalconLocationReports
+      tool_id.6c6973744c6f63616c46616c636f6e52657669657773416e616c797369735265706f727473:
+      - listLocalFalconReviewsAnalysisReports
+      tool_id.6c6973744c6f63616c46616c636f6e5363616e5265706f727473:
+      - listLocalFalconScanReports
+      tool_id.6c6973744c6f63616c46616c636f6e5472656e645265706f727473:
+      - listLocalFalconTrendReports
+      tool_id.6d616e6167654c6f63616c46616c636f6e476270416374696f6e4c696e6b73:
+      - manageLocalFalconGbpActionLinks
+      tool_id.6d616e6167654c6f63616c46616c636f6e4762704d65646961:
+      - manageLocalFalconGbpMedia
+      tool_id.6d616e6167654c6f63616c46616c636f6e476270506f737473:
+      - manageLocalFalconGbpPosts
+      tool_id.6d616e6167654c6f63616c46616c636f6e4762705265766965775265706c696573:
+      - manageLocalFalconGbpReviewReplies
+      tool_id.6d616e6167654c6f63616c46616c636f6e4762705365727669636573:
+      - manageLocalFalconGbpServices
+      tool_id.706175736546616c636f6e477561726450726f74656374696f6e:
+      - pauseFalconGuardProtection
+      tool_id.70617573654c6f63616c46616c636f6e43616d706169676e:
+      - pauseLocalFalconCampaign
+      tool_id.726561637469766174654c6f63616c46616c636f6e43616d706169676e:
+      - reactivateLocalFalconCampaign
+      tool_id.72656d6f766546616c636f6e477561726450726f74656374696f6e:
+      - removeFalconGuardProtection
+      tool_id.726573756d6546616c636f6e477561726450726f74656374696f6e:
+      - resumeFalconGuardProtection
+      tool_id.726573756d654c6f63616c46616c636f6e43616d706169676e:
+      - resumeLocalFalconCampaign
+      tool_id.72756e4c6f63616c46616c636f6e43616d706169676e:
+      - runLocalFalconCampaign
+      tool_id.72756e4c6f63616c46616c636f6e5363616e:
+      - runLocalFalconScan
+      tool_id.736176654c6f63616c46616c636f6e427573696e6573734c6f636174696f6e546f4163636f756e74:
+      - saveLocalFalconBusinessLocationToAccount
+      tool_id.736561726368466f724c6f63616c46616c636f6e427573696e6573734c6f636174696f6e:
+      - searchForLocalFalconBusinessLocation
+      tool_id.7365617263684c6f63616c46616c636f6e47627043617465676f72696573:
+      - searchLocalFalconGbpCategories
+      tool_id.7365617263684c6f63616c46616c636f6e476270436861696e73:
+      - searchLocalFalconGbpChains
+      tool_id.7365617263684c6f63616c46616c636f6e4b6e6f776c6564676542617365:
+      - searchLocalFalconKnowledgeBase
+      tool_id.7570646174654c6f63616c46616c636f6e43616d706169676e:
+      - updateLocalFalconCampaign
+      tool_id.7570646174654c6f63616c46616c636f6e47627050726f66696c65:
+      - updateLocalFalconGbpProfile
+      tool_id.766965774c6f63616c46616c636f6e4163636f756e74496e666f726d6174696f6e:
+      - viewLocalFalconAccountInformation
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_id.6164644c6f636174696f6e73546f46616c636f6e4775617264:
+        label: "Start monitoring business profiles"
+        approval_policy: fresh_consent_only
+      tool_id.6372656174654c6f63616c46616c636f6e43616d706169676e:
+        label: "Create a recurring scan campaign"
+        approval_policy: fresh_consent_only
+      tool_id.6765744c6f63616c46616c636f6e476f6f676c65427573696e6573734c6f636174696f6e73:
+        label: "Search Google business listings"
+        approval_policy: fresh_consent_only
+      tool_id.6765744c6f63616c46616c636f6e4b6579776f72644174436f6f7264696e617465:
+        label: "Get search results at one map point"
+        approval_policy: fresh_consent_only
+      tool_id.6765744c6f63616c46616c636f6e52616e6b696e674174436f6f7264696e617465:
+        label: "Check ranking at one map point"
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167654c6f63616c46616c636f6e476270416374696f6e4c696e6b73:
+        label: "Change Google Business Profile action links"
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167654c6f63616c46616c636f6e4762704d65646961:
+        label: "Change Google Business Profile owner media"
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167654c6f63616c46616c636f6e476270506f737473:
+        label: "Create, edit or delete business profile posts"
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167654c6f63616c46616c636f6e4762705265766965775265706c696573:
+        label: "Publish or delete Google review replies"
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167654c6f63616c46616c636f6e4762705365727669636573:
+        label: "Change Google Business Profile services"
+        approval_policy: fresh_consent_only
+      tool_id.706175736546616c636f6e477561726450726f74656374696f6e:
+        label: "Pause business profile monitoring"
+        approval_policy: fresh_consent_only
+      tool_id.70617573654c6f63616c46616c636f6e43616d706169676e:
+        label: "Pause a scan campaign"
+        approval_policy: fresh_consent_only
+      tool_id.726561637469766174654c6f63616c46616c636f6e43616d706169676e:
+        label: "Reactivate a campaign stopped for low credits"
+        approval_policy: fresh_consent_only
+      tool_id.72656d6f766546616c636f6e477561726450726f74656374696f6e:
+        label: "Remove business profile monitoring"
+        approval_policy: fresh_consent_only
+      tool_id.726573756d6546616c636f6e477561726450726f74656374696f6e:
+        label: "Resume business profile monitoring"
+        approval_policy: fresh_consent_only
+      tool_id.726573756d654c6f63616c46616c636f6e43616d706169676e:
+        label: "Resume a scan campaign"
+        approval_policy: fresh_consent_only
+      tool_id.72756e4c6f63616c46616c636f6e43616d706169676e:
+        label: "Run a scan campaign now"
+        approval_policy: fresh_consent_only
+      tool_id.72756e4c6f63616c46616c636f6e5363616e:
+        label: "Run a local ranking scan"
+        approval_policy: fresh_consent_only
+      tool_id.736176654c6f63616c46616c636f6e427573696e6573734c6f636174696f6e546f4163636f756e74:
+        label: "Save a business location"
+        approval_policy: fresh_consent_only
+      tool_id.736561726368466f724c6f63616c46616c636f6e427573696e6573734c6f636174696f6e:
+        label: "Search business locations"
+        approval_policy: fresh_consent_only
+      tool_id.7570646174654c6f63616c46616c636f6e43616d706169676e:
+        label: "Edit a scan campaign"
+        approval_policy: fresh_consent_only
+      tool_id.7570646174654c6f63616c46616c636f6e47627050726f66696c65:
+        label: "Update Google Business Profile details"
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_id.6765744c6f63616c46616c636f6e43616d706169676e5265706f7274:
+        label: "Get a scan campaign report"
+      tool_id.6765744c6f63616c46616c636f6e436f6d70657469746f725265706f7274:
+        label: "Get a competitor report"
+      tool_id.6765744c6f63616c46616c636f6e436f6d70657469746f725265706f727473:
+        label: "List competitor reports"
+      tool_id.6765744c6f63616c46616c636f6e47627041747472696275746573:
+        label: "Get Google Business Profile attributes"
+      tool_id.6765744c6f63616c46616c636f6e476270417661696c61626c65416374696f6e5479706573:
+        label: "List supported business profile link types"
+      tool_id.6765744c6f63616c46616c636f6e476270417661696c61626c6541747472696275746573:
+        label: "List supported business profile attributes"
+      tool_id.6765744c6f63616c46616c636f6e476270476f6f676c6555706461746573:
+        label: "Get Google's proposed profile changes"
+      tool_id.6765744c6f63616c46616c636f6e476270506572666f726d616e63654d657472696373:
+        label: "Get Google Business Profile performance"
+      tool_id.6765744c6f63616c46616c636f6e47627050726f66696c65:
+        label: "Get the current Google Business Profile"
+      tool_id.6765744c6f63616c46616c636f6e476270566572696669636174696f6e537461747573:
+        label: "Check business profile verification status"
+      tool_id.6765744c6f63616c46616c636f6e47726964:
+        label: "Generate map grid coordinates"
+      tool_id.6765744c6f63616c46616c636f6e47756172645265706f7274:
+        label: "Get a business profile monitoring report"
+      tool_id.6765744c6f63616c46616c636f6e4b6579776f72645265706f7274:
+        label: "Get a keyword ranking report"
+      tool_id.6765744c6f63616c46616c636f6e4b6e6f776c656467654261736541727469636c65:
+        label: "Read a help article"
+      tool_id.6765744c6f63616c46616c636f6e4c6f636174696f6e5265706f7274:
+        label: "Get a location ranking report"
+      tool_id.6765744c6f63616c46616c636f6e5265706f7274:
+        label: Get scan report
+      tool_id.6765744c6f63616c46616c636f6e52657669657773416e616c797369735265706f7274:
+        label: "Get a review analysis report"
+      tool_id.6765744c6f63616c46616c636f6e5472656e645265706f7274:
+        label: "Get a ranking trend report"
+      tool_id.6c697374416c6c4c6f63616c46616c636f6e4c6f636174696f6e73:
+        label: "List saved business locations"
+      tool_id.6c6973744c6f63616c46616c636f6e4175746f5363616e73:
+        label: "List individually scheduled scans"
+      tool_id.6c6973744c6f63616c46616c636f6e43616d706169676e5265706f727473:
+        label: "List scan campaign reports"
+      tool_id.6c6973744c6f63616c46616c636f6e476270416374696f6e4c696e6b73:
+        label: "List Google Business Profile action links"
+      tool_id.6c6973744c6f63616c46616c636f6e476270437573746f6d65724d65646961:
+        label: "List business profile customer photos and videos"
+      tool_id.6c6973744c6f63616c46616c636f6e4762704d65646961:
+        label: "List business profile owner photos and videos"
+      tool_id.6c6973744c6f63616c46616c636f6e476270506f737473:
+        label: "List Google Business Profile posts"
+      tool_id.6c6973744c6f63616c46616c636f6e47627052657669657773:
+        label: "List Google reviews and replies"
+      tool_id.6c6973744c6f63616c46616c636f6e4762705365727669636573:
+        label: "List Google Business Profile services"
+      tool_id.6c6973744c6f63616c46616c636f6e47756172645265706f727473:
+        label: "List monitored business locations"
+      tool_id.6c6973744c6f63616c46616c636f6e4b6579776f72645265706f727473:
+        label: "List keyword ranking reports"
+      tool_id.6c6973744c6f63616c46616c636f6e4c6f636174696f6e47726f757073:
+        label: "List business location groups"
+      tool_id.6c6973744c6f63616c46616c636f6e4c6f636174696f6e5265706f727473:
+        label: "List location ranking reports"
+      tool_id.6c6973744c6f63616c46616c636f6e52657669657773416e616c797369735265706f727473:
+        label: "List review analysis reports"
+      tool_id.6c6973744c6f63616c46616c636f6e5363616e5265706f727473:
+        label: "List ranking scan reports"
+      tool_id.6c6973744c6f63616c46616c636f6e5472656e645265706f727473:
+        label: "List ranking trend reports"
+      tool_id.7365617263684c6f63616c46616c636f6e47627043617465676f72696573:
+        label: "Search Google business categories"
+      tool_id.7365617263684c6f63616c46616c636f6e476270436861696e73:
+        label: "Search Google business chains"
+      tool_id.7365617263684c6f63616c46616c636f6e4b6e6f776c6564676542617365:
+        label: "Search help articles"
+      tool_id.766965774c6f63616c46616c636f6e4163636f756e74496e666f726d6174696f6e:
+        label: "Get account, plan and credit details"
+surrogation:
+  name: local_falcon
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.localfalcon.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Local Falcon
+    text: Muse can read your locations, rankings, reports, and reviews. It can run credit-using scans
+      and campaigns, and reply to reviews.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Local Falcon. To learn more, view their [terms](https://www.localfalcon.com/terms-of-use)
+    and [privacy policy](https://www.localfalcon.com/privacy-policy).

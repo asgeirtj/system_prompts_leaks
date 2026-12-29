@@ -1,0 +1,29 @@
+id: turo
+title: "Turo"
+description: "Search, quote and book Turo cars for US and Canadian pickups, link the user's Turo account when Turo asks, and check bookings made here."
+aliases: [turo-connector-cli]
+search_terms: [car rental, rental cars, rent a car, car sharing, travel]
+sites: [turo.com]
+include_in_prompt: false
+features:
+  turo-linked-trips:
+    gk: hatch_turo_linked_trips_enabled
+  turo-traveler-profiles:
+    gk: hatch_traveler_profiles
+    # A saved driver in search, quote and book (`--driver-traveler`), read inside the worker
+    # from its copy of the saved travelers. The same gate as Duffel's traveler-profiles.
+require_auth: false
+availability:
+  # Off confidential VMs (CLI and docs) until Turo has a consent sheet: there,
+  # searching without a linked account would send trip details through Meta
+  # before anything discloses it.
+  confidential_vm: false
+auth:
+  authorize: cli
+  disconnect: cli
+cars:
+  # Rental cars: the shared car output, booked and paid in chat through
+  # Turo's checkout.
+  output: shared
+  booking: in_chat
+  merge_rank: 20

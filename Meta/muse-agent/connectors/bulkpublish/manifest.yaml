@@ -1,0 +1,188 @@
+connector: bulkpublish
+version: 1
+display_name: BulkPublish
+icon: bulkpublish
+description: "Draft, schedule and publish social posts, manage media, reply to comments and inbox messages, and read analytics."
+cli:
+  binary: bulkpublish
+  skill: bulkpublish
+auth:
+  provider: bulkpublish
+  required: true
+  mcp:
+    endpoint: https://mcp.bulkpublish.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.bulkpublish.com/authorize
+      token_url: https://mcp.bulkpublish.com/token
+      token_endpoint_auth_method: none
+      scope: bulkpublish
+      registration_url: https://mcp.bulkpublish.com/register
+      resource: https://mcp.bulkpublish.com/mcp
+    tool_names:
+      tool_compose_post:
+      - compose_post
+      tool_create_media_upload:
+      - create_media_upload
+      tool_create_post:
+      - create_post
+      tool_delete_post:
+      - delete_post
+      tool_finalize_media_upload:
+      - finalize_media_upload
+      tool_get_analytics:
+      - get_analytics
+      tool_get_conversation:
+      - get_conversation
+      tool_get_post:
+      - get_post
+      tool_get_post_metrics:
+      - get_post_metrics
+      tool_get_queue_slot:
+      - get_queue_slot
+      tool_list_channels:
+      - list_channels
+      tool_list_conversations:
+      - list_conversations
+      tool_list_media:
+      - list_media
+      tool_list_post_comments:
+      - list_post_comments
+      tool_list_posts:
+      - list_posts
+      tool_moderate_comment:
+      - moderate_comment
+      tool_publish_post:
+      - publish_post
+      tool_reply_to_comment:
+      - reply_to_comment
+      tool_reply_to_conversation:
+      - reply_to_conversation
+      tool_retry_post:
+      - retry_post
+      tool_update_conversation:
+      - update_conversation
+      tool_update_post:
+      - update_post
+      tool_upload_media:
+      - upload_media
+      tool_view_analytics:
+      - view_analytics
+      tool_view_channels:
+      - view_channels
+      tool_view_media:
+      - view_media
+      tool_view_posts:
+      - view_posts
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_compose_post:
+        label: Compose a post
+      tool_get_analytics:
+        label: Get analytics
+      tool_get_conversation:
+        label: Get Inbox conversation
+      tool_get_post:
+        label: Get post
+      tool_get_post_metrics:
+        label: Get post metrics
+      tool_get_queue_slot:
+        label: Get next queue slot
+      tool_list_channels:
+        label: List channels
+      tool_list_conversations:
+        label: List Inbox conversations
+      tool_list_media:
+        label: List media
+      tool_list_post_comments:
+        label: List post comments
+      tool_list_posts:
+        label: List posts
+      tool_view_analytics:
+        label: Analytics dashboard
+      tool_view_channels:
+        label: Channels
+      tool_view_media:
+        label: Media library
+      tool_view_posts:
+        label: Posts
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_create_media_upload:
+        label: Start media upload
+        approval_policy: fresh_consent_only
+      tool_create_post:
+        label: Create post
+        approval_policy: fresh_consent_only
+      tool_delete_post:
+        label: Delete post
+        approval_policy: fresh_consent_only
+      tool_finalize_media_upload:
+        label: Finalize media upload
+        approval_policy: fresh_consent_only
+      tool_moderate_comment:
+        label: Like, hide or delete comment
+        approval_policy: fresh_consent_only
+      tool_publish_post:
+        label: Publish post now
+        approval_policy: fresh_consent_only
+      tool_reply_to_comment:
+        label: Reply to comment
+        approval_policy: fresh_consent_only
+      tool_reply_to_conversation:
+        label: Reply in Inbox conversation
+        approval_policy: fresh_consent_only
+      tool_retry_post:
+        label: Retry failed post
+        approval_policy: fresh_consent_only
+      tool_update_conversation:
+        label: Update Inbox conversation
+        approval_policy: fresh_consent_only
+      tool_update_post:
+        label: Update post
+        approval_policy: fresh_consent_only
+      tool_upload_media:
+        label: Upload media
+        approval_policy: fresh_consent_only
+surrogation:
+  name: bulkpublish
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.bulkpublish.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with BulkPublish
+    text: Muse will access things like your social channels, posts, media, analytics, comments, and inbox
+      conversations, and can draft, schedule, publish, and delete posts and reply to people.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with BulkPublish. To learn more, view their [terms](https://www.bulkpublish.com/terms/)
+    and [privacy policy](https://www.bulkpublish.com/privacy/).

@@ -1,0 +1,110 @@
+connector: deluxefx
+icon: deluxefx
+version: 1
+display_name: DeluxeFX
+description: Exposure, white balance, and cinematic styling with editable DeluxeFX presets.
+cli:
+  binary: deluxefx-connector-cli
+  skill: deluxefx
+auth:
+  provider: deluxefx
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://mcp.deluxefx.co.uk/mcp
+    tool_names:
+      tool_film_build:
+      - film_build
+      tool_film_explain:
+      - film_explain
+      tool_film_layers:
+      - film_layers
+      tool_film_tune:
+      - film_tune
+      tool_iris_reference:
+      - iris_reference
+      tool_lut_from_picture:
+      - lut_from_picture
+      tool_lut_optimizer_guide:
+      - lut_optimizer_guide
+      tool_lut_steps:
+      - lut_steps
+      tool_lut_write:
+      - lut_write
+      tool_preset_adjust:
+      - preset_adjust
+      tool_preset_check:
+      - preset_check
+      tool_preset_describe:
+      - preset_describe
+      tool_preset_keys:
+      - preset_keys
+      tool_preset_write:
+      - preset_write
+    protocol_version: '2025-06-18'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_film_build:
+        label: Build a film filter
+        approval_policy: fresh_consent_only
+      tool_film_tune:
+        label: Change a film filter
+        approval_policy: fresh_consent_only
+      tool_iris_reference:
+        label: Give IRIS a reference picture to match
+        approval_policy: fresh_consent_only
+      tool_lut_from_picture:
+        label: Create a filter from an uploaded picture
+        approval_policy: fresh_consent_only
+      tool_lut_write:
+        label: Write a DeluxeFX filter (a LUT)
+        approval_policy: fresh_consent_only
+      tool_preset_adjust:
+        label: Adjust a DeluxeFX preset
+        approval_policy: fresh_consent_only
+      tool_preset_write:
+        label: Write a DeluxeFX preset
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_film_explain:
+        label: Explain a film filter
+      tool_film_layers:
+        label: View film filter layers
+      tool_lut_optimizer_guide:
+        label: Read the LUT Optimizer guide
+      tool_lut_steps:
+        label: List DeluxeFX filter steps
+      tool_preset_check:
+        label: Check a DeluxeFX preset file
+      tool_preset_describe:
+        label: Describe a DeluxeFX preset
+      tool_preset_keys:
+        label: List DeluxeFX preset settings
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with DeluxeFX
+    text: Muse will access things like the frame you provide for exposure and white balance adjustments,
+      natural skin-tone styling, and editable DeluxeFX preset creation.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with DeluxeFX. To learn more, view their [terms](https://www.deluxefx.co.uk/terms)
+    and [privacy policy](https://www.deluxefx.co.uk/privacy).

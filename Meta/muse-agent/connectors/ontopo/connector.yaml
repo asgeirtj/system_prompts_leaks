@@ -1,0 +1,12 @@
+id: ontopo
+title: "Ontopo"
+description: "Find restaurants in Israel, check availability, book tables or join waitlists, manage reservations and saved places, and read gift card and voucher balances."
+aliases: [ontopo-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  gk: hatch_connector_ontopo_enabled
+  confidential_vm: true
+search_terms: ["restaurant reservations", "table booking", "restaurant availability", "restaurant recommendations", waitlist, "dining history"]

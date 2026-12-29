@@ -1,0 +1,121 @@
+connector: crunchbase
+icon: crunchbase
+version: 1
+display_name: Crunchbase
+description: Use Crunchbase tools with your connected account.
+cli:
+  binary: crunchbase-connector-cli
+  skill: crunchbase
+auth:
+  provider: crunchbase
+  required: true
+  mcp:
+    endpoint: https://mcp.crunchbase.com/
+    oauth:
+      type: oauth
+      authorization_url: https://www.crunchbase.com/oauth/authorize
+      token_url: https://oauth.crunchbase.com/token
+      token_endpoint_auth_method: none
+      scope: offline_access
+      cimd: true
+      resource: https://mcp.crunchbase.com
+    tool_names:
+      tool_cb_entity_autocomplete:
+      - cb_entity_autocomplete
+      tool_cb_entity_get:
+      - cb_entity_get
+      tool_cb_expert_build_search:
+      - cb_expert_build_search
+      tool_cb_expert_query_answer:
+      - cb_expert_query_answer
+      tool_cb_expert_query_domain:
+      - cb_expert_query_domain
+      tool_cb_expert_resolve_entity:
+      - cb_expert_resolve_entity
+      tool_cb_expert_submit_feedback:
+      - cb_expert_submit_feedback
+      tool_cb_expert_submit_search_feedback:
+      - cb_expert_submit_search_feedback
+      tool_cb_knowledge_center:
+      - cb_knowledge_center
+      tool_cb_metering_get_state:
+      - cb_metering_get_state
+      tool_cb_reference:
+      - cb_reference
+      tool_cb_search_query:
+      - cb_search_query
+    protocol_version: '2025-03-26'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_cb_entity_autocomplete:
+        label: Search companies and people by name
+      tool_cb_entity_get:
+        label: Get company and people profiles
+      tool_cb_expert_build_search:
+        label: Build searches from a description
+      tool_cb_expert_query_answer:
+        label: Answer private-market data questions
+      tool_cb_expert_query_domain:
+        label: Explore what Crunchbase data covers
+      tool_cb_expert_resolve_entity:
+        label: Match names to Crunchbase entities
+      tool_cb_knowledge_center:
+        label: Answer questions about Crunchbase
+      tool_cb_metering_get_state:
+        label: Check data token allowance
+      tool_cb_reference:
+        label: Read the data reference
+      tool_cb_search_query:
+        label: Run structured searches
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_cb_expert_submit_feedback:
+        label: Send feedback on an answer
+        approval_phrase: send feedback on an answer to Crunchbase
+        approval_policy: fresh_consent_only
+      tool_cb_expert_submit_search_feedback:
+        label: Send feedback on a search
+        approval_phrase: send feedback on a search to Crunchbase
+        approval_policy: fresh_consent_only
+surrogation:
+  name: crunchbase
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.crunchbase.com
+  - oauth.crunchbase.com
+  - www.crunchbase.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Crunchbase
+    text: Muse will access things like information from your connected Crunchbase account.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Crunchbase. To learn more, view their [terms](https://about.crunchbase.com/terms-of-service)
+    and [privacy policy](https://about.crunchbase.com/terms-of-service/privacy-policy).

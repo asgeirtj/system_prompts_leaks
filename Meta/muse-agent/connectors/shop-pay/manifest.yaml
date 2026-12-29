@@ -1,0 +1,57 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  provider: shop-pay
+  required: true
+connector: shop-pay
+category: wallet
+display_name: Shop Pay
+icon: shop_pay
+description: Make secure purchases across millions of stores
+actions:
+  write:
+    default: ask
+    label: Write and delete permissions
+    methods:
+      payment_approval.create:
+        approval_policy: dedicated_consent
+        # Shop Pay uses the same delegated-spend permission shape as Stripe
+        # Link: only spend creation is user-managed. Wallet reads use the
+        # connected credential, payment-method management returns a
+        # provider-hosted interaction, and cancellation only releases an
+        # existing approval.
+        label: Create spend requests
+        approval_phrase: approve a payment from your Shop Pay wallet
+commands:
+  auth.start: null
+  auth.inspect: null
+  auth.userinfo: null
+  payment_methods.list: null
+  payment_methods.add: null
+  shipping_addresses.list: null
+  checkout-approve: payment_approval.create
+  browser-native-checkout-prepare: null
+  browser-native-checkout-create-approved: payment_approval.create
+  browser-native-checkout-cancel: null
+  browser-card-checkout-prepare: null
+  browser-card-checkout-create-approved: payment_approval.create
+  browser-card-checkout-retrieve: null
+
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Shop Pay"
+      text: "Muse will access things like the last four digits of your credit card and your shipping address. Muse cannot access your full credit card details."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://www.facebook.com/privacy/genai/)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Shop Pay. To learn more, view Shopify's [terms](https://www.shopify.com/legal/terms) and [privacy policy](https://www.shopify.com/legal/privacy)."

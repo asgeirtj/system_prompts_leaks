@@ -1,0 +1,11 @@
+id: airtable
+title: "Airtable"
+description: "Read and manage Airtable data, structure and workflows through its official MCP server."
+aliases: [airtable]
+include_in_prompt: false
+require_auth: true
+availability:
+  gk: hatch_airtable_connector_enabled
+  confidential_vm: true
+auth:
+  authorize: cli

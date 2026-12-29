@@ -1,0 +1,9 @@
+id: cheapestinindia
+title: "CheapestInIndia"
+description: "Compare product prices and explore price trends across Indian retailers."
+aliases: [cheapestinindia-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

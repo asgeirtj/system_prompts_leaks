@@ -1,0 +1,145 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  provider: instagram_messages
+  required: true
+cli:
+  binary: instagram-messages-cli
+  skill: instagram_messages
+connector: instagram_messages
+category: social
+restricted_clients: [whatsapp]
+display_name: Instagram Messages
+description: Catch up on messages and manage your inbox
+icon: instagram
+peer_connection_default: ask
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    methods:
+      messages.read:
+        label: Access messages
+        approval_phrase: access your Instagram messages
+  write:
+    default: ask
+    label: Write permissions
+    methods:
+      messages.send:
+        consent_policy: [eu_approve_each_send]
+        approval_policy: fresh_consent_or_task_allow
+        label: Send and unsend messages
+        approval_phrase: send or unsend Instagram messages
+        approval_button_variants:
+          send:
+            approval_phrase: send this message on Instagram
+            allow_once: Send
+            deny: "Don't send"
+            deny.task: "Don't send"
+          unsend:
+            approval_phrase: unsend this Instagram message for everyone
+            allow_once: Unsend message
+            deny: Keep message
+            deny.task: Keep message
+      messages.react:
+        approval_policy: fresh_consent_or_task_allow
+        label: React to messages
+        approval_phrase: react to this message on Instagram
+        approval_button_variants:
+          react:
+            approval_phrase: react to this message on Instagram
+            allow_once: React
+            deny: "Don't react"
+            deny.task: "Don't react"
+      messages.requests:
+        approval_policy: fresh_consent_or_task_allow
+        label: Manage message requests
+        approval_phrase: manage this Instagram message request
+        approval_button_variants:
+          accept:
+            approval_phrase: accept this Instagram message request
+            allow_once: Accept request
+            deny: "Don't accept"
+            deny.task: "Don't accept"
+          decline:
+            approval_phrase: delete this Instagram message request
+            allow_once: Delete request
+            deny: "Don't delete"
+            deny.task: "Don't delete"
+      messages.thread_actions:
+        approval_policy: fresh_consent_or_task_allow
+        label: Manage conversations
+        approval_phrase: manage your Instagram conversations
+        approval_button_variants:
+          leave_group:
+            approval_phrase: leave this Instagram group conversation
+            allow_once: Leave group
+            deny: "Don't leave"
+            deny.task: "Don't leave"
+          mute_thread:
+            approval_phrase: mute thread notifications on Instagram
+            allow_once: Mute thread
+            deny: "Don't change"
+            deny.task: "Don't change"
+          unmute_thread:
+            approval_phrase: unmute thread notifications on Instagram
+            allow_once: Unmute thread
+            deny: "Don't change"
+            deny.task: "Don't change"
+          mark_unread:
+            approval_phrase: mark this Instagram chat as unread
+            allow_once: Mark as unread
+            deny: "Don't change"
+            deny.task: "Don't change"
+commands:
+  # Credential-free connect link; no connector authorization.
+  connect-url: null
+  # Account discovery; not policy-gated.
+  accounts: null
+  inbox: messages.read
+  thread: messages.read
+  top-recipients: messages.read
+  keyword-search: messages.read
+  contact-search: messages.read
+  temporal-search: messages.read
+  filtered-inbox: messages.read
+  mark-unread: messages.thread_actions
+  mute-thread: messages.thread_actions
+  send: messages.send
+  unsend-message: messages.send
+  accept-message-request: messages.requests
+  decline-message-request: messages.requests
+  react: messages.react
+  leave-group: messages.thread_actions
+
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Instagram Messages"
+      text: "Muse will access data like messages and media. It will automatically be updated with the latest information, so it can help you keep up with what’s important to you."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  callout_title: "Non-confidential connector"
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        confidential_vm:
+          omit: true
+        european_region:
+          omit: true
+        united_kingdom:
+          omit: true
+        country_br:
+          omit: true
+        country_au:
+          omit: true
+    - "Muse will exchange info with Instagram Messages. To learn more, view Meta's [terms](https://www.facebook.com/terms/) and [privacy policy](https://www.facebook.com/privacy/policy/)."
+    - variants:
+        confidential_vm:
+          text: "Instagram is from Meta. This means the info exchanged is visible to Meta. [Learn more](https://muse.ai/privacy)"
+          placement: callout

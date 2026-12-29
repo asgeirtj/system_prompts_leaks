@@ -1,0 +1,9 @@
+id: granola
+title: "Granola"
+description: "Search, read and edit Granola meeting notes, summaries and folders, and read meeting transcripts."
+aliases: [granola]
+include_in_prompt: false
+availability:
+  confidential_vm: true
+auth:
+  authorize: "{bin} authorize-url"

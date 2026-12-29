@@ -1,0 +1,10 @@
+id: babia
+title: "Babia"
+description: "Babia is a baby-tracking app for logging and reviewing bottles, diaper changes, naps, medicines, weights, and notes. Connect your Babia account to log any of those events by just saying what happened, ask what a baby last ate or how much they've had today, review feeding totals day by day over the past two weeks, check whether anything looks forgotten, fix or delete a mistaken entry, and look up records and milestones. Both parents can connect their own accounts and the shared log stays in sync."
+aliases: [babia-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

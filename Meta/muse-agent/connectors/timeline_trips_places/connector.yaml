@@ -1,0 +1,10 @@
+id: timeline_trips_places
+title: "Timeline: Trips & Places"
+description: "Timeline: Trips & Places connects Muse to your personal location history from the Timeline iPhone app. You can ask what you did on a specific day, get a recap of the past week, look up when you last visited a place, or check where you were most recently. You can also tidy your history by adding a note to a stop, correcting which place a stop was at, or fixing how a trip was travelled. Requires the Timeline app with Timeline on the Web enabled and a Timeline Pro subscription."
+aliases: [timeline-trips-places-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

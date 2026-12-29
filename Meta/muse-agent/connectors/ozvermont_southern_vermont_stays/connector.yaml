@@ -1,0 +1,10 @@
+id: ozvermont_southern_vermont_stays
+title: "Ozvermont Southern Vermont Stays"
+description: "Find and book stays with Ozvermont Southern Vermont Stays."
+aliases: [ozvermont-southern-verm-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

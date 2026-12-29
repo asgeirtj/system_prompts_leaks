@@ -1,0 +1,10 @@
+id: voder
+title: "VODER"
+description: "Ask plain-language questions about your accounting data from Xero, QuickBooks Online, MYOB, or FreshBooks."
+aliases: [voder-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

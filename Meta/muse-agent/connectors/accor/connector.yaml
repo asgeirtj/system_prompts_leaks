@@ -1,0 +1,84 @@
+id: accor
+title: "ALL Accor"
+description: "Search Accor hotels, room rates and member prices, with links to book on ALL.com."
+aliases: [accor-connector-cli]
+search_terms: [hotels, stays, ibis, Novotel, Mercure, Sofitel, Pullman, travel]
+include_in_prompt: false
+require_auth: false
+availability:
+  confidential_vm: false
+  scopes: [internal-test, external-connectors-test, alpha, c1, canary, quail, prod, swarm, redteam]
+hotels:
+  # The shared hotel output, booked on ALL.com. Details ask Accor again for
+  # the card's rate; See all serves the hotels saved with the cards, since
+  # Accor's filters and paging don't fit a repeated search. Photos come from
+  # more than one ahstatic.com host.
+  output: shared
+  cards: hotel_results_v2
+  named_on_cards: true
+  image_hosts: [ahstatic.com]
+  booking: site
+  site_hosts: [all.accor.com]
+  reads: cli
+  see_all: saved
+  merge_rank: 30
+  # Details offer Ask about rooms: the follow-up lists the hotel's rooms and
+  # rates with Accor's room read.
+  room_options: true
+  search:
+    # How `hotels search` runs search_best_hotel_rates
+    # (hatch-skills/docs/hotel-connectors.md, "The `search` block"), its
+    # arguments one JSON object as the tool's schema (mcp-schema.yaml) takes
+    # them. It prices one room for the destination's market, in the currencies
+    # and languages the schema lists, else in euros and English as the schema
+    # says.
+    command: [search_best_hotel_rates]
+    timeout_seconds: 45
+    text_only:
+      # Accor's offers without a whole-stay price with every tax included
+      # (its US market), which go in text with their price and tax note.
+      list: structuredContent.bestOffers
+      name: hotel.name
+      id: hotel.id
+      amount: offer.pricing.main.amount
+      currency: offer.pricing.currency
+      terms: [offer.pricing.aggregationType, offer.pricing.taxType]
+    output_flag: --json-output-file
+    arguments_json: --arguments-json
+    max_rooms: 1
+    max_adults: 9
+    max_children: 5
+    requires: [destination_country]
+    named_hotel: place
+    args:
+      area: destination
+      check_in: checkIn
+      check_out: checkOut
+      adults: adultsCount
+      child_ages: childrenAges
+      destination_country: userResidenceCountry
+      language:
+        to: userLanguage
+        values: [en, fr, es, de, it, pt, pt-br, nl, ru, zh, ja, pl, id, ko, tr, ar, th, vi]
+        default: en
+      currency:
+        to: currency
+        values: [EUR, USD, GBP, CAD, AUD, JPY, CNY, CHF, SEK, NOK]
+        default: EUR
+      min_stars:
+        to: filters.stars.min
+        stars: whole
+        with:
+          filters.stars.max: 5
+      min_rating:
+        to: filters.reviewScore.min
+        out_of: 5
+      budget_total: filters.stayPrice.max
+      amenity: hotelFeatures
+      sort:
+        to: sortBy.0.criterion
+        values:
+          price: price
+          rating: review
+auth:
+  hidden: true

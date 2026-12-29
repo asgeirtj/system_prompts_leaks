@@ -1,0 +1,135 @@
+version: 1
+metadata:
+  visible_in_settings: true
+connector: dreamrender
+category: business
+display_name: Dream Render
+icon: dreamrender
+description: Make AI video ads and social videos from your product photos or ideas. Videos use Dream Render credits, and new accounts get 100 free credits.
+cli:
+  binary: dreamrender-connector-cli
+  skill: dreamrender
+auth:
+  provider: dreamrender
+  required: true
+  mcp:
+    endpoint: https://mcp.dreamrender.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.dreamrender.com/oauth/authorize
+      token_url: https://mcp.dreamrender.com/oauth/token
+      revoke_url: https://mcp.dreamrender.com/oauth/revoke
+      revoke_on_disconnect: true
+      resource: https://mcp.dreamrender.com/mcp
+      token_endpoint_auth_method: none
+      cimd: true
+      scope: account:read assets:read assets:write generations:read generations:write offline_access
+    tool_names:
+      videos.read:
+      - get_guide
+      - get_account
+      - get_project
+      - inspect_media
+      - wait_for_jobs
+      - get_storyboard
+      - get_storyboard_preview
+      - read_composition
+      - get_creative_task
+      - check_creative_output
+      - list_creative_videos
+      videos.modify:
+      - create_project
+      - create_upload_link
+      - create_asset_upload
+      - complete_asset_upload
+      - create_creative_asset_upload
+      - complete_creative_asset_upload
+      - upload_asset_part
+      - edit_media
+      - cancel_jobs
+      - set_plan
+      - update_storyboard
+      - set_captions
+      - write_composition
+      - render
+      - publish
+      - design_overlays
+      - finish_video
+      - preview_creative_task
+      - continue_creative_task
+      - cancel_creative_task
+      videos.import:
+      - import_asset
+      videos.generate:
+      - make_creative_video
+      - start_remix
+      - start_creative_task
+      - generate_media
+      - transcribe
+    protocol_version: '2026-07-28'
+surrogation:
+  name: dreamrender
+  schema: oauth
+  mode: direct_oauth
+  privsep: true
+  hosts:
+    - mcp.dreamrender.com
+  token_proxy:
+    - field: credentials.access_token
+      placement: bearer_header
+  stripped:
+    - credentials.refresh_token
+  token_refresh:
+    - path: /oauth/token
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    methods:
+      videos.read:
+        label: Read projects, storyboards, videos and credit balance
+  projects_write:
+    default: allow
+    label: Project changes
+    methods:
+      videos.modify:
+        label: Create and edit projects, storyboards and uploads
+  imports_write:
+    # Dream Render fetches the URL the agent picks, so the user confirms each import.
+    default: ask
+    label: Imports from web links
+    methods:
+      videos.import:
+        label: Import media into projects from a web link
+        approval_phrase: import media from a web link into your Dream Render project
+        approval_policy: fresh_consent_only
+  write:
+    default: ask
+    label: Write permissions
+    methods:
+      videos.generate:
+        label: Generate media and videos with Dream Render credits
+        approval_phrase: share information with Dream Render and use your Dream Render credits
+        approval_policy: fresh_consent_only
+        approval_button_variants:
+          make_video:
+            approval_phrase: create a video in Dream Render
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: What Muse can access
+    text: Your projects, media, storyboards and videos. Before making a video, Muse shows the estimated credit cost and asks you to approve.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  callout_title: Non-confidential connector
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      confidential_vm:
+        text: Dream Render is from Meta. This means the info exchanged is visible to Meta. [Learn more](https://muse.ai/privacy)
+        placement: callout
+  - Muse will exchange info with Dream Render. To learn more, view their [terms](https://www.facebook.com/legal/dreamrender/terms) and [privacy policy](https://www.facebook.com/privacy/policy/).

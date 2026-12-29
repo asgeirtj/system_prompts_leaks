@@ -1,0 +1,271 @@
+connector: buzzfy
+icon: buzzfy
+version: 1
+display_name: Buzzfy
+description: Social account insights, publishing and message management with Buzzfy.
+cli:
+  binary: buzzfy-connector-cli
+  skill: buzzfy
+auth:
+  provider: buzzfy
+  required: true
+  mcp:
+    endpoint: https://mcp.buzzfy.co/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://zqxaufvlriakccekuhcy.supabase.co/auth/v1/oauth/authorize
+      token_url: https://zqxaufvlriakccekuhcy.supabase.co/auth/v1/oauth/token
+      token_endpoint_auth_method: none
+      scope: email offline_access openid profile
+      registration_url: https://zqxaufvlriakccekuhcy.supabase.co/auth/v1/oauth/clients/register
+      resource: https://mcp.buzzfy.co/mcp
+    tool_names:
+      tool_buzzfy_feedback:
+      - buzzfy_feedback
+      tool_buzzfy_niche_report:
+      - buzzfy_niche_report
+      tool_buzzfy_niche_report_reels:
+      - buzzfy_niche_report_reels
+      tool_buzzfy_niche_report_status:
+      - buzzfy_niche_report_status
+      tool_buzzfy_playbook:
+      - buzzfy_playbook
+      tool_buzzfy_preview_status:
+      - buzzfy_preview_status
+      tool_buzzfy_preview_upload_failed:
+      - buzzfy_preview_upload_failed
+      tool_buzzfy_reel_detail:
+      - buzzfy_reel_detail
+      tool_buzzfy_reel_search:
+      - buzzfy_reel_search
+      tool_buzzfy_similar_reels:
+      - buzzfy_similar_reels
+      tool_ig_account_stats:
+      - ig_account_stats
+      tool_ig_accounts:
+      - ig_accounts
+      tool_ig_audience:
+      - ig_audience
+      tool_ig_automations:
+      - ig_automations
+      tool_ig_automations_list:
+      - ig_automations_list
+      tool_ig_best_times:
+      - ig_best_times
+      tool_ig_comment_actions:
+      - ig_comment_actions
+      tool_ig_comments:
+      - ig_comments
+      tool_ig_connect:
+      - ig_connect
+      tool_ig_connection_status:
+      - ig_connection_status
+      tool_ig_follower_growth:
+      - ig_follower_growth
+      tool_ig_inbox:
+      - ig_inbox
+      tool_ig_media_upload:
+      - ig_media_upload
+      tool_ig_post_stats:
+      - ig_post_stats
+      tool_ig_posts:
+      - ig_posts
+      tool_ig_publish:
+      - ig_publish
+      tool_ig_reel_checkup:
+      - ig_reel_checkup
+      tool_ig_reply_comment:
+      - ig_reply_comment
+      tool_ig_schedule:
+      - ig_schedule
+      tool_ig_schedule_change:
+      - ig_schedule_change
+      tool_ig_send_dm:
+      - ig_send_dm
+      tool_ig_trial_reels_change:
+      - ig_trial_reels_change
+      tool_ig_weekly_summary:
+      - ig_weekly_summary
+      tool_social_accounts:
+      - social_accounts
+      tool_social_post:
+      - social_post
+      tool_social_schedule:
+      - social_schedule
+      tool_social_schedule_change:
+      - social_schedule_change
+      tool_yt_channel:
+      - yt_channel
+      tool_yt_playlists:
+      - yt_playlists
+      tool_yt_search:
+      - yt_search
+      tool_yt_video_comments:
+      - yt_video_comments
+      tool_yt_videos:
+      - yt_videos
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_buzzfy_feedback:
+        label: Report a problem to Buzzfy
+        approval_policy: fresh_consent_only
+      tool_buzzfy_niche_report:
+        label: View a niche report on popular reels
+        approval_policy: fresh_consent_only
+      tool_buzzfy_preview_upload_failed:
+        label: Record a failed preview upload
+        approval_policy: fresh_consent_only
+      tool_ig_automations:
+        label: Manage Instagram DM automations
+        approval_phrase: manage the automation that publicly replies to and DMs commenters
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_ig_comment_actions:
+        label: Moderate or delete Instagram comments
+        approval_phrase: hide, like or permanently delete the Instagram comments
+        approval_policy: fresh_consent_only
+      tool_ig_media_upload:
+        label: Upload a local file for publishing
+        approval_policy: fresh_consent_only
+      tool_ig_publish:
+        label: Publish or schedule an Instagram post
+        approval_policy: fresh_consent_only
+      tool_ig_reply_comment:
+        label: Reply publicly to Instagram comments
+        approval_policy: fresh_consent_only
+      tool_ig_schedule_change:
+        label: Move or cancel scheduled posts
+        approval_policy: fresh_consent_only
+      tool_ig_send_dm:
+        label: Send private Instagram messages
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_ig_trial_reels_change:
+        label: Change how Buzzfy posts trial reels
+        approval_policy: fresh_consent_only
+      tool_social_post:
+        label: Post or schedule a video elsewhere
+        approval_phrase: post or schedule the video on YouTube, TikTok, Threads, Bluesky or LinkedIn
+        approval_policy: fresh_consent_only
+      tool_social_schedule_change:
+        label: Move or cancel posts on other platforms
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_buzzfy_niche_report_reels:
+        label: List the reels in a niche report
+      tool_buzzfy_niche_report_status:
+        label: Check a niche report’s progress
+      tool_buzzfy_playbook:
+        label: Read Buzzfy’s Viral Reels Playbook
+      tool_buzzfy_preview_status:
+        label: Check whether a preview was confirmed
+      tool_buzzfy_reel_detail:
+        label: View a reel’s content and format
+        approval_policy: fresh_consent_only
+      tool_buzzfy_reel_search:
+        label: Search reels that worked
+      tool_buzzfy_similar_reels:
+        label: Find similar reels
+        approval_policy: fresh_consent_only
+      tool_ig_account_stats:
+        label: View Instagram account statistics
+      tool_ig_accounts:
+        label: List your Instagram accounts
+      tool_ig_audience:
+        label: View Instagram audience demographics
+      tool_ig_automations_list:
+        label: List and test DM automations
+        approval_policy: fresh_consent_only
+      tool_ig_best_times:
+        label: Find the best times to post on Instagram
+      tool_ig_comments:
+        label: Read comments on Instagram posts
+        approval_policy: fresh_consent_only
+      tool_ig_connect:
+        label: Get help connecting Instagram to Buzzfy
+        approval_policy: fresh_consent_only
+      tool_ig_connection_status:
+        label: Check the Instagram connection
+        approval_policy: fresh_consent_only
+      tool_ig_follower_growth:
+        label: View Instagram follower growth
+      tool_ig_inbox:
+        label: Read the Instagram direct message inbox
+        response_guard: disabled
+      tool_ig_post_stats:
+        label: View Instagram post performance
+      tool_ig_posts:
+        label: View Instagram posts, reels and stories
+      tool_ig_reel_checkup:
+        label: Check a reel’s performance
+      tool_ig_schedule:
+        label: View the publishing calendar
+      tool_ig_weekly_summary:
+        label: View the weekly Instagram summary
+      tool_social_accounts:
+        label: List accounts on other platforms
+      tool_social_schedule:
+        label: List posts on other platforms
+      tool_yt_channel:
+        label: View a YouTube channel summary
+      tool_yt_playlists:
+        label: List YouTube playlists
+      tool_yt_search:
+        label: Search your YouTube videos
+      tool_yt_video_comments:
+        label: Read comments on a YouTube video
+      tool_yt_videos:
+        label: List YouTube videos and their statistics
+surrogation:
+  name: buzzfy
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.buzzfy.co
+  - zqxaufvlriakccekuhcy.supabase.co
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /auth/v1/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Buzzfy
+    text: Muse will access things like social accounts, audience data, posts, comments, messages and reels,
+      and can reply, moderate comments, publish or schedule posts and automate messages.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve
+      AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+      united_kingdom:
+        omit: true
+      country_br:
+        omit: true
+      country_au:
+        omit: true
+  - Muse will exchange info with Buzzfy. To learn more, view their [terms](https://buzzfy.co/terms-of-service)
+    and [privacy policy](https://buzzfy.co/privacy-policy).

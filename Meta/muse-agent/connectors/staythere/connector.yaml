@@ -1,0 +1,10 @@
+id: staythere
+title: "StayThere"
+description: "StayThere lets you search direct-booking vacation rentals by destination, dates, guest count, and filters such as pet-friendly, pool, or waterfront. You can browse photos, amenities, descriptions, and reviews for any listing, then get a live quote showing availability and all-in pricing with a link that takes you straight to host checkout. No account or payment details are needed to search or quote."
+aliases: [staythere-connector-cli]
+search_terms: [vacation rentals, holiday rentals, holiday homes, stays, travel]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

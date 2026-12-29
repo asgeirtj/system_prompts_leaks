@@ -1,0 +1,55 @@
+connector: emos_advisor
+icon: emos_advisor
+version: 1
+display_name: EMOS Advisor
+description: Executive job-search guidance from EMOS Advisor.
+cli:
+  binary: emos-advisor-connector-cli
+  skill: emos_advisor
+auth:
+  provider: emos_advisor
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://advisor.momentumos.io/meta/mcp
+    tool_names:
+      tool_ask_advisor:
+      - ask_advisor
+      tool_how_emos_works:
+      - how_emos_works
+      tool_next_step:
+      - next_step
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_ask_advisor:
+        label: Ask the EMOS Advisor
+      tool_how_emos_works:
+        label: Explain how EMOS works
+      tool_next_step:
+        label: Get the next step with EMOS
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with EMOS Advisor
+    text: Muse will access things like executive job-search guidance, suggested next steps, and information
+      about how Executive Momentum OS works.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with EMOS Advisor. To learn more, view their [terms](https://myemos.ai/terms)
+    and [privacy policy](https://myemos.ai/privacy).

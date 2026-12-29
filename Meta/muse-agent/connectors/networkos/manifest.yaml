@@ -1,0 +1,366 @@
+connector: networkos
+icon: networkos
+version: 1
+display_name: NetworkOS
+description: Professional-network CRM for advisors and investors
+cli:
+  binary: networkos-connector-cli
+  skill: networkos
+auth:
+  provider: networkos
+  required: true
+  mcp:
+    endpoint: https://www.thenetworkos.com/api/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://www.thenetworkos.com/oauth/authorize
+      token_url: https://www.thenetworkos.com/api/oauth/token
+      token_endpoint_auth_method: none
+      scope: offline_access read write
+      registration_url: https://www.thenetworkos.com/api/oauth/register
+      resource: https://www.thenetworkos.com/api/mcp
+    tool_names:
+      tool_add_contact_note:
+      - add_contact_note
+      tool_add_contact_tag:
+      - add_contact_tag
+      tool_archive_contact:
+      - archive_contact
+      tool_archive_task:
+      - archive_task
+      tool_cancel_catch_up:
+      - cancel_catch_up
+      tool_cancel_introduction_followup:
+      - cancel_introduction_followup
+      tool_cancel_team_request:
+      - cancel_team_request
+      tool_complete_task:
+      - complete_task
+      tool_create_company:
+      - create_company
+      tool_create_contact:
+      - create_contact
+      tool_create_introduction_draft:
+      - create_introduction_draft
+      tool_create_tag:
+      - create_tag
+      tool_create_task:
+      - create_task
+      tool_delete_contact_note:
+      - delete_contact_note
+      tool_dismiss_catch_up:
+      - dismiss_catch_up
+      tool_dismiss_introduction:
+      - dismiss_introduction
+      tool_draft_catch_up:
+      - draft_catch_up
+      tool_find_contact_email:
+      - find_contact_email
+      tool_find_intro_opportunities:
+      - find_intro_opportunities
+      tool_get_catch_up:
+      - get_catch_up
+      tool_get_catch_up_touchpoints:
+      - get_catch_up_touchpoints
+      tool_get_contact_detail:
+      - get_contact_detail
+      tool_get_introduction:
+      - get_introduction
+      tool_get_network_insights:
+      - get_network_insights
+      tool_get_sync_status:
+      - get_sync_status
+      tool_get_target_list:
+      - get_target_list
+      tool_list_catch_ups:
+      - list_catch_ups
+      tool_list_companies:
+      - list_companies
+      tool_list_contact_notes:
+      - list_contact_notes
+      tool_list_introductions:
+      - list_introductions
+      tool_list_tags:
+      - list_tags
+      tool_list_target_lists:
+      - list_target_lists
+      tool_list_tasks:
+      - list_tasks
+      tool_list_team_requests:
+      - list_team_requests
+      tool_mark_introduction_outcome:
+      - mark_introduction_outcome
+      tool_pause_introduction:
+      - pause_introduction
+      tool_propose_introductions:
+      - propose_introductions
+      tool_query_contacts:
+      - query_contacts
+      tool_recommend_introduction:
+      - recommend_introduction
+      tool_regenerate_catch_up_drafts:
+      - regenerate_catch_up_drafts
+      tool_regenerate_introduction_drafts:
+      - regenerate_introduction_drafts
+      tool_remove_contact_tag:
+      - remove_contact_tag
+      tool_request_team_intro:
+      - request_team_intro
+      tool_restore_introduction_followup:
+      - restore_introduction_followup
+      tool_resume_introduction:
+      - resume_introduction
+      tool_search_companies:
+      - search_companies
+      tool_search_contacts:
+      - search_contacts
+      tool_send_catch_up:
+      - send_catch_up
+      tool_send_introduction_email:
+      - send_introduction_email
+      tool_submit_feedback:
+      - submit_feedback
+      tool_team_search:
+      - team_search
+      tool_trigger_sync:
+      - trigger_sync
+      tool_update_catch_up:
+      - update_catch_up
+      tool_update_company:
+      - update_company
+      tool_update_contact:
+      - update_contact
+      tool_update_contact_note:
+      - update_contact_note
+      tool_update_introduction_draft:
+      - update_introduction_draft
+      tool_update_task:
+      - update_task
+      tool_upload_target_list:
+      - upload_target_list
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_contact_note:
+        label: Add a contact note
+        approval_policy: fresh_consent_only
+      tool_add_contact_tag:
+        label: Add a contact tag
+        approval_policy: fresh_consent_only
+      tool_archive_contact:
+        label: Archive a contact
+        approval_policy: fresh_consent_only
+      tool_archive_task:
+        label: Archive a task
+        approval_policy: fresh_consent_only
+      tool_cancel_catch_up:
+        label: Cancel a catch-up
+        approval_policy: fresh_consent_only
+      tool_cancel_introduction_followup:
+        label: Cancel an introduction follow-up
+        approval_policy: fresh_consent_only
+      tool_cancel_team_request:
+        label: Withdraw a pending introduction request
+        approval_policy: fresh_consent_only
+      tool_complete_task:
+        label: Complete a task
+        approval_policy: fresh_consent_only
+      tool_create_company:
+        label: Create a company
+        approval_policy: fresh_consent_only
+      tool_create_contact:
+        label: Create a contact
+        approval_policy: fresh_consent_only
+      tool_create_introduction_draft:
+        label: Prepare an introduction for approval
+        approval_policy: fresh_consent_only
+      tool_create_tag:
+        label: Create a tag
+        approval_policy: fresh_consent_only
+      tool_create_task:
+        label: Create a task
+        approval_policy: fresh_consent_only
+      tool_delete_contact_note:
+        label: Delete a contact note permanently
+        approval_policy: fresh_consent_only
+      tool_dismiss_catch_up:
+        label: Dismiss a suggested catch-up
+        approval_policy: fresh_consent_only
+      tool_dismiss_introduction:
+        label: Dismiss an introduction
+        approval_policy: fresh_consent_only
+      tool_draft_catch_up:
+        label: Draft a catch-up message
+        approval_policy: fresh_consent_only
+      tool_mark_introduction_outcome:
+        label: Record the outcome of an introduction
+        approval_policy: fresh_consent_only
+      tool_pause_introduction:
+        label: Pause an introduction
+        approval_policy: fresh_consent_only
+      tool_recommend_introduction:
+        label: Recommend an introduction
+        approval_policy: fresh_consent_only
+      tool_regenerate_catch_up_drafts:
+        label: Regenerate catch-up drafts
+        approval_policy: fresh_consent_only
+      tool_regenerate_introduction_drafts:
+        label: Regenerate introduction drafts
+        approval_policy: fresh_consent_only
+      tool_remove_contact_tag:
+        label: Remove a contact tag
+        approval_policy: fresh_consent_only
+      tool_request_team_intro:
+        label: Request an introduction from a teammate
+        approval_policy: fresh_consent_only
+      tool_restore_introduction_followup:
+        label: Restore an introduction follow-up
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_resume_introduction:
+        label: Resume automatic introduction emails
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_send_catch_up:
+        label: Send catch-up emails and reminders
+        approval_phrase: send a catch-up email from the advisor’s Gmail and send automatic reminders until a reply or other contact
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_send_introduction_email:
+        label: Send an introduction and follow-ups
+        approval_phrase: send the introduction email from the advisor's Gmail and schedule its automatic reminders or follow-ups
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_submit_feedback:
+        label: Submit feedback on GitHub
+        approval_phrase: open a GitHub issue that includes the reporter’s email
+        approval_policy: fresh_consent_only
+      tool_trigger_sync:
+        label: Start a network sync
+        approval_policy: fresh_consent_only
+      tool_update_catch_up:
+        label: Edit catch-up emails and reminders
+        approval_phrase: change catch-up emails, sending account or reminders, including messages already scheduled
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_update_company:
+        label: Update a company
+        approval_policy: fresh_consent_only
+      tool_update_contact:
+        label: Update a contact
+        approval_policy: fresh_consent_only
+      tool_update_contact_note:
+        label: Update a contact note
+        approval_policy: fresh_consent_only
+      tool_update_introduction_draft:
+        label: Edit introduction emails and timing
+        approval_phrase: edit the introduction's emails, CC and BCC lists and timing, including automatic reminders and follow-ups
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_update_task:
+        label: Update a task
+        approval_policy: fresh_consent_only
+      tool_upload_target_list:
+        label: Upload a target list
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_find_contact_email:
+        label: Find a contact’s email address
+      tool_find_intro_opportunities:
+        label: Find introduction opportunities
+      tool_get_catch_up:
+        label: View a catch-up
+        response_guard: disabled
+      tool_get_catch_up_touchpoints:
+        label: View catch-up touchpoints
+        response_guard: disabled
+      tool_get_contact_detail:
+        label: View contact details
+      tool_get_introduction:
+        label: View an introduction
+        response_guard: disabled
+      tool_get_network_insights:
+        label: View network insights
+      tool_get_sync_status:
+        label: Check the network sync status
+      tool_get_target_list:
+        label: View a target list
+      tool_list_catch_ups:
+        label: List catch-ups
+      tool_list_companies:
+        label: List companies
+      tool_list_contact_notes:
+        label: List contact notes
+      tool_list_introductions:
+        label: List introductions
+      tool_list_tags:
+        label: List tags
+      tool_list_target_lists:
+        label: List target lists
+      tool_list_tasks:
+        label: List tasks
+      tool_list_team_requests:
+        label: List team requests
+      tool_propose_introductions:
+        label: Propose introductions
+      tool_query_contacts:
+        label: Query contacts
+      tool_search_companies:
+        label: Search companies
+      tool_search_contacts:
+        label: Search contacts
+      tool_team_search:
+        label: Search your team’s network
+surrogation:
+  name: networkos
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - www.thenetworkos.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /api/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with NetworkOS
+    text: Muse will access things like your contacts, companies, notes and introductions, and can create and
+      update contacts, send introductions and catch-up emails from your Gmail, and look up contact details.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve
+      AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+      united_kingdom:
+        omit: true
+      country_br:
+        omit: true
+      country_au:
+        omit: true
+  - Muse will exchange info with NetworkOS. To learn more, view their [terms](https://www.thenetworkos.com/terms)
+    and [privacy policy](https://www.thenetworkos.com/privacy).

@@ -1,0 +1,242 @@
+connector: body_trainer
+icon: body_trainer
+version: 1
+display_name: Body Trainer
+description: Connect Muse to Body Trainer nutrition, fitness, and health tracking.
+cli:
+  binary: body-trainer-connector-cli
+  skill: body_trainer
+auth:
+  provider: body_trainer
+  required: true
+  mcp:
+    endpoint: https://api.bodytrainer.app/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://api.bodytrainer.app/oauth/authorize
+      token_url: https://api.bodytrainer.app/oauth/token
+      token_endpoint_auth_method: none
+      scope: ai food:read food:write profile:read weight:read weight:write
+      cimd: true
+      resource: https://api.bodytrainer.app/mcp
+    tool_names:
+      tool_analyze_food_photo:
+      - analyze_food_photo
+      tool_analyze_food_text:
+      - analyze_food_text
+      tool_complete_day:
+      - complete_day
+      tool_copy_meal:
+      - copy_meal
+      tool_create_saved_meal:
+      - create_saved_meal
+      tool_delete_food_entry:
+      - delete_food_entry
+      tool_delete_saved_meal:
+      - delete_saved_meal
+      tool_delete_weight:
+      - delete_weight
+      tool_edit_food_entry:
+      - edit_food_entry
+      tool_fill_missing_micros:
+      - fill_missing_micros
+      tool_get_coach_briefing:
+      - get_coach_briefing
+      tool_get_daily_targets:
+      - get_daily_targets
+      tool_get_daily_totals:
+      - get_daily_totals
+      tool_get_food_log:
+      - get_food_log
+      tool_get_food_log_range:
+      - get_food_log_range
+      tool_get_logging_streak:
+      - get_logging_streak
+      tool_get_profile:
+      - get_profile
+      tool_get_today:
+      - get_today
+      tool_get_weekly_totals:
+      - get_weekly_totals
+      tool_get_weight_history:
+      - get_weight_history
+      tool_group_entries_as_meal:
+      - group_entries_as_meal
+      tool_list_frequent_foods:
+      - list_frequent_foods
+      tool_list_my_foods:
+      - list_my_foods
+      tool_list_saved_meals:
+      - list_saved_meals
+      tool_log_food:
+      - log_food
+      tool_log_food_batch:
+      - log_food_batch
+      tool_log_food_from_text:
+      - log_food_from_text
+      tool_log_meal:
+      - log_meal
+      tool_log_saved_meal:
+      - log_saved_meal
+      tool_log_weight:
+      - log_weight
+      tool_log_weight_batch:
+      - log_weight_batch
+      tool_lookup_barcode:
+      - lookup_barcode
+      tool_search_foods:
+      - search_foods
+      tool_submit_feedback:
+      - submit_feedback
+      tool_suggest_meals:
+      - suggest_meals
+      tool_uncomplete_day:
+      - uncomplete_day
+      tool_ungroup_meal:
+      - ungroup_meal
+      tool_update_saved_meal:
+      - update_saved_meal
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_analyze_food_photo:
+        label: Estimate nutrition from a photo
+        approval_policy: fresh_consent_only
+      tool_analyze_food_text:
+        label: Estimate nutrition from text
+        approval_policy: fresh_consent_only
+      tool_get_coach_briefing:
+        label: View your coaching summary
+        approval_policy: fresh_consent_only
+      tool_get_daily_targets:
+        label: View your daily nutrition targets
+      tool_get_daily_totals:
+        label: Compare nutrition totals and targets
+      tool_get_food_log:
+        label: View a day's food log
+      tool_get_food_log_range:
+        label: View your food log over a date range
+      tool_get_logging_streak:
+        label: Check your food logging streak
+      tool_get_profile:
+        label: View your nutrition profile and goals
+      tool_get_today:
+        label: Check today's date and your time zone
+      tool_get_weekly_totals:
+        label: View weekly nutrition totals
+      tool_get_weight_history:
+        label: View your weight history
+      tool_list_frequent_foods:
+        label: List foods you log frequently
+      tool_list_my_foods:
+        label: List your saved foods and favorites
+      tool_list_saved_meals:
+        label: List your saved meals
+      tool_lookup_barcode:
+        label: Look up a barcode
+      tool_search_foods:
+        label: Search foods
+      tool_suggest_meals:
+        label: Suggest meals using AI
+        approval_policy: fresh_consent_only
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_complete_day:
+        label: Complete and lock a day's food log
+        approval_policy: fresh_consent_only
+      tool_copy_meal:
+        label: Copy a meal or a full day's log
+        approval_policy: fresh_consent_only
+      tool_create_saved_meal:
+        label: Create a saved meal
+        approval_policy: fresh_consent_only
+      tool_delete_food_entry:
+        label: Delete a food entry permanently
+        approval_policy: fresh_consent_only
+      tool_delete_saved_meal:
+        label: Delete a saved meal
+        approval_policy: fresh_consent_only
+      tool_delete_weight:
+        label: Delete a weigh-in
+        approval_policy: fresh_consent_only
+      tool_edit_food_entry:
+        label: Edit a food entry
+        approval_policy: fresh_consent_only
+      tool_fill_missing_micros:
+        label: Fill gaps in food log micronutrients
+        approval_policy: fresh_consent_only
+      tool_group_entries_as_meal:
+        label: Group entries into a meal
+        approval_policy: fresh_consent_only
+      tool_log_food:
+        label: Log a food entry
+        approval_policy: fresh_consent_only
+      tool_log_food_batch:
+        label: Import past food entries
+        approval_policy: fresh_consent_only
+      tool_log_food_from_text:
+        label: Log food from a description using AI
+        approval_policy: fresh_consent_only
+      tool_log_meal:
+        label: Log a meal with multiple foods
+        approval_policy: fresh_consent_only
+      tool_log_saved_meal:
+        label: Log a saved meal
+        approval_policy: fresh_consent_only
+      tool_log_weight:
+        label: Log a weigh-in
+        approval_policy: fresh_consent_only
+      tool_log_weight_batch:
+        label: Import past weigh-ins
+        approval_policy: fresh_consent_only
+      tool_submit_feedback:
+        label: Send feedback to the Body Trainer team
+        approval_policy: fresh_consent_only
+      tool_uncomplete_day:
+        label: Reopen a day's food log for editing
+        approval_policy: fresh_consent_only
+      tool_ungroup_meal:
+        label: Ungroup a meal
+        approval_policy: fresh_consent_only
+      tool_update_saved_meal:
+        label: Update a saved meal
+        approval_policy: fresh_consent_only
+surrogation:
+  name: body_trainer
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - api.bodytrainer.app
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Body Trainer
+    text: Muse will access things like calories, macros, food logs, weight, workouts, profiles, health
+      logs, and webhooks, with food logging described as an intended action.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - Learn more about how we use this info in our [Privacy Policy](https://muse.ai/privacy) and [Health
+    Policy](https://www.facebook.com/privacy/policies/health/).
+  - Muse will exchange info with Body Trainer. To learn more, view their [terms](https://bodytrainer.app/terms)
+    and [privacy policy](https://bodytrainer.app/privacy).

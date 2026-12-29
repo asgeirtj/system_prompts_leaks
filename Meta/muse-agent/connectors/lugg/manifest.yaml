@@ -1,0 +1,80 @@
+version: 1
+gating:
+  allowed_countries: [US]
+metadata:
+  visible_in_settings: true
+auth:
+  provider: lugg
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://api.lugg.com/mcp
+    tool_names:
+      bookings.read:
+      - get_booking_session
+      - get_availability
+      drafts.manage:
+      - create_estimates
+      - create_booking_session
+      - update_booking_session
+      bookings.cancel:
+      - cancel_booking
+      bookings.create:
+      - create_booking
+connector: lugg
+display_name: Lugg
+icon: lugg
+description: Book a move, get furniture delivered, or bring home a Facebook Marketplace find.
+cli:
+  binary: lugg
+  skill: lugg
+  service: lugg
+declarable_scopes: []
+actions:
+  read:
+    default: ask
+    label: View Lugg moves
+    response_guard: disabled
+    methods:
+      bookings.read:
+        label: View move details and arrival times
+        approval_phrase: view your move details and available arrival times on Lugg
+  write:
+    default: ask
+    label: Manage Lugg moves
+    response_guard: disabled
+    methods:
+      drafts.manage:
+        label: Get quotes and update move details
+        approval_phrase: get moving quotes or update your move details on Lugg
+      bookings.create:
+        purchase: wallet
+        default: allow
+        label: Book a Lugg move
+        approval_phrase: book this Lugg move
+      bookings.cancel:
+        label: Cancel a Lugg booking
+        approval_phrase: cancel this Lugg booking
+        # Cancellation sends notifications and can issue refunds; require fresh consent.
+        approval_policy: fresh_consent_only
+commands:
+  book: bookings.create
+cli_subcommands:
+  - book
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Lugg"
+      text: "Muse will access things like moving details, contact information, quotes and booking information."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Lugg. To learn more, view their [terms](https://lugg.com/terms) and [privacy policy](https://lugg.com/privacy)."

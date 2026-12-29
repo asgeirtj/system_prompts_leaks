@@ -1,0 +1,12 @@
+id: myaster
+title: "myAster"
+description: "myAster lets you search the myAster catalog. You can look up skincare, haircare, and wellness products by type, concern, or specific name, filter by brand, price, sale status, or ingredients, and sort results by relevance or price."
+aliases: [myaster-connector-cli]
+search_terms: [skincare, moisturizer, face wash, shampoo, hair care, protein powder, wellness products, personal care, dark circles, beauty products]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  gk: hatch_connector_myaster_enabled
+  confidential_vm: true
+  scopes: [internal-test, external-connectors-test, alpha, c1, canary, quail, prod, swarm]

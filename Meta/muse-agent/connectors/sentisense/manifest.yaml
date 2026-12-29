@@ -1,0 +1,114 @@
+connector: sentisense
+icon: sentisense
+version: 1
+display_name: SentiSense
+description: Stock sentiment, ratings and market snapshots from SentiSense
+cli:
+  binary: sentisense-connector-cli
+  skill: sentisense
+auth:
+  provider: sentisense
+  required: true
+  mcp:
+    endpoint: https://app.sentisense.ai/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://app.sentisense.ai/oauth2/authorize
+      token_url: https://app.sentisense.ai/oauth2/token
+      token_endpoint_auth_method: none
+      scope: mcp.read offline_access
+      registration_url: https://app.sentisense.ai/connect/register
+      resource: https://app.sentisense.ai/mcp
+    tool_names:
+      tool_entity_brief:
+      - entity_brief
+      tool_get_analyst_ratings:
+      - get_analyst_ratings
+      tool_get_earnings_calendar:
+      - get_earnings_calendar
+      tool_get_financials:
+      - get_financials
+      tool_get_market_mood:
+      - get_market_mood
+      tool_get_news:
+      - get_news
+      tool_get_options:
+      - get_options
+      tool_get_rating:
+      - get_rating
+      tool_get_smart_money:
+      - get_smart_money
+      tool_get_stock_snapshot:
+      - get_stock_snapshot
+      tool_screen_stocks:
+      - screen_stocks
+      tool_sentisense_health:
+      - sentisense_health
+    protocol_version: '2025-06-18'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_entity_brief:
+        label: Get an entity brief
+      tool_get_analyst_ratings:
+        label: Get analyst ratings
+      tool_get_earnings_calendar:
+        label: Get the earnings calendar
+      tool_get_financials:
+        label: Get company financials
+      tool_get_market_mood:
+        label: Market Mood
+      tool_get_news:
+        label: Market News
+      tool_get_options:
+        label: Get options positioning
+      tool_get_rating:
+        label: Get the stock rating
+      tool_get_smart_money:
+        label: Get smart money activity
+      tool_get_stock_snapshot:
+        label: Stock Snapshot
+      tool_screen_stocks:
+        label: Stock Screener
+      tool_sentisense_health:
+        label: Check service health
+surrogation:
+  name: sentisense
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - app.sentisense.ai
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth2/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with SentiSense
+    text: Muse will access things like stock quotes, sentiment scores and ratings, analyst price targets,
+      financials, options, earnings dates, news, insider and congressional trades and market mood, and
+      can screen stocks.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with SentiSense. To learn more, view their [terms](https://sentisense.ai/agreement/Terms-of-Service.pdf)
+    and [privacy policy](https://sentisense.ai/agreement/privacy-policy/).

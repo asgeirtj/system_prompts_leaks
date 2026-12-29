@@ -1,0 +1,415 @@
+connector: sequenzy
+icon: sequenzy
+version: 1
+display_name: Sequenzy
+description: Email marketing and lifecycle automation for SaaS
+cli:
+  binary: sequenzy-connector-cli
+  skill: sequenzy
+auth:
+  provider: sequenzy
+  required: true
+  mcp:
+    endpoint: https://api.sequenzy.com/v1/mcp/muse
+    oauth:
+      type: oauth
+      authorization_url: https://www.sequenzy.com/api/oauth/authorize
+      token_url: https://www.sequenzy.com/api/oauth/token
+      token_endpoint_auth_method: none
+      scope: mcp
+      cimd: true
+      resource: https://api.sequenzy.com/v1/mcp/muse
+    tool_names:
+      tool_add_subscriber:
+      - add_subscriber
+      tool_add_subscribers_to_list:
+      - add_subscribers_to_list
+      tool_bulk_add_subscriber_tags:
+      - bulk_add_subscriber_tags
+      tool_bulk_remove_subscriber_tags:
+      - bulk_remove_subscriber_tags
+      tool_cancel_campaign:
+      - cancel_campaign
+      tool_create_campaign:
+      - create_campaign
+      tool_create_list:
+      - create_list
+      tool_create_sequence_from_example:
+      - create_sequence_from_example
+      tool_create_subscriber_import:
+      - create_subscriber_import
+      tool_create_tag:
+      - create_tag
+      tool_create_template_from_example:
+      - create_template_from_example
+      tool_disable_sequence:
+      - disable_sequence
+      tool_duplicate_campaign:
+      - duplicate_campaign
+      tool_edit_sequence_emails:
+      - edit_sequence_emails
+      tool_enable_sequence:
+      - enable_sequence
+      tool_enroll_subscribers_in_sequence:
+      - enroll_subscribers_in_sequence
+      tool_generate_email:
+      - generate_email
+      tool_generate_sequence:
+      - generate_sequence
+      tool_generate_subject_lines:
+      - generate_subject_lines
+      tool_get_account:
+      - get_account
+      tool_get_app_urls:
+      - get_app_urls
+      tool_get_campaign:
+      - get_campaign
+      tool_get_campaign_audience:
+      - get_campaign_audience
+      tool_get_campaign_stats:
+      - get_campaign_stats
+      tool_get_company:
+      - get_company
+      tool_get_conversation:
+      - get_conversation
+      tool_get_email_block_schema:
+      - get_email_block_schema
+      tool_get_email_send:
+      - get_email_send
+      tool_get_inbox_address:
+      - get_inbox_address
+      tool_get_segment_count:
+      - get_segment_count
+      tool_get_sending_status:
+      - get_sending_status
+      tool_get_sequence:
+      - get_sequence
+      tool_get_sequence_stats:
+      - get_sequence_stats
+      tool_get_stats:
+      - get_stats
+      tool_get_stats_breakdown:
+      - get_stats_breakdown
+      tool_get_subscriber:
+      - get_subscriber
+      tool_get_subscriber_activity:
+      - get_subscriber_activity
+      tool_get_subscriber_import:
+      - get_subscriber_import
+      tool_get_template:
+      - get_template
+      tool_get_transactional_email:
+      - get_transactional_email
+      tool_list_campaigns:
+      - list_campaigns
+      tool_list_conversations:
+      - list_conversations
+      tool_list_email_sends:
+      - list_email_sends
+      tool_list_lists:
+      - list_lists
+      tool_list_segments:
+      - list_segments
+      tool_list_sender_profiles:
+      - list_sender_profiles
+      tool_list_sequences:
+      - list_sequences
+      tool_list_subscriber_attributes:
+      - list_subscriber_attributes
+      tool_list_tags:
+      - list_tags
+      tool_list_templates:
+      - list_templates
+      tool_list_transactional_emails:
+      - list_transactional_emails
+      tool_pause_campaign:
+      - pause_campaign
+      tool_remove_subscriber:
+      - remove_subscriber
+      tool_remove_subscribers_from_list:
+      - remove_subscribers_from_list
+      tool_reply_to_conversation:
+      - reply_to_conversation
+      tool_resume_campaign:
+      - resume_campaign
+      tool_schedule_campaign:
+      - schedule_campaign
+      tool_search_subscribers:
+      - search_subscribers
+      tool_select_company:
+      - select_company
+      tool_send_email:
+      - send_email
+      tool_send_test_email:
+      - send_test_email
+      tool_simulate_sequence:
+      - simulate_sequence
+      tool_trigger_subscriber_event:
+      - trigger_subscriber_event
+      tool_trigger_subscriber_events:
+      - trigger_subscriber_events
+      tool_unschedule_campaign:
+      - unschedule_campaign
+      tool_update_campaign:
+      - update_campaign
+      tool_update_sender_profile:
+      - update_sender_profile
+      tool_update_subscriber:
+      - update_subscriber
+      tool_update_template:
+      - update_template
+      tool_upload_image_asset:
+      - upload_image_asset
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_subscriber:
+        label: Add a subscriber with email enrollment
+        approval_phrase: add a subscriber and, by default, enroll them in matching email sequences
+        approval_policy: fresh_consent_only
+      tool_add_subscribers_to_list:
+        label: Add subscribers to a list
+        approval_policy: fresh_consent_only
+      tool_bulk_add_subscriber_tags:
+        label: Tag subscribers with optional emails
+        approval_phrase: add subscriber tags and start matching email sequences if automation triggering is enabled
+        approval_policy: fresh_consent_only
+      tool_bulk_remove_subscriber_tags:
+        label: Remove tags from subscribers in bulk
+        approval_policy: fresh_consent_only
+      tool_cancel_campaign:
+        label: Cancel a campaign permanently
+        approval_policy: fresh_consent_only
+      tool_create_campaign:
+        label: Create a campaign
+        approval_policy: fresh_consent_only
+      tool_create_list:
+        label: Create a public or private mailing list
+        approval_phrase: create the subscriber list, shown to subscribers in the email preference center unless marked private
+        approval_policy: fresh_consent_only
+      tool_create_sequence_from_example:
+        label: Draft a sequence from an example
+        approval_policy: fresh_consent_only
+      tool_create_subscriber_import:
+        label: Import contacts and opt-in settings
+        approval_phrase: import the contacts, which can send opt-in emails and, if selected, enroll them in email sequences
+        approval_policy: fresh_consent_only
+      tool_create_tag:
+        label: Create a tag
+        approval_policy: fresh_consent_only
+      tool_create_template_from_example:
+        label: Create an email template from an example
+        approval_policy: fresh_consent_only
+      tool_disable_sequence:
+        label: Disable a sequence
+        approval_policy: fresh_consent_only
+      tool_duplicate_campaign:
+        label: Duplicate a campaign
+        approval_policy: fresh_consent_only
+      tool_edit_sequence_emails:
+        label: Edit sequence emails
+        approval_policy: fresh_consent_only
+      tool_enable_sequence:
+        label: Enable a sequence
+        approval_policy: fresh_consent_only
+      tool_enroll_subscribers_in_sequence:
+        label: Enroll subscribers in an email sequence
+        approval_policy: fresh_consent_only
+      tool_generate_email:
+        label: Draft an email
+        approval_policy: fresh_consent_only
+      tool_generate_sequence:
+        label: Generate and save a draft email sequence
+        approval_policy: fresh_consent_only
+      tool_generate_subject_lines:
+        label: Generate subject lines
+        approval_policy: fresh_consent_only
+      tool_pause_campaign:
+        label: Pause a campaign
+        approval_policy: fresh_consent_only
+      tool_remove_subscriber:
+        label: Unsubscribe or erase a subscriber
+        approval_phrase: unsubscribe a contact or permanently delete their subscriber record
+        approval_policy: fresh_consent_only
+      tool_remove_subscribers_from_list:
+        label: Remove subscribers from a list
+        approval_policy: fresh_consent_only
+      tool_reply_to_conversation:
+        label: Reply to a conversation
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_resume_campaign:
+        label: Resume a campaign
+        approval_policy: fresh_consent_only
+      tool_schedule_campaign:
+        label: Schedule one-off or recurring emails
+        approval_phrase: schedule one-off or recurring campaign emails for the selected audience, or all active subscribers if no audience is set
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_select_company:
+        label: Select a company
+        approval_policy: fresh_consent_only
+      tool_send_email:
+        label: Send an email
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_send_test_email:
+        label: Send a test email
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_trigger_subscriber_event:
+        label: Log an event and trigger automations
+        approval_phrase: record a subscriber event that can start email sequences, sync rules or webhooks when processed as a live event
+        approval_policy: fresh_consent_only
+      tool_trigger_subscriber_events:
+        label: Log events and trigger automations
+        approval_phrase: record subscriber events that can start email sequences, sync rules or webhooks for the live events in the batch
+        approval_policy: fresh_consent_only
+      tool_unschedule_campaign:
+        label: Remove a campaign from the schedule
+        approval_policy: fresh_consent_only
+      tool_update_campaign:
+        label: Edit campaign content and recipients
+        approval_phrase: edit the draft campaign, including its audience, sender and addresses copied on every recipient's email
+        approval_policy: fresh_consent_only
+      tool_update_sender_profile:
+        label: Update a sender profile
+        approval_policy: fresh_consent_only
+      tool_update_subscriber:
+        label: Update a subscriber
+        approval_policy: fresh_consent_only
+      tool_update_template:
+        label: Update an email template
+        approval_policy: fresh_consent_only
+      tool_upload_image_asset:
+        label: Upload an image
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_account:
+        label: View your Sequenzy account
+      tool_get_app_urls:
+        label: Get links to Sequenzy dashboard pages
+      tool_get_campaign:
+        label: View a campaign
+      tool_get_campaign_audience:
+        label: View a campaign's audience
+      tool_get_campaign_stats:
+        label: View a campaign's statistics
+      tool_get_company:
+        label: View a company's email settings
+      tool_get_conversation:
+        label: View a conversation
+        approval_policy: fresh_consent_only
+        response_guard: verification_codes
+      tool_get_email_block_schema:
+        label: View email block types and fields
+      tool_get_email_send:
+        label: View details of a sent email
+        response_guard: verification_codes
+      tool_get_inbox_address:
+        label: View the inbox address
+      tool_get_segment_count:
+        label: Count subscribers in a segment
+      tool_get_sending_status:
+        label: View sending status
+      tool_get_sequence:
+        label: View an email sequence
+      tool_get_sequence_stats:
+        label: View an email sequence's statistics
+      tool_get_stats:
+        label: View email sending statistics
+      tool_get_stats_breakdown:
+        label: View a breakdown of email statistics
+      tool_get_subscriber:
+        label: View a subscriber
+      tool_get_subscriber_activity:
+        label: View subscriber activity
+      tool_get_subscriber_import:
+        label: Check a subscriber import's progress
+      tool_get_template:
+        label: View an email template
+      tool_get_transactional_email:
+        label: View a transactional email
+      tool_list_campaigns:
+        label: List campaigns
+      tool_list_conversations:
+        label: List conversations
+        response_guard: verification_codes
+      tool_list_email_sends:
+        label: List sent emails
+        response_guard: verification_codes
+      tool_list_lists:
+        label: View your subscriber lists
+      tool_list_segments:
+        label: List segments
+      tool_list_sender_profiles:
+        label: List sender profiles
+      tool_list_sequences:
+        label: List sequences
+      tool_list_subscriber_attributes:
+        label: List subscriber attributes
+      tool_list_tags:
+        label: List tags
+      tool_list_templates:
+        label: List templates
+      tool_list_transactional_emails:
+        label: List transactional emails
+      tool_search_subscribers:
+        label: Search subscribers
+      tool_simulate_sequence:
+        label: Preview how an email sequence runs
+surrogation:
+  name: sequenzy
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - api.sequenzy.com
+  - www.sequenzy.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /api/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Sequenzy
+    text: Muse will access things like email campaigns, subscribers and onboarding audiences, automated
+      sequences and transactional email workflows, and campaign performance metrics (including bounce
+      and opt-out statuses).
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve
+      AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+      united_kingdom:
+        omit: true
+      country_br:
+        omit: true
+      country_au:
+        omit: true
+  - Muse will exchange info with Sequenzy. To learn more, view their [terms](https://www.sequenzy.com/terms)
+    and [privacy policy](https://www.sequenzy.com/privacy).

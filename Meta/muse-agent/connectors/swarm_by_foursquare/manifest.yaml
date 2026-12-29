@@ -1,0 +1,386 @@
+connector: swarm_by_foursquare
+icon: swarm_by_foursquare
+version: 1
+display_name: Swarm by Foursquare
+description: Work with your Swarm check-ins in Muse
+cli:
+  binary: swarm-by-foursquare-connector-cli
+  skill: swarm_by_foursquare
+auth:
+  provider: swarm_by_foursquare
+  required: true
+  mcp:
+    endpoint: https://api.foursquare.com/v2/streaming/mcp/swarm-beta
+    oauth:
+      type: oauth
+      authorization_url: https://api.foursquare.com/oauth21/authorize
+      token_url: https://api.foursquare.com/oauth21/token
+      token_endpoint_auth_method: none
+      scope: checkins:read checkins:write events:read events:write friends:read lists:read lists:write location:read offline_access profile:read stats:read tips:read tips:write venues:read venues:write
+      cimd: true
+    tool_names:
+      tool_activities_recent:
+      - activities_recent
+      tool_add_checkin:
+      - add_checkin
+      tool_add_list_item:
+      - add_list_item
+      tool_add_tip:
+      - add_tip
+      tool_add_trip_items:
+      - add_trip_items
+      tool_add_venue:
+      - add_venue
+      tool_ask:
+      - ask
+      tool_create_event:
+      - create_event
+      tool_create_list:
+      - create_list
+      tool_create_trip:
+      - create_trip
+      tool_delete_checkin:
+      - delete_checkin
+      tool_delete_event:
+      - delete_event
+      tool_delete_list:
+      - delete_list
+      tool_delete_list_item:
+      - delete_list_item
+      tool_delete_tip:
+      - delete_tip
+      tool_delete_trip:
+      - delete_trip
+      tool_edit_tip:
+      - edit_tip
+      tool_edit_trip:
+      - edit_trip
+      tool_flag_venue:
+      - flag_venue
+      tool_follow_list:
+      - follow_list
+      tool_friends_nearby:
+      - friends_nearby
+      tool_get_checkin:
+      - get_checkin
+      tool_get_event:
+      - get_event
+      tool_get_event_categories:
+      - get_event_categories
+      tool_get_friends:
+      - get_friends
+      tool_get_list:
+      - get_list
+      tool_get_tip:
+      - get_tip
+      tool_get_trip:
+      - get_trip
+      tool_get_user_profile:
+      - get_user_profile
+      tool_get_venue:
+      - get_venue
+      tool_get_venue_categories:
+      - get_venue_categories
+      tool_get_venue_tips:
+      - get_venue_tips
+      tool_last_location:
+      - last_location
+      tool_match_concepts:
+      - match_concepts
+      tool_move_list_item:
+      - move_list_item
+      tool_nearby_lists:
+      - nearby_lists
+      tool_next_venues:
+      - next_venues
+      tool_propose_venue_edit:
+      - propose_venue_edit
+      tool_remove_trip_items:
+      - remove_trip_items
+      tool_scoreboard:
+      - scoreboard
+      tool_search_checkins:
+      - search_checkins
+      tool_search_events:
+      - search_events
+      tool_search_lists:
+      - search_lists
+      tool_search_tips:
+      - search_tips
+      tool_search_users:
+      - search_users
+      tool_search_venues:
+      - search_venues
+      tool_similar_venues:
+      - similar_venues
+      tool_trending_venues:
+      - trending_venues
+      tool_update_checkin:
+      - update_checkin
+      tool_update_event:
+      - update_event
+      tool_update_list:
+      - update_list
+      tool_update_list_item:
+      - update_list_item
+      tool_user_activities:
+      - user_activities
+      tool_user_likes:
+      - user_likes
+      tool_user_lists:
+      - user_lists
+      tool_user_mayorships:
+      - user_mayorships
+      tool_user_stats_categories:
+      - user_stats_categories
+      tool_user_stats_event_categories:
+      - user_stats_event_categories
+      tool_user_stats_friends:
+      - user_stats_friends
+      tool_user_stats_geos:
+      - user_stats_geos
+      tool_user_stats_venues:
+      - user_stats_venues
+      tool_user_tips:
+      - user_tips
+      tool_user_trips:
+      - user_trips
+      tool_venue_attributes:
+      - venue_attributes
+      tool_venue_events:
+      - venue_events
+      tool_venue_flags:
+      - venue_flags
+      tool_venue_listed:
+      - venue_listed
+    protocol_version: '2025-06-18'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_activities_recent:
+        label: "Read your friends' activity feed"
+      tool_ask:
+        label: Ask for place recommendations
+      tool_friends_nearby:
+        label: "See friends' check-ins nearby"
+      tool_get_checkin:
+        label: Get a check-in
+      tool_get_event:
+        label: Get an event
+      tool_get_event_categories:
+        label: List event categories
+      tool_get_friends:
+        label: List friends
+      tool_get_list:
+        label: Get a list
+      tool_get_tip:
+        label: Get a tip
+      tool_get_trip:
+        label: Get a trip
+      tool_get_user_profile:
+        label: Get a user profile
+      tool_get_venue:
+        label: Get a place
+      tool_get_venue_categories:
+        label: List place categories
+      tool_get_venue_tips:
+        label: Read tips for a place
+      tool_last_location:
+        label: Get your last reported location
+      tool_match_concepts:
+        label: Match phrases to categories and tastes
+      tool_nearby_lists:
+        label: Find lists nearby
+      tool_next_venues:
+        label: See where people go next
+      tool_scoreboard:
+        label: Read the weekly scoreboard
+      tool_search_checkins:
+        label: Search your check-in history
+      tool_search_events:
+        label: Search events
+      tool_search_lists:
+        label: Search lists
+      tool_search_tips:
+        label: Search tips
+      tool_search_users:
+        label: Search users
+        approval_policy: fresh_consent_only
+      tool_search_venues:
+        label: Find places nearby
+      tool_similar_venues:
+        label: Find similar places
+      tool_trending_venues:
+        label: Find trending places
+      tool_user_activities:
+        label: "Read a user's activity"
+      tool_user_likes:
+        label: List liked places
+      tool_user_lists:
+        label: "List a user's lists"
+      tool_user_mayorships:
+        label: List mayorships
+      tool_user_stats_categories:
+        label: Check-in stats by category
+      tool_user_stats_event_categories:
+        label: Check-in stats by event category
+      tool_user_stats_friends:
+        label: Check-in stats by friend
+      tool_user_stats_geos:
+        label: Check-in stats by area
+      tool_user_stats_venues:
+        label: Check-in stats by place
+      tool_user_tips:
+        label: "List a user's tips"
+      tool_user_trips:
+        label: "List a user's trips"
+      tool_venue_attributes:
+        label: Get place attributes
+      tool_venue_events:
+        label: List events at a place
+      tool_venue_flags:
+        label: Read reports on a place
+      tool_venue_listed:
+        label: Find lists with a place
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_checkin:
+        label: Check in at a place
+        approval_phrase: check in at a place on Swarm
+        approval_policy: fresh_consent_only
+      tool_add_list_item:
+        label: Add to a list
+        approval_phrase: add a place or tip to a list on Swarm
+        approval_policy: fresh_consent_only
+      tool_add_tip:
+        label: Add a tip
+        approval_phrase: add a tip to a place on Swarm
+        approval_policy: fresh_consent_only
+      tool_add_trip_items:
+        label: Add check-ins to a trip
+        approval_phrase: add check-ins to a trip on Swarm
+        approval_policy: fresh_consent_only
+      tool_add_venue:
+        label: Add a place
+        approval_phrase: add a new place to Foursquare
+        approval_policy: fresh_consent_only
+      tool_create_event:
+        label: Create an event
+        approval_phrase: create an event on Swarm
+        approval_policy: fresh_consent_only
+      tool_create_list:
+        label: Create a list
+        approval_phrase: create a list on Swarm
+        approval_policy: fresh_consent_only
+      tool_create_trip:
+        label: Create a trip
+        approval_phrase: create a trip on Swarm
+        approval_policy: fresh_consent_only
+      tool_delete_checkin:
+        label: Delete a check-in
+        approval_phrase: delete a check-in on Swarm
+        approval_policy: fresh_consent_only
+      tool_delete_event:
+        label: Delete an event
+        approval_phrase: delete an event on Swarm
+        approval_policy: fresh_consent_only
+      tool_delete_list:
+        label: Delete a list
+        approval_phrase: delete a list on Swarm
+        approval_policy: fresh_consent_only
+      tool_delete_list_item:
+        label: Remove from a list
+        approval_phrase: remove items from a list on Swarm
+        approval_policy: fresh_consent_only
+      tool_delete_tip:
+        label: Delete a tip
+        approval_phrase: delete a tip on Swarm
+        approval_policy: fresh_consent_only
+      tool_delete_trip:
+        label: Delete a trip
+        approval_phrase: delete a trip on Swarm
+        approval_policy: fresh_consent_only
+      tool_edit_tip:
+        label: Edit a tip
+        approval_phrase: edit a tip on Swarm
+        approval_policy: fresh_consent_only
+      tool_edit_trip:
+        label: Edit a trip
+        approval_phrase: edit a trip on Swarm
+        approval_policy: fresh_consent_only
+      tool_flag_venue:
+        label: Report a problem with a place
+        approval_phrase: report a problem with a place to Foursquare
+        approval_policy: fresh_consent_only
+      tool_follow_list:
+        label: Follow or unfollow a list
+        approval_phrase: follow or unfollow a list on Swarm
+        approval_policy: fresh_consent_only
+      tool_move_list_item:
+        label: Reorder a list
+        approval_phrase: reorder a list on Swarm
+        approval_policy: fresh_consent_only
+      tool_propose_venue_edit:
+        label: Suggest edits to a place
+        approval_phrase: suggest edits to a place on Foursquare
+        approval_policy: fresh_consent_only
+      tool_remove_trip_items:
+        label: Remove check-ins from a trip
+        approval_phrase: remove check-ins from a trip on Swarm
+        approval_policy: fresh_consent_only
+      tool_update_checkin:
+        label: Update a check-in
+        approval_phrase: update a check-in on Swarm
+        approval_policy: fresh_consent_only
+      tool_update_event:
+        label: Update an event
+        approval_phrase: update an event on Swarm
+        approval_policy: fresh_consent_only
+      tool_update_list:
+        label: Update a list
+        approval_phrase: update a list on Swarm
+        approval_policy: fresh_consent_only
+      tool_update_list_item:
+        label: Edit a list item
+        approval_phrase: edit an item on a list on Swarm
+        approval_policy: fresh_consent_only
+surrogation:
+  name: swarm_by_foursquare
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - api.foursquare.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth21/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Swarm by Foursquare
+    text: Muse will access things like your check-ins, location, friends, venues, lists, trips, and tips,
+      and can check in, post tips, create events, and edit or delete your content.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Swarm by Foursquare. To learn more, view their [terms](https://foursquare.com/legal/terms/foursquare-consumer-services-terms-of-use/)
+    and [privacy policy](https://foursquare.com/legal/privacy-center/foursquare-privacy-policy-consumer-services/).

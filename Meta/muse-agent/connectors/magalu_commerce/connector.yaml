@@ -1,0 +1,12 @@
+id: magalu_commerce
+title: "Magalu"
+description: "Magalu Commerce lets you search the Magalu catalog, view product details, compare items, quote shipping to a postal code, and complete a full purchase flow—creating and managing a cart, applying coupons, previewing checkout with delivery options, and placing an order paid via PIX—all using a Magalu account (ID Magalu required). Purchases made here are paid exclusively with PIX."
+aliases: [magalu-commerce-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  gk: hatch_connector_magalu_commerce_enabled
+  confidential_vm: true
+  scopes: [internal-test, external-connectors-test, alpha, alpha-cvm, c1, canary, canary-cvm, canary-cvm-2, quail, prod, prod-cvm, swarm, swarm-cvm]

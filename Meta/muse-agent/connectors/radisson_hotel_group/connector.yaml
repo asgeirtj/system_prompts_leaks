@@ -1,0 +1,10 @@
+id: radisson_hotel_group
+title: "Radisson Hotel Group"
+description: "Search Radisson hotels by destination, dates, guests and budget, with prices, availability and details such as parking, pets, accessibility and dining. You can also get a link to book a hotel on the Radisson website."
+aliases: [radisson-hotel-group-connector-cli]
+search_terms: [hotels, stays, Radisson Blu, Park Inn, travel]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

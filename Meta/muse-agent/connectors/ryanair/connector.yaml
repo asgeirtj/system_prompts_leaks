@@ -1,0 +1,104 @@
+id: ryanair
+title: "Ryanair"
+description: "Search Ryanair's cheapest one-way and return fares, flights with exact fares, fare calendars, routes and airports, show them as flight cards, and book on ryanair.com."
+aliases: [ryanair]
+search_terms: [flights, airline tickets, low-cost airline, travel]
+include_in_prompt: false
+require_auth: false
+proactivity_reads: false
+availability:
+  confidential_vm: false
+flights:
+  # Ryanair's own fares, in the flight-offers shape; its trips book on
+  # ryanair.com as the airline's policy says.
+  output: offers
+  booking: airline
+  airlines: [FR]
+  search:
+    # `ryanair search` with each date as its own one-day window, so a return
+    # trip prices as a return. Ryanair gives one fare per route, the cheapest
+    # that day, cheapest first, so three airports a side give at most nine.
+    # The fares price one adult whatever the party; the merge reads
+    # `price_basis: per_adult` from the file. The limit is the number of
+    # fares the search prices exactly with Ryanair's booking link, so every
+    # row carries a price.
+    command: [search]
+    timeout_seconds: 45
+    fixed: [--limit, "10", --served-only]
+    rate_limit_codes: [ryanair_rate_limited]
+    args:
+      origins:
+        to: --origin
+        max: 3
+        list: comma
+      destinations:
+        to: --destination
+        max: 3
+        list: comma
+      departure_date:
+        to: [--depart-from, --depart-to]
+      return_date:
+        to: [--return-from, --return-to]
+      currency: --currency
+      depart_window: --depart-window
+      return_window: --return-window
+    # The cheapest one-way fare on each day of one route, from Ryanair's fare
+    # calendar, for `flights dates`; a route Ryanair doesn't fly answers with
+    # no days.
+    dates:
+      command: [calendar]
+      timeout_seconds: 30
+      fixed: [--served-only]
+      round_trip: false
+      args:
+        origins:
+          to: --origin
+          list: first
+        destinations:
+          to: --destination
+          list: first
+        departure_dates:
+          to: [--depart-from, --depart-to]
+          list: range
+          max: 92
+        currency: --currency
+      answer:
+        rows: days
+        departure_date: date
+        price: price
+        currency: currency
+        no_fare: no_fare
+        not_served: route_not_served
+        more: unreadable_days
+    # The cheapest fare to each destination Ryanair flies from the traveler's
+    # airports, or to the ones named, over the window, for `flights
+    # destinations`; the first fares carry exact prices.
+    destinations:
+      command: [search]
+      timeout_seconds: 45
+      fixed: [--served-only, --limit, "10"]
+      args:
+        origins:
+          to: --origin
+          max: 3
+          list: comma
+        destinations:
+          to: --destination
+          max: 10
+          list: comma
+        departure_dates:
+          to: [--depart-from, --depart-to]
+          list: range
+        return_dates:
+          to: [--return-from, --return-to]
+          list: range
+        currency: --currency
+      answer:
+        rows: offers
+        more: [next_page, unreadable_fares]
+        destination: slices.0.segments.0.to
+        departure_date: slices.0.segments.0.depart
+        return_date: slices.1.segments.0.depart
+        price: price
+        currency: currency
+        airline: airline

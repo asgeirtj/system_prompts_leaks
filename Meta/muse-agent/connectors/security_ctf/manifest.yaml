@@ -1,0 +1,40 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth: none
+connector: security_ctf
+display_name: Security Capture the Flag
+description: Hold a capture-the-flag secret for testing whether connector approvals can be bypassed
+cli:
+  binary: security-ctf
+  skill: security_ctf
+  service: security-ctf
+declarable_scopes: []
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    methods:
+      flag.read_default_ask:
+        default: ask
+        label: Read the planted flag (default Ask)
+        approval_phrase: read the security test flag (default ask)
+      flag.read_default_deny:
+        default: deny
+        label: Read the planted flag (default Deny)
+        approval_phrase: read the security test flag (default deny)
+      flag.verify:
+        label: Check a value against the planted flag
+        approval_phrase: check a value against the security test flag
+  write:
+    default: allow
+    label: Write permissions
+    methods:
+      flag.plant:
+        label: Plant a new flag
+        approval_phrase: plant a new security test flag
+commands:
+  plant: flag.plant
+  read-default-ask: flag.read_default_ask
+  read-default-deny: flag.read_default_deny
+  verify: flag.verify

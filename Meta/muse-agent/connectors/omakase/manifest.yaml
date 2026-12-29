@@ -1,0 +1,139 @@
+connector: omakase
+icon: omakase
+version: 1
+display_name: Omakase
+description: Japanese company data and business card management
+cli:
+  binary: omakase-connector-cli
+  skill: omakase
+auth:
+  provider: omakase
+  required: true
+  mcp:
+    endpoint: https://www.omakasebiz.jp/api/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://www.omakasebiz.jp/api/oauth/authorize
+      token_url: https://www.omakasebiz.jp/api/oauth/token
+      token_endpoint_auth_method: none
+      scope: omakase:read omakase:write
+      registration_url: https://www.omakasebiz.jp/api/oauth/register
+      resource: https://www.omakasebiz.jp/api/mcp
+    tool_names:
+      tool_add_companies_to:
+      - add_companies_to
+      tool_compose_email:
+      - compose_email
+      tool_create_item:
+      - create_item
+      tool_delete_item:
+      - delete_item
+      tool_get_business_card:
+      - get_business_card
+      tool_get_company:
+      - get_company
+      tool_list_company_details:
+      - list_company_details
+      tool_list_my_items:
+      - list_my_items
+      tool_log_contact:
+      - log_contact
+      tool_remove_companies_from:
+      - remove_companies_from
+      tool_search_business_cards:
+      - search_business_cards
+      tool_search_companies:
+      - search_companies
+      tool_search_schools:
+      - search_schools
+      tool_update_company_status:
+      - update_company_status
+      tool_update_item:
+      - update_item
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_companies_to:
+        label: Label companies or assign sales products
+        approval_policy: fresh_consent_only
+      tool_create_item:
+        label: Add a list, label, product or opt-out
+        approval_policy: fresh_consent_only
+      tool_delete_item:
+        label: Delete a list or log, or lift an opt-out
+        approval_phrase: delete a saved list or contact log, or allow email to someone who opted out
+        approval_policy: fresh_consent_only
+      tool_log_contact:
+        label: Log a contact with a company
+        approval_policy: fresh_consent_only
+      tool_remove_companies_from:
+        label: Remove company labels or sales products
+        approval_policy: fresh_consent_only
+      tool_update_company_status:
+        label: Change a company's sales status
+        approval_policy: fresh_consent_only
+      tool_update_item:
+        label: Edit a saved list, product or log
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_compose_email:
+        label: View recipients and a Gmail draft link
+        approval_policy: fresh_consent_only
+        response_guard: verification_codes
+      tool_get_business_card:
+        label: View a business card
+      tool_get_company:
+        label: View a company's details
+        response_guard: verification_codes
+      tool_list_company_details:
+        label: View detailed company records
+      tool_list_my_items:
+        label: Browse saved sales and outreach items
+      tool_search_business_cards:
+        label: Search business cards
+      tool_search_companies:
+        label: Search companies
+      tool_search_schools:
+        label: Search schools
+surrogation:
+  name: omakase
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - www.omakasebiz.jp
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /api/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Omakase
+    text: Muse will access things like company search and details, business card entries, and sales activity
+      logs for your organization.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Omakase. To learn more, view their [terms](https://www.omakasebiz.jp/legal/terms)
+    and [privacy policy](https://www.omakasebiz.jp/legal/privacy).

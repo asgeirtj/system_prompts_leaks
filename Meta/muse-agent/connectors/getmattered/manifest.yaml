@@ -1,0 +1,258 @@
+connector: getmattered
+version: 1
+display_name: GetMattered
+icon: getmattered
+description: "Find job matches, prepare resumes and cover letters, apply to jobs, track applications and follow-ups, and reply to email."
+cli:
+  binary: getmattered
+  skill: getmattered
+auth:
+  provider: getmattered
+  required: true
+  mcp:
+    endpoint: https://mcp.getmattered.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.getmattered.com/authorize
+      token_url: https://mcp.getmattered.com/oauth/token
+      token_endpoint_auth_method: none
+      scope: email offline_access openid profile
+      cimd: true
+      resource: https://mcp.getmattered.com/mcp
+    tool_names:
+      tool_getmattered_analyze_job_description:
+      - getmattered_analyze_job_description
+      tool_getmattered_apply:
+      - getmattered_apply
+      tool_getmattered_approve_applications:
+      - getmattered_approve_applications
+      tool_getmattered_cancel_applications:
+      - getmattered_cancel_applications
+      tool_getmattered_create_resume_draft:
+      - getmattered_create_resume_draft
+      tool_getmattered_create_saved_search:
+      - getmattered_create_saved_search
+      tool_getmattered_delete_saved_search:
+      - getmattered_delete_saved_search
+      tool_getmattered_draft_follow_up:
+      - getmattered_draft_follow_up
+      tool_getmattered_generate_cover_letter:
+      - getmattered_generate_cover_letter
+      tool_getmattered_generate_interview_questions:
+      - getmattered_generate_interview_questions
+      tool_getmattered_get_account:
+      - getmattered_get_account
+      tool_getmattered_get_application_profile:
+      - getmattered_get_application_profile
+      tool_getmattered_get_applications:
+      - getmattered_get_applications
+      tool_getmattered_get_inbox:
+      - getmattered_get_inbox
+      tool_getmattered_get_matches:
+      - getmattered_get_matches
+      tool_getmattered_get_profile:
+      - getmattered_get_profile
+      tool_getmattered_get_resume_pdf_link:
+      - getmattered_get_resume_pdf_link
+      tool_getmattered_list_due_follow_ups:
+      - getmattered_list_due_follow_ups
+      tool_getmattered_list_saved_searches:
+      - getmattered_list_saved_searches
+      tool_getmattered_list_sent_follow_ups:
+      - getmattered_list_sent_follow_ups
+      tool_getmattered_optimize_resume:
+      - getmattered_optimize_resume
+      tool_getmattered_record_follow_up:
+      - getmattered_record_follow_up
+      tool_getmattered_refine_application_documents:
+      - getmattered_refine_application_documents
+      tool_getmattered_reject_applications:
+      - getmattered_reject_applications
+      tool_getmattered_reply_to_email:
+      - getmattered_reply_to_email
+      tool_getmattered_reprepare_applications:
+      - getmattered_reprepare_applications
+      tool_getmattered_restore_matches:
+      - getmattered_restore_matches
+      tool_getmattered_save_matches:
+      - getmattered_save_matches
+      tool_getmattered_score_resume:
+      - getmattered_score_resume
+      tool_getmattered_send_follow_up:
+      - getmattered_send_follow_up
+      tool_getmattered_set_application_stage:
+      - getmattered_set_application_stage
+      tool_getmattered_set_resume:
+      - getmattered_set_resume
+      tool_getmattered_share_resume_pdf:
+      - getmattered_share_resume_pdf
+      tool_getmattered_skip_matches:
+      - getmattered_skip_matches
+      tool_getmattered_translate_resume:
+      - getmattered_translate_resume
+      tool_getmattered_unsave_matches:
+      - getmattered_unsave_matches
+      tool_getmattered_update_application_profile:
+      - getmattered_update_application_profile
+      tool_getmattered_update_automatic_apply_settings:
+      - getmattered_update_automatic_apply_settings
+      tool_getmattered_update_job_preferences:
+      - getmattered_update_job_preferences
+      tool_getmattered_update_saved_search:
+      - getmattered_update_saved_search
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_getmattered_analyze_job_description:
+        label: Analyze Job Description
+        approval_policy: fresh_consent_only
+      tool_getmattered_apply:
+        label: Apply to Job
+        approval_policy: fresh_consent_only
+      tool_getmattered_approve_applications:
+        label: Approve Applications
+        approval_policy: fresh_consent_only
+      tool_getmattered_cancel_applications:
+        label: Cancel Applications
+        approval_policy: fresh_consent_only
+      tool_getmattered_create_resume_draft:
+        label: Create Resume Builder Draft
+        approval_policy: fresh_consent_only
+      tool_getmattered_create_saved_search:
+        label: Save Current Search
+        approval_policy: fresh_consent_only
+      tool_getmattered_delete_saved_search:
+        label: Delete Saved Search
+        approval_policy: fresh_consent_only
+      tool_getmattered_draft_follow_up:
+        label: Draft a Follow-up
+        approval_policy: fresh_consent_only
+      tool_getmattered_generate_cover_letter:
+        label: Generate Cover Letter
+        approval_policy: fresh_consent_only
+      tool_getmattered_generate_interview_questions:
+        label: Generate Interview Questions
+        approval_policy: fresh_consent_only
+      tool_getmattered_optimize_resume:
+        label: Optimize Resume
+        approval_policy: fresh_consent_only
+      tool_getmattered_record_follow_up:
+        label: Record a Follow-up
+        approval_policy: fresh_consent_only
+      tool_getmattered_refine_application_documents:
+        label: Rewrite Application Documents
+        approval_policy: fresh_consent_only
+      tool_getmattered_reject_applications:
+        label: Reject Applications
+        approval_policy: fresh_consent_only
+      tool_getmattered_reply_to_email:
+        label: Reply to an Employer Email
+        approval_policy: fresh_consent_only
+      tool_getmattered_reprepare_applications:
+        label: Prepare Applications Again
+        approval_policy: fresh_consent_only
+      tool_getmattered_restore_matches:
+        label: Restore Skipped Matches
+        approval_policy: fresh_consent_only
+      tool_getmattered_save_matches:
+        label: Save Job Matches
+        approval_policy: fresh_consent_only
+      tool_getmattered_score_resume:
+        label: Score Resume
+        approval_policy: fresh_consent_only
+      tool_getmattered_send_follow_up:
+        label: Send a Follow-up Email
+        approval_policy: fresh_consent_only
+      tool_getmattered_set_application_stage:
+        label: Record Application Stage
+        approval_policy: fresh_consent_only
+      tool_getmattered_set_resume:
+        label: Set Resume
+        approval_policy: fresh_consent_only
+      tool_getmattered_share_resume_pdf:
+        label: Share Resume PDF Publicly
+        approval_policy: fresh_consent_only
+      tool_getmattered_skip_matches:
+        label: Skip Job Matches
+        approval_policy: fresh_consent_only
+      tool_getmattered_translate_resume:
+        label: Translate Resume
+        approval_policy: fresh_consent_only
+      tool_getmattered_unsave_matches:
+        label: Remove Saved Matches
+        approval_policy: fresh_consent_only
+      tool_getmattered_update_application_profile:
+        label: Update Application Profile
+        approval_policy: fresh_consent_only
+      tool_getmattered_update_automatic_apply_settings:
+        label: Update Auto Apply Settings
+        approval_policy: fresh_consent_only
+      tool_getmattered_update_job_preferences:
+        label: Update Job Preferences
+        approval_policy: fresh_consent_only
+      tool_getmattered_update_saved_search:
+        label: Update Saved Search
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_getmattered_get_account:
+        label: Get Account
+      tool_getmattered_get_application_profile:
+        label: Get Application Profile
+      tool_getmattered_get_applications:
+        label: Get Applications
+      tool_getmattered_get_inbox:
+        label: Get Recruiter Inbox
+      tool_getmattered_get_matches:
+        label: Get Job Matches
+        approval_policy: fresh_consent_only
+      tool_getmattered_get_profile:
+        label: Get Profile
+      tool_getmattered_get_resume_pdf_link:
+        label: Get Resume PDF Link
+      tool_getmattered_list_due_follow_ups:
+        label: List Due Follow-ups
+      tool_getmattered_list_saved_searches:
+        label: List Saved Searches
+      tool_getmattered_list_sent_follow_ups:
+        label: List Sent Follow-ups
+surrogation:
+  name: getmattered
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.getmattered.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: What Muse can access and do
+    text: Muse can read your resume, profile, job preferences, applications, and messages, including health
+      details you include. It can edit documents, submit applications or cancel queued applications, and
+      send messages. It can create public resume links that expose contact details and enable Auto Apply,
+      which starts applications without asking per job. Generation and applications use your plan allowance.
+  - icon: info
+    title: You choose what Muse can do
+    text: Muse asks for approval before each use, including reads. Disconnect at any time in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - Learn more about how we use this info in our [Privacy Policy](https://www.facebook.com/privacy/policy/)
+    and [Health Policy](https://www.facebook.com/privacy/policies/health/).
+  - Muse will exchange info with GetMattered. To learn more, view their [terms](https://getmattered.com/legal/terms)
+    and [privacy policy](https://getmattered.com/legal/privacy).

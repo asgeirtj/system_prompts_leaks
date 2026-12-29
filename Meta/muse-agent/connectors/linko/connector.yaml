@@ -1,0 +1,10 @@
+id: linko
+title: "Linko"
+description: "Linko lets you capture, search, and build on your personal knowledge library. Connected to your Linko account, you can search your notes and saved resources by keyword, topic, tag, date, or resource; read their full content; find notes related to one another; save key ideas from a conversation as a private note; open a draft in Linko's editor to review before saving; edit existing notes; and add articles or books to your library."
+aliases: [linko-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

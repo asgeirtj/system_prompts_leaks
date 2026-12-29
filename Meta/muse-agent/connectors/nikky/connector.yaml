@@ -1,0 +1,10 @@
+id: nikky
+title: "Nikky (日記習慣)"
+description: "Nikky (日記習慣) connects Muse to your personal diary and quote archive. You can ask Muse to read past entries and summarize what you were thinking, find entries on a topic and draw out patterns, save a thought or quote from the conversation directly to your diary, propose a tidied rewrite of a voice entry, or organize entries with tags and links — all within your own Nikky account."
+aliases: [nikky-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

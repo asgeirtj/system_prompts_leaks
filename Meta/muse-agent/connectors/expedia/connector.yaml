@@ -1,0 +1,141 @@
+id: expedia
+title: "Expedia"
+description: "Search Expedia hotels and other lodging, inspect room rates, book pay-now rates and recover uncertain bookings."
+aliases: [expedia]
+search_terms: [hotels, stays, lodging, travel]
+# The site this connector covers: a new browser task that names it is
+# refused once with this doc's path, so a plain Expedia search or booking
+# reaches the connector and Hotel Booking first; a task started after reading
+# the doc, such as an expedia_web booking, goes through.
+sites: [expedia.com]
+include_in_prompt: true
+require_auth: false
+non_confidential: true
+features:
+  expedia-link-at-approval:
+    gk: hatch_expedia_link_at_approval
+    # Native checkout asks for Link only when `book` stops before the
+    # approval, with why it's needed and the same rate on Expedia's site when
+    # the user would rather not connect it; validate-booking then says nothing
+    # about Link. Its own gate, so it ramps apart from Duffel's
+    # `duffel-link-at-approval` (hatch_travel_link_at_approval).
+  expedia-room-list:
+    gk: hatch_hotel_room_list
+    # Whether a hotel's details list its rooms for the stay (`rooms=true`),
+    # which apps show on the hotel page and open as room pages. Off until the
+    # apps' room list ships.
+  expedia-hotel-merge:
+    gk: hatch_hotel_sources_merge_expedia
+    # Whether Expedia's hotels join the other lodging connectors' in one
+    # merged card list (`hotels merge`) instead of showing as their own
+    # list. The runtime checks it when it builds a
+    # merged list, and the skill's blocks of this name carry both wordings.
+    # Off until blending Expedia with Duffel and Agoda is chosen.
+  hotel-booking-flow:
+    gk: hatch_hotel_booking_flow
+    # Every hotel booking through the Hotel Booking skill: a hotel the user
+    # names is searched through the connectors beside its area, with
+    # alternatives after its card; a stay a connector's search returned books
+    # through that connector, `hotels route` deciding; the brand loyalty ask
+    # under the chosen stay; and this doc's search-first rule. Declared here
+    # because a skill feature carries no gate; the gate is read per owner,
+    # whatever connectors the session has, so it covers every session.
+  hotel-pre-search-ask:
+    gk: hatch_hotel_pre_search_ask
+    # One message before the first hotel search: the Hotel Booking skill's
+    # blocks of this name ask once, with chips, for what the request leaves
+    # open (what the trip is for and where, who is staying, the kind of hotel
+    # or budget), taking what the profile, calendar and request already
+    # settle. Declared here like hotel-booking-flow, since a skill feature
+    # carries no gate. Skill text only, no command of its own.
+  expedia-traveler-profiles:
+    gk: hatch_traveler_profiles
+    methods: [traveler.read]
+    # Saved traveler details in a booking's guests, `travelers`, and
+    # `traveler-request`, which asks for missing ones in a secure chat form.
+    # The same gate as Duffel's traveler-profiles feature.
+  expedia-traveler-details-in-chat:
+    gk: hatch_traveler_details_in_chat
+    # Inside expedia-traveler-profiles: a guest who is not saved yet gives
+    # their details in chat, `traveler-request` asks for no card, the booking
+    # states them, and a card to save them follows the booking. The same gate
+    # as Duffel's traveler-details-in-chat feature. No command of its own.
+availability:
+  scopes: [internal-test, external-connectors-test, alpha, prod, prod-cvm, quail, swarm, redteam, swarm-cvm, redteam-cvm, canary, canary-cvm-2, debug-cvm]
+  gk: hatch_connector_exp_enable
+  confidential_vm: true
+hotels:
+  # Expedia's own search file and the original card kind; rates its native
+  # checkout doesn't take book on expedia.com. The partner: within the price
+  # margin its in-chat offer stands for a hotel.
+  output: expedia
+  cards: hotel_results
+  named_on_cards: true
+  image_hosts: [images.trvl-media.com, mediaim.expedia.com, images.travelnow.com, travel-assets.com]
+  booking: in_chat
+  site_hosts: [expedia.com]
+  reads: cli
+  merge_rank: 90
+  partner: true
+  merge_feature: expedia-hotel-merge
+  room_list_feature: expedia-room-list
+  search:
+    # How `hotels search` runs this connector's stay search
+    # (hatch-skills/docs/hotel-connectors.md, "The `search` block"). A named
+    # hotel is searched by name with its area, as the doc's search describes.
+    # The area's search runs around a point only when the stay places one
+    # the user named (--near, a given point, or the named hotel); a bare area
+    # is searched by its name, since a city's or region's center draws a
+    # circle that can miss it.
+    command: [search]
+    timeout_seconds: 45
+    candidates:
+      # The places an ambiguous destination matches (`reason:
+      # ambiguous_location`).
+      list: location_options
+      name: name
+      id: region_id
+      terms: [address, type]
+    max_nights: 28
+    notes: [prices_may_change_message]
+    named_hotel: place
+    args:
+      area: --location
+      latitude: --latitude
+      longitude: --longitude
+      check_in: --check-in
+      check_out: --check-out
+      room: --room
+      currency:
+        to: --currency
+        values: [USD, CAD, MXN]
+        default: USD
+      free_cancellation: --free-cancellation
+      min_stars:
+        to: --min-star-rating
+        stars: half
+      amenity:
+        to: --amenity
+        values:
+          wifi: WifiIncluded
+          parking: Parking
+          pool: Pool
+          gym: Gym
+          spa: Spa
+          restaurant: Restaurant
+          bar: Bar
+          pets: PetFriendly
+          kitchen: Kitchen
+          air_conditioning: AirConditioned
+          hot_tub: HotTub
+          airport_shuttle: AirportShuttleIncluded
+          ev_charging: ElectricCarChargingStation
+          washer_dryer: WasherAndDryer
+      sort:
+        to: --sort-type
+        values:
+          price: totalpricewithfees
+          distance: distance
+          rating: guestrating
+auth:
+  authorize: cli

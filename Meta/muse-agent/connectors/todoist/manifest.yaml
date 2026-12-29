@@ -1,0 +1,248 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  # Public PKCE client shared by every Muse connection. Keeping one stable
+  # identity avoids creating a Todoist OAuth client for every VM.
+  # Todoist treats this as a public client and requires PKCE; there is no
+  # client secret to distribute to Muse VMs.
+  client_id: "tdd_7f5a828d24ad452d843b14aba69deeb7"
+  provider: todoist
+  required: true
+  mcp:
+    endpoint: https://ai.todoist.net/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://todoist.com/oauth/authorize
+      token_url: https://todoist.com/oauth/access_token
+      # RFC 7009 revocation endpoint. Declaring it alone does not enable
+      # upstream revocation.
+      revoke_url: https://api.todoist.com/api/v1/revoke
+      # A new connection requests read-only access. Settings adds write and
+      # delete permissions through `requires_scopes` when a method needs them.
+      scope: data:read
+    # Keep the provider-owned catalogue fail closed. New tools must be reviewed
+    # before they can inherit a Sentinel permission. `view-attachment`
+    # (comment file contents) and `export-project-template` (can mint a
+    # shareable download URL) are deliberately excluded. `delete-object` is
+    # refined from the call's `type` argument by the hosted provider.
+    tool_names:
+      workspace.read: [user-info, list-workspaces, get-workspace-insights, find-project-collaborators, find-activity, get-productivity-stats]
+      tasks.read: [find-tasks, find-tasks-by-date, find-completed-tasks, find-comments, find-reminders, search, fetch, fetch-object]
+      projects.read: [find-projects, find-sections, get-overview, get-project-health, get-project-activity-stats]
+      labels.read: [find-labels, find-filters]
+      tasks.create: [add-tasks]
+      tasks.manage: [update-tasks, reschedule-tasks, manage-assignments, complete-tasks, uncomplete-tasks, add-reminders, update-reminders]
+      projects.manage: [add-projects, add-sections, update-projects, update-sections, project-management, project-move, reorder-objects, analyze-project-health, import-project-template]
+      comments.manage: [add-comments, update-comments]
+      labels.manage: [add-labels, update-labels, add-filters, update-filters]
+      items.delete: [delete-object]
+    cli:
+      about: Use Todoist's official remote MCP server
+      display_name: Todoist
+      list_tools_method: workspace.read
+      commands:
+        status: {about: Check OAuth state or whether the grant covers one command, for_command: true}
+        authorize-url: {about: Generate an OAuth authorization URL, add_scope: true}
+        exchange-code: {about: Exchange an OAuth authorization code for tokens}
+        refresh: {about: Refresh the stored access token}
+        disconnect: {about: Delete the stored OAuth connection}
+        list-tools: {about: List the live reviewed MCP tools and schemas for the current grant}
+        call-tool: {about: Call a reviewed tool from the official MCP server}
+      authorize:
+        send_scope: true
+        # The complete set registered for the shared client; it equals the
+        # manifest's `declarable_scopes`.
+        registration_scope: data:read data:read_write data:delete project:delete
+      approval:
+        actions:
+          add-tasks: Create Todoist tasks
+          update-tasks: Update Todoist tasks
+          reschedule-tasks: Reschedule Todoist tasks
+          manage-assignments: Change Todoist task assignments
+          complete-tasks: Complete Todoist tasks
+          uncomplete-tasks: Reopen Todoist tasks
+          add-reminders: Create Todoist reminders
+          update-reminders: Update Todoist reminders
+          add-projects: Create Todoist projects
+          add-sections: Create Todoist sections
+          update-projects: Update Todoist projects
+          update-sections: Update Todoist sections
+          project-management: Manage a Todoist project
+          project-move: Move a Todoist project
+          reorder-objects: Reorder Todoist items
+          analyze-project-health: Update Todoist project health
+          import-project-template: Import a Todoist project template
+          add-comments: Post Todoist comments
+          update-comments: Update Todoist comments
+          add-labels: Create Todoist labels
+          update-labels: Update Todoist labels
+          add-filters: Create Todoist filters
+          update-filters: Update Todoist filters
+        labels:
+          id: ID
+          taskid: Task
+          projectid: Project
+          sectionid: Section
+          assignee: Assignee
+          assigneeid: Assignee
+          responsibleuid: Assignee
+          responsibleuser: Assignee
+          duedate: Due
+          duedatetime: Due
+          duedatestring: Due
+          content: Title
+          title: Title
+          name: Title
+          description: Content
+          comment: Content
+          text: Content
+        semantic:
+          content: title
+          title: title
+          name: title
+          description: body
+          comment: body
+          text: body
+          assignee: recipient
+          assigneeid: recipient
+          responsibleuid: recipient
+          responsibleuser: recipient
+          priority: status
+          status: status
+          type: status
+        priority:
+          id: 0
+          taskid: 0
+          projectid: 0
+          sectionid: 0
+          assignee: 0
+          assigneeid: 0
+          responsibleuid: 0
+          responsibleuser: 0
+          content: 1
+          title: 1
+          name: 1
+          description: 3
+          comment: 3
+          text: 3
+        named_keys: [id, taskid, projectid, sectionid, assignee, assigneeid, responsibleuid, responsibleuser]
+        enrich:
+          lookups:
+            - {keys: [id, taskid, projectid, sectionid, assignee, assigneeid, responsibleuid, responsibleuser], tool: fetch-object, param: id}
+          name_match:
+            id_keys: [id, gid]
+            name_keys: [name, title, content, display_name, email]
+          share_session: true
+connector: todoist
+category: productivity
+display_name: Todoist
+description: Organize and track your work
+icon: todoist
+request_quota:
+  mode: shadow
+  workers: [todoist]
+  queries_per_minute: 50
+  burst: 10
+cli:
+  binary: todoist
+  skill: todoist
+  service: todoist
+# Todoist permissions this client may request. A new connection asks only for
+# data:read; the remaining scopes are added through the method-bound consent
+# link when a write or delete needs them.
+declarable_scopes:
+  - data:read
+  - data:read_write
+  - data:delete
+  - project:delete
+# Todoist's authorization endpoint uses commas instead of OAuth's usual spaces.
+oauth_scope_separator: ","
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    methods:
+      workspace.read:
+        label: Read account, workspace, collaborator, and activity details
+        approval_phrase: read account and workspace details in Todoist
+        requires_scopes: &read_access
+          - data:read
+          - data:read_write
+      tasks.read:
+        label: Search and read tasks, comments, and reminders
+        approval_phrase: read tasks in Todoist
+        requires_scopes: *read_access
+      projects.read:
+        label: Read projects, sections, and project health
+        approval_phrase: read projects in Todoist
+        requires_scopes: *read_access
+      labels.read:
+        label: Read labels and filters
+        approval_phrase: read labels and filters in Todoist
+        requires_scopes: *read_access
+  write:
+    default: ask
+    label: Write permissions
+    methods:
+      tasks.create:
+        label: Create tasks
+        approval_phrase: create tasks in Todoist
+        requires_scopes: &write_access
+          - data:read_write
+      tasks.manage:
+        label: Update, complete, reschedule, and assign tasks and reminders
+        approval_phrase: update tasks in Todoist
+        requires_scopes: *write_access
+      projects.manage:
+        label: Create, update, move, and organize projects and sections
+        approval_phrase: manage projects in Todoist
+        requires_scopes: *write_access
+      comments.manage:
+        label: Post and edit comments
+        approval_phrase: post or edit comments in Todoist
+        requires_scopes: *write_access
+      labels.manage:
+        label: Create and update labels and filters
+        approval_phrase: manage labels and filters in Todoist
+        requires_scopes: *write_access
+  delete:
+    default: ask
+    label: Delete permissions
+    methods:
+      items.delete:
+        label: Delete tasks, sections, comments, labels, filters, and reminders
+        approval_phrase: delete items in Todoist
+        requires_scopes:
+          - data:delete
+      projects.delete:
+        label: Delete projects
+        approval_phrase: delete projects in Todoist
+        requires_scopes:
+          - project:delete
+commands:
+  status: null
+  authorize-url: null
+  exchange-code: null
+  refresh: null
+  disconnect: null
+  list-tools: workspace.read
+  # Each reviewed provider tool selects its own method at runtime.
+  call-tool: null
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Todoist"
+      text: "Muse will access things like tasks, projects and account info."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Todoist. To learn more, view their [terms](https://www.todoist.com/terms) and [privacy policy](https://www.todoist.com/privacy)."

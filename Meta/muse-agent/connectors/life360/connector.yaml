@@ -1,0 +1,10 @@
+id: life360
+title: "Life360"
+description: "Check on your Life360 circles: see the last location each member shared, when available, whether it is at Home, School, Work or another saved place, how far away it is, and whose phone battery is low or location is out of date. Review a member's recent stays, drives and trips, with distances and stops."
+aliases: [life360-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,191 @@
+version: 1
+metadata:
+  visible_in_settings: true
+connector: gusto
+category: business
+display_name: Gusto
+icon: gusto
+description: Payroll insights and updates with Gusto.
+cli:
+  binary: gusto-connector-cli
+  skill: gusto
+auth:
+  provider: gusto
+  required: true
+  mcp:
+    endpoint: https://mcp.api.gusto.com/
+    protocol_version: "2025-06-18"
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.api.gusto.com/oauth/authorize
+      token_url: https://mcp.api.gusto.com/oauth/token
+      registration_url: https://mcp.api.gusto.com/oauth/register
+      resource: https://mcp.api.gusto.com/
+      scope: companies:read companies:write company_bank_accounts:read company_bank_accounts:write company_federal_taxes:read company_federal_taxes:write company_onboarding_status:read company_onboarding_status:write company_reports:read company_reports:read:excludes_sensitive_columns company_reports:write company_reports:write:excludes_sensitive_columns compensations:read compensations:write contractors:read contractors:write departments:read employee_benefits:read employees:read employees:write employments:read jobs:read pay_schedules:read payrolls:read payrolls:write public tasks:read time_off_policies:read time_off_requests:read time_sheet:read time_sheet:write
+      # Gusto rejects public clients; its OAuth metadata lists only
+      # client_secret_basic and client_secret_post.
+      token_endpoint_auth_method: client_secret_basic
+    tool_names:
+      group.d6dc9077674f7d98:
+      - resend_password_setup_email
+      group.9d3b761de0bcc1b4:
+      - pay_contractors
+      group.f1eb88e8740677fa:
+      - create_reports
+      - manage_company_members
+      - save_company_onboarding_answer
+      - update_payroll
+      group.d88274fba24824e8:
+      - get_tasks
+      group.58a0ea17e928a85c:
+      - get_account_status
+      group.b3f5809fcab40b41:
+      - check_plaid_connection_status
+      - get_company
+      - get_company_onboarding_status
+      - get_compensation
+      - get_contractors
+      - get_departments
+      - get_employee
+      - get_employee_earnings_summary
+      - get_employee_home_addresses
+      - get_employee_rehire
+      - get_employee_work_addresses
+      - get_job
+      - get_locations
+      - get_onboarding_answer
+      - get_payroll
+      - get_reports
+      - get_smb_jobs_report
+      - get_time_off_balances
+      - get_time_off_requests
+      - get_time_sheet
+      - list_custom_fields_schema
+      - list_earning_types
+      - list_employee_custom_fields
+      - list_employee_employment_history
+      - list_employee_jobs
+      - list_employee_terminations
+      - list_employees
+      - list_job_compensations
+      - list_payroll_blockers
+      - list_time_records
+      - search_business_info
+      group.b3f5809fcab40b41.write:
+      - get_company_onboarding_package
+      - list_payrolls
+      group.6d81e5d5125be0a9:
+      - get_contractor_payment_draft
+      - get_contractor_payment_groups
+      - get_contractor_payments
+      group.9b08e9b76a00d72b:
+      - get_pay_schedules
+      - list_pay_schedule_assignments
+      group.9b08e9b76a00d72b.write:
+      - connect_bank_via_plaid
+      - list_pay_periods
+      - record_time
+      - submit_feedback
+      group.2d42bd193b14c047:
+      - get_token_info
+
+# Platform catalog 1952873712078804, generated permission-group proposal revision 1.
+# Mixed platform groups keep separate read/write permissions; their CLI grouping stays together.
+actions:
+  read:
+    default: ask
+    label: Read permissions
+    response_guard: disabled
+    methods:
+      group.d88274fba24824e8:
+        label: Read tasks
+        approval_phrase: read outstanding tasks in Gusto
+      group.58a0ea17e928a85c:
+        label: Read account settings
+        approval_phrase: read account settings in Gusto
+      group.b3f5809fcab40b41:
+        label: Read company, worker, payroll and time records
+        approval_phrase: read company, worker, payroll and time information in Gusto
+      group.6d81e5d5125be0a9:
+        label: Read contractor payments
+        approval_phrase: read contractor payment drafts and history in Gusto
+      group.9b08e9b76a00d72b:
+        label: Read pay schedules and assignments
+        approval_phrase: read pay schedules and worker assignments in Gusto
+      group.2d42bd193b14c047:
+        label: Read token permissions and companies
+        approval_phrase: read OAuth token permissions and accessible company information in Gusto
+  write:
+    default: ask
+    label: Write permissions
+    response_guard: disabled
+    methods:
+      group.d6dc9077674f7d98:
+        label: Resend account setup emails
+        approval_phrase: resend the account setup email through Gusto
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      group.9d3b761de0bcc1b4:
+        label: Draft contractor payments
+        approval_phrase: prepare or revise a contractor payment draft in Gusto
+        approval_policy: fresh_consent_only
+      group.f1eb88e8740677fa:
+        label: Create or edit reports, workers, onboarding answers and payroll inputs
+        approval_phrase: create or edit reports, workers, company onboarding answers and payroll inputs
+          in Gusto
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      group.b3f5809fcab40b41.write:
+        label: Prepare payrolls and onboarding recommendations
+        approval_phrase: prepare payroll records and company onboarding recommendations in Gusto
+        approval_policy: fresh_consent_only
+      group.9b08e9b76a00d72b.write:
+        label: Link a payroll bank account, prepare payroll, record time and send feedback
+        approval_phrase: connect a payroll bank account, prepare payroll records, record time or send
+          integration feedback in Gusto
+        approval_policy: fresh_consent_only
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Gusto
+    text: Muse will access things like payroll journals, contractor payments, pay and time records, and team
+      details. It can add workers and send their invites, set initial pay, record time, update payroll
+      inputs, draft contractor payments and link a payroll bank account.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve
+      AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+      united_kingdom:
+        omit: true
+      country_br:
+        omit: true
+      country_au:
+        omit: true
+  - Muse will exchange info with Gusto. To learn more, view their [terms](https://gusto.com/legal/terms)
+    and [privacy policy](https://gusto.com/legal/terms/privacy).
+
+surrogation:
+  name: gusto
+  schema: oauth
+  mode: direct_oauth
+  privsep: true
+  hosts:
+    - mcp.api.gusto.com
+  token_proxy:
+    - field: credentials.access_token
+      placement: bearer_header
+  stripped:
+    - credentials.refresh_token
+  token_refresh:
+    - path: /oauth/token

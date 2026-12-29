@@ -1,0 +1,64 @@
+id: meta_ads
+title: "Meta Business Manager"
+description: "On standard VMs, list consented business portfolios, Facebook Pages and professional Instagram accounts, and help with Facebook and Instagram ads using the advertiser's Meta ad accounts: come up with ad ideas and creative based on what the account already runs, read spend, results, campaigns, audiences, catalogs, pixels and experiments, boost the owner's existing Facebook posts when they ask in the conversation, price and create paused campaigns, and answer how-to, setup and policy questions from Meta's own Help Center and policy sources, which are more current and reliable than web results."
+aliases: [meta-ads, meta_ads, "facebook ads", "instagram ads", "meta business manager", "business manager"]
+wire_id: meta_business
+include_in_prompt: true
+non_confidential: true
+availability:
+  confidential_vm: true
+features:
+  # `--help`, `scope` and `<tool>` in place of `list-tools`, `describe-tool`
+  # and `call-tool`. Closed, the CLI reads whole catalogues as before.
+  meta-ads-scoped-discovery:
+    gk: muse_meta_ads_scoped_discovery
+  data-connections:
+    gk: shopify_sma_setup_on_muse_abra
+    files:
+      - references/signals-connections.md
+      - references/signals-connections-diagnosis.md
+      - references/signals-connections-web.md
+      - references/signals-connections-app.md
+      - references/signals-connections-crm.md
+      - references/signals-connections-offline.md
+  ads-creative-versions-card:
+    gk: hatch_ads_creative_versions_card
+    # `render-creative-versions` is local rendering with no connector method,
+    # so the gate hides only its reference and the text that uses it.
+    files: [references/creative-versions-card.md]
+  # The flow's own gate, apart from the multi-feature `muse_for_business_eap`.
+  # The card follows the flow, so it also lists the card's reference, and the
+  # card's blocks sit in this feature's file or blocks: the card shows only
+  # while both gates pass, and can close alone while the flow shows rankings
+  # and versions in the chat.
+  ads-creative-versions:
+    gk: hatch_ads_creative_versions
+    files: [references/creative-versions.md, references/creative-versions-card.md]
+  meta-ads-preview-attachments:
+    gk: hatch_meta_ads_preview_ui
+  meta-ads-ig-boost:
+    gk: hatch_ads_ig_boost_guidance
+    files: [references/ig-boost.md]
+  # Boost in Muse has two gates. WWW's Facebook-universe `ads_mcp_boost_in_muse`
+  # enforces the boost tools for the FB user; this Abra gate decides whether
+  # Muse shows the boost guidance, and whether meta-ads-cli
+  # builds the draft publish card and adds a draft read, with its holds, to an
+  # activation without object_ids. The CVM Stefi policy denies every Ads operation, so on
+  # a confidential VM the feature stays closed.
+  meta-ads-fb-boost:
+    gk: hatch_meta_ads_boost_in_muse
+    confidential_vm: false
+    description_phrase: "boost the owner's existing Facebook posts when they ask in the conversation,"
+    files: [references/boost.md]
+  # Account setup has two gates. WWW's Facebook-universe `ads_mcp_business_setup`
+  # enforces the setup tools for the FB user; this Abra gate decides whether
+  # Muse may call the create methods. The CVM Stefi policy denies every Ads
+  # operation, so on a confidential VM the feature stays closed.
+  meta-ads-account-setup:
+    gk: hatch_meta_ads_business_setup
+    confidential_vm: false
+    methods: [accounts.create, businesses.create]
+auth:
+  connect: professional_consent
+  disconnect: cli
+  hidden: true

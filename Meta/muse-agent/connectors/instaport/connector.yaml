@@ -1,0 +1,10 @@
+id: instaport
+title: "Instaport"
+description: "Instaport lets you research your portfolio and the markets from Muse. Summarize your holdings, allocation and performance, look up companies, funds and crypto, follow news, earnings and economic calendars, and see what investors, members of Congress and social media are saying."
+aliases: [instaport-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,10 @@
+id: cutwrap
+title: "CutWrap"
+description: "CutWrap connects Muse to your CutWrap workspace so you can check posts waiting for your approval, browse and update your content boards, draft ads for your review, and see your social accounts and their performance — all without anything posting, sending, or spending until you say so."
+aliases: [cutwrap-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,9 @@
+id: source_verified_tax
+title: "Source Verified Tax by ai2fin"
+description: "Source Verified Tax MCP by ai2fin."
+aliases: [source-verified-tax-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

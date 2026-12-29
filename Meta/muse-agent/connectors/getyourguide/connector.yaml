@@ -1,0 +1,24 @@
+id: getyourguide
+title: GetYourGuide
+description: Find tours, tickets and activities, check availability and prices, and get a link to book on GetYourGuide.
+aliases: [getyourguide]
+search_terms: [travel, tours, tickets, attractions, activities, experiences]
+include_in_prompt: false
+require_auth: false
+proactivity_reads: false
+non_confidential: true
+availability:
+  scopes: [internal-test, external-connectors-test, debug-cvm, alpha, c1, canary, canary-cvm, quail, prod]
+  gk: hatch_connector_getyourguide_launch
+  confidential_vm: true
+experiences:
+  guest_search: true
+  image_hosts: [cdn.getyourguide.com]
+  site_hosts: [getyourguide.com]
+  booking: site
+  details: true
+  merge_rank: 30
+auth:
+  hidden: true
+foreground_waits:
+  experiences: 30

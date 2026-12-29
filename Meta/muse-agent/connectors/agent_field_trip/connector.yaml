@@ -1,0 +1,9 @@
+id: agent_field_trip
+title: "Agent Field Trip"
+description: "Explore art and creative projects with Agent Field Trip."
+aliases: [agent-field-trip-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

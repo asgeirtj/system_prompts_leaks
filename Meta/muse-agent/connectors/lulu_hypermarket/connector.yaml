@@ -1,0 +1,10 @@
+id: lulu_hypermarket
+title: "Lulu Hypermarket"
+description: "Shop for groceries at Lulu Hypermarket in the UAE, Saudi Arabia, Qatar, Kuwait, Bahrain and Oman. Search products, check prices and Happiness points, build your Lulu basket and check out on Lulu's website in the Muse browser."
+aliases: [lulu-hypermarket-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: false

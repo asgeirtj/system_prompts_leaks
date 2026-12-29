@@ -1,0 +1,13 @@
+id: uber_courier
+title: "Uber (Courier)"
+description: "Estimate, book, track and cancel Uber Courier deliveries using your Uber account."
+aliases: [uber_courier, uber_parcel]
+search_terms: ["Uber Courier", "Uber Parcel"]
+include_in_prompt: true
+availability:
+  # Off until a CVM launch adds the CVM consent callout with non_confidential,
+  # gives the CAGI TEE gateway the Uber client secret, and removes the worker's
+  # non_confidential_only in bundle-setup/manifests/privsep.yaml.
+  confidential_vm: false
+auth:
+  authorize: cli

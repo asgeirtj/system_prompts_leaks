@@ -1,0 +1,131 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  # Public OAuth client id. CAGI holds the MAC key that signs Grubhub's token
+  # exchange and refresh, so it never enters the Muse VM.
+  client_id: "Meta_3252157c"
+  provider: grubhub
+  required: false
+connector: grubhub
+display_name: Grubhub
+icon: grubhub
+cli:
+  binary: grubhub
+  skill: grubhub
+description: Browse restaurants and order meals with Grubhub
+shopping:
+  product_details: true
+  cart: true
+  cart_checkout: true
+  add_to_cart_quantity: true
+  add_to_cart_configuration: true
+  edit_cart: true
+  direct_cart_updates: true
+  edit_cart_configuration: true
+request_quota:
+  mode: enforce
+  workers: [grubhub]
+  queries_per_minute: 60
+  burst: 60
+gating:
+  allowed_countries: [US]
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    response_guard: disabled
+    methods:
+      catalog.read:
+        label: Browse restaurants
+      account.read:
+        label: View your cart, orders and saved cards
+  write:
+    default: allow
+    label: Write permissions
+    methods:
+      cart.write:
+        label: Build your cart
+        approval_phrase: change the Grubhub cart as shown below
+        # The card for adding a gift card shows only its own rows: a summary
+        # written from the user's request would hold the whole code.
+        list_cells_replace_summary: true
+      order.place:
+        purchase: merchant_saved
+        approval_policy: fresh_consent_only
+        label: Place Grubhub orders
+        approval_phrase: submit the Grubhub order shown below, using the displayed payment and total
+      order.change:
+        label: Cancel or change scheduled Grubhub orders
+        approval_phrase: cancel or change the scheduled Grubhub order shown below
+commands:
+  cart-snapshot: account.read
+  add-to-cart: null
+  update-cart: null
+  set-delivery: null
+  set-pickup: null
+  set-tip: null
+  set-time: null
+  order-times: account.read
+  scheduled-orders: account.read
+  edit-scheduled: order.change
+  revert-scheduled: order.change
+  cancel-scheduled: order.change
+  estimate-delivery: null
+  estimate-pickup: null
+  saved-cards: account.read
+  addresses: account.read
+  add-address: null
+  update-address: null
+  remove-address: null
+  use-card: null
+  offers: catalog.read
+  apply-offer: null
+  remove-offer: null
+  credit-lines: account.read
+  use-credit-line: null
+  remove-credit-line: null
+  account-credit: account.read
+  use-account-credit: null
+  remove-account-credit: null
+  add-gift-card: null
+  bill: account.read
+  checkout: null
+  orders: account.read
+  order-status: account.read
+  order-details: account.read
+  last-contact: account.read
+  status: null
+  disconnect-url: null
+  disconnect: null
+  reorder: null
+  favorites: account.read
+  add-favorite: null
+  remove-favorite: null
+  search: catalog.read
+  menu: catalog.read
+  details: catalog.read
+  availability: catalog.read
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Grubhub"
+      text: "Muse will access things like restaurants, menus, carts, orders, delivery addresses, contact details and saved payment cards."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Grubhub. To learn more, view Grubhub's [terms](https://www.grubhub.com/legal/terms-of-use) and [privacy policy](https://www.grubhub.com/legal/privacy-policy)."
+# Per-account order limit, enforced by Sentinel
+# (hatch-sentinel/docs/checkout-handoff.md). Normal buyers rarely exceed it.
+connector_limits:
+  orders:
+    per_hour: 10
+    per_day: 20

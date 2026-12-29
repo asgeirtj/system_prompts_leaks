@@ -1,0 +1,9 @@
+id: energy_drink_ratings
+title: "Energy Drink Ratings"
+description: "Energy Drink Ratings lets you look up label facts and community opinions for energy drinks straight from your conversation. You can search by name or brand, retrieve caffeine, sugar, calorie, and sweetener details for a specific drink, filter the catalog by caffeine range, sugar level, flavor family, and carbonation to find drinks that match your preferences, and compare up to four drinks side by side. No account or sign-in is needed."
+aliases: [energy-drink-ratings-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

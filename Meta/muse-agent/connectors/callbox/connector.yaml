@@ -1,0 +1,10 @@
+id: callbox
+title: "Callbox"
+description: "Callbox records your calls on Google Meet, Zoom, Microsoft Teams, or any browser tab via a Chrome extension, and saves audio and transcripts to your Google Drive. Connect Callbox to Muse to read and search transcripts across all your recordings, get summaries and action items, browse and organize recordings into projects, move or rename calls, manage Calendar-based routing rules, import audio files, and set up webhooks for automation. A free Callbox account is all you need to get started."
+aliases: [callbox-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

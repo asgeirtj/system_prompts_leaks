@@ -1,0 +1,18 @@
+id: instacart
+title: "Instacart"
+description: "Find groceries at the user's chosen store and manage their Instacart cart for delivery or pickup and place orders."
+aliases: [instacart]
+search_terms: [grocery]
+sites: [instacart.com]
+include_in_prompt: true
+require_auth: false
+availability:
+  confidential_vm: true
+auth:
+  authorize: "{bin} authorize-url"
+  disconnect: cli
+features:
+  instacart-native-checkout:
+    gk: hatch_instacart_native_checkout
+    description_phrase: "and place orders"
+    methods: [checkout.prepare, order.place]

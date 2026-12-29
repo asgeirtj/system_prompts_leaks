@@ -1,0 +1,133 @@
+connector: app_2lnr
+icon: app_2lnr
+version: 1
+display_name: 2LNR
+description: Find flight upgrade and award availability
+cli:
+  binary: app-2lnr-connector-cli
+  skill: app_2lnr
+auth:
+  provider: app_2lnr
+  required: true
+  mcp:
+    endpoint: https://2lnr.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://2lnr.com/oauth/authorize
+      token_url: https://2lnr.com/oauth/token
+      token_endpoint_auth_method: none
+      scope: availability:read changes:propose live:read loyalty:read offline_access trips:read watch:write
+      cimd: true
+      resource: https://2lnr.com/mcp
+    tool_names:
+      tool_2lnr_account:
+      - 2lnr_account
+      tool_2lnr_find_award_space:
+      - 2lnr_find_award_space
+      tool_2lnr_find_upgrade_space:
+      - 2lnr_find_upgrade_space
+      tool_2lnr_flight_status:
+      - 2lnr_flight_status
+      tool_2lnr_loyalty_status:
+      - 2lnr_loyalty_status
+      tool_2lnr_my_flights:
+      - 2lnr_my_flights
+      tool_2lnr_prepare_change:
+      - 2lnr_prepare_change
+      tool_2lnr_prepare_watch_change:
+      - 2lnr_prepare_watch_change
+      tool_2lnr_recheck_availability:
+      - 2lnr_recheck_availability
+      tool_2lnr_route_info:
+      - 2lnr_route_info
+      tool_2lnr_seat_map:
+      - 2lnr_seat_map
+      tool_2lnr_watch:
+      - 2lnr_watch
+      tool_2lnr_watch_preview:
+      - 2lnr_watch_preview
+      tool_2lnr_watch_undo:
+      - 2lnr_watch_undo
+      tool_2lnr_where_can_i_go:
+      - 2lnr_where_can_i_go
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_2lnr_account:
+        label: View your 2LNR setup
+      tool_2lnr_find_award_space:
+        label: Find award space
+      tool_2lnr_find_upgrade_space:
+        label: Find upgrade space
+      tool_2lnr_flight_status:
+        label: Check flight status
+      tool_2lnr_loyalty_status:
+        label: View loyalty status and balances
+      tool_2lnr_my_flights:
+        label: View your booked flights
+      tool_2lnr_route_info:
+        label: Find who flies a route
+      tool_2lnr_seat_map:
+        label: View a flight's seat map
+      tool_2lnr_watch_preview:
+        label: Preview a watch
+      tool_2lnr_where_can_i_go:
+        label: Find open dates across routes and months
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_2lnr_prepare_watch_change:
+        label: Prepare a watch or notification change
+        approval_policy: fresh_consent_only
+      tool_2lnr_recheck_availability:
+        label: Re-check a date now
+        approval_policy: fresh_consent_only
+      tool_2lnr_watch:
+        label: Watch this flight or route
+        approval_policy: fresh_consent_only
+      tool_2lnr_watch_undo:
+        label: Undo a watch
+        approval_policy: fresh_consent_only
+      tool_2lnr_prepare_change:
+        label: Prepare a change in 2LNR
+        approval_policy: fresh_consent_only
+surrogation:
+  name: app_2lnr
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - 2lnr.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with 2LNR
+    text: Muse will access things like your tracked flights, loyalty status, points and award or upgrade space,
+      and can start, change or delete watches and prepare trip changes for you to confirm in 2LNR.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with 2LNR. To learn more, view their [terms](https://2lnr.com/terms) and [privacy
+    policy](https://2lnr.com/privacy).

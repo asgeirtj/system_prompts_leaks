@@ -1,0 +1,9 @@
+id: pod_benchmark
+title: "POD Benchmark"
+description: "Compare print-on-demand products, suppliers and prices with POD Benchmark."
+aliases: [pod-benchmark-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

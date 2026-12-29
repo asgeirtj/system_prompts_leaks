@@ -1,0 +1,607 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  provider: facebook
+  required: true
+cli:
+  binary: facebook-cli
+  skill: facebook_cli
+connector: facebook_cli
+category: social
+display_name: Facebook
+description: Read Facebook highlights and publish personal text posts, comments and replies.
+icon: facebook
+# Valid CLI subcommand paths, consumed by jarvis runtime-event logging to enrich
+# tool-variant telemetry (e.g. `facebook-cli/marketplace/search`). Source of
+# truth for this list.
+#
+# The list tracks the `prod` build flavor in Cargo.toml, which is what ships.
+# Commands that exist in source but are gated out of `prod` do not belong here:
+# a path the shipped binary cannot run is a phantom telemetry variant that can
+# never fire, and it makes a zero row read as "unused" when it means "absent".
+#
+# Connector lifecycle commands are intentionally excluded: status is surfaced by
+# the daemon, and connect-url / disconnect-url are credential-free URL helpers
+# handled by the binary entrypoint before clap parsing.
+cli_subcommands:
+  - "guidance"
+  - "pro-tools profile-get"
+  - "pro-tools post-list"
+  - "pro-tools post-get"
+  - "me"
+  - "creator profile read"
+  - "creator-assistant conversations list"
+  - "creator-assistant history read"
+  - "me friends"
+  - "me followers"
+  - "me following"
+  - "me follow"
+  - "me unfollow"
+  - "post read"
+  - "post audiences"
+  - "post crossposting"
+  - "post create"
+  - "post edit"
+  - "post comments add"
+  - "pages create"
+  - "pages categories search"
+  - "post comments edit"
+  - "post comments delete"
+  - "pages list"
+  - "pages info"
+  - "pages followers"
+  - "pages following"
+  - "pages follow"
+  - "pages unfollow"
+  - "pages inspiration best-time"
+  - "pages inspiration content-ideas"
+  - "pages inspiration trending-topics"
+  - "pages inspiration trending-audio"
+  - "pages inspiration niche"
+  - "pages copyright content-protection"
+  - "pages knowledge search"
+  - "pages monetization invite-eligibility"
+  - "pages monetization earnings"
+  - "pages monetization guidance"
+  - "pages monetization payout-account-state"
+  - "pages monetization payout-report"
+  - "pages monetization payout-status"
+  - "pages stories list"
+  - "pages stories get"
+  - "pages stories create"
+  - "pages stories delete"
+  - "pages comments reply"
+  - "pages comments delete"
+  - "pages comments hide"
+  - "pages comments unhide"
+  - "pages access"
+  - "pages account-insights"
+  - "pages metric-definitions"
+  - "pages posts list"
+  - "pages posts get"
+  - "pages drafts create"
+  - "pages drafts show"
+  - "pages drafts publish"
+  - "pages drafts edit"
+  - "pages drafts delete"
+  - "pages posts create"
+  - "pages posts edit"
+  - "pages posts reschedule"
+  - "pages posts cancel-schedule"
+  - "link-sharing decode-url"
+  - "post comments read"
+  - "post reactions read"
+  - "post reactions add"
+  - "post reactions remove"
+  - "profile info"
+  - "timeline fetch"
+  - "story create"
+  - "story audiences"
+  - "story read"
+  - "story feed"
+  - "marketplace search"
+  - "marketplace saved"
+  - "marketplace seller-info"
+  - "marketplace my-listings"
+  - "marketplace insights seller"
+  - "marketplace insights listing"
+  - "marketplace listing details"
+  - "marketplace listing delete"
+  - "marketplace listing publish"
+  - "marketplace listing set-availability"
+  - "marketplace listing create"
+  - "marketplace listing edit"
+  - "marketplace listing renew"
+  - "marketplace vehicle create"
+  - "marketplace vehicle edit"
+  - "marketplace housing create"
+  # Hidden copies of the listing commands one level up (`marketplace details`).
+  - "marketplace details"
+  - "marketplace delete"
+  - "marketplace publish"
+  - "marketplace set-availability"
+  - "marketplace create"
+  - "marketplace edit"
+  - "marketplace renew"
+  - "groups details"
+  - "groups search"
+  - "groups posts"
+  - "groups insights"
+  - "groups join"
+  - "groups cancel-join"
+  - "groups pending-posts list"
+  - "groups pending-posts moderate"
+  - "groups pending-membership-requests list"
+  - "groups pending-membership-requests moderate"
+  - "groups pending-participation-requests list"
+  - "groups pending-participation-requests moderate"
+  - "groups spam list"
+  - "groups spam moderate"
+  - "groups reported-content list"
+  - "groups reported-content moderate"
+  - "groups alerted-content list"
+  - "groups alerted-content moderate"
+  - "feed newsfeed"
+  - "feed friends"
+  - "events search"
+  - "events details"
+  - "events create"
+  - "events edit"
+  - "events delete"
+  - "saved list"
+  - "saved add"
+  - "saved remove"
+  - "saved collections list"
+  - "saved collections create"
+# Hidden clap aliases of the paths above, each mapped to the path it stands for
+# (an alias of a hidden copy maps to that copy), so a call spelled with an alias
+# still gets that command's tool variant. An alias of a group (`posts` for
+# `post`) spells every path below it. A group with a default subcommand
+# (`FacebookCliTool::default_subcommands`), under each of its spellings, maps to
+# that subcommand's path.
+cli_subcommand_aliases:
+  "pages posts": "pages posts list"
+  "marketplace listings": "marketplace my-listings"
+  "marketplace mylistings": "marketplace my-listings"
+  "marketplace seller": "marketplace seller-info"
+  "marketplace listing": "marketplace listing details"
+  "marketplace listing get": "marketplace listing details"
+  "marketplace listing show": "marketplace listing details"
+  "marketplace listing read": "marketplace listing details"
+  "marketplace listing detail": "marketplace listing details"
+  "marketplace listing view": "marketplace listing details"
+  "marketplace listing info": "marketplace listing details"
+  "marketplace listing update": "marketplace listing edit"
+  "marketplace get": "marketplace details"
+  "marketplace show": "marketplace details"
+  "marketplace read": "marketplace details"
+  "marketplace detail": "marketplace details"
+  "marketplace view": "marketplace details"
+  "marketplace info": "marketplace details"
+  "marketplace item": "marketplace details"
+  "marketplace lookup": "marketplace details"
+  "marketplace listing-details": "marketplace details"
+  "marketplace listing-detail": "marketplace details"
+  "marketplace item-details": "marketplace details"
+  "marketplace listing-info": "marketplace details"
+  # One argv element, `'listing details'`, which scripts pass for the canonical
+  # path; it matches the hidden copy's alias, not the two words below `listing`.
+  "marketplace listing details": "marketplace details"
+  "marketplace update": "marketplace edit"
+  "post comments": "post comments read"
+  "post comments list": "post comments read"
+  "post comments get": "post comments read"
+  "post comments fetch": "post comments read"
+  "post comments create": "post comments add"
+  "post reactions": "post reactions read"
+  "post get": "post read"
+  "posts read": "post read"
+  "posts get": "post read"
+  "posts audiences": "post audiences"
+  "posts crossposting": "post crossposting"
+  "posts create": "post create"
+  "posts edit": "post edit"
+  "posts comments": "post comments read"
+  "posts comments read": "post comments read"
+  "posts comments list": "post comments read"
+  "posts comments get": "post comments read"
+  "posts comments fetch": "post comments read"
+  "posts comments add": "post comments add"
+  "posts comments create": "post comments add"
+  "posts comments edit": "post comments edit"
+  "posts comments delete": "post comments delete"
+  "posts reactions": "post reactions read"
+  "posts reactions read": "post reactions read"
+  "posts reactions add": "post reactions add"
+  "posts reactions remove": "post reactions remove"
+  "profile read": "profile info"
+  "profile get": "profile info"
+  "profile show": "profile info"
+  "profile view": "profile info"
+  "groups info": "groups details"
+  "groups get": "groups details"
+  "groups show": "groups details"
+  "groups detail": "groups details"
+  "groups list": "groups search"
+  "group details": "groups details"
+  "group info": "groups details"
+  "group get": "groups details"
+  "group show": "groups details"
+  "group detail": "groups details"
+  "group search": "groups search"
+  "group list": "groups search"
+  "group posts": "groups posts"
+  "group insights": "groups insights"
+  "group join": "groups join"
+  "group cancel-join": "groups cancel-join"
+  "group pending-posts list": "groups pending-posts list"
+  "group pending-posts moderate": "groups pending-posts moderate"
+  "group pending-membership-requests list": "groups pending-membership-requests list"
+  "group pending-membership-requests moderate": "groups pending-membership-requests moderate"
+  "group pending-participation-requests list": "groups pending-participation-requests list"
+  "group pending-participation-requests moderate": "groups pending-participation-requests moderate"
+  "group spam list": "groups spam list"
+  "group spam moderate": "groups spam moderate"
+  "group reported-content list": "groups reported-content list"
+  "group reported-content moderate": "groups reported-content moderate"
+  "group alerted-content list": "groups alerted-content list"
+  "group alerted-content moderate": "groups alerted-content moderate"
+  "events get": "events details"
+  "events read": "events details"
+  "events show": "events details"
+  "link-sharing decode": "link-sharing decode-url"
+  "link-sharing resolve": "link-sharing decode-url"
+  "link-sharing unwrap": "link-sharing decode-url"
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    methods:
+      guidance:
+        label: Read your account status
+        approval_phrase: read your account status
+        response_guard: disabled
+      # Two keys because the data differs materially: the profile is creator and
+      # Page facts like other Page reads, history is verbatim chat transcripts.
+      creator.profile.read:
+        label: Read your creator profile and your Pages' profiles
+        approval_phrase: read your creator profile and your Pages' profiles
+        response_guard: disabled
+      creator_assistant.history.read:
+        default: ask
+        label: Read your Creator Assistant conversations
+        approval_phrase: read your Creator Assistant conversations
+        response_guard: disabled
+      pages.read:
+        label: Read posts and analytics from your Pages
+        approval_phrase: read posts and analytics from your Facebook Pages
+        response_guard: disabled
+      pages.creator.read:
+        label: Read followers, Page details, posting ideas, content protection and stories
+        approval_phrase: read followers and followed profiles for you and your Facebook Pages, and your Pages' details, posting recommendations, content protection, creator guidance and stories
+        response_guard: disabled
+      pages.monetization.read:
+        label: Read earnings, monetization eligibility and payouts for your Pages
+        approval_phrase: read earnings, monetization eligibility and payouts for your Facebook Pages
+        response_guard: disabled
+      post.audiences.read:
+        label: Read your current Facebook posting audience and choices
+        approval_phrase: read your Facebook posting audience and choices
+        response_guard: disabled
+      post.crossposting.read:
+        label: Read where your Facebook posts are also shared
+        approval_phrase: read where your Facebook posts are also shared
+        response_guard: disabled
+      facebook.search:
+        label: Read info about people, Pages, groups, posts, events and Marketplace listings
+        approval_phrase: read info about people, Pages, groups, posts, events and Marketplace listings on Facebook
+      marketplace.seller.insights.read:
+        label: Read insights for your Marketplace listings
+        approval_phrase: read insights for your Marketplace listings
+      pro_tools.insights.read:
+        label: Read insights with Facebook Professional Tools
+        approval_phrase: read insights with Facebook Professional Tools
+        response_guard: disabled
+      pro_tools.monetization.read:
+        default: ask
+        label: Read earnings with Facebook Professional Tools
+        approval_phrase: read earnings with Facebook Professional Tools
+        response_guard: disabled
+  write:
+    default: ask
+    label: Write and delete permissions
+    methods:
+      post.create:
+        approval_policy: fresh_consent_or_task_allow
+        excludes_chat_worker_allow: true
+        label: Publish posts to your profile
+        approval_phrase: post to your Facebook profile
+        approval_button_variants:
+          photo_story:
+            approval_phrase: add this photo to your Facebook story
+      post.edit:
+        label: Edit your posts
+        approval_phrase: edit this Facebook post
+        exact_allow_once: true
+        approval_buttons:
+          allow_always: Always allow editing your profile, Group and Page posts
+      post.audience.edit:
+        approval_policy: fresh_consent_only
+        label: Edit who can see your content
+        approval_phrase: change who can see this reel
+      groups.posts.create_and_edit:
+        approval_policy: fresh_consent_or_task_allow
+        excludes_chat_worker_allow: true
+        label: Post Groups content
+        approval_phrase: post Groups content
+      comment.add_own_post:
+        label: Add comments on your posts
+        approval_phrase: add this comment or reply on your Facebook post
+        exact_allow_once: true
+        approval_buttons:
+          allow_always: Always allow comments and replies on your own posts
+      comment.add:
+        approval_policy: fresh_consent_only
+        label: Comment on others' posts
+        approval_phrase: add this Facebook comment or reply
+      comment.edit:
+        approval_policy: fresh_consent_only
+        label: Edit your comments
+        approval_phrase: edit this Facebook comment or reply
+      comment.delete:
+        approval_policy: fresh_consent_only
+        label: Delete your comments
+        approval_phrase: delete this Facebook comment or reply
+      reaction.write:
+        default: allow
+        label: React to posts and comments
+        approval_phrase: add, change, or remove your reaction on this Facebook post or comment
+      pages.create:
+        approval_policy: fresh_consent_only
+        label: Create Facebook Pages
+        approval_phrase: create this Facebook Page
+      pages.posts.write:
+        approval_policy: fresh_consent_or_task_allow
+        excludes_chat_worker_allow: true
+        label: Draft, publish, or schedule page posts
+        approval_phrase: create, schedule, publish, and delete posts and edit drafts on your Facebook Pages
+      pages.stories.write:
+        approval_policy: fresh_consent_or_task_allow
+        excludes_chat_worker_allow: true
+        label: Publish and delete stories on your Pages
+        approval_phrase: publish and delete stories on your Facebook Pages
+      pages.comments.write:
+        approval_policy: fresh_consent_or_task_allow
+        excludes_chat_worker_allow: true
+        label: Reply to, hide, unhide and delete comments on your Pages' posts
+        approval_phrase: reply to, hide, unhide, and delete comments on your Facebook Pages' posts as the Page
+      marketplace.listing.draft:
+        label: Create draft Marketplace listings
+        approval_phrase: save this Marketplace listing as a draft on Facebook
+      marketplace.listing.publish:
+        approval_policy: fresh_consent_or_task_allow
+        excludes_chat_worker_allow: true
+        label: Publish Marketplace listings
+        approval_phrase: publish this Marketplace listing on Facebook
+        approval_button_variants:
+          groups:
+            approval_phrase: publish this Marketplace listing and post it to buy and sell groups
+      marketplace.listing.update:
+        approval_policy: fresh_consent_or_task_allow
+        excludes_chat_worker_allow: true
+        label: Update Marketplace listings
+        approval_phrase: update this Marketplace listing on Facebook
+        approval_button_variants:
+          groups:
+            approval_phrase: update this Marketplace listing and post it to buy and sell groups
+      marketplace.listing.availability:
+        approval_policy: fresh_consent_or_task_allow
+        excludes_chat_worker_allow: true
+        label: Mark Marketplace listings sold or available
+        approval_phrase: mark this Marketplace listing sold or available on Facebook
+      marketplace.listing.delete:
+        approval_policy: fresh_consent_or_task_allow
+        excludes_chat_worker_allow: true
+        label: Delete Marketplace listings
+        approval_phrase: delete this Marketplace listing from Facebook
+      marketplace.listing.renew:
+        approval_policy: fresh_consent_or_task_allow
+        excludes_chat_worker_allow: true
+        label: Renew Marketplace listings
+        approval_phrase: renew this Marketplace listing on Facebook
+      groups.join:
+        approval_policy: fresh_consent_only
+        label: Join groups and send or cancel requests
+        approval_phrase: join groups and send or cancel requests on Facebook
+        approval_button_variants:
+          join:
+            approval_phrase: join this Facebook group
+          join_and_request:
+            approval_phrase: join this Facebook group and request to participate
+          ask_to_join:
+            approval_phrase: ask to join this Facebook group
+          ask_to_join_and_request:
+            approval_phrase: ask to join this Facebook group and request to participate
+          cancel_join:
+            approval_phrase: cancel your request to join this Facebook group
+          cancel_post:
+            approval_phrase: cancel your request to participate in this Facebook group
+          ask_to_post:
+            approval_phrase: request to participate in this Facebook group
+      groups.moderate:
+        approval_policy: fresh_consent_or_task_allow
+        excludes_chat_worker_allow: true
+        label: Manage groups that you admin or moderate
+        approval_phrase: manage groups that you admin or moderate
+      events.create_and_edit:
+        approval_policy: fresh_consent_only
+        label: Create and edit events
+        approval_phrase: create and edit Facebook events
+      events.delete:
+        approval_policy: fresh_consent_only
+        label: Delete events you created
+        approval_phrase: delete this Facebook event
+      saved.write:
+        default: allow
+        label: Save items
+      follows.write:
+        approval_policy: fresh_consent_only
+        label: Follow and unfollow people and Pages
+        approval_phrase: follow or unfollow this Facebook account
+commands:
+  # Credential-free URL helpers handled by the binary before clap parsing.
+  connect-url: null
+  disconnect-url: null
+  guidance: guidance
+  "creator profile read": creator.profile.read
+  "creator-assistant conversations list": creator_assistant.history.read
+  "creator-assistant history read": creator_assistant.history.read
+  # Bare `me` is the identity / account-linking probe and is not policy-gated.
+  me: null
+  "me friends": facebook.search
+  "me followers": pages.creator.read
+  "me following": pages.creator.read
+  "me follow": follows.write
+  "me unfollow": follows.write
+  "post read": facebook.search
+  "post audiences": post.audiences.read
+  "post crossposting": post.crossposting.read
+  # With --group-id, post create uses groups.posts.create_and_edit.
+  "post create": post.create
+  # With --privacy, post edit uses post.audience.edit, and post.edit only
+  # when the caption changes too.
+  "post edit": post.edit
+  # On the user's own post, post comments add uses comment.add_own_post.
+  "post comments add": comment.add
+  "post comments edit": comment.edit
+  "post comments delete": comment.delete
+  "post comments read": facebook.search
+  "post reactions read": facebook.search
+  "post reactions add": reaction.write
+  "post reactions remove": reaction.write
+  "pages create": pages.create
+  "pages categories search": pages.read
+  "pages list": pages.read
+  "pages info": pages.creator.read
+  "pages followers": pages.creator.read
+  "pages following": pages.creator.read
+  "pages follow": follows.write
+  "pages unfollow": follows.write
+  "pages inspiration best-time": pages.creator.read
+  "pages inspiration content-ideas": pages.creator.read
+  "pages inspiration trending-topics": pages.creator.read
+  "pages inspiration trending-audio": pages.creator.read
+  "pages inspiration niche": pages.creator.read
+  "pages copyright content-protection": pages.creator.read
+  "pages knowledge search": pages.creator.read
+  "pages monetization invite-eligibility": pages.monetization.read
+  "pages monetization earnings": pages.monetization.read
+  "pages monetization guidance": pages.monetization.read
+  "pages monetization payout-account-state": pages.monetization.read
+  "pages monetization payout-report": pages.monetization.read
+  "pages monetization payout-status": pages.monetization.read
+  "pages stories list": pages.creator.read
+  "pages stories get": pages.creator.read
+  "pages stories create": pages.stories.write
+  "pages stories delete": pages.stories.write
+  "pages comments reply": pages.comments.write
+  "pages comments delete": pages.comments.write
+  "pages comments hide": pages.comments.write
+  "pages comments unhide": pages.comments.write
+  "pages access": pages.read
+  "pages account-insights": pages.read
+  "pages metric-definitions": pages.read
+  "pages posts list": pages.read
+  "pages posts get": pages.read
+  "pages posts create": pages.posts.write
+  "pages posts edit": post.edit
+  "pages posts reschedule": pages.posts.write
+  "pages posts cancel-schedule": pages.posts.write
+  "pages drafts create": pages.posts.write
+  "pages drafts show": pages.read
+  "pages drafts publish": pages.posts.write
+  "pages drafts edit": pages.posts.write
+  "pages drafts delete": pages.posts.write
+  "link-sharing decode-url": facebook.search
+  "profile info": facebook.search
+  "timeline fetch": facebook.search
+  "story create": post.create
+  "story audiences": post.audiences.read
+  "story read": facebook.search
+  "story feed": facebook.search
+  "marketplace search": facebook.search
+  "marketplace saved": facebook.search
+  "marketplace seller-info": facebook.search
+  "marketplace my-listings": facebook.search
+  "marketplace insights seller": marketplace.seller.insights.read
+  "marketplace insights listing": marketplace.seller.insights.read
+  "marketplace listing details": facebook.search
+  # marketplace.listing.draft instead when the photos, condition, category or
+  # location are missing, so the listing cannot go live yet.
+  "marketplace listing create": marketplace.listing.publish
+  "marketplace listing edit": marketplace.listing.update
+  "marketplace listing publish": marketplace.listing.publish
+  "marketplace listing delete": marketplace.listing.delete
+  "marketplace listing set-availability": marketplace.listing.availability
+  "marketplace set-availability": marketplace.listing.availability
+  "marketplace listing renew": marketplace.listing.renew
+  # marketplace.listing.draft when photos, condition, coordinates or the vehicle
+  # type's required details are missing.
+  "marketplace vehicle create": marketplace.listing.publish
+  "marketplace vehicle edit": marketplace.listing.update
+  # marketplace.listing.draft when the photos or location are missing.
+  "marketplace housing create": marketplace.listing.publish
+  "groups details": facebook.search
+  "groups search": facebook.search
+  "groups posts": facebook.search
+  "groups insights": facebook.search
+  "groups join": groups.join
+  "groups cancel-join": groups.join
+  "groups pending-posts list": facebook.search
+  "groups pending-posts moderate": groups.moderate
+  "groups pending-membership-requests list": facebook.search
+  "groups pending-membership-requests moderate": groups.moderate
+  "groups pending-participation-requests list": facebook.search
+  "groups pending-participation-requests moderate": groups.moderate
+  "groups spam list": facebook.search
+  "groups spam moderate": groups.moderate
+  "groups reported-content list": facebook.search
+  "groups reported-content moderate": groups.moderate
+  "groups alerted-content list": facebook.search
+  "groups alerted-content moderate": groups.moderate
+  "feed newsfeed": facebook.search
+  "feed friends": facebook.search
+  "events search": facebook.search
+  "events details": facebook.search
+  # Edit and delete first read the event under facebook.search.
+  "events create": events.create_and_edit
+  "events edit": events.create_and_edit
+  "events delete": events.delete
+  "saved list": facebook.search
+  "saved add": saved.write
+  "saved remove": saved.write
+  "saved collections list": facebook.search
+  "saved collections create": saved.write
+  "pro-tools profile-get": pro_tools.insights.read
+  "pro-tools post-list": pro_tools.insights.read
+  "pro-tools post-get": pro_tools.insights.read
+
+# The daemon sends this screen only on a confidential VM, the only place
+# Facebook needs consent (auth.confidential_vm_consent in connector.yaml).
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Facebook"
+      text: "Muse will access data from Facebook. It will automatically be updated with the latest information, so it can help you keep up with what’s important to you."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  callout_title: "Non-confidential connector"
+  footer_paragraphs:
+    - text: "Facebook is from Meta. This means the info exchanged is visible to Meta. [Learn more](https://muse.ai/privacy)"
+      placement: callout
+    - "Muse will exchange info with Facebook. To learn more, view Meta's [terms](https://www.facebook.com/terms/) and [privacy policy](https://www.facebook.com/privacy/policy/)."

@@ -1,0 +1,73 @@
+connector: stayvisible
+icon: stayvisible
+version: 1
+display_name: StayVisible
+description: Explore vacation rental availability, prices, and property details in Sámara, Costa Rica.
+cli:
+  binary: stayvisible-connector-cli
+  skill: stayvisible
+auth:
+  provider: stayvisible
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://www.stayvisible.io/mcp-open
+    tool_names:
+      tool_ask_property_question:
+      - ask_property_question
+      tool_check_availability:
+      - check_availability
+      tool_find_available_properties:
+      - find_available_properties
+      tool_get_property_photos:
+      - get_property_photos
+      tool_get_property_url:
+      - get_property_url
+      tool_get_quote:
+      - get_quote
+      tool_search_properties:
+      - search_properties
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_ask_property_question:
+        label: Ask a question about a property
+      tool_check_availability:
+        label: Check a rental property's availability
+      tool_find_available_properties:
+        label: Find available properties
+        approval_policy: fresh_consent_only
+      tool_get_property_photos:
+        label: View property photos
+      tool_get_property_url:
+        label: Get a property listing link
+      tool_get_quote:
+        label: Get a price quote for a stay
+        approval_policy: fresh_consent_only
+      tool_search_properties:
+        label: Search properties
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with StayVisible
+    text: Muse will access things like vacation rental search results, availability, stay price quotes,
+      property photos, answers to property questions, and direct booking links.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with StayVisible. To learn more, view their [terms](https://www.stayvisible.io/terms)
+    and [privacy policy](https://www.stayvisible.io/privacy).

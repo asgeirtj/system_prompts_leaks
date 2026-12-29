@@ -1,0 +1,10 @@
+id: deal_ai
+title: "Deal.ai"
+description: "Deal.ai connects your assistant to real-time US product prices and deals across major stores including Amazon, Walmart, Target, and Best Buy. You can ask for buying recommendations, check whether a price you've been offered is competitive, compare specific products side by side, browse live deals filtered by category or discount, and watch items for price drops—all through a free Deal.ai account."
+aliases: [deal-ai-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

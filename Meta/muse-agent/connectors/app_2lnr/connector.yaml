@@ -1,0 +1,10 @@
+id: app_2lnr
+title: "2LNR"
+description: "2LNR helps you find upgrade and award space before you book or while you plan. Ask about systemwide upgrade availability on a route, saver award seats in Business or First across a month, or where you can fly from your home airport using your certificates. Check your upcoming trips for open upgrade space, watch a route and get notified when space opens, look up live flight status, and see seat maps—all in one conversation."
+aliases: [app-2lnr-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

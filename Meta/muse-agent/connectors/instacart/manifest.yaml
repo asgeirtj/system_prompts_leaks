@@ -1,0 +1,148 @@
+version: 1
+gating:
+  allowed_countries: [US]
+metadata:
+  visible_in_settings: true
+auth:
+  # Public identifier for the registered Instacart OAuth application. The
+  # client secret is held only by CAGI and must never be provisioned to the VM.
+  client_id: "P7hqb0ZvKE3Q9M14YvmgIazNyhkvESM02zv3f1CxtFo"
+  provider: instacart
+  required: true
+  mcp:
+    endpoint: https://fig-mcp.instacart.com/mcp
+    oauth:
+      type: oauth
+      # authd preserves provider-owned query parameters while adding the
+      # callback, state and PKCE challenge. RFC 8707 binds the resulting
+      # grant to the Instacart MCP protected resource.
+      authorization_url: https://www.instacart.com/oauth/authorize?addr=1&resource=https%3A%2F%2Ffig-mcp.instacart.com
+      token_url: https://connect.instacart.com/v2/oauth/token
+      scope: connect:fig_mcp
+    # The two reviewed tools are bound to their read methods here; the
+    # instacart binary selects `cart.write` per call after validating the
+    # arguments. Discovery has no per-action check. The checkout tools stay
+    # unbound: the binary lists and calls them only while the
+    # `instacart-native-checkout` feature is open.
+    tool_names:
+      products.read: [search_products]
+      cart.read: [cart]
+    # Every request, including discovery and session setup, is admitted
+    # through this connector's Sentinel quota.
+    connector_quota: true
+    # The instacart binary owns its typed commands, the per-call permission
+    # choice, the shopping envelope normalization and its token retry; the
+    # engine runs the OAuth lifecycle and renders the approval cards.
+    cli:
+      display_name: Instacart
+      token_timeout_secs: 90
+      approval:
+        labels:
+          query: Search
+          retailername: Retailer
+          replacementproductid: Replacement product
+          productid: Product
+          quantity: Quantity
+          clearcart: Clear cart
+          itemupdates: Item updates
+          quickaddsearchqueries: Items to add
+          servicetype: Service
+          setdefaultaddressid: Delivery address
+          showretailerselector: Show retailer selector
+        semantic:
+          query: query
+          retailername: name
+        priority:
+          servicetype: 0
+          setdefaultaddressid: 0
+          showretailerselector: 0
+          clearcart: 0
+          query: 1
+          retailername: 1
+          itemupdates: 3
+          quickaddsearchqueries: 3
+connector: instacart
+display_name: Instacart
+description: Shop for groceries for delivery or pickup
+icon: instacart
+shopping:
+  website: https://www.instacart.com
+  cart: true
+  edit_cart: true
+  checkout: handoff
+  cart_checkout: true
+request_quota:
+  mode: shadow
+  workers: [instacart]
+  queries_per_minute: 60
+  burst: 10
+cli:
+  binary: instacart
+  skill: instacart
+  service: instacart
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    methods:
+      cart.read:
+        label: View cart
+        response_guard: disabled
+      products.read:
+        label: Search and compare products
+        response_guard: disabled
+  write:
+    default: allow
+    label: Write permissions
+    methods:
+      cart.write:
+        label: Manage cart and shopping preferences
+      checkout.prepare:
+        default: allow
+        label: Prepare checkout without placing orders
+        approval_phrase: prepare Instacart checkout without placing an order
+        response_guard: disabled
+      order.place:
+        purchase: merchant_saved
+        default: ask
+        approval_policy: fresh_consent_only
+        label: Place Instacart orders
+        approval_phrase: place the Instacart order below using your saved payment method
+        response_guard: disabled
+commands:
+  status: null
+  authorize-url: null
+  exchange-code: null
+  refresh: null
+  disconnect: null
+  list-tools: null
+  # These commands choose a more specific method after validating their input.
+  search-products: null
+  cart: null
+  add-to-cart: null
+  initialize-checkout: checkout.prepare
+  update-checkout: checkout.prepare
+  finalize-checkout: order.place
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Instacart"
+      text: "Muse will access things like stores, products, carts, orders and delivery address."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Instacart. To learn more, view their [terms](https://www.instacart.com/terms) and [privacy policy](https://www.instacart.com/privacy)."
+# Per-account order limit, enforced by Sentinel
+# (hatch-sentinel/docs/checkout-handoff.md). Normal buyers rarely exceed it.
+connector_limits:
+  orders:
+    per_hour: 10
+    per_day: 20

@@ -1,0 +1,338 @@
+connector: the_prompting_company
+icon: the_prompting_company
+version: 1
+display_name: The Prompting Company
+description: Track AI answer visibility and manage prompts and content for your products
+cli:
+  binary: the-prompting-company-connector-cli
+  skill: the_prompting_company
+auth:
+  provider: the_prompting_company
+  required: true
+  mcp:
+    endpoint: https://mcp.promptingco.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://app.promptingco.com/oauth/authorize
+      token_url: https://app.promptingco.com/oauth/token
+      token_endpoint_auth_method: none
+      scope: analytics:read content:read content:write mcp:api offline_access openid products:read products:write
+        prompts:read prompts:write
+      registration_url: https://app.promptingco.com/oauth/register
+      resource: https://mcp.promptingco.com/mcp
+    tool_names:
+      tool_add_prompts_to_view:
+      - add_prompts_to_view
+      tool_approve_content_draft:
+      - approve_content_draft
+      tool_approve_prompt_suggestions:
+      - approve_prompt_suggestions
+      tool_cancel_content_generation:
+      - cancel_content_generation
+      tool_create_content_draft:
+      - create_content_draft
+      tool_create_plugin_discovery_prompt:
+      - create_plugin_discovery_prompt
+      tool_create_product:
+      - create_product
+      tool_create_prompt:
+      - create_prompt
+      tool_create_prompt_topic:
+      - create_prompt_topic
+      tool_create_tracked_url:
+      - create_tracked_url
+      tool_create_view:
+      - create_view
+      tool_delete_content:
+      - delete_content
+      tool_delete_plugin_discovery_prompt:
+      - delete_plugin_discovery_prompt
+      tool_delete_prompt:
+      - delete_prompt
+      tool_delete_prompt_topic:
+      - delete_prompt_topic
+      tool_delete_tracked_url:
+      - delete_tracked_url
+      tool_explore_analytics:
+      - explore_analytics
+      tool_generate_content_drafts:
+      - generate_content_drafts
+      tool_generate_prompt_suggestions:
+      - generate_prompt_suggestions
+      tool_get_content:
+      - get_content
+      tool_get_knowledge_file:
+      - get_knowledge_file
+      tool_get_plugin_discovery:
+      - get_plugin_discovery
+      tool_get_plugin_discovery_ranking:
+      - get_plugin_discovery_ranking
+      tool_get_product:
+      - get_product
+      tool_get_product_benchmarks:
+      - get_product_benchmarks
+      tool_get_view:
+      - get_view
+      tool_import_radar_prompt_suggestions:
+      - import_radar_prompt_suggestions
+      tool_list_content:
+      - list_content
+      tool_list_knowledge_files:
+      - list_knowledge_files
+      tool_list_organizations:
+      - list_organizations
+      tool_list_plugin_discovery_prompts:
+      - list_plugin_discovery_prompts
+      tool_list_products:
+      - list_products
+      tool_list_prompt_suggestions:
+      - list_prompt_suggestions
+      tool_list_prompt_topics:
+      - list_prompt_topics
+      tool_list_prompts:
+      - list_prompts
+      tool_list_radar_topics:
+      - list_radar_topics
+      tool_list_topic_status:
+      - list_topic_status
+      tool_list_tracked_urls:
+      - list_tracked_urls
+      tool_list_views:
+      - list_views
+      tool_publish_content:
+      - publish_content
+      tool_put_knowledge_file:
+      - put_knowledge_file
+      tool_reject_content_draft:
+      - reject_content_draft
+      tool_reject_prompt_suggestions:
+      - reject_prompt_suggestions
+      tool_remove_prompts_from_view:
+      - remove_prompts_from_view
+      tool_restore_content:
+      - restore_content
+      tool_revise_content_draft:
+      - revise_content_draft
+      tool_send_feedback:
+      - send_feedback
+      tool_unpublish_content:
+      - unpublish_content
+      tool_update_content:
+      - update_content
+      tool_update_plugin_discovery_prompt:
+      - update_plugin_discovery_prompt
+      tool_update_plugin_discovery_settings:
+      - update_plugin_discovery_settings
+      tool_update_product:
+      - update_product
+      tool_update_prompt:
+      - update_prompt
+      tool_update_prompt_suggestion:
+      - update_prompt_suggestion
+      tool_update_prompt_topic:
+      - update_prompt_topic
+      tool_update_tracked_url:
+      - update_tracked_url
+      tool_update_view:
+      - update_view
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_add_prompts_to_view:
+        label: Add prompts to a view
+        approval_policy: fresh_consent_only
+      tool_approve_content_draft:
+        label: Approve a content draft
+        approval_policy: fresh_consent_only
+      tool_approve_prompt_suggestions:
+        label: Approve prompt suggestions
+        approval_policy: fresh_consent_only
+      tool_cancel_content_generation:
+        label: Cancel a content generation
+        approval_policy: fresh_consent_only
+      tool_create_content_draft:
+        label: Create a content draft
+        approval_policy: fresh_consent_only
+      tool_create_plugin_discovery_prompt:
+        label: Add a ChatGPT plugin discovery prompt
+        approval_policy: fresh_consent_only
+      tool_create_product:
+        label: Create a product
+        approval_policy: fresh_consent_only
+      tool_create_prompt:
+        label: Create a prompt
+        approval_policy: fresh_consent_only
+      tool_create_prompt_topic:
+        label: Create a prompt topic
+        approval_policy: fresh_consent_only
+      tool_create_tracked_url:
+        label: Create a tracked URL
+        approval_policy: fresh_consent_only
+      tool_create_view:
+        label: Create a view
+        approval_policy: fresh_consent_only
+      tool_delete_content:
+        label: Delete content
+        approval_policy: fresh_consent_only
+      tool_delete_plugin_discovery_prompt:
+        label: Remove a ChatGPT plugin discovery prompt
+        approval_policy: fresh_consent_only
+      tool_delete_prompt:
+        label: Delete a prompt
+        approval_policy: fresh_consent_only
+      tool_delete_prompt_topic:
+        label: Delete a prompt topic
+        approval_policy: fresh_consent_only
+      tool_delete_tracked_url:
+        label: Delete a tracked URL
+        approval_policy: fresh_consent_only
+      tool_generate_content_drafts:
+        label: Generate content drafts
+        approval_policy: fresh_consent_only
+      tool_generate_prompt_suggestions:
+        label: Generate prompt suggestions
+        approval_policy: fresh_consent_only
+      tool_import_radar_prompt_suggestions:
+        label: Import Radar prompts as suggestions
+        approval_policy: fresh_consent_only
+      tool_publish_content:
+        label: Publish content
+        approval_policy: fresh_consent_only
+      tool_put_knowledge_file:
+        label: Put a knowledge file
+        approval_policy: fresh_consent_only
+      tool_reject_content_draft:
+        label: Reject a content draft
+        approval_policy: fresh_consent_only
+      tool_reject_prompt_suggestions:
+        label: Reject prompt suggestions
+        approval_policy: fresh_consent_only
+      tool_remove_prompts_from_view:
+        label: Remove prompts from a view
+        approval_policy: fresh_consent_only
+      tool_restore_content:
+        label: Restore archived content
+        approval_policy: fresh_consent_only
+      tool_revise_content_draft:
+        label: Revise a content draft
+        approval_policy: fresh_consent_only
+      tool_send_feedback:
+        label: Send feedback
+        approval_policy: fresh_consent_only
+      tool_unpublish_content:
+        label: Unpublish content
+        approval_policy: fresh_consent_only
+      tool_update_content:
+        label: Update a live page
+        approval_policy: fresh_consent_only
+      tool_update_plugin_discovery_prompt:
+        label: Update a ChatGPT plugin discovery prompt
+        approval_policy: fresh_consent_only
+      tool_update_plugin_discovery_settings:
+        label: Set or clear the ChatGPT plugin ID
+        approval_policy: fresh_consent_only
+      tool_update_product:
+        label: Update a product
+        approval_policy: fresh_consent_only
+      tool_update_prompt:
+        label: Update a prompt
+        approval_policy: fresh_consent_only
+      tool_update_prompt_suggestion:
+        label: Update a prompt suggestion
+        approval_policy: fresh_consent_only
+      tool_update_prompt_topic:
+        label: Update a prompt topic
+        approval_policy: fresh_consent_only
+      tool_update_tracked_url:
+        label: Update a tracked URL
+        approval_policy: fresh_consent_only
+      tool_update_view:
+        label: Update a view
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_explore_analytics:
+        label: Explore analytics
+      tool_get_content:
+        label: Get content
+      tool_get_knowledge_file:
+        label: Get a knowledge file
+      tool_get_plugin_discovery:
+        label: Get ChatGPT plugin discovery
+      tool_get_plugin_discovery_ranking:
+        label: Get ChatGPT plugin discovery ranking
+      tool_get_product:
+        label: Get a product
+      tool_get_product_benchmarks:
+        label: Get product benchmarks
+      tool_get_view:
+        label: Get a view
+      tool_list_content:
+        label: List content
+      tool_list_knowledge_files:
+        label: List knowledge files
+      tool_list_organizations:
+        label: List organizations
+      tool_list_plugin_discovery_prompts:
+        label: List ChatGPT plugin discovery prompts
+      tool_list_products:
+        label: List products
+      tool_list_prompt_suggestions:
+        label: List prompt suggestions
+      tool_list_prompt_topics:
+        label: List prompt topics
+      tool_list_prompts:
+        label: List prompts
+      tool_list_radar_topics:
+        label: List Radar topics
+      tool_list_topic_status:
+        label: List topic competitive status
+      tool_list_tracked_urls:
+        label: List tracked URLs
+      tool_list_views:
+        label: List views
+surrogation:
+  name: the_prompting_company
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - app.promptingco.com
+  - mcp.promptingco.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with The Prompting Company
+    text: Muse will access things like your products, tracked prompts, analytics, content drafts, knowledge
+      files and tracked URLs, and can create, update, approve, publish and delete content, prompts and
+      settings.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with The Prompting Company. To learn more, view their [terms](https://promptingcompany.com/term-of-use)
+    and [privacy policy](https://promptingcompany.com/privacy-policy).

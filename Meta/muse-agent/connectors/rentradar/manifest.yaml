@@ -1,0 +1,111 @@
+connector: rentradar
+icon: rentradar
+version: 1
+display_name: RentRadar
+description: Find and compare Canadian rentals with RentRadar.
+cli:
+  binary: rentradar-connector-cli
+  skill: rentradar
+auth:
+  provider: rentradar
+  required: true
+  mcp:
+    endpoint: https://api.rentradar.ai/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://api.rentradar.ai/oauth/authorize
+      token_url: https://api.rentradar.ai/oauth/token
+      token_endpoint_auth_method: none
+      scope: favorites:write preferences:write profile:read rentals:read
+      registration_url: https://api.rentradar.ai/oauth/register
+      resource: https://api.rentradar.ai/mcp
+    tool_names:
+      tool_compare_rentals:
+      - compare_rentals
+      tool_get_rental_details:
+      - get_rental_details
+      tool_get_rental_market_stats:
+      - get_rental_market_stats
+      tool_get_rental_preferences:
+      - get_rental_preferences
+      tool_list_saved_rentals:
+      - list_saved_rentals
+      tool_resolve_location:
+      - resolve_location
+      tool_save_rental:
+      - save_rental
+      tool_search_rentals:
+      - search_rentals
+      tool_unsave_rental:
+      - unsave_rental
+      tool_update_rental_preferences:
+      - update_rental_preferences
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_compare_rentals:
+        label: Compare Rental Listings
+      tool_get_rental_details:
+        label: Get Rental Listing Details
+      tool_get_rental_market_stats:
+        label: Get Rental Market Statistics
+      tool_get_rental_preferences:
+        label: Get Rental Search Preferences
+      tool_list_saved_rentals:
+        label: List Saved Rental Favourites
+      tool_resolve_location:
+        label: Look up a Canadian city or neighborhood
+      tool_search_rentals:
+        label: Search Canadian Rentals
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_save_rental:
+        label: Save a rental listing to favorites
+        approval_policy: fresh_consent_only
+      tool_unsave_rental:
+        label: Remove a rental listing from favorites
+        approval_policy: fresh_consent_only
+      tool_update_rental_preferences:
+        label: Update Rental Search Preferences
+        approval_policy: fresh_consent_only
+surrogation:
+  name: rentradar
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - api.rentradar.ai
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with RentRadar
+    text: Muse will access things like rental listings, market statistics, saved rentals and preferences,
+      and can compare rentals, save or remove listings and update your preferences.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with RentRadar. To learn more, view their [terms](https://rentradar.ai/tos)
+    and [privacy policy](https://rentradar.ai/privacy-policy).

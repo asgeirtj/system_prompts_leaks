@@ -1,0 +1,12 @@
+id: salesforce
+title: "Salesforce"
+# DRAFT: replace with the approved Musement listing description
+description: "Salesforce connects Muse to your org so you can ask questions and take action across your CRM data. Summarize open opportunities closing this quarter, review recent activity and key contacts for any account, or surface accounts with no engagement in the past 30 days — all in conversation."
+aliases: [salesforce-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  gk: hatch_salesforce_connector_enabled
+  confidential_vm: true

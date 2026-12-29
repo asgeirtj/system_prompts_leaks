@@ -1,0 +1,94 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  provider: evernote
+  required: true
+  mcp:
+    endpoint: https://mcp.evernote.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://accounts.evernote.com/auth/authorize
+      token_url: https://accounts.evernote.com/auth/token
+      # Evernote advertises RFC 7591 Dynamic Client Registration. Authd obtains
+      # a per-VM public client identity; no shared secret enters Muse.
+      registration_url: https://accounts.evernote.com/auth/register
+      revoke_url: https://accounts.evernote.com/auth/revoke
+      scope: read create write delete
+    # Reviewed against https://dev.evernote.com/mcp/tools (2026-10-08).
+    # Provider schemas never determine local permissions. Unknown tools fail
+    # closed. Attachment capabilities are consumed only by the trusted worker.
+    tool_names:
+      content.read: [search_notebooks, search_tags, search_notes, get_note, semantic_search, search_spaces, get_space, search_tasks, search_assigned_tasks, get_task]
+      content.manage: [create_note, edit_note, restore_note, move_notes, update_note_tags, create_notebook, rename_notebook, move_notebook, create_space, create_tag, edit_tag, create_task, update_task, start_attachment_upload, finalize_attachment]
+      content.delete: [delete_note, delete_task]
+      attachments.download: [get_attachment]
+    # The evernote binary owns its command line (attachment file arguments)
+    # and its localized approval cards; the engine runs everything else.
+    cli:
+      display_name: Evernote
+      list_tools_method: content.read
+      approval: {}
+connector: evernote
+category: productivity
+display_name: Evernote
+description: Capture, organize and search your notes
+icon: evernote
+request_quota:
+  mode: shadow
+  workers: [evernote]
+  queries_per_minute: 50
+  burst: 10
+cli:
+  binary: evernote
+  skill: evernote
+  service: evernote
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    methods:
+      content.read:
+        label: Search and read Evernote content
+        approval_phrase: search and read notes, notebooks, Spaces, tags and tasks in Evernote
+      attachments.download:
+        label: Download attachments
+        approval_phrase: download an attachment from Evernote
+        # Binary transfers stay inside the trusted worker; preserve this boundary.
+        response_guard: disabled
+  write:
+    default: ask
+    label: Write permissions
+    methods:
+      content.manage:
+        label: Manage Evernote content
+        approval_phrase: create or update notes, notebooks, Spaces, tags, tasks and attachments in Evernote
+      content.delete:
+        label: Trash notes and delete tasks
+        approval_phrase: trash notes or delete tasks in Evernote
+commands:
+  status: null
+  authorize-url: null
+  exchange-code: null
+  refresh: null
+  disconnect: null
+  list-tools: content.read
+  # Each reviewed provider tool selects its own method at runtime.
+  call-tool: null
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Evernote"
+      text: "Muse will access things like notes, notebooks, Spaces, tags, tasks and attachments."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Evernote. To learn more, view their [terms](https://evernote.com/legal/tos.php) and [privacy policy](https://evernote.com/privacy)."

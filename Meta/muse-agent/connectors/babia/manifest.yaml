@@ -1,0 +1,137 @@
+connector: babia
+icon: babia
+version: 1
+display_name: Babia
+description: Read and update your household’s baby care log with Babia.
+cli:
+  binary: babia-connector-cli
+  skill: babia
+auth:
+  provider: babia
+  required: true
+  mcp:
+    endpoint: https://babia.app/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://babia.app/api/auth/oauth2/authorize
+      token_url: https://babia.app/api/auth/oauth2/token
+      token_endpoint_auth_method: none
+      scope: babia:log offline_access
+      cimd: true
+      resource: https://babia.app/mcp
+    tool_names:
+      tool_delete_entry:
+      - delete_entry
+      tool_edit_entry:
+      - edit_entry
+      tool_end_nap:
+      - end_nap
+      tool_feed_trends:
+      - feed_trends
+      tool_list_alerts:
+      - list_alerts
+      tool_list_babies:
+      - list_babies
+      tool_list_milestones:
+      - list_milestones
+      tool_log_bottle:
+      - log_bottle
+      tool_log_diaper:
+      - log_diaper
+      tool_log_meds:
+      - log_meds
+      tool_log_note:
+      - log_note
+      tool_log_weight:
+      - log_weight
+      tool_recent_entries:
+      - recent_entries
+      tool_send_feedback:
+      - send_feedback
+      tool_start_nap:
+      - start_nap
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_delete_entry:
+        label: Delete an entry
+        approval_policy: fresh_consent_only
+      tool_edit_entry:
+        label: Edit an entry
+        approval_policy: fresh_consent_only
+      tool_end_nap:
+        label: End a nap
+        approval_policy: fresh_consent_only
+      tool_log_bottle:
+        label: Log a bottle
+        approval_policy: fresh_consent_only
+      tool_log_diaper:
+        label: Log a diaper change
+        approval_policy: fresh_consent_only
+      tool_log_meds:
+        label: Log medicine
+        approval_policy: fresh_consent_only
+      tool_log_note:
+        label: Log a note
+        approval_policy: fresh_consent_only
+      tool_log_weight:
+        label: Log a weight
+        approval_policy: fresh_consent_only
+      tool_send_feedback:
+        label: Send feedback to Babia
+        approval_policy: fresh_consent_only
+      tool_start_nap:
+        label: Start a nap
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_feed_trends:
+        label: View each baby’s feeding trends
+      tool_list_alerts:
+        label: Find baby care entries to review
+      tool_list_babies:
+        label: List babies
+      tool_list_milestones:
+        label: View each baby’s milestones and records
+      tool_recent_entries:
+        label: List recent baby care entries
+surrogation:
+  name: babia
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - babia.app
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /api/auth/oauth2/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Babia
+    text: Muse will access things like your household’s baby care entries for bottles, diaper changes,
+      naps, medicines and doses, notes, and weights, with capabilities to read, add, correct, and delete
+      entries.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - Learn more about how we use this info in our [Privacy Policy](https://muse.ai/privacy) and [Health
+    Policy](https://www.facebook.com/privacy/policies/health/).
+  - Muse will exchange info with Babia. To learn more, view their [terms](https://babia.app/terms) and
+    [privacy policy](https://babia.app/privacy).

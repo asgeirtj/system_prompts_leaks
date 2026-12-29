@@ -1,0 +1,9 @@
+id: automotion
+title: "AutoMotion"
+description: "Find nearby dealers and auto service, tire, glass and rental locations, check open appointment times and rental car prices, and book service appointments or reserve rental cars. Some service appointment bookings may be test runs that send nothing to the business and create no appointment. You can also send a quote or appointment request with your contact details to a business."
+aliases: [automotion-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

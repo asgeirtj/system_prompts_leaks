@@ -1,0 +1,89 @@
+version: 1
+gating:
+  allowed_countries: [US, PR]
+metadata:
+  visible_in_settings: true
+auth:
+  client_id: "8aa2cb16-4c3e-4fec-a267-ff8719e55c1a"
+  provider: expedia
+  required: false
+cli:
+  binary: expedia
+  skill: expedia
+connector: expedia
+display_name: Expedia
+icon: expedia
+description: Search, book, and retrieve Expedia lodging.
+request_quota:
+  mode: enforce
+  workers: [expedia]
+  # CAGI caps each user's Expedia requests at 60 in any trailing minute and
+  # 915 per hour, then rejects for the rest of that window, approved bookings
+  # included. These limits stop a runaway loop first: a full bucket plus a
+  # minute of refill stays at 55, and the hourly cap leaves room under 915 for
+  # the booking POST, which skips this quota. Expedia limits Muse's whole key
+  # to 30 listings requests a second, so one VM's burst stays well under 30.
+  queries_per_minute: 45
+  burst: 10
+  queries_per_hour: 800
+actions:
+  read:
+    default: allow
+    label: Read
+    response_guard: disabled
+    methods:
+      profile.read:
+        label: Access Expedia profile
+        approval_phrase: access your Expedia profile
+      lodging.browse:
+        label: Search lodging
+        approval_phrase: search Expedia lodging
+        # Search results, property details, quotes and booking validation carry
+        # hotel inventory, rates and terms, not codes sent to the user.
+        response_guard: disabled
+      lodging.booking.read:
+        label: Access bookings
+        approval_phrase: access your Expedia bookings
+        # An itinerary read carries the booking's status, hotel, dates and
+        # total, not codes sent to the user.
+        response_guard: disabled
+      traveler.read:
+        label: See the names of your saved travelers and which details each has saved
+        approval_phrase: see your saved travelers
+purchase_commands:
+  book: wallet
+cli_subcommands:
+  - profile
+  - search
+  - property-details
+  - quote
+  - validate-booking
+  - book
+  - booking-status
+  - traveler-request
+  - travelers
+# The CLI's hidden spelling of `search`, which agents write in place of the
+# documented one.
+cli_subcommand_aliases:
+  "search-hotels": "search"
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Expedia"
+      text: "Muse will access things like your member profile, member discounts and hotel bookings."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  callout_title: "Non-confidential connector"
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        confidential_vm:
+          text: "Expedia works by connecting through Meta, which means the info exchanged is visible to Meta. [Learn more](https://muse.ai/privacy)"
+          placement: callout
+        european_region:
+          omit: true
+    - "Muse will exchange info with Expedia. To learn more, view their [terms](https://www.expedia.com/lp/lg-terms) and [privacy policy](https://www.expedia.com/lp/lg-privacy)."

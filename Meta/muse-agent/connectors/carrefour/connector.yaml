@@ -1,0 +1,14 @@
+id: carrefour
+title: "Carrefour"
+description: "Shop for groceries at Carrefour in France for home delivery or Drive pickup. Find stores, search products, build the linked Carrefour account's cart and check out on carrefour.fr in the Muse browser."
+aliases:
+  - carrefour.fr
+  - carrefour drive
+  - carrefour market
+  - carrefour city
+include_in_prompt: false
+require_auth: true
+availability:
+  confidential_vm: false
+auth:
+  authorize: cli

@@ -1,0 +1,10 @@
+id: sos_invoice
+title: "SOS Invoice"
+description: "SOS Invoice lets you create and manage invoices and estimates, record payments and expenses, track inventory, and review your business finances. You can draft and issue invoices or quotes, email them to customers, check who owes you and how overdue their balances are, summarise sales and expenses by period or customer, and manage your customer and product lists."
+aliases: [sos-invoice-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

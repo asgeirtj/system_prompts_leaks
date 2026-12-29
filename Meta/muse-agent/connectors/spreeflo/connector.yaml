@@ -1,0 +1,10 @@
+id: spreeflo
+title: "Spreeflo"
+description: "Analyze and manage your marketing and CRM data in your Spreeflo account. You can read campaign, form and website results, show them as charts, and work with contacts, companies, deals, tasks and notes. You can create and change segments, tags, templates, forms and popups, import contacts, and draft campaigns and one-to-one emails. Muse can also pause campaigns and unschedule broadcasts."
+aliases: [spreeflo-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

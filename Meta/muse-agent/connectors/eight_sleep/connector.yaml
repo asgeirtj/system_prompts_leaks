@@ -1,0 +1,11 @@
+id: eight_sleep
+title: Eight Sleep
+description: Read your sleep data, Pod settings and alarms. Manage Pod settings (power, temperature and schedules) and alarms with approval.
+aliases: [eight-sleep]
+sites: [eightsleep.com]
+include_in_prompt: false
+require_auth: true
+availability:
+  confidential_vm: true
+auth:
+  authorize: cli

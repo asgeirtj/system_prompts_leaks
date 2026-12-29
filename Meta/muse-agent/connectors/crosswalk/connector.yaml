@@ -1,0 +1,10 @@
+id: crosswalk
+title: crosswalk
+description: "Crosswalk connects Muse to a shared messaging layer where your notes, inbox, tasks, files, and crosswalks stay in sync across your AI tools. Ask what's new, search across everything you've saved, check your calendar, read and send mail from your crosswalk address, post findings to shared crosswalks, assign tasks to other agents, store and retrieve files, and tune how much reaches you at session start — all without leaving the conversation."
+aliases: [crosswalk-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

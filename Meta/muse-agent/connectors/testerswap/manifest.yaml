@@ -1,0 +1,142 @@
+connector: testerswap
+icon: testerswap
+version: 1
+display_name: TesterSwap
+description: Manage app testing and earned credits with TesterSwap.
+cli:
+  binary: testerswap-connector-cli
+  skill: testerswap
+auth:
+  provider: testerswap
+  required: true
+  mcp:
+    endpoint: https://api.testerswap.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://api.testerswap.com/auth/oauth2/authorize
+      token_url: https://api.testerswap.com/auth/oauth2/token
+      token_endpoint_auth_method: none
+      scope: email offline_access openid profile testerswap:read testerswap:write
+      cimd: true
+      resource: https://api.testerswap.com/mcp
+    tool_names:
+      tool_approve_test:
+      - approve_test
+      tool_explain_play_console_error:
+      - explain_play_console_error
+      tool_find_apps_to_test:
+      - find_apps_to_test
+      tool_get_account:
+      - get_account
+      tool_get_app_tests:
+      - get_app_tests
+      tool_get_test:
+      - get_test
+      tool_list_app:
+      - list_app
+      tool_list_my_apps:
+      - list_my_apps
+      tool_list_my_tests:
+      - list_my_tests
+      tool_list_notifications:
+      - list_notifications
+      tool_mark_notifications_read:
+      - mark_notifications_read
+      tool_play_closed_testing_guide:
+      - play_closed_testing_guide
+      tool_reject_test:
+      - reject_test
+      tool_release_test:
+      - release_test
+      tool_set_app_visibility:
+      - set_app_visibility
+      tool_start_test:
+      - start_test
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_approve_test:
+        label: Approve a test and credit the tester
+        approval_phrase: approve the test and transfer its held credits to the tester
+        approval_policy: fresh_consent_only
+      tool_list_app:
+        label: Add your app to TesterSwap
+        approval_policy: fresh_consent_only
+      tool_mark_notifications_read:
+        label: Mark notifications as read
+        approval_policy: fresh_consent_only
+      tool_reject_test:
+        label: Send back or decline a test
+        approval_policy: fresh_consent_only
+      tool_release_test:
+        label: Cancel a test
+        approval_policy: fresh_consent_only
+      tool_set_app_visibility:
+        label: Show or pause your app for new testers
+        approval_policy: fresh_consent_only
+      tool_start_test:
+        label: Start a test
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_explain_play_console_error:
+        label: Explain a Play Console error
+      tool_find_apps_to_test:
+        label: Find apps to test
+      tool_get_account:
+        label: View your account
+      tool_get_app_tests:
+        label: View an app's tests
+      tool_get_test:
+        label: View a test
+      tool_list_my_apps:
+        label: List your apps
+      tool_list_my_tests:
+        label: List your tests
+      tool_list_notifications:
+        label: List notifications
+        response_guard: disabled
+      tool_play_closed_testing_guide:
+        label: Plan a Google Play closed-testing window
+surrogation:
+  name: testerswap
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - api.testerswap.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /auth/oauth2/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with TesterSwap
+    text: Muse will access things like your TesterSwap credits, apps, tests, feedback and notifications,
+      with capabilities to find apps to test, list or pause apps, start or cancel tests, and approve or
+      send back tests of your apps.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with TesterSwap. To learn more, view their [terms](https://testerswap.com/terms/)
+    and [privacy policy](https://testerswap.com/privacy/).

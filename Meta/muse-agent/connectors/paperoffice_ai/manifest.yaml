@@ -1,0 +1,318 @@
+connector: paperoffice_ai
+version: 1
+display_name: PaperOffice AI
+icon: paperoffice_ai
+description: "Search and organize documents, extract invoice and receipt data, edit PDFs, query knowledge bases, and manage document tasks."
+cli:
+  binary: paperoffice-ai
+  skill: paperoffice_ai
+auth:
+  provider: paperoffice_ai
+  required: true
+  mcp:
+    endpoint: https://mcp.paperoffice.ai/muse
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.paperoffice.ai/oauth/authorize
+      token_url: https://mcp.paperoffice.ai/oauth/token
+      token_endpoint_auth_method: none
+      scope: mcp:tools
+      cimd: true
+      resource: https://mcp.paperoffice.ai/muse
+    tool_names:
+      tool_po_analytics_financial_overdue_get:
+      - po_analytics_financial_overdue_get
+      tool_po_analytics_financial_summary_get:
+      - po_analytics_financial_summary_get
+      tool_po_currency_convert:
+      - po_currency_convert
+      tool_po_dataripper_office2pdf:
+      - po_dataripper_office2pdf
+      tool_po_documents_audit_trail_get:
+      - po_documents_audit_trail_get
+      tool_po_documents_copy:
+      - po_documents_copy
+      tool_po_documents_create_from_content:
+      - po_documents_create_from_content
+      tool_po_documents_creator_agent_preview:
+      - po_documents_creator_agent_preview
+      tool_po_documents_creator_agent_run:
+      - po_documents_creator_agent_run
+      tool_po_documents_creator_agents_list:
+      - po_documents_creator_agents_list
+      tool_po_documents_delete:
+      - po_documents_delete
+      tool_po_documents_download:
+      - po_documents_download
+      tool_po_documents_folders_create:
+      - po_documents_folders_create
+      tool_po_documents_folders_list:
+      - po_documents_folders_list
+      tool_po_documents_get:
+      - po_documents_get
+      tool_po_documents_move:
+      - po_documents_move
+      tool_po_documents_process:
+      - po_documents_process
+      tool_po_documents_rename:
+      - po_documents_rename
+      tool_po_documents_restore:
+      - po_documents_restore
+      tool_po_documents_search:
+      - po_documents_search
+      tool_po_documents_tags_create:
+      - po_documents_tags_create
+      tool_po_documents_tags_list:
+      - po_documents_tags_list
+      tool_po_documents_text_get:
+      - po_documents_text_get
+      tool_po_documents_trash_list:
+      - po_documents_trash_list
+      tool_po_documents_update_index:
+      - po_documents_update_index
+      tool_po_documents_upload:
+      - po_documents_upload
+      tool_po_documents_versions_list:
+      - po_documents_versions_list
+      tool_po_extraction_delivery_note:
+      - po_extraction_delivery_note
+      tool_po_extraction_invoice:
+      - po_extraction_invoice
+      tool_po_extraction_purchase_order:
+      - po_extraction_purchase_order
+      tool_po_extraction_receipt:
+      - po_extraction_receipt
+      tool_po_job_get:
+      - po_job_get
+      tool_po_knowledge_add_article:
+      - po_knowledge_add_article
+      tool_po_knowledge_categories:
+      - po_knowledge_categories
+      tool_po_knowledge_create_base:
+      - po_knowledge_create_base
+      tool_po_knowledge_delete_article:
+      - po_knowledge_delete_article
+      tool_po_knowledge_get_article:
+      - po_knowledge_get_article
+      tool_po_knowledge_get_base:
+      - po_knowledge_get_base
+      tool_po_knowledge_graph_ask:
+      - po_knowledge_graph_ask
+      tool_po_knowledge_list_articles:
+      - po_knowledge_list_articles
+      tool_po_knowledge_list_bases:
+      - po_knowledge_list_bases
+      tool_po_knowledge_search:
+      - po_knowledge_search
+      tool_po_knowledge_translate:
+      - po_knowledge_translate
+      tool_po_knowledge_update_article:
+      - po_knowledge_update_article
+      tool_po_knowledge_update_base:
+      - po_knowledge_update_base
+      tool_po_pdfstudio_compress:
+      - po_pdfstudio_compress
+      tool_po_pdfstudio_merge:
+      - po_pdfstudio_merge
+      tool_po_pdfstudio_split:
+      - po_pdfstudio_split
+      tool_po_tasks_claim_task:
+      - po_tasks_claim_task
+      tool_po_tasks_complete_task:
+      - po_tasks_complete_task
+      tool_po_tasks_get_task_details:
+      - po_tasks_get_task_details
+      tool_po_tasks_list_my_tasks:
+      - po_tasks_list_my_tasks
+      tool_po_tasks_reject_task:
+      - po_tasks_reject_task
+      tool_po_vat_validate:
+      - po_vat_validate
+      tool_po_workspaces_list:
+      - po_workspaces_list
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_po_analytics_financial_overdue_get:
+        label: List overdue invoices
+      tool_po_analytics_financial_summary_get:
+        label: Summarize document amounts
+      tool_po_currency_convert:
+        label: Convert currency
+      tool_po_documents_audit_trail_get:
+        label: Get change history
+      tool_po_documents_creator_agents_list:
+        label: List Creator Agents
+      tool_po_documents_download:
+        label: Get download link
+      tool_po_documents_folders_list:
+        label: List document folders
+      tool_po_documents_get:
+        label: Get document details
+      tool_po_documents_search:
+        label: Search documents
+      tool_po_documents_tags_list:
+        label: List document tags
+      tool_po_documents_text_get:
+        label: Read document text
+      tool_po_documents_trash_list:
+        label: List recycle bin
+      tool_po_documents_versions_list:
+        label: List document versions
+      tool_po_job_get:
+        label: Get job status
+      tool_po_knowledge_categories:
+        label: List knowledge categories
+      tool_po_knowledge_get_article:
+        label: Read knowledge article
+      tool_po_knowledge_get_base:
+        label: Get knowledge base
+      tool_po_knowledge_graph_ask:
+        label: Ask across documents
+      tool_po_knowledge_list_articles:
+        label: List knowledge articles
+      tool_po_knowledge_list_bases:
+        label: List knowledge bases
+      tool_po_knowledge_search:
+        label: Search knowledge base
+      tool_po_tasks_get_task_details:
+        label: Get task details
+      tool_po_tasks_list_my_tasks:
+        label: List my tasks
+      tool_po_vat_validate:
+        label: Validate EU VAT ID
+      tool_po_workspaces_list:
+        label: List workspaces
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_po_dataripper_office2pdf:
+        label: Convert Office to PDF
+        approval_policy: fresh_consent_only
+      tool_po_documents_copy:
+        label: Copy document
+        approval_policy: fresh_consent_only
+      tool_po_documents_create_from_content:
+        label: Create PDF from text
+        approval_policy: fresh_consent_only
+      tool_po_documents_creator_agent_preview:
+        label: Preview agent document
+        approval_policy: fresh_consent_only
+      tool_po_documents_creator_agent_run:
+        label: Create agent document
+        approval_policy: fresh_consent_only
+      tool_po_documents_delete:
+        label: Delete document
+        approval_policy: fresh_consent_only
+      tool_po_documents_folders_create:
+        label: Create document folder
+        approval_policy: fresh_consent_only
+      tool_po_documents_move:
+        label: Move document
+        approval_policy: fresh_consent_only
+      tool_po_documents_process:
+        label: Start AI processing
+        approval_policy: fresh_consent_only
+      tool_po_documents_rename:
+        label: Rename document
+        approval_policy: fresh_consent_only
+      tool_po_documents_restore:
+        label: Restore document
+        approval_policy: fresh_consent_only
+      tool_po_documents_tags_create:
+        label: Add document tag
+        approval_policy: fresh_consent_only
+      tool_po_documents_update_index:
+        label: Update index fields
+        approval_policy: fresh_consent_only
+      tool_po_documents_upload:
+        label: Upload document from URL
+        approval_policy: fresh_consent_only
+      tool_po_extraction_delivery_note:
+        label: Extract delivery note data
+        approval_policy: fresh_consent_only
+      tool_po_extraction_invoice:
+        label: Extract invoice data
+        approval_policy: fresh_consent_only
+      tool_po_extraction_purchase_order:
+        label: Extract purchase order data
+        approval_policy: fresh_consent_only
+      tool_po_extraction_receipt:
+        label: Extract receipt data
+        approval_policy: fresh_consent_only
+      tool_po_knowledge_add_article:
+        label: Create knowledge article
+        approval_policy: fresh_consent_only
+      tool_po_knowledge_create_base:
+        label: Create knowledge base
+        approval_policy: fresh_consent_only
+      tool_po_knowledge_delete_article:
+        label: Delete knowledge article
+        approval_policy: fresh_consent_only
+      tool_po_knowledge_translate:
+        label: Translate knowledge article
+        approval_policy: fresh_consent_only
+      tool_po_knowledge_update_article:
+        label: Update knowledge article
+        approval_policy: fresh_consent_only
+      tool_po_knowledge_update_base:
+        label: Update knowledge base
+        approval_policy: fresh_consent_only
+      tool_po_pdfstudio_compress:
+        label: Compress PDF
+        approval_policy: fresh_consent_only
+      tool_po_pdfstudio_merge:
+        label: Merge PDFs
+        approval_policy: fresh_consent_only
+      tool_po_pdfstudio_split:
+        label: Split PDF
+        approval_policy: fresh_consent_only
+      tool_po_tasks_claim_task:
+        label: Claim task
+        approval_policy: fresh_consent_only
+      tool_po_tasks_complete_task:
+        label: Complete task
+        approval_policy: fresh_consent_only
+      tool_po_tasks_reject_task:
+        label: Reject task
+        approval_policy: fresh_consent_only
+surrogation:
+  name: paperoffice_ai
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.paperoffice.ai
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: What Muse can access and do
+    text: Muse can read your documents, invoices, financial summaries, knowledge bases, and tasks. It
+      can upload, edit, export, or delete documents and manage tasks. It can also publish knowledge articles
+      or make knowledge bases public. Processing can use your PaperOffice credits.
+  - icon: info
+    title: You choose what Muse can do
+    text: Muse asks for approval before each use, including reads. Disconnect at any time in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with PaperOffice AI. To learn more, view their [terms](https://paperoffice.ai/en/terms/)
+    and [privacy policy](https://paperoffice.ai/en/privacy/).

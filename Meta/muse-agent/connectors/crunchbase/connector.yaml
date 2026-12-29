@@ -1,0 +1,10 @@
+id: crunchbase
+title: "Crunchbase"
+description: "Use Crunchbase tools with your connected account."
+aliases: [crunchbase-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,64 @@
+version: 1
+metadata:
+  visible_in_settings: false
+auth:
+  provider: fever
+  required: false
+  mcp:
+    protocol_version: "2025-06-18"
+    # Fever's server is stateless: its initialize issues no Mcp-Session-Id
+    # (checked against the live server on 2026-11-25), so each call opens its own.
+    persistent_session: false
+    cagi:
+      path: /mcp/
+    tool_names:
+      events.read:
+        - search_cinema_showtimes
+        - search_cities
+        - search_events
+        - search_movie_showtimes
+        - search_venues
+        - get_ticket_options
+cli:
+  binary: fever-connector-cli
+  skill: fever
+connector: fever
+display_name: Fever
+icon: fever
+description: Search Fever events, venues and cities and US movie and cinema showtimes with read-only access.
+request_quota:
+  mode: enforce
+  workers: [fever-connector-cli]
+  queries_per_minute: 30
+  burst: 10
+  queries_per_hour: 300
+actions:
+  read:
+    default: allow
+    label: Read
+    response_guard: disabled
+    methods:
+      events.read:
+        label: Search events, venues and showtimes
+        approval_phrase: search Fever events, venues and showtimes
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Find experiences with Fever"
+      text: "Muse can search events and experiences, venues and cities, and US movie and cinema showtimes."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Confirm important details"
+      text: "Availability, prices and cancellation terms can change. Confirm them on Fever before you book."
+  callout_title: "Non-confidential connector"
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        confidential_vm:
+          text: "Fever works by connecting through Meta, which means the info exchanged is visible to Meta. [Learn more](https://muse.ai/privacy)"
+          placement: callout
+        european_region:
+          omit: true
+    - "Muse will exchange info with Fever. To learn more, view their [terms](https://feverup.com/legal/terms_en.html) and [privacy policy](https://feverup.com/legal/privacy_en.html)."

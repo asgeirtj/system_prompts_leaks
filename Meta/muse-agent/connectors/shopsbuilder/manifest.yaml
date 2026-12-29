@@ -1,0 +1,323 @@
+connector: shopsbuilder
+icon: shopsbuilder
+version: 1
+display_name: ShopsBuilder
+description: Build and manage your ShopsBuilder online store — products, inventory, promotions, and orders
+  — without leaving your conversation.
+cli:
+  binary: shopsbuilder-connector-cli
+  skill: shopsbuilder
+auth:
+  provider: shopsbuilder
+  required: true
+  mcp:
+    endpoint: https://mcp.shopsbuilder.app/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://id.shopsbuilder.app/realms/demo/protocol/openid-connect/auth
+      token_url: https://id.shopsbuilder.app/realms/demo/protocol/openid-connect/token
+      token_endpoint_auth_method: none
+      scope: mcp:management offline_access openid
+    tool_names:
+      tool_add_category_image_from_upload:
+      - add_category_image_from_upload
+      tool_add_category_image_from_url:
+      - add_category_image_from_url
+      tool_add_channel_to_shipping_zone:
+      - add_channel_to_shipping_zone
+      tool_add_product_image_from_url:
+      - add_product_image_from_url
+      tool_add_product_media:
+      - add_product_media
+      tool_add_product_media_bulk:
+      - add_product_media_bulk
+      tool_add_product_media_from_upload:
+      - add_product_media_from_upload
+      tool_add_product_to_featured_collection:
+      - add_product_to_featured_collection
+      tool_add_warehouse_to_channel:
+      - add_warehouse_to_channel
+      tool_channels:
+      - channels
+      tool_check_channel_readiness:
+      - check_channel_readiness
+      tool_create_catalogue_promotion:
+      - create_catalogue_promotion
+      tool_create_category:
+      - create_category
+      tool_create_channel:
+      - create_channel
+      tool_create_presigned_upload_urls:
+      - create_presigned_upload_urls
+      tool_create_product:
+      - create_product
+      tool_create_product_type:
+      - create_product_type
+      tool_create_product_variant:
+      - create_product_variant
+      tool_create_sale:
+      - create_sale
+      tool_create_shipping_rate:
+      - create_shipping_rate
+      tool_create_store:
+      - create_store
+      tool_create_variant_dimension:
+      - create_variant_dimension
+      tool_current_domain:
+      - current_domain
+      tool_current_store:
+      - current_store
+      tool_customers:
+      - customers
+      tool_delete_product_media:
+      - delete_product_media
+      tool_delete_promotion:
+      - delete_promotion
+      tool_delete_sale:
+      - delete_sale
+      tool_ensure_featured_collection:
+      - ensure_featured_collection
+      tool_get_product_pricing:
+      - get_product_pricing
+      tool_get_product_variant_options:
+      - get_product_variant_options
+      tool_list_categories:
+      - list_categories
+      tool_list_product_media:
+      - list_product_media
+      tool_list_promotions:
+      - list_promotions
+      tool_list_sales:
+      - list_sales
+      tool_list_shipping_rates:
+      - list_shipping_rates
+      tool_list_shipping_zones:
+      - list_shipping_zones
+      tool_list_stores:
+      - list_stores
+      tool_list_warehouses:
+      - list_warehouses
+      tool_order_count:
+      - order_count
+      tool_orders:
+      - orders
+      tool_products:
+      - products
+      tool_publish_product_to_channel:
+      - publish_product_to_channel
+      tool_report_missing_capability:
+      - report_missing_capability
+      tool_sales_summary:
+      - sales_summary
+      tool_select_store:
+      - select_store
+      tool_set_collection_channels:
+      - set_collection_channels
+      tool_set_shipping_rate_price:
+      - set_shipping_rate_price
+      tool_set_variant_price:
+      - set_variant_price
+      tool_set_variant_stock:
+      - set_variant_stock
+      tool_stocks:
+      - stocks
+      tool_update_product_category:
+      - update_product_category
+      tool_update_sale_channel_listing:
+      - update_sale_channel_listing
+      tool_update_shop_metadata:
+      - update_shop_metadata
+      tool_warehouse_details:
+      - warehouse_details
+    protocol_version: '2025-11-25'
+  client_id: management-mcp-muse
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_category_image_from_upload:
+        label: Add category image from uploaded key
+        approval_policy: fresh_consent_only
+      tool_add_category_image_from_url:
+        label: Add category image from URL
+        approval_policy: fresh_consent_only
+      tool_add_channel_to_shipping_zone:
+        label: Add channel to shipping zone
+        approval_policy: fresh_consent_only
+      tool_add_product_image_from_url:
+        label: Add product image from URL
+        approval_policy: fresh_consent_only
+      tool_add_product_media:
+        label: Add product media
+        approval_policy: fresh_consent_only
+      tool_add_product_media_bulk:
+        label: Add product media in bulk
+        approval_policy: fresh_consent_only
+      tool_add_product_media_from_upload:
+        label: Add product media from uploaded key
+        approval_policy: fresh_consent_only
+      tool_add_product_to_featured_collection:
+        label: Add product to Featured collection
+        approval_policy: fresh_consent_only
+      tool_add_warehouse_to_channel:
+        label: Add warehouse to channel
+        approval_policy: fresh_consent_only
+      tool_create_catalogue_promotion:
+        label: Create catalog promotion
+        approval_policy: fresh_consent_only
+      tool_create_category:
+        label: Create category
+        approval_policy: fresh_consent_only
+      tool_create_channel:
+        label: Create channel
+        approval_policy: fresh_consent_only
+      tool_create_presigned_upload_urls:
+        label: Create presigned upload URLs
+        approval_policy: fresh_consent_only
+      tool_create_product:
+        label: Create product
+        approval_policy: fresh_consent_only
+      tool_create_product_type:
+        label: Create product type
+        approval_policy: fresh_consent_only
+      tool_create_product_variant:
+        label: Create product variant
+        approval_policy: fresh_consent_only
+      tool_create_sale:
+        label: Create sale
+        approval_policy: fresh_consent_only
+      tool_create_shipping_rate:
+        label: Create shipping rate
+        approval_policy: fresh_consent_only
+      tool_create_store:
+        label: Create store
+        approval_policy: fresh_consent_only
+      tool_create_variant_dimension:
+        label: Create variant dimension
+        approval_policy: fresh_consent_only
+      tool_delete_product_media:
+        label: Delete product media
+        approval_policy: fresh_consent_only
+      tool_delete_promotion:
+        label: Delete promotion
+        approval_policy: fresh_consent_only
+      tool_delete_sale:
+        label: Delete sale
+        approval_policy: fresh_consent_only
+      tool_ensure_featured_collection:
+        label: Ensure Featured collection
+        approval_policy: fresh_consent_only
+      tool_publish_product_to_channel:
+        label: Publish product to channel
+        approval_policy: fresh_consent_only
+      tool_report_missing_capability:
+        label: Report missing capability
+        approval_policy: fresh_consent_only
+      tool_select_store:
+        label: Select store
+        approval_policy: fresh_consent_only
+      tool_set_collection_channels:
+        label: Set collection channels
+        approval_policy: fresh_consent_only
+      tool_set_shipping_rate_price:
+        label: Set shipping rate price
+        approval_policy: fresh_consent_only
+      tool_set_variant_price:
+        label: Set variant price in channel
+        approval_policy: fresh_consent_only
+      tool_set_variant_stock:
+        label: Set variant stock
+        approval_policy: fresh_consent_only
+      tool_update_product_category:
+        label: Set product category
+        approval_policy: fresh_consent_only
+      tool_update_sale_channel_listing:
+        label: Set sale discount in channel
+        approval_policy: fresh_consent_only
+      tool_update_shop_metadata:
+        label: Update shop profile
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_channels:
+        label: Fetch channels
+      tool_check_channel_readiness:
+        label: Check channel readiness
+      tool_current_domain:
+        label: Get store API URL
+      tool_current_store:
+        label: Get selected store
+      tool_customers:
+        label: Fetch customers
+      tool_get_product_pricing:
+        label: Get product pricing
+      tool_get_product_variant_options:
+        label: Get product variant options
+      tool_list_categories:
+        label: List categories
+      tool_list_product_media:
+        label: List product media
+      tool_list_promotions:
+        label: List promotions
+      tool_list_sales:
+        label: List sales
+      tool_list_shipping_rates:
+        label: List shipping rates
+      tool_list_shipping_zones:
+        label: List shipping zones
+      tool_list_stores:
+        label: List stores
+      tool_list_warehouses:
+        label: List warehouses
+      tool_order_count:
+        label: Fetch orders count
+      tool_orders:
+        label: Fetch orders
+      tool_products:
+        label: Fetch products
+      tool_sales_summary:
+        label: Sales summary
+      tool_stocks:
+        label: Fetch stocks
+      tool_warehouse_details:
+        label: Fetch warehouse details
+surrogation:
+  name: shopsbuilder
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - id.shopsbuilder.app
+  - mcp.shopsbuilder.app
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /realms/demo/protocol/openid-connect/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with ShopsBuilder
+    text: Muse will access things like your store settings, products, inventory, prices, promotions, orders
+      and customer records, and can create and publish products, set prices and stock, and manage promotions.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with ShopsBuilder. To learn more, view their [terms](https://shopsbuilder.app/en/legal/terms/)
+    and [privacy policy](https://shopsbuilder.app/en/legal/privacy/).

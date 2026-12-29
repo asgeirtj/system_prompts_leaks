@@ -1,0 +1,59 @@
+connector: ioconnex_document_converter
+icon: ioconnex_document_converter
+version: 1
+display_name: IOConnex Document Converter
+description: Extract text and spreadsheet data with IOConnex Document Converter.
+cli:
+  binary: ioconnex-document-conve-connector-cli
+  skill: ioconnex_document_converter
+auth:
+  provider: ioconnex_document_converter
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://convert.ioconnex.dev/mcp
+    tool_names:
+      tool_ocr_image:
+      - ocr_image
+      tool_parse_spreadsheet:
+      - parse_spreadsheet
+      tool_pdf_to_markdown:
+      - pdf_to_markdown
+      tool_url_to_clean_text:
+      - url_to_clean_text
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_ocr_image:
+        label: Extract text from an image
+      tool_parse_spreadsheet:
+        label: Convert a spreadsheet to Markdown
+      tool_pdf_to_markdown:
+        label: Convert a PDF to Markdown
+      tool_url_to_clean_text:
+        label: Extract readable text from a web page
+        approval_policy: fresh_consent_only
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with IOConnex Document Converter
+    text: Muse will access things like the text of the PDFs, spreadsheets and images you ask it to convert
+      and of public webpages, and can send those files and the web addresses you ask about to IOConnex
+      Document Converter.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - Learn more about how we use this info in our [Privacy Policy](https://muse.ai/privacy) and [Health
+    Policy](https://www.facebook.com/privacy/policies/health/).
+  - Muse will exchange info with IOConnex Document Converter. To learn more, view their [terms](https://convert.ioconnex.dev/legal/terms)
+    and [privacy policy](https://convert.ioconnex.dev/legal/privacy).

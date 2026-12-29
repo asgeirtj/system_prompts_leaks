@@ -1,0 +1,68 @@
+connector: ors_clean
+icon: ors_clean
+version: 1
+display_name: ORS Clean
+description: Explore ORS Clean exterior-cleaning services and request quotes.
+cli:
+  binary: ors-clean-connector-cli
+  skill: ors_clean
+auth:
+  provider: ors_clean
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://mcp.orsclean.com/muse/mcp
+    tool_names:
+      tool_about_ors_clean:
+      - about_ors_clean
+      tool_check_service_area:
+      - check_service_area
+      tool_get_availability:
+      - get_availability
+      tool_request_quote:
+      - request_quote
+    protocol_version: '2025-06-18'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_about_ors_clean:
+        label: View ORS Clean's business profile
+      tool_check_service_area:
+        label: Check if ORS Clean serves a city
+      tool_get_availability:
+        label: Check ORS Clean availability
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_request_quote:
+        label: Submit an ORS Clean quote request
+        approval_policy: fresh_consent_only
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with ORS Clean
+    text: Muse will access things like ORS Clean's services, reviews and open times, and can send quote requests
+      with your name, contact details, address, photos and preferred times.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with ORS Clean. To learn more, view their [terms](https://orsclean.com/terms.html)
+    and [privacy policy](https://orsclean.com/privacy.html).
+gating:
+  allowed_countries:
+    default: [US]
+    exempt_vm_channels: [prod, quail, canary, internal-test, external-muse-connector-developers]

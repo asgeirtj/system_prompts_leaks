@@ -1,0 +1,9 @@
+id: pixmoto_recipe_videos
+title: "Pixmoto Recipe Videos"
+description: "Recipe inspiration and original cooking videos from Pixmoto."
+aliases: [pixmoto-recipe-videos-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

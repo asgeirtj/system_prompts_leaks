@@ -1,0 +1,10 @@
+id: arketa
+title: "Arketa"
+description: "Connect your Arketa studio account to ask plain-language questions about your business and get instant answers. Pull a weekly brief of what needs attention, track revenue trends and KPIs across any date range, spot clients at risk of churning, check schedule fill rates and waitlists, look up a client's purchases and remaining credits, find a specific payment, and review submitted waivers or intake forms — all from your Arketa data without leaving the conversation."
+aliases: [arketa-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

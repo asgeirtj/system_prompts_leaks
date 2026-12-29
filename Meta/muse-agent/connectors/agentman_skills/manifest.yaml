@@ -1,0 +1,243 @@
+connector: agentman_skills
+icon: agentman_skills
+version: 1
+display_name: Agentman Skills
+description: Find, run and manage your team's reusable skills library
+cli:
+  binary: agentman-skills-connector-cli
+  skill: agentman_skills
+auth:
+  provider: agentman_skills
+  required: true
+  mcp:
+    endpoint: https://skills.agentman.ai/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://auth.agentman.ai/oauth/authorize
+      token_url: https://auth.agentman.ai/oauth/token
+      token_endpoint_auth_method: none
+      scope: agents:execute agents:read email mcp:execute mcp:read mcp:write openid profile skills:apply skills:execute skills:read skills:write
+      registration_url: https://auth.agentman.ai/oauth/register
+      resource: https://skills.agentman.ai/mcp
+    tool_names:
+      tool_add_skill_to_set:
+      - add_skill_to_set
+      tool_cancel_skill_upload:
+      - cancel_skill_upload
+      tool_clone_skill:
+      - clone_skill
+      tool_create_skill:
+      - create_skill
+      tool_create_skill_set:
+      - create_skill_set
+      tool_delete_skill:
+      - delete_skill
+      tool_delete_skill_resource:
+      - delete_skill_resource
+      tool_delete_skill_set:
+      - delete_skill_set
+      tool_diff_skill_versions:
+      - diff_skill_versions
+      tool_find_plugins:
+      - find_plugins
+      tool_find_skills:
+      - find_skills
+      tool_finish_skill_upload:
+      - finish_skill_upload
+      tool_get_plugin_stats:
+      - get_plugin_stats
+      tool_get_skill_creation_guide:
+      - get_skill_creation_guide
+      tool_get_skill_set:
+      - get_skill_set
+      tool_get_skill_stats:
+      - get_skill_stats
+      tool_import_skill_zip_from_file:
+      - import_skill_zip_from_file
+      tool_import_skill_zip_from_url:
+      - import_skill_zip_from_url
+      tool_import_skills_from_github:
+      - import_skills_from_github
+      tool_invite_user:
+      - invite_user
+      tool_list_categories:
+      - list_categories
+      tool_list_plugins:
+      - list_plugins
+      tool_list_skill_files:
+      - list_skill_files
+      tool_list_skill_sets:
+      - list_skill_sets
+      tool_list_skill_versions:
+      - list_skill_versions
+      tool_list_skills:
+      - list_skills
+      tool_open_plugin:
+      - open_plugin
+      tool_open_skill:
+      - open_skill
+      tool_open_skill_version:
+      - open_skill_version
+      tool_publish_skill:
+      - publish_skill
+      tool_read_skill_file:
+      - read_skill_file
+      tool_remove_skill_from_set:
+      - remove_skill_from_set
+      tool_save_skill_resource:
+      - save_skill_resource
+      tool_start_skill_upload:
+      - start_skill_upload
+      tool_update_skill:
+      - update_skill
+      tool_update_skill_set:
+      - update_skill_set
+      tool_upload_skill_chunk:
+      - upload_skill_chunk
+      tool_validate_skill_before_create:
+      - validate_skill_before_create
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_add_skill_to_set:
+        label: Add Skill to Set
+        approval_policy: fresh_consent_only
+      tool_cancel_skill_upload:
+        label: Cancel Skill Upload
+        approval_policy: fresh_consent_only
+      tool_clone_skill:
+        label: Clone Skill
+        approval_policy: fresh_consent_only
+      tool_create_skill:
+        label: Create Skill
+        approval_policy: fresh_consent_only
+      tool_create_skill_set:
+        label: Create Skill Set
+        approval_policy: fresh_consent_only
+      tool_delete_skill:
+        label: Delete Skill
+        approval_policy: fresh_consent_only
+      tool_delete_skill_resource:
+        label: Delete Skill Resource
+        approval_policy: fresh_consent_only
+      tool_delete_skill_set:
+        label: Delete Skill Set
+        approval_policy: fresh_consent_only
+      tool_finish_skill_upload:
+        label: Finish Skill Upload
+        approval_policy: fresh_consent_only
+      tool_import_skill_zip_from_file:
+        label: Import Skill from File
+        approval_policy: fresh_consent_only
+      tool_import_skill_zip_from_url:
+        label: Import Skill from URL
+        approval_policy: fresh_consent_only
+      tool_import_skills_from_github:
+        label: Import Skills from GitHub
+        approval_policy: fresh_consent_only
+      tool_invite_user:
+        label: Invite User
+        approval_policy: fresh_consent_only
+      tool_publish_skill:
+        label: Publish Skill
+        approval_policy: fresh_consent_only
+      tool_remove_skill_from_set:
+        label: Remove Skill from Set
+        approval_policy: fresh_consent_only
+      tool_save_skill_resource:
+        label: Save Skill Resource
+        approval_policy: fresh_consent_only
+      tool_start_skill_upload:
+        label: Start Skill Upload
+        approval_policy: fresh_consent_only
+      tool_update_skill:
+        label: Update Skill
+        approval_policy: fresh_consent_only
+      tool_update_skill_set:
+        label: Update Skill Set
+        approval_policy: fresh_consent_only
+      tool_upload_skill_chunk:
+        label: Upload Skill Chunk
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_diff_skill_versions:
+        label: Diff Skill Versions
+      tool_find_plugins:
+        label: Find Plugins
+      tool_find_skills:
+        label: Find Skills
+      tool_get_plugin_stats:
+        label: Get Plugin Statistics
+      tool_get_skill_creation_guide:
+        label: Get Skill Creation Guide
+      tool_get_skill_set:
+        label: Get Skill Set
+      tool_get_skill_stats:
+        label: Get Skill Statistics
+      tool_list_categories:
+        label: List Categories
+      tool_list_plugins:
+        label: List Plugins
+      tool_list_skill_files:
+        label: List Skill Files
+      tool_list_skill_sets:
+        label: List Skill Sets
+      tool_list_skill_versions:
+        label: List Skill Versions
+      tool_list_skills:
+        label: List Skills
+      tool_open_plugin:
+        label: Open Plugin
+      tool_open_skill:
+        label: Open Skill
+      tool_open_skill_version:
+        label: Open Skill Version
+      tool_read_skill_file:
+        label: Read Skill File
+      tool_validate_skill_before_create:
+        label: Validate Skill Before Create
+surrogation:
+  name: agentman_skills
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - auth.agentman.ai
+  - skills.agentman.ai
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Agentman Skills
+    text: Muse will access things like your Agentman skills, versions, files, skill sets and plugins,
+      and can create, import, update, publish, delete and organize skills and invite users.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Agentman Skills. To learn more, view their [terms](https://agentman.ai/terms)
+    and [privacy policy](https://agentman.ai/privacy).

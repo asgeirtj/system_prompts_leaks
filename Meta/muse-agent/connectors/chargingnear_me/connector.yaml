@@ -1,0 +1,9 @@
+id: chargingnear_me
+title: "ChargingNear.me"
+description: "ChargingNear.me gives your assistant access to U.S. public EV charging data with no sign-in or API key required. Ask it to find chargers near any U.S. city, address, or landmark; locate fast-charging stops along a road-trip route; check station details such as plug types, port counts, and power levels; explore charging coverage by city or state; identify highway stretches with no nearby fast charger; and review federal NEVI compliance status for stations along designated corridors."
+aliases: [chargingnear-me-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

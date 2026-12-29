@@ -1,0 +1,133 @@
+connector: ilu_rennik
+icon: ilu_rennik
+version: 1
+display_name: Ilu Rennik
+description: Your personal fact vault — insurance, health, contacts, and more, all in one place
+cli:
+  binary: ilu-rennik-connector-cli
+  skill: ilu_rennik
+auth:
+  provider: ilu_rennik
+  required: true
+  mcp:
+    endpoint: https://mcp.ilurennik.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.ilurennik.com/v1/agent/oauth/authorize
+      token_url: https://mcp.ilurennik.com/v1/agent/oauth/token
+      token_endpoint_auth_method: none
+      scope: owner
+      registration_url: https://mcp.ilurennik.com/v1/agent/oauth/register
+      resource: https://mcp.ilurennik.com/mcp
+    tool_names:
+      tool_change:
+      - change
+      tool_connection:
+      - connection
+      tool_find:
+      - find
+      tool_get_record:
+      - get_record
+      tool_keep:
+      - keep
+      tool_open:
+      - open
+      tool_open_questions:
+      - open_questions
+      tool_person:
+      - person
+      tool_propose:
+      - propose
+      tool_read:
+      - read
+      tool_seat:
+      - seat
+      tool_shelf:
+      - shelf
+      tool_upload_link:
+      - upload_link
+      tool_where_things_stand:
+      - where_things_stand
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_change:
+        label: Change something
+        approval_policy: fresh_consent_only
+      tool_connection:
+        label: Connected apps
+        approval_policy: fresh_consent_only
+      tool_keep:
+        label: Keep something
+        approval_policy: fresh_consent_only
+      tool_open:
+        label: Open an item in full
+        approval_policy: fresh_consent_only
+      tool_person:
+        label: Keep a person
+        approval_policy: fresh_consent_only
+      tool_propose:
+        label: Propose a fact for the owner to approve
+        approval_policy: fresh_consent_only
+      tool_read:
+        label: Settle what is waiting
+        approval_policy: fresh_consent_only
+      tool_seat:
+        label: 'Seats: who sees what'
+        approval_policy: fresh_consent_only
+      tool_shelf:
+        label: 'Shelves: add, name, hide, or make one of the owner''s own'
+        approval_policy: fresh_consent_only
+      tool_upload_link:
+        label: Upload a document
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_find:
+        label: Search your Ilu
+      tool_get_record:
+        label: Read facts
+      tool_open_questions:
+        label: Open questions
+      tool_where_things_stand:
+        label: Where things stand
+        approval_policy: fresh_consent_only
+surrogation:
+  name: ilu_rennik
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.ilurennik.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /v1/agent/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Ilu Rennik
+    text: Muse will access things like insurance details, health providers, last four digits of IDs and
+      accounts, location and stored personal facts, and can save, change and delete facts.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - Learn more about how we use this info in our [Privacy Policy](https://muse.ai/privacy) and [Health
+    Policy](https://www.facebook.com/privacy/policies/health/).
+  - Muse will exchange info with Ilu Rennik. To learn more, view their [terms](https://www.ilurennik.com/terms)
+    and [privacy policy](https://www.ilurennik.com/privacy).

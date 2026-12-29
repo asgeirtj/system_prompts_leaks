@@ -1,0 +1,148 @@
+connector: within
+icon: within
+version: 1
+display_name: within
+description: Live stock, prices, sizes, and delivered cost details from independent boutiques
+cli:
+  binary: within-connector-cli
+  skill: within
+auth:
+  provider: within
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://shopwithin.co/mcp
+    tool_names:
+      tool_boutique_details:
+      - boutique_details
+      tool_boutique_directory:
+      - boutique_directory
+      tool_boutique_shelf:
+      - boutique_shelf
+      tool_brands_like:
+      - brands_like
+      tool_compare_pieces:
+      - compare_pieces
+      tool_convert_size:
+      - convert_size
+      tool_delivered_price:
+      - delivered_price
+      tool_delivery_and_returns:
+      - delivery_and_returns
+      tool_designer_guide:
+      - designer_guide
+      tool_estimate_duty:
+      - estimate_duty
+      tool_find_notes:
+      - find_notes
+      tool_get_piece:
+      - get_piece
+      tool_gift_ideas:
+      - gift_ideas
+      tool_list_boutiques:
+      - list_boutiques
+      tool_new_arrivals:
+      - new_arrivals
+      tool_on_sale:
+      - on_sale
+      tool_outfit_ideas:
+      - outfit_ideas
+      tool_pickup_today:
+      - pickup_today
+      tool_piece_fit:
+      - piece_fit
+      tool_price_check:
+      - price_check
+      tool_search_pieces:
+      - search_pieces
+      tool_similar_pieces:
+      - similar_pieces
+      tool_trending_now:
+      - trending_now
+      tool_visual_search:
+      - visual_search
+      tool_wear_with:
+      - wear_with
+      tool_where_to_buy:
+      - where_to_buy
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_boutique_details:
+        label: Look up a boutique’s details
+      tool_boutique_directory:
+        label: Find boutiques in a city
+      tool_boutique_shelf:
+        label: Browse stock at a boutique
+      tool_brands_like:
+        label: Find similar designers
+      tool_compare_pieces:
+        label: Compare items side by side
+      tool_convert_size:
+        label: Convert a size
+      tool_delivered_price:
+        label: Estimate an item’s total delivered price
+      tool_delivery_and_returns:
+        label: Check delivery and return terms
+      tool_designer_guide:
+        label: Find a designer and stockists
+      tool_estimate_duty:
+        label: Estimate import duty and tax
+      tool_find_notes:
+        label: Search within’s shopping guides
+      tool_get_piece:
+        label: Check item prices and availability
+      tool_gift_ideas:
+        label: Find gift ideas
+      tool_list_boutiques:
+        label: List boutiques that sell on within
+      tool_new_arrivals:
+        label: Browse new arrivals
+      tool_on_sale:
+        label: Find items on sale
+      tool_outfit_ideas:
+        label: Find outfit ideas
+      tool_pickup_today:
+        label: Find items available for in-store pickup
+      tool_piece_fit:
+        label: Check an item’s fit and measurements
+      tool_price_check:
+        label: Compare current prices for an item
+      tool_search_pieces:
+        label: Search clothes, shoes and bags in stock
+      tool_similar_pieces:
+        label: Find similar items at other boutiques
+      tool_trending_now:
+        label: View this week’s trending items
+      tool_visual_search:
+        label: Find similar items from a photo
+        approval_policy: fresh_consent_only
+      tool_wear_with:
+        label: Find pieces to wear with an item
+      tool_where_to_buy:
+        label: Find shops stocking an item or brand
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with within
+    text: Muse will access things like boutique stock, sizes, prices, delivered costs with duty and tax, fit
+      details and ring-size conversions.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with within. To learn more, view their [terms](https://shopwithin.co/terms)
+    and [privacy policy](https://shopwithin.co/privacy).

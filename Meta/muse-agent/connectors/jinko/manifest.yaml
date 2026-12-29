@@ -1,0 +1,106 @@
+connector: jinko
+icon: jinko
+icon_url: https://gojinko.com/favicon.ico
+version: 1
+gating:
+  allowed_countries: [US, CA, GB, FR, DE, IE, CH, AT]
+display_name: Jinko
+description: Search, book, and manage flights through Jinko
+checkout_currencies: [USD, EUR, GBP, CAD, CHF]
+cli:
+  binary: jinko-connector-cli
+  skill: jinko
+auth:
+  provider: jinko
+  required: false
+  mcp:
+    unauthenticated:
+      endpoint: https://muse.mcp.gojinko.com/
+    tool_names:
+      tool_checkout:
+      - checkout
+      tool_find_destination:
+      - find_destination
+      tool_flight_calendar:
+      - flight_calendar
+      tool_flight_exchange:
+      - flight_exchange
+      tool_flight_refund:
+      - flight_refund
+      tool_flight_search:
+      - flight_search
+      tool_get_booking:
+      - get_booking
+      tool_get_trip:
+      - get_trip
+      tool_price_monitoring:
+      - price_monitoring
+      tool_submit_agent_payment:
+      - submit_agent_payment
+      tool_trip:
+      - trip
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: false
+actions:
+  write:
+    label: Write permissions
+    default: allow
+    methods:
+      tool_checkout:
+        label: Checkout
+      tool_flight_exchange:
+        default: deny
+        label: Flight exchange
+        approval_policy: fresh_consent_only
+      tool_flight_refund:
+        default: deny
+        label: Flight refund
+        approval_policy: fresh_consent_only
+      tool_submit_agent_payment:
+        purchase: wallet
+        label: Submit agent payment
+        approval_phrase: pay for this Jinko trip
+      tool_trip:
+        label: Trip
+  read:
+    label: Read permissions
+    default: allow
+    methods:
+      tool_find_destination:
+        label: Find destination
+      tool_flight_calendar:
+        label: Flight calendar
+      tool_flight_search:
+        label: Flight search
+      tool_get_booking:
+        label: Get booking
+      tool_get_trip:
+        label: Get trip
+      tool_price_monitoring:
+        label: Price monitoring
+commands:
+  book: tool_submit_agent_payment
+cli_subcommands:
+  - book
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Jinko
+    text: Muse will access things like flight availability and pricing and booking and trip details, and
+      can search flights, make bookings and process payments.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve
+      AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Jinko. To learn more, view their [terms](https://gojinko.com/terms/)
+    and [privacy policy](https://gojinko.com/privacy/).

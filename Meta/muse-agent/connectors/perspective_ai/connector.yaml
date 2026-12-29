@@ -1,0 +1,10 @@
+id: perspective_ai
+title: "Perspective AI"
+description: "Perspective AI lets you create and manage AI-powered research workspaces, design conversational interview and form agents from a plain-language description, invite participants by email, list and browse open conversations, search and analyze transcripts semantically or with data queries, summarize findings from completed interviews, set up automated notifications to email or Slack after each conversation, and refine your research design at any time with natural-language feedback."
+aliases: [perspective-ai-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

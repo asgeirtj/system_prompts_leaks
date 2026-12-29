@@ -1,0 +1,184 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  provider: threads
+  required: true
+cli:
+  binary: threads-cli
+  skill: threads
+connector: threads
+category: social
+display_name: Threads
+description: Stay in the loop on trending topics and conversations.
+icon: threads
+request_quota:
+  mode: shadow
+  workers:
+    - threads-cli
+    - threads-messages-cli
+  queries_per_minute: 600
+  burst: 100
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    methods:
+      content.read:
+        label: Access content
+      interactions.read:
+        label: Access interactions
+      algorithm.read:
+        label: Access your algorithm
+        approval_phrase: access your Threads algorithm
+  write:
+    default: ask
+    label: Write and delete permissions
+    methods:
+      algorithm.update:
+        default: allow
+        label: Edit your algorithm
+        approval_phrase: update your Threads algorithm
+      content.post:
+        approval_policy: fresh_consent_only
+        label: Post and edit content
+        approval_phrase: post or edit your content on Threads
+      replies.hide:
+        label: Hide and unhide replies
+        approval_phrase: hide or unhide replies on your Threads posts
+        # One method hides and unhides replies; the CLI selects the variant.
+        # Always allow covers replies on every one of the user's posts.
+        approval_button_variants:
+          hide:
+            allow_once: Hide
+            allow_always: Always allow on all your posts
+            deny: "Don't hide"
+            deny.task: "Don't hide"
+          unhide:
+            allow_once: Unhide
+            allow_always: Always allow on all your posts
+            deny: "Don't unhide"
+            deny.task: "Don't unhide"
+      quotes.remove:
+        label: Remove your posts from quotes
+        approval_phrase: remove your posts from quotes on Threads
+        approval_buttons:
+          allow_once: Remove
+          allow_always: Always allow on all your posts
+          deny: "Don't remove"
+          deny.task: "Don't remove"
+      saved.write:
+        label: Save posts and organize save folders
+        approval_phrase: save posts or organize your save folders on Threads
+        # One method covers every save write that can be undone; the CLI
+        # selects the variant. Always allow covers all of them.
+        approval_button_variants:
+          save:
+            allow_once: Save
+            allow_always: Always allow saving and folder changes
+            deny: "Don't save"
+            deny.task: "Don't save"
+          create_folder:
+            allow_once: Create folder
+            allow_always: Always allow saving and folder changes
+            deny: "Don't create"
+            deny.task: "Don't create"
+          add_to_folder:
+            allow_once: Add to folder
+            allow_always: Always allow saving and folder changes
+            deny: "Don't add"
+            deny.task: "Don't add"
+          update_folder:
+            allow_once: Update folder
+            allow_always: Always allow saving and folder changes
+            deny: "Don't change"
+            deny.task: "Don't change"
+      saved.remove:
+        label: Remove posts from save folders
+        approval_phrase: remove a post from one of your save folders on Threads
+        # The post stays saved, so the card offers Always allow.
+        approval_buttons:
+          allow_once: Remove from folder
+          allow_always: Always allow removing from folders
+          deny: "Don't remove"
+          deny.task: "Don't remove"
+      saved.delete:
+        # Asks every time. An unsaved post leaves every folder it was in, and
+        # saving it again does not put it back. A deleted folder cannot be
+        # restored.
+        approval_policy: fresh_consent_only
+        label: Unsave posts and delete save folders
+        approval_phrase: unsave a post or delete a save folder on Threads
+        approval_button_variants:
+          unsave:
+            allow_once: Unsave
+            deny: "Don't unsave"
+            deny.task: "Don't unsave"
+          delete_folder:
+            allow_once: Delete folder
+            deny: "Don't delete"
+            deny.task: "Don't delete"
+commands:
+  # Credential-free URL helpers handled by the binary before clap parsing.
+  connect-url: null
+  disconnect-url: null
+  # Account discovery; not policy-gated.
+  accounts: null
+  profile: content.read
+  activity-feed: content.read
+  top-posts: content.read
+  user-profile: content.read
+  profile-threads: content.read
+  profile-replies: content.read
+  profile-media: content.read
+  post: content.read
+  trends: content.read
+  search: content.read
+  feed: content.read
+  liked-media: interactions.read
+  saved-posts: interactions.read
+  save-folders: interactions.read
+  save-folder-posts: interactions.read
+  insights-overview: interactions.read
+  post-insights: interactions.read
+  followers: interactions.read
+  following: interactions.read
+  fetch-post-comments: interactions.read
+  fetch-post-likers: interactions.read
+  fetch-post-reposts: interactions.read
+  fetch-post-quotes: interactions.read
+  feedback-hub-overview: interactions.read
+  feedback-hub-tab: interactions.read
+  pending-replies: interactions.read
+  dear-algo-whisper: algorithm.update
+  # Hidden from --help, but the skill and connector docs teach it.
+  publish-post: content.post
+  hide-reply: replies.hide
+  review-pending-reply: content.post
+  remove-quote: quotes.remove
+  save-post: saved.write
+  unsave-post: saved.delete
+  create-save-folder: saved.write
+  add-to-save-folder: saved.write
+  remove-from-save-folder: saved.remove
+  update-save-folder: saved.write
+  delete-save-folder: saved.delete
+
+# The daemon sends this screen only on a confidential VM, the only place
+# Threads needs consent (auth.confidential_vm_consent in connector.yaml).
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Threads"
+      text: "Muse will access things like posts and media."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  callout_title: "Non-confidential connector"
+  footer_paragraphs:
+    - text: "Threads is from Meta. This means the info exchanged is visible to Meta. [Learn more](https://muse.ai/privacy)"
+      placement: callout
+    - "Muse will exchange info with Threads. To learn more, view Meta's [terms](https://www.facebook.com/terms/) and [privacy policy](https://www.facebook.com/privacy/policy/)."

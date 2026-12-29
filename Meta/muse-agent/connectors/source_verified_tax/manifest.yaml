@@ -1,0 +1,83 @@
+connector: source_verified_tax
+icon: source_verified_tax
+version: 1
+display_name: Source Verified Tax by ai2fin
+description: Source Verified Tax MCP by ai2fin
+cli:
+  binary: source-verified-tax-connector-cli
+  skill: source_verified_tax
+auth:
+  provider: source_verified_tax
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://taxmcp.ai2fin.com/
+    tool_names:
+      tool_cgt_estimate:
+      - cgt_estimate
+      tool_company_tax_estimate:
+      - company_tax_estimate
+      tool_compare_countries:
+      - compare_countries
+      tool_compute_gst_vat:
+      - compute_gst_vat
+      tool_income_tax_estimate:
+      - income_tax_estimate
+      tool_student_loan_repayment:
+      - student_loan_repayment
+      tool_superannuation_estimate:
+      - superannuation_estimate
+      tool_tax_facts:
+      - tax_facts
+      tool_tax_rate_as_of:
+      - tax_rate_as_of
+      tool_tax_rate_lookup:
+      - tax_rate_lookup
+    protocol_version: '2025-06-18'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_cgt_estimate:
+        label: Estimate capital gains tax on a sale
+      tool_company_tax_estimate:
+        label: Estimate corporate income tax
+      tool_compare_countries:
+        label: Compare tax rates across countries
+      tool_compute_gst_vat:
+        label: Calculate GST or VAT on an amount
+      tool_income_tax_estimate:
+        label: Estimate tax and take-home pay
+      tool_student_loan_repayment:
+        label: Estimate a HELP or HECS repayment
+      tool_superannuation_estimate:
+        label: Estimate Australian super contributions
+      tool_tax_facts:
+        label: Look up a country’s tax rules
+      tool_tax_rate_as_of:
+        label: Find a past GST or VAT rate
+      tool_tax_rate_lookup:
+        label: Look up a country’s current tax rates
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Source Verified Tax MCP by ai2fin
+    text: Muse will access things like government tax rates and calculations for sales, income, company and
+      capital gains tax, with the cited tax authority and date.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Source Verified Tax MCP by ai2fin. To learn more, view their [terms](https://ai2fin.com/terms)
+    and [privacy policy](https://ai2fin.com/privacy).

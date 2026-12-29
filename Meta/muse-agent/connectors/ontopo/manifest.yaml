@@ -1,0 +1,124 @@
+connector: ontopo
+icon: ontopo
+version: 1
+display_name: Ontopo
+description: Discover, book, and manage restaurant reservations through Ontopo
+gating:
+  allowed_countries:
+    default: [IL]
+    exempt_vm_channels: [prod, prod-cvm, quail, canary, canary-cvm, canary-cvm-2, internal-test, external-connectors-test]
+cli:
+  binary: ontopo-connector-cli
+  skill: ontopo
+request_quota:
+  workers: [ontopo-connector-cli]
+auth:
+  provider: ontopo
+  required: true
+  mcp:
+    endpoint: https://mcp.ontopo.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.ontopo.com/authorize
+      token_url: https://mcp.ontopo.com/token
+      token_endpoint_auth_method: none
+      scope: booking:write lists:read lists:write profile:read reservations:read reservations:write wallet:read
+      registration_url: https://mcp.ontopo.com/register
+      revoke_url: https://mcp.ontopo.com/revoke
+      revoke_on_disconnect: true
+      resource: https://mcp.ontopo.com/mcp
+    tool_names:
+      catalog.read:
+      - search_restaurants
+      - get_restaurant
+      - check_availability
+      - list_locations
+      - get_recommendations
+      account.read:
+      - list_my_reservations
+      - get_reservation
+      - get_booking_status
+      - preview_cancellation
+      - preview_reschedule
+      - get_my_profile
+      - get_dining_history
+      - list_my_place_lists
+      - get_place_list
+      - get_wallet_summary
+      booking.start:
+      - book_table
+      - join_waitlist
+      booking.confirm:
+      - confirm_booking
+      reservations.change:
+      - cancel_reservation
+      - reschedule_reservation
+      - respond_to_reservation
+      places.edit:
+      - save_place
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      booking.start:
+        label: Start a booking or waitlist request
+        default: ask
+      booking.confirm:
+        label: Confirm a booking or waitlist request
+        purchase: merchant_saved
+        approval_policy: fresh_consent_always
+      reservations.change:
+        label: Change, cancel, or RSVP to a reservation
+        approval_policy: fresh_consent_only
+      places.edit:
+        label: Edit saved places
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: allow
+    methods:
+      catalog.read:
+        label: Find restaurants and check availability
+        approval_phrase: find Ontopo restaurants and check availability
+      account.read:
+        label: View your Ontopo reservations, profile, saved places and balances
+        approval_phrase: view your Ontopo reservations, profile, saved places and balances
+surrogation:
+  name: ontopo
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.ontopo.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Ontopo
+    text: Muse can read your profile, dining history, saved places, gift card and voucher balances,
+      and restaurant availability. It can book tables, join waitlists, reschedule or cancel reservations,
+      respond to RSVPs, add or remove saved places, and edit their notes. Ontopo handles any deposit
+      or card guarantee a venue requires.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse finds restaurants and reads your Ontopo account without asking, and asks
+      before booking, cancelling or changing anything. Booking and waitlist confirmations always ask
+      for approval, even when connector approvals are snoozed. Disconnect at any time in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - Learn more about how we use this info in our [Privacy Policy](https://muse.ai/privacy) and [Health
+    Policy](https://www.facebook.com/privacy/policies/health/).
+  - Muse will exchange info with Ontopo. To learn more, view their [terms](https://ontopo.com/en/il/docs/terms)
+    and [privacy policy](https://ontopo.com/en/il/docs/privacy).

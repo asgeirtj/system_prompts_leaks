@@ -1,0 +1,9 @@
+id: wem_price_compare
+title: "WEM Price Compare"
+description: "Search products and compare retailer prices with WEM Price Compare."
+aliases: [wem-price-compare-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,238 @@
+version: 1
+gating:
+  allowed_countries: [US, PR, CA]
+metadata:
+  visible_in_settings: true
+  description_by_feature:
+    doordash-reservations: "Order groceries and meals for delivery, and book tables at restaurants."
+connector: doordash_mcp
+display_name: "DoorDash"
+icon: doordash
+description: "Order items from stores, and get groceries and meals delivered from restaurants."
+cli:
+  binary: doordash-mcp
+  skill: doordash_mcp
+shopping:
+  website: https://www.doordash.com
+  product_details: true
+  featured_menu_items: true
+  cart: true
+  add_to_cart_variants: true
+  add_to_cart_quantity: true
+  add_to_cart_configuration: true
+  edit_cart: true
+  direct_cart_updates: true
+  edit_cart_configuration: true
+  checkout: agentic
+  cart_checkout: true
+commands:
+  add-to-cart: null
+  update-cart: null
+request_quota:
+  workers: [doordash-mcp]
+auth:
+  provider: doordash_mcp
+  required: true
+  client_id: "1878966994542657549"
+  authorization_query:
+    prompt: login
+  mcp:
+    endpoint: "https://openapi.doordash.com/mcp/consumer"
+    protocol_version: "2025-06-18"
+    stateless: true
+    # CAGI adds Meta's DoorDash partner key.
+    guest:
+      cagi:
+        connector: doordash_mcp_guest
+        path: /mcp/consumer
+      tools:
+        - guest_search_reservation_availabilities
+        - guest_get_reservation_availabilities_for_store
+    oauth:
+      type: "oauth"
+      authorization_url: "https://identity.doordash.com/authorize"
+      token_url: "https://unified-gateway.doordash.com/identity-bff/v1/oauth2/token"
+      resource: "https://openapi.doordash.com/mcp/consumer"
+      scope: "mcp:consumer:write"
+      token_endpoint_auth_method: "none"
+    tool_names:
+      catalog.read:
+        - doordash_find_restaurants
+        - doordash_find_nearby_retailers
+        - doordash_get_restaurant_menu
+        - doordash_get_food_item
+        - doordash_find_items_in_retailer
+        - doordash_get_retailer_info
+        - doordash_get_retailer_item
+        - doordash_find_item_across_retailers
+      addresses.read:
+        - doordash_find_address
+        - doordash_list_delivery_addresses
+      cart.read:
+        - doordash_get_cart
+        - doordash_list_active_carts
+        - doordash_list_eligible_cart_promotions
+        - doordash_get_checkout_url
+      payment.read: [doordash_get_payment_info, doordash_list_payment_methods]
+      orders.read:
+        - doordash_get_order_history
+        - doordash_get_order_receipt
+        - doordash_get_order_status
+        - doordash_get_order_substitution_preferences
+        - doordash_search_substitution_replacements
+        - doordash_get_shopping_progress
+        - doordash_get_doubledash_options
+        - doordash_search_doubledash_items
+      meals.read: [doordash_get_meal_manager_calendars, doordash_get_meal_manager_selections]
+      orders.submit: [doordash_submit_order]
+      orders.modify: [doordash_set_item_substitution_preference, doordash_submit_shopping_decision]
+      payment.write: [doordash_set_default_payment_method]
+      cart.write:
+        - doordash_add_to_cart
+        - doordash_remove_cart_item
+        - doordash_add_doubledash_item
+        - doordash_clear_cart
+        - doordash_apply_cart_promotion
+        - doordash_remove_cart_promotion
+        - doordash_preview_order
+        - doordash_reorder
+      lists.create: [doordash_create_product_list]
+      addresses.write: [doordash_set_delivery_address, doordash_save_address]
+      reservations.search:
+        - guest_search_reservation_availabilities
+        - guest_get_reservation_availabilities_for_store
+      reservations.read:
+        - doordash_search_reservation_availabilities
+        - doordash_get_reservation_availabilities_for_store
+        - doordash_get_reservation_filters
+        - doordash_get_reservation
+        - doordash_list_upcoming_reservations
+      reservations.hold: [doordash_preview_reservation]
+      reservations.book: [doordash_create_reservation]
+      reservations.modify: [doordash_update_reservation]
+      reservations.cancel: [doordash_cancel_reservation]
+surrogation:
+  name: doordash_mcp
+  schema: oauth
+  mode: direct_oauth
+  privsep: true
+  hosts:
+    - openapi.doordash.com
+    - unified-gateway.doordash.com
+  token_proxy:
+    - field: credentials.access_token
+      placement: bearer_header
+  stripped:
+    - credentials.refresh_token
+  token_refresh:
+    - path: /identity-bff/v1/oauth2/token
+actions:
+  read:
+    default: allow
+    label: "Read permissions"
+    response_guard: disabled
+    methods:
+      catalog.read:
+        approval_policy: default
+        label: "Find DoorDash restaurants and retailers and read menus and item details"
+        approval_phrase: "browse DoorDash"
+      addresses.read:
+        approval_policy: default
+        label: "Read saved DoorDash delivery addresses and resolve an address"
+        approval_phrase: "view your DoorDash addresses"
+      cart.read:
+        approval_policy: default
+        label: "View DoorDash carts, eligible promotions and checkout links"
+        approval_phrase: "view your DoorDash cart"
+      payment.read:
+        approval_policy: default
+        label: "Read saved DoorDash payment-method details"
+        approval_phrase: "view your DoorDash payment information"
+      orders.read:
+        approval_policy: default
+        label: "Read DoorDash orders, shopping progress and substitution or DoubleDash options"
+        approval_phrase: "view your DoorDash orders"
+      meals.read:
+        approval_policy: default
+        label: "Read DoorDash meal calendars and selections"
+        approval_phrase: "view your DoorDash workplace meals"
+      reservations.search:
+        label: "Find DoorDash restaurant tables without signing in"
+        approval_phrase: "search DoorDash restaurant tables"
+      reservations.read:
+        label: "Find DoorDash restaurant tables and read your reservations"
+        approval_phrase: "view DoorDash reservations"
+  write:
+    default: ask
+    label: "Write permissions"
+    response_guard: disabled
+    methods:
+      orders.submit:
+        purchase: merchant_saved
+        approval_policy: fresh_consent_only
+        label: "Place a DoorDash order"
+        approval_phrase: "place your DoorDash order"
+      orders.modify:
+        approval_policy: fresh_consent_only
+        label: "Change DoorDash substitutions or send a shopping decision"
+        approval_phrase: "update your DoorDash substitutions"
+      payment.write:
+        approval_policy: fresh_consent_only
+        label: "Change the default DoorDash payment method"
+        approval_phrase: "change your default DoorDash payment method"
+      cart.write:
+        default: allow
+        approval_policy: default
+        label: "Update DoorDash carts and prepare checkout without placing an order"
+        approval_phrase: "update your DoorDash cart"
+      lists.create:
+        approval_policy: fresh_consent_only
+        label: "Create a DoorDash shoppable list"
+        approval_phrase: "create a DoorDash shopping list"
+      addresses.write:
+        approval_policy: fresh_consent_only
+        label: "Save a DoorDash address or change the default delivery address"
+        approval_phrase: "save an address or change your default delivery address"
+      reservations.hold:
+        default: allow
+        label: "Hold a DoorDash restaurant table to see its terms, without booking it"
+        approval_phrase: "hold a table on DoorDash"
+      reservations.book:
+        purchase: merchant_saved
+        approval_policy: fresh_consent_only
+        label: "Book a DoorDash restaurant reservation"
+        approval_phrase: "book your DoorDash reservation"
+      reservations.modify:
+        approval_policy: fresh_consent_only
+        label: "Change a DoorDash restaurant reservation"
+        approval_phrase: "change your DoorDash reservation"
+      reservations.cancel:
+        approval_policy: fresh_consent_only
+        label: "Cancel a DoorDash restaurant reservation"
+        approval_phrase: "cancel your DoorDash reservation"
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with DoorDash"
+      text: "Muse will access things like restaurants, products, carts, orders, delivery addresses and saved payment methods."
+      variants:
+        feature_doordash-reservations:
+          text: "Muse will access things like restaurants, products, carts, orders, reservations, delivery addresses and saved payment methods."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with DoorDash. To learn more, view their [terms](https://www.doordash.com/terms/) and [privacy policy](https://www.doordash.com/privacy/)."
+# Per-account order limit, enforced by Sentinel
+# (hatch-sentinel/docs/checkout-handoff.md). Normal buyers rarely exceed it.
+connector_limits:
+  orders:
+    per_hour: 10
+    per_day: 20

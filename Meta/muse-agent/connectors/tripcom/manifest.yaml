@@ -1,0 +1,93 @@
+connector: tripcom
+icon: tripcom
+version: 1
+display_name: Trip.com
+description: Find Trip.com hotels, compare rates and book rechecked offers you approve.
+cli:
+  binary: tripcom-connector-cli
+  skill: tripcom
+# The runtime's native hotel card details read (`ProviderHooks::hotel_read`).
+cli_subcommands:
+  - hotels details
+auth:
+  provider: tripcom
+  # No connect step, like Agoda: the CAGI partner key serves every user the Gatekeeper admits.
+  required: false
+  mcp:
+    tool_names:
+      tool_discover_hotels:
+      - hotel_discover
+      tool_hotel_meta_search:
+      - hotel_rate
+      tool_room_list:
+      - hotel_room_rate
+      tool_availability_double_check:
+      - hotel_availability_check
+      tool_submit_booking:
+      - hotel_submit_booking
+      tool_reservation_detail:
+      - hotel_reservation_status
+    protocol_version: '2025-06-18'
+    # Trip.com serves tools/call without initialize (checked live 2026-12-09).
+    stateless: true
+    cagi:
+      path: /muse/mcp
+metadata:
+  visible_in_settings: false
+request_quota:
+  # One VM's share of Trip.com's limit, which is 100 requests a second across
+  # all of Muse to start (2026-12-16) and rises with use. Sentinel counts
+  # proxy requests, not tool calls, and admits a burst at once, then refills
+  # at the minute rate. A hotel search is one discovery plus a room read for
+  # each of its first six hotels: seven requests, so the burst holds two
+  # searches back to back with room for a card's details read.
+  mode: enforce
+  workers:
+  - tripcom-connector-cli
+  queries_per_minute: 30
+  burst: 15
+actions:
+  read:
+    label: Read permissions
+    response_guard: verification_codes
+    default: allow
+    methods:
+      tool_discover_hotels:
+        label: Discover Trip.com hotels
+      tool_hotel_meta_search:
+        label: Quote Trip.com hotel starting prices
+      tool_room_list:
+        label: List bookable offers of a Trip.com hotel
+      tool_availability_double_check:
+        label: Re-check price and availability of a selected offer
+      tool_reservation_detail:
+        label: Check the status of a Trip.com hotel booking
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_submit_booking:
+        label: Book a Trip.com hotel offer the user confirmed
+        approval_policy: fresh_consent_only
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Plan hotel stays with Trip.com
+    text: Muse shares your hotel searches and trip details, such as dates, guests, rooms, currency and your country,
+      with Trip.com to find hotels, compare offers and create hotel reservations you approve. It can check an existing reservation when you provide
+      its booking credentials.
+  - icon: info
+    title: You choose what Muse can do
+    text: Muse asks for fresh approval of the rechecked offer before creating a reservation. Payment is a separate step.
+  - icon: caution
+    title: Check the offer before booking
+    text: Prices and availability can change. Confirm room, meal, payment and cancellation terms before
+      booking.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve AI
+      at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Trip.com. To learn more, view their [terms](https://pages.trip.com/service-guideline/terms-en-us.html)
+    and [privacy policy](https://pages.trip.com/service-guideline/privacy-policy-en-us.html).

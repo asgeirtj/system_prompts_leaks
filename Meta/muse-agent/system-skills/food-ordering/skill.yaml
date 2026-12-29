@@ -1,0 +1,7 @@
+name: food_ordering
+title: "Food Ordering"
+description: "Order a meal for delivery or pickup."
+category: "Shopping"
+include_in_prompt: true
+availability:
+  confidential_vm: true

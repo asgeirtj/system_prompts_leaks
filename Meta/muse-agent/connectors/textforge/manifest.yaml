@@ -1,0 +1,122 @@
+connector: textforge
+icon: textforge
+version: 1
+display_name: TextForge
+description: Create shirt designs and work with your TextForge design library.
+cli:
+  binary: textforge-connector-cli
+  skill: textforge
+auth:
+  provider: textforge
+  required: true
+  mcp:
+    endpoint: https://text.pressforge.ai/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://text.pressforge.ai/oauth/authorize
+      token_url: https://text.pressforge.ai/oauth/token
+      token_endpoint_auth_method: none
+      scope: pictures:read pictures:write
+      registration_url: https://text.pressforge.ai/oauth/register
+      resource: https://text.pressforge.ai/mcp
+    tool_names:
+      tool_change_design:
+      - change_design
+      tool_get_design:
+      - get_design
+      tool_get_print_file:
+      - get_print_file
+      tool_list_designs:
+      - list_designs
+      tool_list_pictures:
+      - list_pictures
+      tool_list_styles:
+      - list_styles
+      tool_list_templates:
+      - list_templates
+      tool_make_design:
+      - make_design
+      tool_make_mockup:
+      - make_mockup
+      tool_make_picture:
+      - make_picture
+      tool_save_picture:
+      - save_picture
+      tool_search_fonts:
+      - search_fonts
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_change_design:
+        label: Edit a design in TextForge
+        approval_policy: fresh_consent_only
+        approval_phrase: save the change over the design; the earlier version is not kept
+      tool_make_design:
+        label: Create a design in TextForge
+        approval_policy: fresh_consent_only
+      tool_make_mockup:
+        label: Preview a design on a shirt in TextForge
+        approval_policy: fresh_consent_only
+      tool_make_picture:
+        label: Generate an image in TextForge
+        approval_policy: fresh_consent_only
+      tool_save_picture:
+        label: Save a picture to TextForge
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_design:
+        label: View a design in TextForge
+      tool_get_print_file:
+        label: Get the print file from TextForge
+      tool_list_designs:
+        label: List the designs in TextForge
+      tool_list_pictures:
+        label: List the pictures in TextForge
+      tool_list_styles:
+        label: List the saved styles in TextForge
+      tool_list_templates:
+        label: List the templates in TextForge
+      tool_search_fonts:
+        label: Find a font in TextForge
+surrogation:
+  name: textforge
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - text.pressforge.ai
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with TextForge
+    text: Muse will access things like your TextForge designs, styles, templates and print files, and can
+      create and change designs, generate images, and save pictures you share to your TextForge library.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with TextForge. To learn more, view their [terms](https://text.pressforge.ai/terms)
+    and [privacy policy](https://text.pressforge.ai/privacy).

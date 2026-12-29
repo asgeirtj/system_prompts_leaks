@@ -1,0 +1,1011 @@
+connector: elevenlabs
+icon: elevenlabs
+version: 1
+display_name: ElevenLabs
+description: Operate ElevenLabs agents and their knowledge base
+cli:
+  binary: elevenlabs-connector-cli
+  skill: elevenlabs
+auth:
+  provider: elevenlabs
+  required: true
+  mcp:
+    endpoint: https://api.us.elevenlabs.io/v1/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://elevenlabs.io/app/oauth/authorize
+      token_url: https://api.us.elevenlabs.io/v1/oauth/token
+      token_endpoint_auth_method: none
+      scope: add_voice_from_voice_library ads_creatives_write ads_publish ads_read ads_write assets_read
+        assets_write audio_isolation connectors_use content_generation_read content_generation_write content_models_read
+        convai_read convai_write create_instant_voice_clone create_professional_voice_clone dubbing_read
+        dubbing_write flows forced_alignment image_video_generation models_read music_generation projects_read
+        projects_write pronunciation_dictionaries_read pronunciation_dictionaries_write sound_generation
+        speech_history_read speech_history_write speech_to_speech speech_to_text text_to_speech user_read
+        voice_generation voices_read voices_write workspace_read
+    tool_names:
+      tool_ads_get_creative:
+      - ads_get_creative
+      tool_ads_get_performance:
+      - ads_get_performance
+      tool_ads_list_ad_accounts:
+      - ads_list_ad_accounts
+      tool_ads_list_ad_groups:
+      - ads_list_ad_groups
+      tool_ads_list_campaigns:
+      - ads_list_campaigns
+      tool_ads_list_launches:
+      - ads_list_launches
+      tool_ads_search_ads:
+      - ads_search_ads
+      tool_ads_search_creatives:
+      - ads_search_creatives
+      tool_agents_calculate_llm_usage:
+      - agents_calculate_llm_usage
+      tool_agents_get:
+      - agents_get
+      tool_agents_get_branch:
+      - agents_get_branch
+      tool_agents_get_conversation:
+      - agents_get_conversation
+      tool_agents_get_conversation_summary:
+      - agents_get_conversation_summary
+      tool_agents_get_kb_dependents:
+      - agents_get_kb_dependents
+      tool_agents_get_kb_document:
+      - agents_get_kb_document
+      tool_agents_get_kb_rag_indexes:
+      - agents_get_kb_rag_indexes
+      tool_agents_get_knowledge_size:
+      - agents_get_knowledge_size
+      tool_agents_get_link:
+      - agents_get_link
+      tool_agents_get_mcp_server:
+      - agents_get_mcp_server
+      tool_agents_get_merge_proposal:
+      - agents_get_merge_proposal
+      tool_agents_get_phone_number:
+      - agents_get_phone_number
+      tool_agents_get_procedure:
+      - agents_get_procedure
+      tool_agents_get_procedure_draft:
+      - agents_get_procedure_draft
+      tool_agents_get_summaries:
+      - agents_get_summaries
+      tool_agents_get_test:
+      - agents_get_test
+      tool_agents_get_test_run:
+      - agents_get_test_run
+      tool_agents_get_tool:
+      - agents_get_tool
+      tool_agents_get_tool_dependents:
+      - agents_get_tool_dependents
+      tool_agents_get_tool_executions:
+      - agents_get_tool_executions
+      tool_agents_get_topics:
+      - agents_get_topics
+      tool_agents_get_triage_ticket:
+      - agents_get_triage_ticket
+      tool_agents_get_triage_ticket_assignable_users:
+      - agents_get_triage_ticket_assignable_users
+      tool_agents_get_version:
+      - agents_get_version
+      tool_agents_get_widget:
+      - agents_get_widget
+      tool_agents_list:
+      - agents_list
+      tool_agents_list_branches:
+      - agents_list_branches
+      tool_agents_list_conversations:
+      - agents_list_conversations
+      tool_agents_list_knowledge_base:
+      - agents_list_knowledge_base
+      tool_agents_list_mcp_server_tools:
+      - agents_list_mcp_server_tools
+      tool_agents_list_mcp_servers:
+      - agents_list_mcp_servers
+      tool_agents_list_merge_proposals:
+      - agents_list_merge_proposals
+      tool_agents_list_phone_numbers:
+      - agents_list_phone_numbers
+      tool_agents_list_procedures:
+      - agents_list_procedures
+      tool_agents_list_secrets:
+      - agents_list_secrets
+      tool_agents_list_test_runs:
+      - agents_list_test_runs
+      tool_agents_list_tests:
+      - agents_list_tests
+      tool_agents_list_tools:
+      - agents_list_tools
+      tool_agents_list_triage_tickets:
+      - agents_list_triage_tickets
+      tool_agents_merge_branch_preview:
+      - agents_merge_branch_preview
+      tool_agents_query_knowledge_base_rag:
+      - agents_query_knowledge_base_rag
+      tool_agents_read_string_field:
+      - agents_read_string_field
+      tool_agents_resolve_conversation:
+      - agents_resolve_conversation
+      tool_agents_search_conversation_messages:
+      - agents_search_conversation_messages
+      tool_agents_search_knowledge_base:
+      - agents_search_knowledge_base
+      tool_agents_semantic_search_conversation_messages:
+      - agents_semantic_search_conversation_messages
+      tool_creative_get_available_assets:
+      - creative_get_available_assets
+      tool_creative_get_brand_kit:
+      - creative_get_brand_kit
+      tool_creative_get_flow:
+      - creative_get_flow
+      tool_creative_get_flow_node:
+      - creative_get_flow_node
+      tool_creative_get_flow_node_types:
+      - creative_get_flow_node_types
+      tool_creative_get_flow_run_status:
+      - creative_get_flow_run_status
+      tool_creative_get_generations:
+      - creative_get_generations
+      tool_creative_get_model_guide:
+      - creative_get_model_guide
+      tool_creative_get_model_schema:
+      - creative_get_model_schema
+      tool_creative_get_view_state:
+      - creative_get_view_state
+      tool_creative_get_voice_design_previews:
+      - creative_get_voice_design_previews
+      tool_creative_list_brand_kits:
+      - creative_list_brand_kits
+      tool_creative_list_flows:
+      - creative_list_flows
+      tool_creative_list_voices:
+      - creative_list_voices
+      tool_creative_show_flow_results:
+      - creative_show_flow_results
+      tool_get_more_tools:
+      - get_more_tools
+      tool_agents_add_triage_ticket_comment:
+      - agents_add_triage_ticket_comment
+      tool_agents_add_triage_ticket_turn_comment:
+      - agents_add_triage_ticket_turn_comment
+      tool_agents_append_to_string_field:
+      - agents_append_to_string_field
+      tool_agents_bulk_delete_knowledge_base:
+      - agents_bulk_delete_knowledge_base
+      tool_agents_bulk_move_knowledge_base:
+      - agents_bulk_move_knowledge_base
+      tool_agents_comment_on_merge_proposal:
+      - agents_comment_on_merge_proposal
+      tool_agents_compute_kb_rag_index:
+      - agents_compute_kb_rag_index
+      tool_agents_create:
+      - agents_create
+      tool_agents_create_branch:
+      - agents_create_branch
+      tool_agents_create_code_tool:
+      - agents_create_code_tool
+      tool_agents_create_deployment:
+      - agents_create_deployment
+      tool_agents_create_draft:
+      - agents_create_draft
+      tool_agents_create_kb_folder:
+      - agents_create_kb_folder
+      tool_agents_create_kb_text:
+      - agents_create_kb_text
+      tool_agents_create_kb_url:
+      - agents_create_kb_url
+      tool_agents_create_manual_triage_ticket:
+      - agents_create_manual_triage_ticket
+      tool_agents_create_merge_proposal:
+      - agents_create_merge_proposal
+      tool_agents_create_procedure:
+      - agents_create_procedure
+      tool_agents_create_test:
+      - agents_create_test
+      tool_agents_create_test_folder:
+      - agents_create_test_folder
+      tool_agents_create_tool:
+      - agents_create_tool
+      tool_agents_create_triage_ticket:
+      - agents_create_triage_ticket
+      tool_agents_delete:
+      - agents_delete
+      tool_agents_delete_draft:
+      - agents_delete_draft
+      tool_agents_delete_kb_document:
+      - agents_delete_kb_document
+      tool_agents_delete_mcp_server:
+      - agents_delete_mcp_server
+      tool_agents_delete_phone_number:
+      - agents_delete_phone_number
+      tool_agents_delete_procedure:
+      - agents_delete_procedure
+      tool_agents_delete_procedure_draft:
+      - agents_delete_procedure_draft
+      tool_agents_delete_test:
+      - agents_delete_test
+      tool_agents_delete_tool:
+      - agents_delete_tool
+      tool_agents_delete_triage_ticket:
+      - agents_delete_triage_ticket
+      tool_agents_duplicate:
+      - agents_duplicate
+      tool_agents_edit_string_field:
+      - agents_edit_string_field
+      tool_agents_merge_branch:
+      - agents_merge_branch
+      tool_agents_move_tests:
+      - agents_move_tests
+      tool_agents_review_merge_proposal:
+      - agents_review_merge_proposal
+      tool_agents_run_tests:
+      - agents_run_tests
+      tool_agents_update:
+      - agents_update
+      tool_agents_update_agent_behavior:
+      - agents_update_agent_behavior
+      tool_agents_update_analysis:
+      - agents_update_analysis
+      tool_agents_update_branch:
+      - agents_update_branch
+      tool_agents_update_client_overrides:
+      - agents_update_client_overrides
+      tool_agents_update_conversation:
+      - agents_update_conversation
+      tool_agents_update_end_call_tool:
+      - agents_update_end_call_tool
+      tool_agents_update_kb_document:
+      - agents_update_kb_document
+      tool_agents_update_keypad_tone_tool:
+      - agents_update_keypad_tone_tool
+      tool_agents_update_language_detection_tool:
+      - agents_update_language_detection_tool
+      tool_agents_update_language_presets:
+      - agents_update_language_presets
+      tool_agents_update_merge_proposal:
+      - agents_update_merge_proposal
+      tool_agents_update_operations:
+      - agents_update_operations
+      tool_agents_update_procedure_draft:
+      - agents_update_procedure_draft
+      tool_agents_update_skip_turn_tool:
+      - agents_update_skip_turn_tool
+      tool_agents_update_speech_recognition:
+      - agents_update_speech_recognition
+      tool_agents_update_tool:
+      - agents_update_tool
+      tool_agents_update_transfer_to_agent_tool:
+      - agents_update_transfer_to_agent_tool
+      tool_agents_update_transfer_to_number_tool:
+      - agents_update_transfer_to_number_tool
+      tool_agents_update_triage_ticket:
+      - agents_update_triage_ticket
+      tool_agents_update_turn_taking:
+      - agents_update_turn_taking
+      tool_agents_update_voice:
+      - agents_update_voice
+      tool_agents_update_voicemail_detection_tool:
+      - agents_update_voicemail_detection_tool
+      tool_agents_update_widget:
+      - agents_update_widget
+      tool_agents_update_workflow:
+      - agents_update_workflow
+      tool_creative_add_brand_kit_item:
+      - creative_add_brand_kit_item
+      tool_creative_add_flow_asset_node:
+      - creative_add_flow_asset_node
+      tool_creative_add_flow_node:
+      - creative_add_flow_node
+      tool_creative_attach_reference_file:
+      - creative_attach_reference_file
+      tool_creative_connect_flow_nodes:
+      - creative_connect_flow_nodes
+      tool_creative_create_asset_upload:
+      - creative_create_asset_upload
+      tool_creative_create_brand_kit:
+      - creative_create_brand_kit
+      tool_creative_create_brand_kit_from_website:
+      - creative_create_brand_kit_from_website
+      tool_creative_create_flow:
+      - creative_create_flow
+      tool_creative_delete_brand_kit:
+      - creative_delete_brand_kit
+      tool_creative_delete_brand_kit_item:
+      - creative_delete_brand_kit_item
+      tool_creative_delete_flow_nodes:
+      - creative_delete_flow_nodes
+      tool_creative_design_voice:
+      - creative_design_voice
+      tool_creative_disconnect_flow_nodes:
+      - creative_disconnect_flow_nodes
+      tool_creative_duplicate_flow_nodes:
+      - creative_duplicate_flow_nodes
+      tool_creative_edit_image:
+      - creative_edit_image
+      tool_creative_execute_sandbox:
+      - creative_execute_sandbox
+      tool_creative_expose_flow_parameter:
+      - creative_expose_flow_parameter
+      tool_creative_finalize_asset_upload:
+      - creative_finalize_asset_upload
+      tool_creative_generate_image:
+      - creative_generate_image
+      tool_creative_generate_in_flow:
+      - creative_generate_in_flow
+      tool_creative_generate_speech:
+      - creative_generate_speech
+      tool_creative_generate_video:
+      - creative_generate_video
+      tool_creative_run_flow_nodes:
+      - creative_run_flow_nodes
+      tool_creative_save_designed_voice:
+      - creative_save_designed_voice
+      tool_creative_save_view_state:
+      - creative_save_view_state
+      tool_creative_set_flow_port:
+      - creative_set_flow_port
+      tool_creative_transcribe_audio:
+      - creative_transcribe_audio
+      tool_creative_update_brand_kit:
+      - creative_update_brand_kit
+      tool_creative_update_brand_kit_item:
+      - creative_update_brand_kit_item
+      tool_creative_update_flow_nodes:
+      - creative_update_flow_nodes
+      tool_creative_update_node:
+      - creative_update_node
+      tool_creative_upload_flow_reference:
+      - creative_upload_flow_reference
+    protocol_version: '2025-11-25'
+  client_id: f29638e0-fd91-4852-98bd-8bcca9493f36
+metadata:
+  visible_in_settings: true
+  collapse_approval_details: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_ads_get_creative:
+        label: Get creative
+        response_guard: disabled
+      tool_ads_get_performance:
+        label: Get ad performance
+        response_guard: disabled
+      tool_ads_list_ad_accounts:
+        label: List ad accounts
+        response_guard: disabled
+      tool_ads_list_ad_groups:
+        label: List ad groups
+        response_guard: disabled
+      tool_ads_list_campaigns:
+        label: List campaigns
+        response_guard: disabled
+      tool_ads_list_launches:
+        label: List Launches
+        response_guard: disabled
+      tool_ads_search_ads:
+        label: Search ads
+        response_guard: disabled
+      tool_ads_search_creatives:
+        label: Search creatives
+        response_guard: disabled
+      tool_agents_calculate_llm_usage:
+        label: Calculate agent LLM usage
+        response_guard: disabled
+      tool_agents_get:
+        label: Get agent
+        response_guard: disabled
+      tool_agents_get_branch:
+        label: Get branch
+        response_guard: disabled
+      tool_agents_get_conversation:
+        label: Get conversation
+        response_guard: disabled
+      tool_agents_get_conversation_summary:
+        label: Get conversation summary
+        response_guard: disabled
+      tool_agents_get_kb_dependents:
+        label: Get knowledge base dependent agents
+        response_guard: disabled
+      tool_agents_get_kb_document:
+        label: Get knowledge base document
+        response_guard: disabled
+      tool_agents_get_kb_rag_indexes:
+        label: Get knowledge base document RAG indexes
+        response_guard: disabled
+      tool_agents_get_knowledge_size:
+        label: Get agent knowledge base size
+        response_guard: disabled
+      tool_agents_get_link:
+        label: Get agent link
+        response_guard: disabled
+      tool_agents_get_mcp_server:
+        label: Get MCP server
+        response_guard: disabled
+      tool_agents_get_merge_proposal:
+        label: Get merge proposal
+        response_guard: disabled
+      tool_agents_get_phone_number:
+        label: Get phone number
+        response_guard: disabled
+      tool_agents_get_procedure:
+        label: Get procedure
+        response_guard: disabled
+      tool_agents_get_procedure_draft:
+        label: Get procedure draft
+        response_guard: disabled
+      tool_agents_get_summaries:
+        label: Get agent summaries
+        response_guard: disabled
+      tool_agents_get_test:
+        label: Get test
+        response_guard: disabled
+      tool_agents_get_test_run:
+        label: Get test run
+        response_guard: disabled
+      tool_agents_get_tool:
+        label: Get tool
+        response_guard: disabled
+      tool_agents_get_tool_dependents:
+        label: Get tool dependent agents
+        response_guard: disabled
+      tool_agents_get_tool_executions:
+        label: Get tool executions
+        response_guard: disabled
+      tool_agents_get_topics:
+        label: Get agent topics
+        response_guard: disabled
+      tool_agents_get_triage_ticket:
+        label: Get conversation triage ticket
+        response_guard: disabled
+      tool_agents_get_triage_ticket_assignable_users:
+        label: Get conversation triage ticket assignable users
+        response_guard: disabled
+      tool_agents_get_version:
+        label: Get version metadata
+        response_guard: disabled
+      tool_agents_get_widget:
+        label: Get agent widget
+        response_guard: disabled
+      tool_agents_list:
+        label: List agents
+        response_guard: disabled
+      tool_agents_list_branches:
+        label: List branches
+        response_guard: disabled
+      tool_agents_list_conversations:
+        label: List conversations
+        response_guard: disabled
+      tool_agents_list_knowledge_base:
+        label: List knowledge base
+        response_guard: disabled
+      tool_agents_list_mcp_server_tools:
+        label: List MCP server tools
+        response_guard: disabled
+      tool_agents_list_mcp_servers:
+        label: List MCP servers
+        response_guard: disabled
+      tool_agents_list_merge_proposals:
+        label: List merge proposals
+        response_guard: disabled
+      tool_agents_list_phone_numbers:
+        label: List phone numbers
+        response_guard: disabled
+      tool_agents_list_procedures:
+        label: List procedures
+        response_guard: disabled
+      tool_agents_list_secrets:
+        label: List workspace secrets
+        response_guard: disabled
+      tool_agents_list_test_runs:
+        label: List test runs
+        response_guard: disabled
+      tool_agents_list_tests:
+        label: List tests
+        response_guard: disabled
+      tool_agents_list_tools:
+        label: List tools
+        response_guard: disabled
+      tool_agents_list_triage_tickets:
+        label: List conversation triage tickets
+        response_guard: disabled
+      tool_agents_merge_branch_preview:
+        label: Preview branch merge
+        response_guard: disabled
+      tool_agents_query_knowledge_base_rag:
+        label: Query agent knowledge base (RAG)
+        response_guard: disabled
+      tool_agents_read_string_field:
+        label: Read context document
+        response_guard: disabled
+      tool_agents_resolve_conversation:
+        label: Resolve conversation reference
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_search_conversation_messages:
+        label: Search conversation messages
+        response_guard: disabled
+      tool_agents_search_knowledge_base:
+        label: Search knowledge base
+        response_guard: disabled
+      tool_agents_semantic_search_conversation_messages:
+        label: Semantic search conversation messages
+        response_guard: disabled
+      tool_creative_get_available_assets:
+        label: Get available assets
+        response_guard: disabled
+      tool_creative_get_brand_kit:
+        label: Get a brand kit
+        response_guard: disabled
+      tool_creative_get_flow:
+        label: Get a flow
+        response_guard: disabled
+      tool_creative_get_flow_node:
+        label: Get a flow node
+        response_guard: disabled
+      tool_creative_get_flow_node_types:
+        label: List flow node types
+        response_guard: disabled
+      tool_creative_get_flow_run_status:
+        label: Get flow run status
+        response_guard: disabled
+      tool_creative_get_generations:
+        label: Look at generations
+        response_guard: disabled
+      tool_creative_get_model_guide:
+        label: Get model guide
+        response_guard: disabled
+      tool_creative_get_model_schema:
+        label: Get model schema
+        response_guard: disabled
+      tool_creative_get_view_state:
+        label: Get view state
+        response_guard: disabled
+      tool_creative_get_voice_design_previews:
+        label: Get voice design previews
+        response_guard: disabled
+      tool_creative_list_brand_kits:
+        label: List brand kits
+        response_guard: disabled
+      tool_creative_list_flows:
+        label: List flows
+        response_guard: disabled
+      tool_creative_list_voices:
+        label: List voices
+        response_guard: disabled
+      tool_creative_show_flow_results:
+        label: Show flow results
+        response_guard: disabled
+      tool_get_more_tools:
+        label: Get more tools
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_agents_add_triage_ticket_comment:
+        label: Add comment to conversation triage ticket
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_add_triage_ticket_turn_comment:
+        label: Add turn comment to conversation triage ticket
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_append_to_string_field:
+        label: Append to context document
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_bulk_delete_knowledge_base:
+        label: Bulk delete knowledge base documents
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_bulk_move_knowledge_base:
+        label: Bulk move knowledge base items
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_comment_on_merge_proposal:
+        label: Comment on merge proposal
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_compute_kb_rag_index:
+        label: Compute knowledge base document RAG index
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_create:
+        label: Create agent
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_create_branch:
+        label: Create agent branch
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_create_code_tool:
+        label: Create code tool
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_create_deployment:
+        label: Create or update deployment
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_create_draft:
+        label: Create draft
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_create_kb_folder:
+        label: Create knowledge base folder
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_create_kb_text:
+        label: Create knowledge base text document
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_create_kb_url:
+        label: Create knowledge base URL document
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_create_manual_triage_ticket:
+        label: Create manual conversation triage ticket
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_create_merge_proposal:
+        label: Create merge proposal
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_create_procedure:
+        label: Create procedure
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_create_test:
+        label: Create test
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_create_test_folder:
+        label: Create test folder
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_create_tool:
+        label: Create tool
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_create_triage_ticket:
+        label: Create conversation triage ticket
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_delete:
+        label: Delete agent
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_delete_draft:
+        label: Delete draft
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_delete_kb_document:
+        label: Delete knowledge base document
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_delete_mcp_server:
+        label: Delete MCP server
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_delete_phone_number:
+        label: Delete phone number
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_delete_procedure:
+        label: Delete procedure
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_delete_procedure_draft:
+        label: Delete procedure draft
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_delete_test:
+        label: Delete test
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_delete_tool:
+        label: Delete tool
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_delete_triage_ticket:
+        label: Delete conversation triage ticket
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_duplicate:
+        label: Duplicate agent
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_edit_string_field:
+        label: Edit context document
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_merge_branch:
+        label: Merge branch
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_move_tests:
+        label: Move tests to folder
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_review_merge_proposal:
+        label: Review merge proposal
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_run_tests:
+        label: Run tests
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update:
+        label: Update agent metadata
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_agent_behavior:
+        label: Update agent conversation behavior
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_analysis:
+        label: Update agent conversation analysis
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_branch:
+        label: Update branch
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_client_overrides:
+        label: Update agent client overrides
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_conversation:
+        label: Update agent conversation limits
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_end_call_tool:
+        label: Update the end call tool
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_kb_document:
+        label: Update knowledge base document
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_keypad_tone_tool:
+        label: Update the keypad touch tone tool
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_language_detection_tool:
+        label: Update the language detection tool
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_language_presets:
+        label: Update agent language presets
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_merge_proposal:
+        label: Update merge proposal
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_operations:
+        label: Update agent operational settings
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_procedure_draft:
+        label: Update procedure draft
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_skip_turn_tool:
+        label: Update the skip turn tool
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_speech_recognition:
+        label: Update agent speech recognition
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_tool:
+        label: Update tool
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_transfer_to_agent_tool:
+        label: Update the transfer to agent tool
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_transfer_to_number_tool:
+        label: Update the transfer to number tool
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_triage_ticket:
+        label: Update conversation triage ticket
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_turn_taking:
+        label: Update agent turn taking
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_voice:
+        label: Update agent voice
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_voicemail_detection_tool:
+        label: Update the voicemail detection tool
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_widget:
+        label: Update agent widget
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_agents_update_workflow:
+        label: Replace agent workflow
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_add_brand_kit_item:
+        label: Add a brand kit item
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_add_flow_asset_node:
+        label: Add a flow asset node
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_add_flow_node:
+        label: Add a flow node
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_attach_reference_file:
+        label: Attach a reference file
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_connect_flow_nodes:
+        label: Connect flow nodes
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_create_asset_upload:
+        label: Create an asset upload
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_create_brand_kit:
+        label: Create a brand kit
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_create_brand_kit_from_website:
+        label: Create a brand kit from a website
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_create_flow:
+        label: Create a flow
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_delete_brand_kit:
+        label: Delete a brand kit
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_delete_brand_kit_item:
+        label: Delete a brand kit item
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_delete_flow_nodes:
+        label: Delete flow nodes
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_design_voice:
+        label: Design a voice
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_disconnect_flow_nodes:
+        label: Disconnect flow nodes
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_duplicate_flow_nodes:
+        label: Duplicate flow nodes
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_edit_image:
+        label: Edit an image
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_execute_sandbox:
+        label: Run a command in a sandbox
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_expose_flow_parameter:
+        label: Expose a flow parameter as an input
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_finalize_asset_upload:
+        label: Finalize an asset upload
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_generate_image:
+        label: Create image generation
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_generate_in_flow:
+        label: Generate in a flow
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_generate_speech:
+        label: Create speech generation
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_generate_video:
+        label: Create video generation
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_run_flow_nodes:
+        label: Run flow nodes
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_save_designed_voice:
+        label: Save a designed voice
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_save_view_state:
+        label: Save view state
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_set_flow_port:
+        label: Mark a flow node as a run input or output
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_transcribe_audio:
+        label: Create speech to text
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_update_brand_kit:
+        label: Update a brand kit
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_update_brand_kit_item:
+        label: Update a brand kit item
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_update_flow_nodes:
+        label: Update several flow nodes
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_update_node:
+        label: Update a flow node
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_creative_upload_flow_reference:
+        label: Upload a flow reference
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+surrogation:
+  name: elevenlabs
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - api.us.elevenlabs.io
+  - elevenlabs.io
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /v1/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with ElevenLabs
+    text: Muse will access things like agents, conversations and summaries, knowledge base folders and
+      documents, RAG indexes and queries, procedures and drafts, tests and test runs, tools and tool executions,
+      MCP servers and their tools, branches and merge proposals, deployments and client overrides, topics,
+      phone numbers, triage tickets and comments, and ad accounts, campaigns, ad groups, ads, creatives,
+      launches, and performance metrics.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with ElevenLabs. To learn more, view their [terms](https://elevenlabs.io/terms-of-use)
+    and [privacy policy](https://elevenlabs.io/privacy-policy).

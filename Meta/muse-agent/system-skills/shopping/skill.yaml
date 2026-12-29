@@ -1,0 +1,14 @@
+name: shopping
+title: "Shopping"
+description: "Use for any product question except groceries and prepared meals: find, reverse image search, store offers, shopping Instagram/Facebook/Marketplace links, buy, compare, or evaluate real products with prices, images, and product page URLs, including buying or browsing Facebook Marketplace listings. Answers questions about one product the user names or owns, such as its specs, fit, compatibility or subscription plan. Gifting intent and product wishlist creation are also shopping tasks, so use for these query types as well. Use when presenting these product search results. For these shopping intents, load this skill first before any other skills or connector docs. Also load it when the user wants to try on a product they're shopping for, or wants to change or delete their try-on photo. Also use this skill to compare cashback rates and conditions for US stores."
+category: "Shopping"
+include_in_prompt: true
+features:
+  grounded-product-answers-on:
+    description_phrase: "Answers questions about one product the user names or owns, such as its specs, fit, compatibility or subscription plan."
+  muse-cashback-offers:
+    description_phrase: "Also use this skill to compare cashback rates and conditions for US stores."
+  style-tryon:
+    description_phrase: "Also load it when the user wants to try on a product they're shopping for, or wants to change or delete their try-on photo."
+availability:
+  confidential_vm: true

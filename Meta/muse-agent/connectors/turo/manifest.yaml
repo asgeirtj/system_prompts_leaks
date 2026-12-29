@@ -1,0 +1,67 @@
+version: 1
+gating:
+  allowed_countries: [US, CA]
+metadata:
+  visible_in_settings: true
+connector: turo
+category: business
+display_name: "Turo"
+icon: turo
+description: "Find and book Turo cars, and check the bookings made here"
+cli:
+  binary: turo-connector-cli
+  skill: turo
+auth:
+  provider: turo
+  # Booking works without a link; an existing Turo user links once when
+  # Turo asks. The guest client ID is in the CLI's constants block.
+  required: false
+request_quota:
+  mode: enforce
+  workers: [turo-connector-cli]
+  queries_per_minute: 60
+  burst: 10
+actions:
+  read:
+    default: allow
+    label: "Find cars and read your Turo bookings"
+    methods:
+      trips.browse:
+        label: "Search and price Turo cars"
+        approval_phrase: "search and price Turo cars"
+      profile.read:
+        label: "Read your Turo profile"
+        approval_phrase: "read your Turo profile"
+      reservations.read:
+        label: "Read your Turo bookings"
+        approval_phrase: "read your Turo bookings"
+commands:
+  status: null
+  authorize-url: null
+  refresh: null
+  disconnect: null
+  profile: profile.read
+  search: trips.browse
+  quote: trips.browse
+  # The Stripe Link checkout card is the booking approval.
+  book: null
+  get-reservation: reservations.read
+purchase_commands:
+  book: wallet
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Connect with Turo"
+      text: "Muse will access your Turo profile, including your driver status and age, and the bookings it makes for you."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "Muse asks you to approve every booking and its payment. Cancel or change a booking on Turo. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Details can change"
+      text: "Trip details, prices and cancellation fees can change, so check them on Turo."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Turo. To learn more, view their [terms](https://turo.com/us/en/policies/terms) and [privacy policy](https://turo.com/us/en/policies/privacy)."

@@ -1,0 +1,10 @@
+id: freddy_coach
+title: freddy.coach
+description: "Connect your health apps and keep your full history in one place."
+aliases: [freddy-coach-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

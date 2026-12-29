@@ -1,0 +1,91 @@
+connector: myaster
+icon: myaster
+version: 1
+gating:
+  allowed_countries:
+    default:
+    - AE
+    exempt_vm_channels:
+    - internal-test
+    - prod
+    - quail
+    - canary
+    - prod-cvm
+    - canary-cvm
+    - canary-cvm-2
+    - external-connectors-test
+    - external-muse-connector-developers
+display_name: myAster
+description: Shop health, wellness, and personal care products from myAster
+cli:
+  binary: myaster-connector-cli
+  skill: myaster
+auth:
+  provider: myaster
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://api.myaster.com/meta-muse/mcp
+    tool_names:
+      tool_add_to_cart:
+      - add_to_cart
+      tool_discover_product_filters:
+      - discover_product_filters
+      tool_discover_products:
+      - discover_products
+      tool_get_cart:
+      - get_cart
+      tool_get_checkout_link:
+      - get_checkout_link
+      tool_summarize_product_catalog:
+      - summarize_product_catalog
+    protocol_version: '2025-06-18'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_to_cart:
+        label: Add to cart
+        approval_policy: fresh_consent_only
+      tool_discover_product_filters:
+        label: Discover product filters
+        approval_policy: default
+      tool_discover_products:
+        label: Discover products
+        approval_policy: default
+      tool_summarize_product_catalog:
+        label: Summarize product catalog
+        approval_policy: default
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_cart:
+        label: Get cart
+        approval_policy: default
+      tool_get_checkout_link:
+        label: Get checkout link
+        approval_policy: fresh_consent_only
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with myAster
+    text: Muse will access things like product catalog and filter data, cart contents, and checkout links,
+      and can add items to your cart and supports payments through myAster.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with myAster. To learn more, view their [terms](https://www.myaster.com/en/content/termsandcondition)
+    and [privacy policy](https://www.myaster.com/en/content/privacypolicy).

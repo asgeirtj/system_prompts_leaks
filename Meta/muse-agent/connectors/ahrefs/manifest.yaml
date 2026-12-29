@@ -1,0 +1,714 @@
+connector: ahrefs
+icon: ahrefs
+version: 1
+display_name: Ahrefs
+description: 'Ahrefs SEO insights: backlinks, keywords, rank tracking, audits'
+cli:
+  binary: ahrefs-connector-cli
+  skill: ahrefs
+auth:
+  provider: ahrefs
+  required: true
+  mcp:
+    endpoint: https://api.ahrefs.com/mcp/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://app.ahrefs.com/web/oauth/authorize
+      token_url: https://ahrefs.com/oauth/token
+      token_endpoint_auth_method: none
+      scope: apiv3-mcp
+      registration_url: https://api.ahrefs.com/mcp/register
+      resource: https://api.ahrefs.com/
+    tool_names:
+      tool_id.62617463682d616e616c79736973:
+      - batch-analysis
+      tool_id.6272616e642d72616461722d61692d726573706f6e736573:
+      - brand-radar-ai-responses
+      tool_id.6272616e642d72616461722d61692d726573706f6e7365732d656e746974696573:
+      - brand-radar-ai-responses-entities
+      tool_id.6272616e642d72616461722d6369746174696f6e732d686973746f72792d656e746974696573:
+      - brand-radar-citations-history-entities
+      tool_id.6272616e642d72616461722d6369746174696f6e732d6f766572766965772d656e746974696573:
+      - brand-radar-citations-overview-entities
+      tool_id.6272616e642d72616461722d63697465642d646f6d61696e73:
+      - brand-radar-cited-domains
+      tool_id.6272616e642d72616461722d63697465642d646f6d61696e732d656e746974696573:
+      - brand-radar-cited-domains-entities
+      tool_id.6272616e642d72616461722d63697465642d7061676573:
+      - brand-radar-cited-pages
+      tool_id.6272616e642d72616461722d63697465642d70616765732d656e746974696573:
+      - brand-radar-cited-pages-entities
+      tool_id.6272616e642d72616461722d696d7072657373696f6e732d686973746f7279:
+      - brand-radar-impressions-history
+      tool_id.6272616e642d72616461722d696d7072657373696f6e732d686973746f72792d656e746974696573:
+      - brand-radar-impressions-history-entities
+      tool_id.6272616e642d72616461722d696d7072657373696f6e732d6f76657276696577:
+      - brand-radar-impressions-overview
+      tool_id.6272616e642d72616461722d696d7072657373696f6e732d6f766572766965772d656e746974696573:
+      - brand-radar-impressions-overview-entities
+      tool_id.6272616e642d72616461722d6d656e74696f6e732d686973746f7279:
+      - brand-radar-mentions-history
+      tool_id.6272616e642d72616461722d6d656e74696f6e732d686973746f72792d656e746974696573:
+      - brand-radar-mentions-history-entities
+      tool_id.6272616e642d72616461722d6d656e74696f6e732d6f76657276696577:
+      - brand-radar-mentions-overview
+      tool_id.6272616e642d72616461722d6d656e74696f6e732d6f766572766965772d656e746974696573:
+      - brand-radar-mentions-overview-entities
+      tool_id.6272616e642d72616461722d736f762d686973746f7279:
+      - brand-radar-sov-history
+      tool_id.6272616e642d72616461722d736f762d686973746f72792d656e746974696573:
+      - brand-radar-sov-history-entities
+      tool_id.6272616e642d72616461722d736f762d6f76657276696577:
+      - brand-radar-sov-overview
+      tool_id.6272616e642d72616461722d736f762d6f766572766965772d656e746974696573:
+      - brand-radar-sov-overview-entities
+      tool_id.636f6e74656e742d68656c7065722d746f70696373:
+      - content-helper-topics
+      tool_doc:
+      - doc
+      tool_id.6773632d616e6f6e796d6f75732d71756572696573:
+      - gsc-anonymous-queries
+      tool_id.6773632d6374722d62792d706f736974696f6e:
+      - gsc-ctr-by-position
+      tool_id.6773632d6b6579776f72642d686973746f7279:
+      - gsc-keyword-history
+      tool_id.6773632d6b6579776f726473:
+      - gsc-keywords
+      tool_id.6773632d6d6574726963732d62792d636f756e747279:
+      - gsc-metrics-by-country
+      tool_id.6773632d706167652d686973746f7279:
+      - gsc-page-history
+      tool_id.6773632d7061676573:
+      - gsc-pages
+      tool_id.6773632d70616765732d686973746f7279:
+      - gsc-pages-history
+      tool_id.6773632d706572666f726d616e63652d62792d646576696365:
+      - gsc-performance-by-device
+      tool_id.6773632d706572666f726d616e63652d62792d706f736974696f6e:
+      - gsc-performance-by-position
+      tool_id.6773632d706572666f726d616e63652d686973746f7279:
+      - gsc-performance-history
+      tool_id.6773632d706f736974696f6e732d686973746f7279:
+      - gsc-positions-history
+      tool_id.6b6579776f7264732d6578706c6f7265722d6d61746368696e672d7465726d73:
+      - keywords-explorer-matching-terms
+      tool_id.6b6579776f7264732d6578706c6f7265722d6f76657276696577:
+      - keywords-explorer-overview
+      tool_id.6b6579776f7264732d6578706c6f7265722d72656c617465642d7465726d73:
+      - keywords-explorer-related-terms
+      tool_id.6b6579776f7264732d6578706c6f7265722d7365617263682d73756767657374696f6e73:
+      - keywords-explorer-search-suggestions
+      tool_id.6b6579776f7264732d6578706c6f7265722d766f6c756d652d62792d636f756e747279:
+      - keywords-explorer-volume-by-country
+      tool_id.6b6579776f7264732d6578706c6f7265722d766f6c756d652d686973746f7279:
+      - keywords-explorer-volume-history
+      tool_id.6d616e6167656d656e742d6272616e642d72616461722d70726f6d707473:
+      - management-brand-radar-prompts
+      tool_id.6d616e6167656d656e742d6272616e642d72616461722d7265706f727473:
+      - management-brand-radar-reports
+      tool_id.6d616e6167656d656e742d6b6579776f72642d6c6973742d6b6579776f726473:
+      - management-keyword-list-keywords
+      tool_id.6d616e6167656d656e742d6b6579776f72642d6c69737473:
+      - management-keyword-lists
+      tool_id.6d616e6167656d656e742d6c6f636174696f6e73:
+      - management-locations
+      tool_id.6d616e6167656d656e742d70726f6a6563742d636f6d70657469746f7273:
+      - management-project-competitors
+      tool_id.6d616e6167656d656e742d70726f6a6563742d6b6579776f726473:
+      - management-project-keywords
+      tool_id.6d616e6167656d656e742d70726f6a65637473:
+      - management-projects
+      tool_id.7075626c69632d637261776c65722d69702d72616e676573:
+      - public-crawler-ip-ranges
+      tool_id.7075626c69632d637261776c65722d697073:
+      - public-crawler-ips
+      tool_id.7075626c69632d646f6d61696e2d726174696e672d66726565:
+      - public-domain-rating-free
+      tool_id.7075626c69632d646f6d61696e2d726174696e672d746f702d646f6d61696e73:
+      - public-domain-rating-top-domains
+      tool_id.72616e6b2d747261636b65722d636f6d70657469746f72732d646f6d61696e73:
+      - rank-tracker-competitors-domains
+      tool_id.72616e6b2d747261636b65722d636f6d70657469746f72732d6f76657276696577:
+      - rank-tracker-competitors-overview
+      tool_id.72616e6b2d747261636b65722d636f6d70657469746f72732d7061676573:
+      - rank-tracker-competitors-pages
+      tool_id.72616e6b2d747261636b65722d636f6d70657469746f72732d7374617473:
+      - rank-tracker-competitors-stats
+      tool_id.72616e6b2d747261636b65722d6f76657276696577:
+      - rank-tracker-overview
+      tool_id.72616e6b2d747261636b65722d736572702d6f76657276696577:
+      - rank-tracker-serp-overview
+      tool_id.736572702d6f76657276696577:
+      - serp-overview
+      tool_id.736974652d61756469742d697373756573:
+      - site-audit-issues
+      tool_id.736974652d61756469742d706167652d636f6e74656e74:
+      - site-audit-page-content
+      tool_id.736974652d61756469742d706167652d6578706c6f726572:
+      - site-audit-page-explorer
+      tool_id.736974652d61756469742d70726f6a65637473:
+      - site-audit-projects
+      tool_id.736974652d6578706c6f7265722d61692d726573706f6e7365732d636f756e74:
+      - site-explorer-ai-responses-count
+      tool_id.736974652d6578706c6f7265722d616c6c2d6261636b6c696e6b73:
+      - site-explorer-all-backlinks
+      tool_id.736974652d6578706c6f7265722d616e63686f7273:
+      - site-explorer-anchors
+      tool_id.736974652d6578706c6f7265722d6261636b6c696e6b732d7374617473:
+      - site-explorer-backlinks-stats
+      tool_id.736974652d6578706c6f7265722d62726f6b656e2d6261636b6c696e6b73:
+      - site-explorer-broken-backlinks
+      tool_id.736974652d6578706c6f7265722d637261776c65642d7061676573:
+      - site-explorer-crawled-pages
+      tool_id.736974652d6578706c6f7265722d646f6d61696e2d726174696e67:
+      - site-explorer-domain-rating
+      tool_id.736974652d6578706c6f7265722d646f6d61696e2d726174696e672d686973746f7279:
+      - site-explorer-domain-rating-history
+      tool_id.736974652d6578706c6f7265722d6b6579776f7264732d686973746f7279:
+      - site-explorer-keywords-history
+      tool_id.736974652d6578706c6f7265722d6c696e6b65642d616e63686f72732d65787465726e616c:
+      - site-explorer-linked-anchors-external
+      tool_id.736974652d6578706c6f7265722d6c696e6b65642d616e63686f72732d696e7465726e616c:
+      - site-explorer-linked-anchors-internal
+      tool_id.736974652d6578706c6f7265722d6c696e6b65642d646f6d61696e73:
+      - site-explorer-linked-domains
+      tool_id.736974652d6578706c6f7265722d6d657472696373:
+      - site-explorer-metrics
+      tool_id.736974652d6578706c6f7265722d6d6574726963732d62792d636f756e747279:
+      - site-explorer-metrics-by-country
+      tool_id.736974652d6578706c6f7265722d6d6574726963732d686973746f7279:
+      - site-explorer-metrics-history
+      tool_id.736974652d6578706c6f7265722d6f7267616e69632d636f6d70657469746f7273:
+      - site-explorer-organic-competitors
+      tool_id.736974652d6578706c6f7265722d6f7267616e69632d6b6579776f726473:
+      - site-explorer-organic-keywords
+      tool_id.736974652d6578706c6f7265722d6f75746c696e6b732d7374617473:
+      - site-explorer-outlinks-stats
+      tool_id.736974652d6578706c6f7265722d70616765732d62792d6261636b6c696e6b73:
+      - site-explorer-pages-by-backlinks
+      tool_id.736974652d6578706c6f7265722d70616765732d62792d696e7465726e616c2d6c696e6b73:
+      - site-explorer-pages-by-internal-links
+      tool_id.736974652d6578706c6f7265722d70616765732d62792d74726166666963:
+      - site-explorer-pages-by-traffic
+      tool_id.736974652d6578706c6f7265722d70616765732d686973746f7279:
+      - site-explorer-pages-history
+      tool_id.736974652d6578706c6f7265722d706169642d7061676573:
+      - site-explorer-paid-pages
+      tool_id.736974652d6578706c6f7265722d726566646f6d61696e732d686973746f7279:
+      - site-explorer-refdomains-history
+      tool_id.736974652d6578706c6f7265722d726566657272696e672d646f6d61696e73:
+      - site-explorer-referring-domains
+      tool_id.736974652d6578706c6f7265722d746f702d7061676573:
+      - site-explorer-top-pages
+      tool_id.736974652d6578706c6f7265722d746f74616c2d7365617263682d766f6c756d652d686973746f7279:
+      - site-explorer-total-search-volume-history
+      tool_id.736974652d6578706c6f7265722d75726c2d726174696e672d686973746f7279:
+      - site-explorer-url-rating-history
+      tool_id.736f6369616c2d6d656469612d61637469766974792d686973746f7279:
+      - social-media-activity-history
+      tool_id.736f6369616c2d6d656469612d617574686f7273:
+      - social-media-authors
+      tool_id.736f6369616c2d6d656469612d6368616e6e656c2d6d657472696373:
+      - social-media-channel-metrics
+      tool_id.736f6369616c2d6d656469612d6368616e6e656c73:
+      - social-media-channels
+      tool_id.736f6369616c2d6d656469612d706f73742d6d657472696373:
+      - social-media-post-metrics
+      tool_id.736f6369616c2d6d656469612d706f737473:
+      - social-media-posts
+      tool_id.737562736372697074696f6e2d696e666f2d6c696d6974732d616e642d7573616765:
+      - subscription-info-limits-and-usage
+      tool_id.7765622d616e616c79746963732d62726f777365722d76657273696f6e73:
+      - web-analytics-browser-versions
+      tool_id.7765622d616e616c79746963732d62726f777365722d76657273696f6e732d6368617274:
+      - web-analytics-browser-versions-chart
+      tool_id.7765622d616e616c79746963732d62726f7773657273:
+      - web-analytics-browsers
+      tool_id.7765622d616e616c79746963732d62726f77736572732d6368617274:
+      - web-analytics-browsers-chart
+      tool_id.7765622d616e616c79746963732d6368617274:
+      - web-analytics-chart
+      tool_id.7765622d616e616c79746963732d636974696573:
+      - web-analytics-cities
+      tool_id.7765622d616e616c79746963732d6369746965732d6368617274:
+      - web-analytics-cities-chart
+      tool_id.7765622d616e616c79746963732d636f6e74696e656e7473:
+      - web-analytics-continents
+      tool_id.7765622d616e616c79746963732d636f6e74696e656e74732d6368617274:
+      - web-analytics-continents-chart
+      tool_id.7765622d616e616c79746963732d636f756e7472696573:
+      - web-analytics-countries
+      tool_id.7765622d616e616c79746963732d636f756e74726965732d6368617274:
+      - web-analytics-countries-chart
+      tool_id.7765622d616e616c79746963732d64657669636573:
+      - web-analytics-devices
+      tool_id.7765622d616e616c79746963732d646576696365732d6368617274:
+      - web-analytics-devices-chart
+      tool_id.7765622d616e616c79746963732d656e7472792d7061676573:
+      - web-analytics-entry-pages
+      tool_id.7765622d616e616c79746963732d656e7472792d70616765732d6368617274:
+      - web-analytics-entry-pages-chart
+      tool_id.7765622d616e616c79746963732d657869742d7061676573:
+      - web-analytics-exit-pages
+      tool_id.7765622d616e616c79746963732d657869742d70616765732d6368617274:
+      - web-analytics-exit-pages-chart
+      tool_id.7765622d616e616c79746963732d6c616e677561676573:
+      - web-analytics-languages
+      tool_id.7765622d616e616c79746963732d6c616e6775616765732d6368617274:
+      - web-analytics-languages-chart
+      tool_id.7765622d616e616c79746963732d6f7065726174696e672d73797374656d73:
+      - web-analytics-operating-systems
+      tool_id.7765622d616e616c79746963732d6f7065726174696e672d73797374656d732d6368617274:
+      - web-analytics-operating-systems-chart
+      tool_id.7765622d616e616c79746963732d6f7065726174696e672d73797374656d732d76657273696f6e73:
+      - web-analytics-operating-systems-versions
+      tool_id.7765622d616e616c79746963732d6f7065726174696e672d73797374656d732d76657273696f6e732d6368617274:
+      - web-analytics-operating-systems-versions-chart
+      tool_id.7765622d616e616c79746963732d726566657272657273:
+      - web-analytics-referrers
+      tool_id.7765622d616e616c79746963732d7265666572726572732d6368617274:
+      - web-analytics-referrers-chart
+      tool_id.7765622d616e616c79746963732d736f757263652d6368616e6e656c73:
+      - web-analytics-source-channels
+      tool_id.7765622d616e616c79746963732d736f757263652d6368616e6e656c732d6368617274:
+      - web-analytics-source-channels-chart
+      tool_id.7765622d616e616c79746963732d736f7572636573:
+      - web-analytics-sources
+      tool_id.7765622d616e616c79746963732d736f75726365732d6368617274:
+      - web-analytics-sources-chart
+      tool_id.7765622d616e616c79746963732d7374617473:
+      - web-analytics-stats
+      tool_id.7765622d616e616c79746963732d746f702d7061676573:
+      - web-analytics-top-pages
+      tool_id.7765622d616e616c79746963732d746f702d70616765732d6368617274:
+      - web-analytics-top-pages-chart
+      tool_id.7765622d616e616c79746963732d75746d2d706172616d73:
+      - web-analytics-utm-params
+      tool_id.7765622d616e616c79746963732d75746d2d706172616d732d6368617274:
+      - web-analytics-utm-params-chart
+      tool_feedback:
+      - feedback
+      tool_id.6d616e6167656d656e742d6272616e642d72616461722d70726f6d7074732d637265617465:
+      - management-brand-radar-prompts-create
+      tool_id.6d616e6167656d656e742d6272616e642d72616461722d70726f6d7074732d64656c657465:
+      - management-brand-radar-prompts-delete
+      tool_id.6d616e6167656d656e742d6272616e642d72616461722d70726f6d7074732d757064617465:
+      - management-brand-radar-prompts-update
+      tool_id.6d616e6167656d656e742d6272616e642d72616461722d7265706f7274732d637265617465:
+      - management-brand-radar-reports-create
+      tool_id.6d616e6167656d656e742d6272616e642d72616461722d7265706f7274732d757064617465:
+      - management-brand-radar-reports-update
+      tool_id.6d616e6167656d656e742d6b6579776f72642d6c6973742d6b6579776f7264732d616464:
+      - management-keyword-list-keywords-add
+      tool_id.6d616e6167656d656e742d6b6579776f72642d6c6973742d6b6579776f7264732d64656c657465:
+      - management-keyword-list-keywords-delete
+      tool_id.6d616e6167656d656e742d6b6579776f72642d6c697374732d637265617465:
+      - management-keyword-lists-create
+      tool_id.6d616e6167656d656e742d6b6579776f72642d6c697374732d64656c657465:
+      - management-keyword-lists-delete
+      tool_id.6d616e6167656d656e742d70726f6a6563742d636f6d70657469746f72732d637265617465:
+      - management-project-competitors-create
+      tool_id.6d616e6167656d656e742d70726f6a6563742d636f6d70657469746f72732d64656c657465:
+      - management-project-competitors-delete
+      tool_id.6d616e6167656d656e742d70726f6a6563742d6b6579776f7264732d616464:
+      - management-project-keywords-add
+      tool_id.6d616e6167656d656e742d70726f6a6563742d6b6579776f7264732d64656c657465:
+      - management-project-keywords-delete
+      tool_id.6d616e6167656d656e742d70726f6a6563742d6b6579776f7264732d74616773:
+      - management-project-keywords-tags
+      tool_id.6d616e6167656d656e742d70726f6a6563742d6b6579776f7264732d746167732d64656c657465:
+      - management-project-keywords-tags-delete
+      tool_id.6d616e6167656d656e742d70726f6a656374732d637265617465:
+      - management-projects-create
+      tool_id.6d616e6167656d656e742d70726f6a656374732d64656c657465:
+      - management-projects-delete
+      tool_id.6d616e6167656d656e742d7570646174652d70726f6a656374:
+      - management-update-project
+      tool_id.736f6369616c2d6d656469612d706f73742d637265617465:
+      - social-media-post-create
+      tool_id.736f6369616c2d6d656469612d706f73742d64656c657465:
+      - social-media-post-delete
+      tool_id.736f6369616c2d6d656469612d706f73742d757064617465:
+      - social-media-post-update
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_id.62617463682d616e616c79736973:
+        label: Run a batch analysis of URLs and domains
+      tool_id.6272616e642d72616461722d61692d726573706f6e736573:
+        label: Get Brand Radar AI responses
+      tool_id.6272616e642d72616461722d61692d726573706f6e7365732d656e746974696573:
+        label: Get Brand Radar AI responses by entity
+      tool_id.6272616e642d72616461722d6369746174696f6e732d686973746f72792d656e746974696573:
+        label: Get Brand Radar citation history by entity
+      tool_id.6272616e642d72616461722d6369746174696f6e732d6f766572766965772d656e746974696573:
+        label: Get Brand Radar citation overview by entity
+      tool_id.6272616e642d72616461722d63697465642d646f6d61696e73:
+        label: Get Brand Radar cited domains
+      tool_id.6272616e642d72616461722d63697465642d646f6d61696e732d656e746974696573:
+        label: Get Brand Radar cited domains by entity
+      tool_id.6272616e642d72616461722d63697465642d7061676573:
+        label: Get Brand Radar cited pages
+      tool_id.6272616e642d72616461722d63697465642d70616765732d656e746974696573:
+        label: Get Brand Radar cited pages by entity
+      tool_id.6272616e642d72616461722d696d7072657373696f6e732d686973746f7279:
+        label: Get Brand Radar impressions history
+      tool_id.6272616e642d72616461722d696d7072657373696f6e732d686973746f72792d656e746974696573:
+        label: Get Brand Radar impressions history by entity
+      tool_id.6272616e642d72616461722d696d7072657373696f6e732d6f76657276696577:
+        label: Get Brand Radar impressions overview
+      tool_id.6272616e642d72616461722d696d7072657373696f6e732d6f766572766965772d656e746974696573:
+        label: Get Brand Radar impressions overview by entity
+      tool_id.6272616e642d72616461722d6d656e74696f6e732d686973746f7279:
+        label: Get Brand Radar mentions history
+      tool_id.6272616e642d72616461722d6d656e74696f6e732d686973746f72792d656e746974696573:
+        label: Get Brand Radar mentions history by entity
+      tool_id.6272616e642d72616461722d6d656e74696f6e732d6f76657276696577:
+        label: Get Brand Radar mentions overview
+      tool_id.6272616e642d72616461722d6d656e74696f6e732d6f766572766965772d656e746974696573:
+        label: Get Brand Radar mentions overview by entity
+      tool_id.6272616e642d72616461722d736f762d686973746f7279:
+        label: Get Brand Radar share of voice history
+      tool_id.6272616e642d72616461722d736f762d686973746f72792d656e746974696573:
+        label: Get Brand Radar share of voice history by entity
+      tool_id.6272616e642d72616461722d736f762d6f76657276696577:
+        label: Get Brand Radar share of voice overview
+      tool_id.6272616e642d72616461722d736f762d6f766572766965772d656e746974696573:
+        label: Get Brand Radar share of voice overview by entity
+      tool_id.636f6e74656e742d68656c7065722d746f70696373:
+        label: Get topics that ranking pages cover
+      tool_doc:
+        label: Read the Ahrefs API documentation
+      tool_id.6773632d616e6f6e796d6f75732d71756572696573:
+        label: Get Search Console anonymous queries
+      tool_id.6773632d6374722d62792d706f736974696f6e:
+        label: Get Search Console CTR by position
+      tool_id.6773632d6b6579776f72642d686973746f7279:
+        label: Get Search Console keyword history
+      tool_id.6773632d6b6579776f726473:
+        label: Get Search Console keywords
+      tool_id.6773632d6d6574726963732d62792d636f756e747279:
+        label: Get Search Console metrics by country
+      tool_id.6773632d706167652d686973746f7279:
+        label: Get Search Console page history
+      tool_id.6773632d7061676573:
+        label: Get Search Console pages
+      tool_id.6773632d70616765732d686973746f7279:
+        label: Get Search Console pages history
+      tool_id.6773632d706572666f726d616e63652d62792d646576696365:
+        label: Get Search Console performance by device
+      tool_id.6773632d706572666f726d616e63652d62792d706f736974696f6e:
+        label: Get Search Console performance by position
+      tool_id.6773632d706572666f726d616e63652d686973746f7279:
+        label: Get Search Console performance history
+      tool_id.6773632d706f736974696f6e732d686973746f7279:
+        label: Get Search Console positions history
+      tool_id.6b6579776f7264732d6578706c6f7265722d6d61746368696e672d7465726d73:
+        label: Get Keywords Explorer matching terms
+      tool_id.6b6579776f7264732d6578706c6f7265722d6f76657276696577:
+        label: Get Keywords Explorer overview
+      tool_id.6b6579776f7264732d6578706c6f7265722d72656c617465642d7465726d73:
+        label: Get Keywords Explorer related terms
+      tool_id.6b6579776f7264732d6578706c6f7265722d7365617263682d73756767657374696f6e73:
+        label: Get Keywords Explorer search suggestions
+      tool_id.6b6579776f7264732d6578706c6f7265722d766f6c756d652d62792d636f756e747279:
+        label: Get keyword volume by country
+      tool_id.6b6579776f7264732d6578706c6f7265722d766f6c756d652d686973746f7279:
+        label: Get keyword volume history
+      tool_id.6d616e6167656d656e742d6272616e642d72616461722d70726f6d707473:
+        label: List Brand Radar prompts
+      tool_id.6d616e6167656d656e742d6272616e642d72616461722d7265706f727473:
+        label: List Brand Radar reports
+      tool_id.6d616e6167656d656e742d6b6579776f72642d6c6973742d6b6579776f726473:
+        label: List keywords in a keyword list
+      tool_id.6d616e6167656d656e742d6b6579776f72642d6c69737473:
+        label: List keyword lists
+      tool_id.6d616e6167656d656e742d6c6f636174696f6e73:
+        label: List tracking locations
+      tool_id.6d616e6167656d656e742d70726f6a6563742d636f6d70657469746f7273:
+        label: List project competitors
+      tool_id.6d616e6167656d656e742d70726f6a6563742d6b6579776f726473:
+        label: List project keywords
+      tool_id.6d616e6167656d656e742d70726f6a65637473:
+        label: List projects
+      tool_id.7075626c69632d637261776c65722d69702d72616e676573:
+        label: Get Ahrefs crawler IP ranges
+      tool_id.7075626c69632d637261776c65722d697073:
+        label: Get Ahrefs crawler IP addresses
+      tool_id.7075626c69632d646f6d61696e2d726174696e672d66726565:
+        label: Get the Domain Rating of a site
+      tool_id.7075626c69632d646f6d61696e2d726174696e672d746f702d646f6d61696e73:
+        label: Get the top domains by Domain Rating
+      tool_id.72616e6b2d747261636b65722d636f6d70657469746f72732d646f6d61696e73:
+        label: Get Rank Tracker competitor domains
+      tool_id.72616e6b2d747261636b65722d636f6d70657469746f72732d6f76657276696577:
+        label: Get Rank Tracker competitors overview
+      tool_id.72616e6b2d747261636b65722d636f6d70657469746f72732d7061676573:
+        label: Get Rank Tracker competitor pages
+      tool_id.72616e6b2d747261636b65722d636f6d70657469746f72732d7374617473:
+        label: Get Rank Tracker competitor stats
+      tool_id.72616e6b2d747261636b65722d6f76657276696577:
+        label: Get Rank Tracker overview
+      tool_id.72616e6b2d747261636b65722d736572702d6f76657276696577:
+        label: Get Rank Tracker SERP overview
+      tool_id.736572702d6f76657276696577:
+        label: Get SERP overview
+      tool_id.736974652d61756469742d697373756573:
+        label: Get Site Audit issues
+      tool_id.736974652d61756469742d706167652d636f6e74656e74:
+        label: Get Site Audit page content
+      tool_id.736974652d61756469742d706167652d6578706c6f726572:
+        label: Explore Site Audit pages
+      tool_id.736974652d61756469742d70726f6a65637473:
+        label: List Site Audit projects
+      tool_id.736974652d6578706c6f7265722d61692d726573706f6e7365732d636f756e74:
+        label: Get AI citation counts for a site
+      tool_id.736974652d6578706c6f7265722d616c6c2d6261636b6c696e6b73:
+        label: Get all backlinks
+      tool_id.736974652d6578706c6f7265722d616e63686f7273:
+        label: Get backlink anchors
+      tool_id.736974652d6578706c6f7265722d6261636b6c696e6b732d7374617473:
+        label: Get backlink stats
+      tool_id.736974652d6578706c6f7265722d62726f6b656e2d6261636b6c696e6b73:
+        label: Get broken backlinks
+      tool_id.736974652d6578706c6f7265722d637261776c65642d7061676573:
+        label: Get crawled pages
+      tool_id.736974652d6578706c6f7265722d646f6d61696e2d726174696e67:
+        label: Get Domain Rating
+      tool_id.736974652d6578706c6f7265722d646f6d61696e2d726174696e672d686973746f7279:
+        label: Get Domain Rating history
+      tool_id.736974652d6578706c6f7265722d6b6579776f7264732d686973746f7279:
+        label: Get organic keywords history
+      tool_id.736974652d6578706c6f7265722d6c696e6b65642d616e63686f72732d65787465726e616c:
+        label: Get external link anchors
+      tool_id.736974652d6578706c6f7265722d6c696e6b65642d616e63686f72732d696e7465726e616c:
+        label: Get internal link anchors
+      tool_id.736974652d6578706c6f7265722d6c696e6b65642d646f6d61696e73:
+        label: Get linked domains
+      tool_id.736974652d6578706c6f7265722d6d657472696373:
+        label: Get site metrics
+      tool_id.736974652d6578706c6f7265722d6d6574726963732d62792d636f756e747279:
+        label: Get site metrics by country
+      tool_id.736974652d6578706c6f7265722d6d6574726963732d686973746f7279:
+        label: Get site metrics history
+      tool_id.736974652d6578706c6f7265722d6f7267616e69632d636f6d70657469746f7273:
+        label: Get organic competitors
+      tool_id.736974652d6578706c6f7265722d6f7267616e69632d6b6579776f726473:
+        label: Get organic keywords
+      tool_id.736974652d6578706c6f7265722d6f75746c696e6b732d7374617473:
+        label: Get outgoing link stats
+      tool_id.736974652d6578706c6f7265722d70616765732d62792d6261636b6c696e6b73:
+        label: Get pages by backlinks
+      tool_id.736974652d6578706c6f7265722d70616765732d62792d696e7465726e616c2d6c696e6b73:
+        label: Get pages by internal links
+      tool_id.736974652d6578706c6f7265722d70616765732d62792d74726166666963:
+        label: Get pages by traffic
+      tool_id.736974652d6578706c6f7265722d70616765732d686973746f7279:
+        label: Get pages history
+      tool_id.736974652d6578706c6f7265722d706169642d7061676573:
+        label: Get paid search pages
+      tool_id.736974652d6578706c6f7265722d726566646f6d61696e732d686973746f7279:
+        label: Get referring domains history
+      tool_id.736974652d6578706c6f7265722d726566657272696e672d646f6d61696e73:
+        label: Get referring domains
+      tool_id.736974652d6578706c6f7265722d746f702d7061676573:
+        label: Get top pages
+      tool_id.736974652d6578706c6f7265722d746f74616c2d7365617263682d766f6c756d652d686973746f7279:
+        label: Get total search volume history
+      tool_id.736974652d6578706c6f7265722d75726c2d726174696e672d686973746f7279:
+        label: Get URL Rating history
+      tool_id.736f6369616c2d6d656469612d61637469766974792d686973746f7279:
+        label: Get social media activity history
+      tool_id.736f6369616c2d6d656469612d617574686f7273:
+        label: Get social media authors
+      tool_id.736f6369616c2d6d656469612d6368616e6e656c2d6d657472696373:
+        label: Get social media channel metrics
+      tool_id.736f6369616c2d6d656469612d6368616e6e656c73:
+        label: List social media channels
+      tool_id.736f6369616c2d6d656469612d706f73742d6d657472696373:
+        label: Get social media post metrics
+      tool_id.736f6369616c2d6d656469612d706f737473:
+        label: List social media posts
+      tool_id.737562736372697074696f6e2d696e666f2d6c696d6974732d616e642d7573616765:
+        label: Get API limits and usage
+      tool_id.7765622d616e616c79746963732d62726f777365722d76657273696f6e73:
+        label: Get Web Analytics browser versions
+      tool_id.7765622d616e616c79746963732d62726f777365722d76657273696f6e732d6368617274:
+        label: Chart Web Analytics browser versions
+      tool_id.7765622d616e616c79746963732d62726f7773657273:
+        label: Get Web Analytics browsers
+      tool_id.7765622d616e616c79746963732d62726f77736572732d6368617274:
+        label: Chart Web Analytics browsers
+      tool_id.7765622d616e616c79746963732d6368617274:
+        label: Chart Web Analytics traffic
+      tool_id.7765622d616e616c79746963732d636974696573:
+        label: Get Web Analytics cities
+      tool_id.7765622d616e616c79746963732d6369746965732d6368617274:
+        label: Chart Web Analytics cities
+      tool_id.7765622d616e616c79746963732d636f6e74696e656e7473:
+        label: Get Web Analytics continents
+      tool_id.7765622d616e616c79746963732d636f6e74696e656e74732d6368617274:
+        label: Chart Web Analytics continents
+      tool_id.7765622d616e616c79746963732d636f756e7472696573:
+        label: Get Web Analytics countries
+      tool_id.7765622d616e616c79746963732d636f756e74726965732d6368617274:
+        label: Chart Web Analytics countries
+      tool_id.7765622d616e616c79746963732d64657669636573:
+        label: Get Web Analytics devices
+      tool_id.7765622d616e616c79746963732d646576696365732d6368617274:
+        label: Chart Web Analytics devices
+      tool_id.7765622d616e616c79746963732d656e7472792d7061676573:
+        label: Get Web Analytics entry pages
+      tool_id.7765622d616e616c79746963732d656e7472792d70616765732d6368617274:
+        label: Chart Web Analytics entry pages
+      tool_id.7765622d616e616c79746963732d657869742d7061676573:
+        label: Get Web Analytics exit pages
+      tool_id.7765622d616e616c79746963732d657869742d70616765732d6368617274:
+        label: Chart Web Analytics exit pages
+      tool_id.7765622d616e616c79746963732d6c616e677561676573:
+        label: Get Web Analytics languages
+      tool_id.7765622d616e616c79746963732d6c616e6775616765732d6368617274:
+        label: Chart Web Analytics languages
+      tool_id.7765622d616e616c79746963732d6f7065726174696e672d73797374656d73:
+        label: Get Web Analytics operating systems
+      tool_id.7765622d616e616c79746963732d6f7065726174696e672d73797374656d732d6368617274:
+        label: Chart Web Analytics operating systems
+      tool_id.7765622d616e616c79746963732d6f7065726174696e672d73797374656d732d76657273696f6e73:
+        label: Get Web Analytics operating system versions
+      tool_id.7765622d616e616c79746963732d6f7065726174696e672d73797374656d732d76657273696f6e732d6368617274:
+        label: Chart Web Analytics operating system versions
+      tool_id.7765622d616e616c79746963732d726566657272657273:
+        label: Get Web Analytics referrers
+      tool_id.7765622d616e616c79746963732d7265666572726572732d6368617274:
+        label: Chart Web Analytics referrers
+      tool_id.7765622d616e616c79746963732d736f757263652d6368616e6e656c73:
+        label: Get Web Analytics source channels
+      tool_id.7765622d616e616c79746963732d736f757263652d6368616e6e656c732d6368617274:
+        label: Chart Web Analytics source channels
+      tool_id.7765622d616e616c79746963732d736f7572636573:
+        label: Get Web Analytics sources
+      tool_id.7765622d616e616c79746963732d736f75726365732d6368617274:
+        label: Chart Web Analytics sources
+      tool_id.7765622d616e616c79746963732d7374617473:
+        label: Get Web Analytics stats
+      tool_id.7765622d616e616c79746963732d746f702d7061676573:
+        label: Get Web Analytics top pages
+      tool_id.7765622d616e616c79746963732d746f702d70616765732d6368617274:
+        label: Chart Web Analytics top pages
+      tool_id.7765622d616e616c79746963732d75746d2d706172616d73:
+        label: Get Web Analytics UTM parameters
+      tool_id.7765622d616e616c79746963732d75746d2d706172616d732d6368617274:
+        label: Chart Web Analytics UTM parameters
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_feedback:
+        label: Send feedback to Ahrefs
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167656d656e742d6272616e642d72616461722d70726f6d7074732d637265617465:
+        label: Create Brand Radar prompts
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167656d656e742d6272616e642d72616461722d70726f6d7074732d64656c657465:
+        label: Delete Brand Radar prompts
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167656d656e742d6272616e642d72616461722d70726f6d7074732d757064617465:
+        label: Update Brand Radar prompts
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167656d656e742d6272616e642d72616461722d7265706f7274732d637265617465:
+        label: Create a Brand Radar report
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167656d656e742d6272616e642d72616461722d7265706f7274732d757064617465:
+        label: Update a Brand Radar report
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167656d656e742d6b6579776f72642d6c6973742d6b6579776f7264732d616464:
+        label: Add keywords to a keyword list
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167656d656e742d6b6579776f72642d6c6973742d6b6579776f7264732d64656c657465:
+        label: Remove keywords from a keyword list
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167656d656e742d6b6579776f72642d6c697374732d637265617465:
+        label: Create a keyword list
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167656d656e742d6b6579776f72642d6c697374732d64656c657465:
+        label: Delete a keyword list
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167656d656e742d70726f6a6563742d636f6d70657469746f72732d637265617465:
+        label: Add project competitors
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167656d656e742d70726f6a6563742d636f6d70657469746f72732d64656c657465:
+        label: Remove project competitors
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167656d656e742d70726f6a6563742d6b6579776f7264732d616464:
+        label: Add project keywords
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167656d656e742d70726f6a6563742d6b6579776f7264732d64656c657465:
+        label: Remove project keywords
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167656d656e742d70726f6a6563742d6b6579776f7264732d74616773:
+        label: Tag project keywords
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167656d656e742d70726f6a6563742d6b6579776f7264732d746167732d64656c657465:
+        label: Remove tags from project keywords
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167656d656e742d70726f6a656374732d637265617465:
+        label: Create a project
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167656d656e742d70726f6a656374732d64656c657465:
+        label: Delete a project
+        approval_policy: fresh_consent_only
+      tool_id.6d616e6167656d656e742d7570646174652d70726f6a656374:
+        label: Update a project
+        approval_policy: fresh_consent_only
+      tool_id.736f6369616c2d6d656469612d706f73742d637265617465:
+        label: Create a social media post
+        approval_policy: fresh_consent_only
+      tool_id.736f6369616c2d6d656469612d706f73742d64656c657465:
+        label: Delete a social media post
+        approval_policy: fresh_consent_only
+      tool_id.736f6369616c2d6d656469612d706f73742d757064617465:
+        label: Update a social media post
+        approval_policy: fresh_consent_only
+surrogation:
+  name: ahrefs
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - ahrefs.com
+  - api.ahrefs.com
+  - app.ahrefs.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Ahrefs
+    text: Muse will access things like backlinks and domain ratings, keywords and search volumes, rank
+      tracking and SERP overviews, site audit issues and page content, brand mentions and brand-related
+      AI responses, impressions and share-of-voice histories, performance metrics by device, position
+      and country, and project and keyword-list management (create, update, delete).
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Ahrefs. To learn more, view their [terms](https://ahrefs.com/legal/terms)
+    and [privacy policy](https://ahrefs.com/legal/privacy-policy).

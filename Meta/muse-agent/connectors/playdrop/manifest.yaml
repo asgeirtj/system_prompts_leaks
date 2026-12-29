@@ -1,0 +1,137 @@
+connector: playdrop
+icon: playdrop
+version: 1
+display_name: PlayDrop
+description: Publish, manage, and share your browser games on PlayDrop
+cli:
+  binary: playdrop-connector-cli
+  skill: playdrop
+auth:
+  provider: playdrop
+  required: true
+  mcp:
+    endpoint: https://mcp.playdrop.ai/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.playdrop.ai/mcp/oauth/authorize
+      token_url: https://mcp.playdrop.ai/mcp/oauth/token
+      token_endpoint_auth_method: none
+      scope: playdrop:publish playdrop:read
+      registration_url: https://mcp.playdrop.ai/mcp/oauth/register
+      resource: https://mcp.playdrop.ai/mcp
+    tool_names:
+      tool_cancel_catalogue_upload:
+      - cancel_catalogue_upload
+      tool_cancel_game_upload:
+      - cancel_game_upload
+      tool_complete_catalogue_upload:
+      - complete_catalogue_upload
+      tool_complete_game_upload:
+      - complete_game_upload
+      tool_get_account:
+      - get_account
+      tool_get_documentation:
+      - get_documentation
+      tool_get_game_library:
+      - get_game_library
+      tool_get_game_version:
+      - get_game_version
+      tool_list_game_versions:
+      - list_game_versions
+      tool_list_games:
+      - list_games
+      tool_prepare_catalogue_upload:
+      - prepare_catalogue_upload
+      tool_prepare_game_upload:
+      - prepare_game_upload
+      tool_publish_game_version:
+      - publish_game_version
+      tool_send_feedback:
+      - send_feedback
+      tool_upload_game:
+      - upload_game
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_cancel_catalogue_upload:
+        label: Cancel unfinished catalogue items
+        approval_policy: fresh_consent_only
+      tool_cancel_game_upload:
+        label: Cancel a pending game upload
+        approval_policy: fresh_consent_only
+      tool_complete_catalogue_upload:
+        label: Complete a catalogue upload
+        approval_policy: fresh_consent_only
+      tool_complete_game_upload:
+        label: Publish an uploaded game
+        approval_policy: fresh_consent_only
+      tool_prepare_catalogue_upload:
+        label: Prepare a complete catalogue upload
+        approval_policy: fresh_consent_only
+      tool_prepare_game_upload:
+        label: Prepare a game upload with files
+        approval_policy: fresh_consent_only
+      tool_publish_game_version:
+        label: Publish an existing private game version
+        approval_policy: fresh_consent_only
+      tool_send_feedback:
+        label: Send feedback to the PlayDrop team
+        approval_policy: fresh_consent_only
+      tool_upload_game:
+        label: Publish or update an HTML game
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_account:
+        label: Read your PlayDrop account
+      tool_get_documentation:
+        label: Read PlayDrop publishing, SDK and server documentation
+      tool_get_game_library:
+        label: List your PlayDrop game library
+      tool_get_game_version:
+        label: Read an exact uploaded game version
+      tool_list_game_versions:
+        label: List uploaded game versions
+      tool_list_games:
+        label: List your PlayDrop games
+surrogation:
+  name: playdrop
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.playdrop.ai
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /mcp/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with PlayDrop
+    text: Muse will access things like your PlayDrop account, plan limits and game library, and can publish
+      games, upload and update game builds and send feedback.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with PlayDrop. To learn more, view their [terms](https://www.playdrop.ai/legal/terms)
+    and [privacy policy](https://www.playdrop.ai/legal/privacy).

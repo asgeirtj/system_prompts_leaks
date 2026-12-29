@@ -1,0 +1,10 @@
+id: inkspired
+title: "Inkspired"
+description: "Connect Muse to your Inkspired account to get AI help across your entire writing workflow. Ask where readers drop off and why, get summaries of comments and reviews, check chapters against your worldbuilding for inconsistencies, draft new chapters in your style, extract characters and places from any chapter and save them straight to your universe glossary, and proofread chapters with corrections you review and approve before anything changes."
+aliases: [inkspired-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

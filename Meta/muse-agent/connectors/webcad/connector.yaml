@@ -1,0 +1,10 @@
+id: webcad
+title: "WebCAD"
+description: "WebCAD lets you describe mechanical parts and assemblies in plain language and turn them into real 3D models. You can design plates, brackets, gears, linkages and more, then build and check them for collisions, joint travel and basic stress. Finished models can be exported as STEP files for use in other CAD tools, and rendered views let you inspect proportions from any angle. A WebCAD account is required; Free accounts include 25 credits per month and Pro accounts include 400."
+aliases: [webcad-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

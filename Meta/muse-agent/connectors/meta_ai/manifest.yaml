@@ -1,0 +1,51 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  provider: meta_ai
+  required: true
+connector: meta_ai
+category: productivity
+display_name: Meta AI
+description: Bring your Meta AI chats to Muse
+icon: meta_ai
+cli:
+  binary: meta-ai
+  skill: meta_ai
+peer_connection_default: ask
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    methods:
+      # Recall, read and opening a file share conversations.read: each reads
+      # the synced copy, and a file is part of the chat it came from.
+      conversations.read:
+        label: Read your Meta AI chats
+        approval_phrase: read your Meta AI chats
+commands:
+  status: null
+  recall: conversations.read
+  read: conversations.read
+  media: conversations.read
+# Draft copy pending PDS and legal approval. Once grants exist,
+# copy that changes what users agree to also needs a higher auth.consent_version
+# in connector.yaml.
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Search your Meta AI chats"
+      text: "Muse keeps a copy of your Meta AI chats so it can find things for you."
+    - icon: storage
+      title: "Stays in sync"
+      text: "Chats you delete in Meta AI are removed from Muse."
+    - icon: info
+      title: "Read-only"
+      text: "Muse can't change anything in Meta AI. Disconnect in Settings to delete Muse's copy."
+  callout_title: "Non-confidential connector"
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        confidential_vm:
+          text: "Meta AI is from Meta. This means the info exchanged is visible to Meta. [Learn more](https://muse.ai/privacy)"
+          placement: callout

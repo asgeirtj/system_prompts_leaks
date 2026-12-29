@@ -1,0 +1,9 @@
+id: ampac
+title: "AmPac"
+description: "Explore AmPac business loan options and application readiness."
+aliases: [ampac-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,9 @@
+id: tai_ecosistema
+title: "TAI - Ecosistema Inteligente"
+description: "Review merchant activity and manage campaigns with TAI - Ecosistema Inteligente."
+aliases: [tai-ecosistema-intelige-connector-cli]
+auth:
+  connect: api_key
+include_in_prompt: false
+availability:
+  confidential_vm: true

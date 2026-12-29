@@ -1,0 +1,12 @@
+id: threads
+title: "Threads"
+description: "Read Threads profiles, posts, replies, feeds, activity, insights, trends, search and saved posts, publish posts, save posts and organize them into folders, and tune feed ranking."
+aliases: [threads]
+include_in_prompt: true
+sites: [threads.com, threads.net]
+onboarding: true
+non_confidential: true
+availability:
+  confidential_vm: true
+auth:
+  confidential_vm_consent: true

@@ -1,0 +1,10 @@
+id: inkmotion
+title: "InkMotion"
+description: "Prepare and render videos from documents, inspect renders, edit scenes and check remaining balance."
+aliases: [inkmotion]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

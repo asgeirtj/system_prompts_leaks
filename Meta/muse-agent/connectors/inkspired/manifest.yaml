@@ -1,0 +1,171 @@
+connector: inkspired
+icon: inkspired
+version: 1
+display_name: Inkspired
+description: Work with your stories, chapters and worldbuilding on Inkspired
+cli:
+  binary: inkspired-connector-cli
+  skill: inkspired
+auth:
+  provider: inkspired
+  required: true
+  mcp:
+    endpoint: https://getinkspired.com/mcp/
+    oauth:
+      type: oauth
+      authorization_url: https://getinkspired.com/oauth/authorize/
+      token_url: https://getinkspired.com/oauth/token/
+      token_endpoint_auth_method: none
+      scope: analytics:read chapters:edit drafts:write notifications:read stories:read worldbuilding:write
+      cimd: true
+      resource: https://getinkspired.com/mcp
+    tool_names:
+      tool_add_glossary_entries:
+      - add_glossary_entries
+      tool_apply_chapter_corrections:
+      - apply_chapter_corrections
+      tool_create_chapter_draft:
+      - create_chapter_draft
+      tool_create_story:
+      - create_story
+      tool_create_universe:
+      - create_universe
+      tool_dismiss_chapter_suggestions:
+      - dismiss_chapter_suggestions
+      tool_get_chapter:
+      - get_chapter
+      tool_get_chapter_comments:
+      - get_chapter_comments
+      tool_get_story:
+      - get_story
+      tool_get_story_performance:
+      - get_story_performance
+      tool_get_story_reviews:
+      - get_story_reviews
+      tool_get_worldbuilding:
+      - get_worldbuilding
+      tool_get_writing_stats:
+      - get_writing_stats
+      tool_link_glossary_to_chapter:
+      - link_glossary_to_chapter
+      tool_link_story_to_universe:
+      - link_story_to_universe
+      tool_list_my_notifications:
+      - list_my_notifications
+      tool_list_my_stories:
+      - list_my_stories
+      tool_list_my_universes:
+      - list_my_universes
+      tool_restore_chapter_backup:
+      - restore_chapter_backup
+      tool_save_chapter_draft:
+      - save_chapter_draft
+      tool_suggest_chapter_corrections:
+      - suggest_chapter_corrections
+      tool_update_glossary_entry:
+      - update_glossary_entry
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_add_glossary_entries:
+        label: Add glossary entries
+        approval_policy: fresh_consent_only
+      tool_apply_chapter_corrections:
+        label: Apply chapter corrections
+        approval_policy: fresh_consent_only
+      tool_create_chapter_draft:
+        label: Create a draft chapter
+        approval_policy: fresh_consent_only
+      tool_create_story:
+        label: Create a story
+        approval_policy: fresh_consent_only
+      tool_create_universe:
+        label: Create a universe
+        approval_policy: fresh_consent_only
+      tool_dismiss_chapter_suggestions:
+        label: Dismiss chapter suggestions
+        approval_policy: fresh_consent_only
+      tool_link_glossary_to_chapter:
+        label: Link glossary entries to a chapter
+        approval_policy: fresh_consent_only
+      tool_link_story_to_universe:
+        label: Link a story to a universe
+        approval_policy: fresh_consent_only
+      tool_restore_chapter_backup:
+        label: Restore a chapter backup
+        approval_policy: fresh_consent_only
+      tool_save_chapter_draft:
+        label: Save a draft chapter
+        approval_policy: fresh_consent_only
+      tool_suggest_chapter_corrections:
+        label: Suggest chapter corrections
+        approval_policy: fresh_consent_only
+      tool_update_glossary_entry:
+        label: Update a glossary entry
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_get_chapter:
+        label: Read a chapter
+      tool_get_chapter_comments:
+        label: Get reader comments
+      tool_get_story:
+        label: Get story details
+      tool_get_story_performance:
+        label: Get story performance
+      tool_get_story_reviews:
+        label: Get reader reviews
+      tool_get_worldbuilding:
+        label: Get worldbuilding
+      tool_get_writing_stats:
+        label: Get writing stats
+      tool_list_my_notifications:
+        label: List my notifications
+      tool_list_my_stories:
+        label: List my stories
+      tool_list_my_universes:
+        label: List my universes
+surrogation:
+  name: inkspired
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - getinkspired.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token/
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Inkspired
+    text: Muse will access things like your stories, chapters, reader comments, reviews, performance stats,
+      worldbuilding and notifications, and can create and edit stories, chapters and worldbuilding, apply
+      corrections and restore backups.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Inkspired. To learn more, view their [terms](https://getinkspired.com/terms-of-use/)
+    and [privacy policy](https://getinkspired.com/privacy-policy/).

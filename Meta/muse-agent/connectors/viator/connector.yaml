@@ -1,0 +1,22 @@
+id: viator
+title: Viator
+description: Search and book Viator tours, activities, attraction tickets and experiences.
+aliases: [viator]
+search_terms: [travel, tour guides, tours, experiences, activities]
+include_in_prompt: false
+require_auth: false
+non_confidential: true
+features:
+  experience-search:
+    gk: hatch_experiences_enabled
+availability:
+  gk: hatch_connector_viator_launch
+  confidential_vm: true
+experiences:
+  guest_search: true
+  image_hosts: [tripadvisor.com]
+  site_hosts: [viator.com]
+  booking: in_chat
+  details: true
+  merge_rank: 10
+  score_correction_hundredths: 5

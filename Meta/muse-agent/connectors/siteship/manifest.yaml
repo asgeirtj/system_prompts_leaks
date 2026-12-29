@@ -1,0 +1,167 @@
+connector: siteship
+icon: siteship
+version: 1
+display_name: 'SiteShip: Business Websites'
+description: Create and update business websites with SiteShip.
+cli:
+  binary: siteship-business-websi-connector-cli
+  skill: siteship
+auth:
+  provider: siteship
+  required: true
+  mcp:
+    endpoint: https://app.siteship.ai/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://app.siteship.ai/authorize
+      token_url: https://app.siteship.ai/token
+      token_endpoint_auth_method: none
+      scope: mcp
+      registration_url: https://app.siteship.ai/register
+      resource: https://app.siteship.ai
+    tool_names:
+      tool_add_image:
+      - add_image
+      tool_check:
+      - check
+      tool_check_upload:
+      - check_upload
+      tool_confirm_publish:
+      - confirm_publish
+      tool_create_site:
+      - create_site
+      tool_domain:
+      - domain
+      tool_edit_files:
+      - edit_files
+      tool_get_profile:
+      - get_profile
+      tool_guide:
+      - guide
+      tool_history:
+      - history
+      tool_jobs:
+      - jobs
+      tool_leads:
+      - leads
+      tool_list_sites:
+      - list_sites
+      tool_preview:
+      - preview
+      tool_publish:
+      - publish
+      tool_read_files:
+      - read_files
+      tool_request_upload:
+      - request_upload
+      tool_site:
+      - site
+      tool_site_outline:
+      - site_outline
+      tool_versions:
+      - versions
+      tool_write_files:
+      - write_files
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_image:
+        label: Add an image to a site
+        approval_policy: fresh_consent_only
+      tool_confirm_publish:
+        label: Finalize publishing a site
+        approval_phrase: make the site's new version live
+        approval_policy: fresh_consent_only
+      tool_create_site:
+        label: Create a site
+        approval_policy: fresh_consent_only
+      tool_domain:
+        label: Connect, check or remove a custom domain
+        approval_policy: fresh_consent_only
+      tool_edit_files:
+        label: Edit files
+        approval_policy: fresh_consent_only
+      tool_history:
+        label: View, undo or redo draft changes
+        approval_policy: fresh_consent_only
+      tool_jobs:
+        label: Review and update site jobs
+        approval_policy: fresh_consent_only
+      tool_publish:
+        label: Publish a site draft
+        approval_policy: fresh_consent_only
+      tool_request_upload:
+        label: Upload images
+        approval_policy: fresh_consent_only
+      tool_site:
+        label: Rename or delete a site
+        approval_policy: fresh_consent_only
+      tool_versions:
+        label: List or restore published versions
+        approval_policy: fresh_consent_only
+      tool_write_files:
+        label: Create, overwrite or delete draft files
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_check:
+        label: Check a site for publication problems
+      tool_check_upload:
+        label: View images uploaded to a site draft
+      tool_get_profile:
+        label: View the SiteShip account profile
+      tool_guide:
+        label: Read the SiteShip guide
+      tool_leads:
+        label: View site form submissions
+        approval_policy: fresh_consent_only
+      tool_list_sites:
+        label: List sites
+      tool_preview:
+        label: Preview a site draft
+        approval_policy: fresh_consent_only
+      tool_read_files:
+        label: Read files
+      tool_site_outline:
+        label: View or search a site’s files
+surrogation:
+  name: siteship
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - app.siteship.ai
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: 'Level up with SiteShip: Business Websites'
+    text: Muse will access things like website creation and previews, site leads for summaries, and draft
+      updates to opening hours.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - 'Muse will exchange info with SiteShip: Business Websites. To learn more, view their [terms](https://siteship.ai/terms/)
+    and [privacy policy](https://siteship.ai/privacy/).'

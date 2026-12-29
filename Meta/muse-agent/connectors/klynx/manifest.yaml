@@ -1,0 +1,128 @@
+connector: klynx
+icon: klynx
+version: 1
+display_name: Klynx
+description: Create, schedule and publish social posts from your photos with Klynx
+cli:
+  binary: klynx-connector-cli
+  skill: klynx
+auth:
+  provider: klynx
+  required: true
+  mcp:
+    endpoint: https://app.klynx.ai/api/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://hzceldqcfsiugytwrjlm.supabase.co/auth/v1/oauth/authorize
+      token_url: https://hzceldqcfsiugytwrjlm.supabase.co/auth/v1/oauth/token
+      token_endpoint_auth_method: none
+      scope: email offline_access openid
+      registration_url: https://hzceldqcfsiugytwrjlm.supabase.co/auth/v1/oauth/clients/register
+      resource: https://app.klynx.ai/api/mcp
+    tool_names:
+      tool_klynx_cancel_scheduled_post:
+      - klynx_cancel_scheduled_post
+      tool_klynx_check_photo:
+      - klynx_check_photo
+      tool_klynx_create_post_pack:
+      - klynx_create_post_pack
+      tool_klynx_get_balance:
+      - klynx_get_balance
+      tool_klynx_get_connect_link:
+      - klynx_get_connect_link
+      tool_klynx_list_scheduled_posts:
+      - klynx_list_scheduled_posts
+      tool_klynx_list_social_accounts:
+      - klynx_list_social_accounts
+      tool_klynx_preview_publish:
+      - klynx_preview_publish
+      tool_klynx_publish_now:
+      - klynx_publish_now
+      tool_klynx_request_photo_upload:
+      - klynx_request_photo_upload
+      tool_klynx_schedule_post:
+      - klynx_schedule_post
+      tool_klynx_write_captions:
+      - klynx_write_captions
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_klynx_cancel_scheduled_post:
+        label: Cancel a scheduled post
+        approval_policy: fresh_consent_only
+      tool_klynx_create_post_pack:
+        label: Enhance photo and write captions
+        approval_policy: fresh_consent_only
+      tool_klynx_publish_now:
+        label: Publish a post now
+        approval_policy: fresh_consent_only
+      tool_klynx_request_photo_upload:
+        label: Request photo upload link
+        approval_policy: fresh_consent_only
+      tool_klynx_schedule_post:
+        label: Schedule a post
+        approval_policy: fresh_consent_only
+      tool_klynx_write_captions:
+        label: Write captions
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_klynx_check_photo:
+        label: Check photo suitability
+        approval_policy: fresh_consent_only
+      tool_klynx_get_balance:
+        label: Get Klynx plan allowance
+      tool_klynx_get_connect_link:
+        label: Get the link to connect Facebook or Instagram
+      tool_klynx_list_scheduled_posts:
+        label: List scheduled posts
+      tool_klynx_list_social_accounts:
+        label: List connected Facebook and Instagram accounts
+      tool_klynx_preview_publish:
+        label: Preview a post before publishing or scheduling
+        approval_policy: fresh_consent_only
+surrogation:
+  name: klynx
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - app.klynx.ai
+  - hzceldqcfsiugytwrjlm.supabase.co
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /auth/v1/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Klynx
+    text: Muse will access things like your photos, captions, connected Facebook Pages and Instagram accounts,
+      scheduled posts and plan allowance, and can create post packs, publish, schedule and cancel social
+      posts.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Klynx. To learn more, view their [terms](https://app.klynx.ai/terms)
+    and [privacy policy](https://app.klynx.ai/privacy).

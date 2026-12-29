@@ -1,0 +1,10 @@
+id: shopsbuilder
+title: "ShopsBuilder"
+description: "ShopsBuilder lets you set up and manage your online store through conversation. You can create stores, product categories, and products with variants, images, and pricing; publish items to sales channels; manage stock across warehouses; run catalogue promotions and sales; configure shipping zones and rates; review orders and customers; and get a sales summary for the last 7 or 30 days. An existing ShopsBuilder store and subscription are required."
+aliases: [shopsbuilder-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

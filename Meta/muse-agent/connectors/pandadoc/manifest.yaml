@@ -1,0 +1,333 @@
+connector: pandadoc
+icon: pandadoc
+version: 1
+display_name: PandaDoc
+description: Create, send, and manage PandaDoc documents, templates, contacts, and catalog items.
+cli:
+  binary: pandadoc-connector-cli
+  skill: pandadoc
+auth:
+  provider: pandadoc
+  required: true
+  mcp:
+    endpoint: https://mcp.pandadoc.com/v1/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.pandadoc.com/authorize
+      token_url: https://mcp.pandadoc.com/token
+      token_endpoint_auth_method: none
+      scope: documents:edit documents:read documents:send read write
+      registration_url: https://mcp.pandadoc.com/register
+      resource: https://mcp.pandadoc.com/v1/mcp
+    tool_names:
+      tool_catalog_categories_search:
+      - catalog_categories_search
+      tool_catalog_category_get:
+      - catalog_category_get
+      tool_catalog_category_tree:
+      - catalog_category_tree
+      tool_catalog_item_get:
+      - catalog_item_get
+      tool_catalog_items_search:
+      - catalog_items_search
+      tool_contacts_list:
+      - contacts_list
+      tool_contacts_search:
+      - contacts_search
+      tool_documents_audit_trail_get:
+      - documents_audit_trail_get
+      tool_documents_content_get:
+      - documents_content_get
+      tool_documents_details_get:
+      - documents_details_get
+      tool_documents_list:
+      - documents_list
+      tool_documents_metadata_batch_get:
+      - documents_metadata_batch_get
+      tool_documents_search:
+      - documents_search
+      tool_documents_status_get:
+      - documents_status_get
+      tool_documents_summary_get:
+      - documents_summary_get
+      tool_templates_details_get:
+      - templates_details_get
+      tool_templates_list:
+      - templates_list
+      tool_workspace_metadata_fields_list:
+      - workspace_metadata_fields_list
+      tool_catalog_category_create:
+      - catalog_category_create
+      tool_catalog_category_delete:
+      - catalog_category_delete
+      tool_catalog_category_update:
+      - catalog_category_update
+      tool_catalog_item_create:
+      - catalog_item_create
+      tool_catalog_item_delete:
+      - catalog_item_delete
+      tool_catalog_item_update:
+      - catalog_item_update
+      tool_contacts_create:
+      - contacts_create
+      tool_content_edit:
+      - content_edit
+      tool_documents_archive:
+      - documents_archive
+      tool_documents_content_edit:
+      - documents_content_edit
+      tool_documents_create:
+      - documents_create
+      tool_documents_duplicate:
+      - documents_duplicate
+      tool_documents_fields_assign:
+      - documents_fields_assign
+      tool_documents_link:
+      - documents_link
+      tool_documents_reminder_send:
+      - documents_reminder_send
+      tool_documents_send:
+      - documents_send
+      tool_documents_status_change:
+      - documents_status_change
+      tool_documents_update:
+      - documents_update
+      tool_feedback_submit:
+      - feedback_submit
+      tool_quotes_update:
+      - quotes_update
+      tool_recipients_add_cc:
+      - recipients_add_cc
+      tool_recipients_delete:
+      - recipients_delete
+      tool_recipients_edit:
+      - recipients_edit
+      tool_recipients_reassign:
+      - recipients_reassign
+      tool_templates_approval_workflow_update:
+      - templates_approval_workflow_update
+      tool_templates_create:
+      - templates_create
+      tool_templates_delete:
+      - templates_delete
+      tool_templates_duplicate:
+      - templates_duplicate
+      tool_templates_update:
+      - templates_update
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_catalog_categories_search:
+        label: Search product catalog categories
+        response_guard: disabled
+      tool_catalog_category_get:
+        label: Get catalog category details
+        response_guard: disabled
+      tool_catalog_category_tree:
+        label: Get catalog category tree
+        response_guard: disabled
+      tool_catalog_item_get:
+        label: Get catalog item details
+        response_guard: disabled
+      tool_catalog_items_search:
+        label: Search product catalog items
+        response_guard: disabled
+      tool_contacts_list:
+        label: Find a contact by email
+        response_guard: disabled
+      tool_contacts_search:
+        label: Search contacts
+        response_guard: disabled
+      tool_documents_audit_trail_get:
+        label: Get document audit trail
+        response_guard: disabled
+      tool_documents_content_get:
+        label: Get document content
+        response_guard: disabled
+      tool_documents_details_get:
+        label: Get document details
+        response_guard: disabled
+      tool_documents_list:
+        label: List documents
+        response_guard: disabled
+      tool_documents_metadata_batch_get:
+        label: Batch get document metadata
+        response_guard: disabled
+      tool_documents_search:
+        label: Search documents (full-text)
+        response_guard: disabled
+      tool_documents_status_get:
+        label: Get document status
+        response_guard: disabled
+      tool_documents_summary_get:
+        label: Get document summary
+        response_guard: disabled
+      tool_templates_details_get:
+        label: Get Template Details
+        response_guard: disabled
+      tool_templates_list:
+        label: List templates
+        response_guard: disabled
+      tool_workspace_metadata_fields_list:
+        label: List workspace metadata fields
+        response_guard: disabled
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_catalog_category_create:
+        label: Create a product catalog category
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_catalog_category_delete:
+        label: Delete a product catalog category
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_catalog_category_update:
+        label: Update a product catalog category
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_catalog_item_create:
+        label: Create a product catalog item
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_catalog_item_delete:
+        label: Delete catalog item
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_catalog_item_update:
+        label: Update a product catalog item
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_contacts_create:
+        label: Create a contact
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_content_edit:
+        label: Edit document, template or content library item content
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_documents_archive:
+        label: Archive document
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_documents_content_edit:
+        label: Edit document content
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_documents_create:
+        label: Create document
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_documents_duplicate:
+        label: Duplicate document
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_documents_fields_assign:
+        label: Assign document fields to recipients
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_documents_link:
+        label: Link document to CRM object
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_documents_reminder_send:
+        label: Send document reminder
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_documents_send:
+        label: Send document
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_documents_status_change:
+        label: Change document status
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_documents_update:
+        label: Update document
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_feedback_submit:
+        label: Send feedback to PandaDoc
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_quotes_update:
+        label: Update quotes
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_recipients_add_cc:
+        label: Add CC recipient to document
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_recipients_delete:
+        label: Delete document recipient
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_recipients_edit:
+        label: Edit document recipient
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_recipients_reassign:
+        label: Reassign signer (change signer)
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_templates_approval_workflow_update:
+        label: Create or replace Submit for approval configuration
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_templates_create:
+        label: Create template
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_templates_delete:
+        label: Delete template
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_templates_duplicate:
+        label: Duplicate template
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_templates_update:
+        label: Update template
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+surrogation:
+  name: pandadoc
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.pandadoc.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with PandaDoc
+    text: Muse will access things like documents and their content, templates, contacts, catalog categories
+      and items, recipients, document statuses and audit trails, quotes, and workspace metadata fields
+      in PandaDoc, and can create, edit, duplicate, send, archive, search, and link them.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with PandaDoc. To learn more, view their [terms](https://www.pandadoc.com/legal/master-services-agreement/)
+    and [privacy policy](https://www.pandadoc.com/legal/privacy-notice/).

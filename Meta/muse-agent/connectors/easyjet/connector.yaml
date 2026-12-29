@@ -1,0 +1,119 @@
+id: easyjet
+title: "easyJet"
+description: "Search easyJet flights and holiday packages, check easyJet flight status, and share easyJet links to book there."
+aliases: [easyjet]
+search_terms: [flights, airline tickets, low-cost airline, holiday packages, flight status, travel]
+include_in_prompt: false
+require_auth: false
+proactivity_reads: false
+availability:
+  confidential_vm: false
+
+auth:
+  hidden: true
+flights:
+  # easyJet's own fares (easyJet, easyJet Europe, easyJet Switzerland), in the
+  # flight-offers shape; its trips book on easyjet.com as the airline's policy says.
+  output: offers
+  booking: airline
+  airlines: [U2, EC, DS]
+  search:
+    # One departure airport, up to four arrivals, the return as days after
+    # the outbound, every traveler under 16 by age, GBP or EUR. easyJet may
+    # answer for other dates or relaxed filters, and says so.
+    command: [search_flights]
+    timeout_seconds: 45
+    fixed: [--served-only]
+    arguments_json: --arguments-json
+    output_flag: --json-output-file
+    notes: [dateNotice, relaxedFiltersNotice]
+    args:
+      origins:
+        to: departureAirport
+        list: first
+      destinations:
+        to: arrivalAirports
+        max: 4
+      departure_date: dateFrom
+      return_days: returnDays
+      adults: adults
+      child_ages:
+        to: childrenWithAges
+        infant_age: 1
+        adult_age: 16
+      currency:
+        to: currency
+        values: [GBP, EUR]
+        default: GBP
+    # The cheapest fares on one route over up to 31 days of the window, in
+    # GBP or EUR, for `flights dates`.
+    dates:
+      command: [search_flights]
+      timeout_seconds: 45
+      fixed: [--served-only]
+      arguments_json: --arguments-json
+      output_flag: --json-output-file
+      max_rows: 40
+      args:
+        origins:
+          to: departureAirport
+          list: first
+        destinations:
+          to: arrivalAirports
+          max: 1
+        departure_dates:
+          to: dateFrom
+          list: first
+        window_days:
+          to: searchDays
+          max: 31
+        stay_days: returnDays
+        currency:
+          to: currency
+          values: [GBP, EUR]
+      answer:
+        rows: offers
+        departure_date: slices.0.segments.0.depart
+        return_date: slices.1.segments.0.depart
+        price: price
+        currency: currency
+        airline: airline
+        empty: no_flights
+        not_served: route_not_served
+    # The cheapest fares to up to four named destinations from the first of
+    # the traveler's airports, for `flights destinations`.
+    destinations:
+      command: [search_flights]
+      timeout_seconds: 45
+      fixed: [--served-only]
+      arguments_json: --arguments-json
+      output_flag: --json-output-file
+      max_rows: 40
+      needs_destinations: true
+      args:
+        origins:
+          to: departureAirport
+          list: first
+        destinations:
+          to: arrivalAirports
+          max: 4
+        departure_dates:
+          to: dateFrom
+          list: first
+        window_days:
+          to: searchDays
+          max: 31
+        stay_days: returnDays
+        currency:
+          to: currency
+          values: [GBP, EUR]
+      answer:
+        rows: offers
+        destination: slices.0.segments.0.to
+        departure_date: slices.0.segments.0.depart
+        return_date: slices.1.segments.0.depart
+        price: price
+        currency: currency
+        airline: airline
+        empty: no_flights
+        not_served: route_not_served

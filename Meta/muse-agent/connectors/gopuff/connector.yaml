@@ -1,0 +1,12 @@
+id: gopuff
+title: "Gopuff"
+description: "Order groceries, including fresh food, snacks, drinks and alcohol, plus household items, for delivery in as little as 15 minutes from Gopuff, and track and cancel orders."
+aliases: [gopuff-connector-cli]
+search_terms: [grocery delivery, weekly groceries, convenience store, late night, beer, wine]
+sites: [gopuff.com]
+include_in_prompt: false
+require_auth: true
+availability:
+  confidential_vm: true
+auth:
+  authorize: cli

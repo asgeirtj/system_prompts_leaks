@@ -1,0 +1,9 @@
+id: deluxefx
+title: "DeluxeFX"
+description: "Exposure, white balance, and cinematic styling with editable DeluxeFX presets."
+aliases: [deluxefx-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,10 @@
+id: playdrop
+title: "PlayDrop"
+description: "Connect PlayDrop to publish and update your browser games, get shareable play links, list your game library, check your account plan and storage usage, and retrieve SDK documentation covering leaderboards, saves, and multiplayer. You can upload a complete HTML game in one step, save private draft versions for testing before going public, and send feedback directly to the PlayDrop team."
+aliases: [playdrop-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

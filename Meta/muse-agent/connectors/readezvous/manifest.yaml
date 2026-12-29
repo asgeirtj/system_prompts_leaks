@@ -1,0 +1,150 @@
+connector: readezvous
+icon: readezvous
+version: 1
+display_name: Readezvous
+description: Organize book club meetings, bookshelves and polls with Readezvous.
+cli:
+  binary: readezvous-connector-cli
+  skill: readezvous
+auth:
+  provider: readezvous
+  required: true
+  mcp:
+    endpoint: https://www.readezvous.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://www.readezvous.com/oauth/authorize
+      token_url: https://www.readezvous.com/oauth/token
+      token_endpoint_auth_method: none
+      scope: club:read club:write member:act member:read offline_access
+      cimd: true
+      resource: https://www.readezvous.com/mcp
+    tool_names:
+      tool_add_to_bookshelf:
+      - add_to_bookshelf
+      tool_cast_vote:
+      - cast_vote
+      tool_close_poll:
+      - close_poll
+      tool_create_date_poll:
+      - create_date_poll
+      tool_create_meeting:
+      - create_meeting
+      tool_create_poll:
+      - create_poll
+      tool_find_book:
+      - find_book
+      tool_get_attention_items:
+      - get_attention_items
+      tool_get_bookshelf:
+      - get_bookshelf
+      tool_get_club:
+      - get_club
+      tool_get_meetings:
+      - get_meetings
+      tool_get_polls:
+      - get_polls
+      tool_get_reading_history:
+      - get_reading_history
+      tool_get_share_text:
+      - get_share_text
+      tool_mark_shared:
+      - mark_shared
+      tool_select_winner:
+      - select_winner
+      tool_submit_rsvp:
+      - submit_rsvp
+      tool_update_meeting:
+      - update_meeting
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_to_bookshelf:
+        label: Add books to the club’s bookshelf
+        approval_policy: fresh_consent_only
+      tool_cast_vote:
+        label: Cast a vote in a club poll
+        approval_policy: fresh_consent_only
+      tool_close_poll:
+        label: Close a club poll
+        approval_policy: fresh_consent_only
+      tool_create_date_poll:
+        label: Create a meeting date poll
+        approval_policy: fresh_consent_only
+      tool_create_meeting:
+        label: Create a book club meeting
+        approval_policy: fresh_consent_only
+      tool_create_poll:
+        label: Create a book selection poll
+        approval_policy: fresh_consent_only
+      tool_mark_shared:
+        label: Mark a meeting or poll link as shared
+        approval_policy: fresh_consent_only
+      tool_select_winner:
+        label: Select the winning book or meeting date
+        approval_policy: fresh_consent_only
+      tool_submit_rsvp:
+        label: Submit an RSVP to a club meeting
+        approval_policy: fresh_consent_only
+      tool_update_meeting:
+        label: Update a book club meeting
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_find_book:
+        label: Find a book by title or author
+      tool_get_attention_items:
+        label: Find tasks for a club organizer
+      tool_get_bookshelf:
+        label: View the club’s bookshelf
+      tool_get_club:
+        label: View the clubs you organize
+      tool_get_meetings:
+        label: Get meetings
+      tool_get_polls:
+        label: Get polls
+      tool_get_reading_history:
+        label: Get reading history
+      tool_get_share_text:
+        label: Get a club, meeting or poll share link
+surrogation:
+  name: readezvous
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - www.readezvous.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Readezvous
+    text: Muse will access things like your club, bookshelf, reading history, meetings and polls, and
+      can add books, schedule meetings, submit RSVPs and cast votes.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Readezvous. To learn more, view their [terms](https://www.readezvous.com/terms)
+    and [privacy policy](https://www.readezvous.com/privacy).

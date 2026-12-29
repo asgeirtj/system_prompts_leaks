@@ -1,0 +1,69 @@
+connector: akechi
+icon: akechi
+version: 1
+display_name: Akechi
+description: Search Akechi groceries, check shipping and start a checkout.
+cli:
+  binary: akechi-connector-cli
+  skill: akechi
+auth:
+  provider: akechi
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://akechi.net/api/storefront/mcp
+    tool_names:
+      tool_create_checkout:
+      - create_checkout
+      tool_get_product:
+      - get_product
+      tool_quote_shipping:
+      - quote_shipping
+      tool_search_products:
+      - search_products
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_create_checkout:
+        label: Create a checkout link
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_product:
+        label: View a product's details
+      tool_quote_shipping:
+        label: Estimate an order's price
+        approval_policy: fresh_consent_only
+      tool_search_products:
+        label: Search Akechi products
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Akechi
+    text: Muse will access things like Akechi products, prices and shipping quotes, and can share your name,
+      contact details and address with Akechi to create orders you pay for on Stripe.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Akechi. To learn more, view their [terms](https://akechi.net/store/terms)
+    and [privacy policy](https://akechi.net/store/privacy).
+gating:
+  allowed_countries:
+    default: [US, PR, GU, VI, AS, MP]
+    exempt_vm_channels: [prod, quail, canary, internal-test, external-muse-connector-developers]

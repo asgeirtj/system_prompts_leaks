@@ -1,0 +1,10 @@
+id: the_prompting_company
+title: "The Prompting Company"
+description: "See how AI answer engines talk about your product with The Prompting Company. Muse can show share of voice against competitors, cited sources, sentiment and traffic, and manage your tracked prompts, topics, views and tracked URLs. It can also write, approve, publish, unpublish and delete content pages on your live site, and update product details and knowledge files."
+aliases: [the-prompting-company-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

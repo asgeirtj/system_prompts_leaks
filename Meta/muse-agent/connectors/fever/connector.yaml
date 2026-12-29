@@ -1,0 +1,21 @@
+id: fever
+title: "Fever"
+description: "Find events, experiences and venues on Fever, check US movie and cinema showtimes, and share Fever links to book there."
+aliases: [fever-connector-cli]
+include_in_prompt: false
+require_auth: false
+proactivity_reads: false
+non_confidential: true
+availability:
+  gk: hatch_connector_fever_launch
+  confidential_vm: true
+experiences:
+  guest_search: true
+  image_hosts: [feverup.com]
+  site_hosts: [feverup.com]
+  booking: site
+  details: true
+  merge_rank: 20
+
+auth:
+  hidden: true

@@ -1,0 +1,92 @@
+connector: wem_price_compare
+icon: wem_price_compare
+version: 1
+display_name: WEM Price Compare
+description: Search products and compare retailer prices with WEM Price Compare.
+cli:
+  binary: wem-price-compare-connector-cli
+  skill: wem_price_compare
+auth:
+  provider: wem_price_compare
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://wem3.ai/api/mcp
+    tool_names:
+      tool_compare_offers:
+      - compare_offers
+      tool_compare_products:
+      - compare_products
+      tool_find_lowest_price:
+      - find_lowest_price
+      tool_get_categories:
+      - get_categories
+      tool_get_evidence_receipt:
+      - get_evidence_receipt
+      tool_get_product:
+      - get_product
+      tool_lookup_products:
+      - lookup_products
+      tool_search_products:
+      - search_products
+      tool_search_promotions:
+      - search_promotions
+      tool_semantic_search:
+      - semantic_search
+      tool_verify_offer:
+      - verify_offer
+    protocol_version: '2025-06-18'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_compare_offers:
+        label: Compare retailer offers for one product
+      tool_compare_products:
+        label: Compare several products
+      tool_find_lowest_price:
+        label: Find the lowest listed price
+      tool_get_categories:
+        label: List shopping categories
+      tool_get_evidence_receipt:
+        label: Look up a verification receipt by id
+      tool_get_product:
+        label: View a product's details
+      tool_lookup_products:
+        label: Look up several products by barcode
+      tool_search_products:
+        label: Search products across retailers
+      tool_search_promotions:
+        label: Find current retailer promotions
+      tool_semantic_search:
+        label: Find products by description
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_verify_offer:
+        label: Check whether a price claim is true
+        approval_policy: fresh_consent_only
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with WEM Price Compare
+    text: Muse will access things like product prices, retailer offers, barcodes and discount codes for
+      product searches, price comparisons and quoted-price checks.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with WEM Price Compare. To learn more, view their [terms](https://wem3.ai/terms)
+    and [privacy policy](https://wem3.ai/privacy).

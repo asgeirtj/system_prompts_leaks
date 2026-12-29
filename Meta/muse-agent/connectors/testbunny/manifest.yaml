@@ -1,0 +1,236 @@
+connector: testbunny
+icon: testbunny
+version: 1
+display_name: TestBunny
+description: CRO and A/B testing for your store or site
+cli:
+  binary: testbunny-connector-cli
+  skill: testbunny
+auth:
+  provider: testbunny
+  required: true
+  mcp:
+    endpoint: https://mcp.testbunny.ai/
+    oauth:
+      type: oauth
+      authorization_url: https://jgdyzoeqxqozrxgatifs.supabase.co/auth/v1/oauth/authorize
+      token_url: https://jgdyzoeqxqozrxgatifs.supabase.co/auth/v1/oauth/token
+      token_endpoint_auth_method: none
+      scope: email offline_access openid profile
+      registration_url: https://jgdyzoeqxqozrxgatifs.supabase.co/auth/v1/oauth/clients/register
+      resource: https://mcp.testbunny.ai
+    tool_names:
+      tool_apply_edit:
+      - apply_edit
+      tool_create_catalog_test:
+      - create_catalog_test
+      tool_create_experiment:
+      - create_experiment
+      tool_create_offer:
+      - create_offer
+      tool_create_test_draft:
+      - create_test_draft
+      tool_explain_result:
+      - explain_result
+      tool_find:
+      - find
+      tool_get_catalog_test_report:
+      - get_catalog_test_report
+      tool_get_experiment_results:
+      - get_experiment_results
+      tool_get_patterns:
+      - get_patterns
+      tool_get_shopper_audit:
+      - get_shopper_audit
+      tool_launch_experiment:
+      - launch_experiment
+      tool_list_analyses:
+      - list_analyses
+      tool_list_catalog_tests:
+      - list_catalog_tests
+      tool_list_clients:
+      - list_clients
+      tool_list_experiments:
+      - list_experiments
+      tool_list_funnels:
+      - list_funnels
+      tool_list_learnings:
+      - list_learnings
+      tool_list_offers:
+      - list_offers
+      tool_list_recommendations:
+      - list_recommendations
+      tool_list_recordings:
+      - list_recordings
+      tool_list_shopper_audits:
+      - list_shopper_audits
+      tool_preview_edit:
+      - preview_edit
+      tool_query_heatmap:
+      - query_heatmap
+      tool_read_store_policies:
+      - read_store_policies
+      tool_revert_audit_fix:
+      - revert_audit_fix
+      tool_review_page:
+      - review_page
+      tool_rollback_edit:
+      - rollback_edit
+      tool_run_shopper_audit:
+      - run_shopper_audit
+      tool_scan_store:
+      - scan_store
+      tool_search_catalog_products:
+      - search_catalog_products
+      tool_ship_catalog_test:
+      - ship_catalog_test
+      tool_ship_winner:
+      - ship_winner
+      tool_start_catalog_test:
+      - start_catalog_test
+      tool_stop_catalog_test:
+      - stop_catalog_test
+      tool_sync_offers:
+      - sync_offers
+      tool_write_store_policy:
+      - write_store_policy
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_apply_edit:
+        label: Apply an edit to the test variant
+        approval_policy: fresh_consent_only
+      tool_create_catalog_test:
+        label: Create a draft catalog test
+        approval_policy: fresh_consent_only
+      tool_create_experiment:
+        label: Create a draft test
+        approval_policy: fresh_consent_only
+      tool_create_offer:
+        label: Create a Smart Offer
+        approval_policy: fresh_consent_only
+      tool_create_test_draft:
+        label: Save a test idea
+        approval_policy: fresh_consent_only
+      tool_launch_experiment:
+        label: Launch a test to visitors
+        approval_policy: fresh_consent_only
+      tool_revert_audit_fix:
+        label: Put version A back on the product
+        approval_policy: fresh_consent_only
+      tool_review_page:
+        label: Review a page
+        approval_policy: fresh_consent_only
+      tool_rollback_edit:
+        label: Roll back an edit
+        approval_policy: fresh_consent_only
+      tool_run_shopper_audit:
+        label: Run the AI Shopper Audit
+        approval_policy: fresh_consent_only
+      tool_scan_store:
+        label: Scan a store
+        approval_policy: fresh_consent_only
+      tool_ship_catalog_test:
+        label: Ship version B to the live products
+        approval_policy: fresh_consent_only
+      tool_ship_winner:
+        label: Ship the winning variant
+        approval_policy: fresh_consent_only
+      tool_start_catalog_test:
+        label: Start a catalog test on the live store
+        approval_policy: fresh_consent_only
+      tool_stop_catalog_test:
+        label: Stop a catalog test (version A back)
+        approval_policy: fresh_consent_only
+      tool_sync_offers:
+        label: Push Smart Offers to Shopify
+        approval_policy: fresh_consent_only
+      tool_write_store_policy:
+        label: Write a returns or shipping policy
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_explain_result:
+        label: Explain a result
+      tool_find:
+        label: Find a test or store
+      tool_get_catalog_test_report:
+        label: Get a catalog test report
+      tool_get_experiment_results:
+        label: Get test results
+      tool_get_patterns:
+        label: Get winning patterns
+      tool_get_shopper_audit:
+        label: Open an AI Shopper Audit
+      tool_list_analyses:
+        label: List page reviews
+      tool_list_catalog_tests:
+        label: List catalog tests
+      tool_list_clients:
+        label: List stores
+      tool_list_experiments:
+        label: List tests
+      tool_list_funnels:
+        label: List funnels
+      tool_list_learnings:
+        label: List learnings
+      tool_list_offers:
+        label: List Smart Offers
+      tool_list_recommendations:
+        label: List recommendations
+      tool_list_recordings:
+        label: List session replays
+      tool_list_shopper_audits:
+        label: List AI Shopper Audits
+      tool_preview_edit:
+        label: Preview a page edit
+      tool_query_heatmap:
+        label: Query heatmap data
+      tool_read_store_policies:
+        label: Read returns & shipping policies
+      tool_search_catalog_products:
+        label: Search store products
+surrogation:
+  name: testbunny
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - jgdyzoeqxqozrxgatifs.supabase.co
+  - mcp.testbunny.ai
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /auth/v1/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with TestBunny
+    text: Muse will access things like your store pages, products, experiments, results, audits, heatmaps
+      and recordings, and can edit live pages, launch or ship tests, change offers and update store policies.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with TestBunny. To learn more, view their [terms](https://www.testbunny.ai/terms)
+    and [privacy policy](https://www.testbunny.ai/privacy).

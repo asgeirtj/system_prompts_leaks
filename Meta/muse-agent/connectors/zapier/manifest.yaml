@@ -1,0 +1,234 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  provider: zapier
+  required: true
+  mcp:
+    endpoint: https://mcp.zapier.com/api/v1/connect
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.zapier.com/oauth/authorize
+      token_url: https://mcp.zapier.com/api/v1/oauth/token
+      # Zapier advertises RFC 7591 Dynamic Client Registration. Authd obtains
+      # a per-VM public client identity; no shared secret enters Muse.
+      registration_url: https://mcp.zapier.com/api/v1/oauth/register
+      revoke_url: https://mcp.zapier.com/api/v1/oauth/revoke
+      scope: openid profile email
+    # Zapier's agentic-mode tools have fixed names. Managed-mode tools are
+    # intentionally unavailable until each dynamic action can be classified.
+    tool_names:
+      actions.read: [inspect_zapier_actions, discover_zapier_actions]
+      # Zapier classifies the selected dynamic action as read-only, so
+      # execution still asks rather than trusting that provider-owned label.
+      actions.execute_read: [execute_zapier_read_action]
+      connections.read: [list_zapier_connections]
+      configuration.read: [get_configuration_url]
+      skills.read: [list_zapier_skills, get_zapier_skill]
+      actions.configure: [enable_zapier_action, disable_zapier_action, auto_provision_mcp]
+      actions.execute: [execute_zapier_write_action, write_code_action, run_workflow, run_workflow_draft]
+      connections.manage: [manage_zapier_connections]
+      skills.manage: [create_zapier_skill, update_zapier_skill]
+      skills.delete: [delete_zapier_skill]
+      feedback.send: [send_feedback]
+      workflows.read:
+        - list_workflows
+        - get_workflow
+        - list_workflow_runs
+        - check_workflow_run
+        - get_run_output
+        - list_workflow_versions
+        - get_workflow_version
+        - list_workflow_drafts
+        - get_workflow_draft
+        - search_triggers
+        - get_trigger_fields
+        - get_trigger_field_choices
+        - get_trigger_run
+      workflows.manage:
+        - create_workflow
+        - import_zap_to_workflow
+        - update_workflow
+        - enable_workflow
+        - disable_workflow
+        - publish_workflow_draft
+      workflows.delete: [delete_workflow, discard_workflow_draft]
+      workflow_drafts.manage: [create_workflow_draft, update_workflow_draft]
+    cli:
+      about: Use Zapier's official remote MCP server
+      display_name: Zapier
+      list_tools_method: actions.read
+      commands:
+        status: {about: "Check OAuth state and, when connected, verify the MCP server"}
+        authorize-url: {about: Generate an OAuth authorization URL}
+        exchange-code: {about: Exchange an OAuth authorization code for tokens}
+        refresh: {about: Refresh the stored access token}
+        disconnect: {about: Delete the stored OAuth connection}
+        list-tools: {about: List the live MCP tools and schemas}
+        call-tool: {about: Call a reviewed tool from the official MCP server}
+      # Workflow trigger URLs can carry credentials that run the workflow.
+      redact_result_keys: [trigger_url, triggerUrl]
+      approval:
+        actions:
+          execute_zapier_read_action: Run a Zapier action
+          execute_zapier_write_action: Run a Zapier action that makes changes
+          write_code_action: Run code through Zapier
+          enable_zapier_action: Enable a Zapier action
+          disable_zapier_action: Disable a Zapier action
+          auto_provision_mcp: Configure Zapier actions
+          manage_zapier_connections: Manage Zapier connections
+          create_zapier_skill: Create a Zapier skill
+          update_zapier_skill: Update a Zapier skill
+          delete_zapier_skill: Delete a Zapier skill
+          send_feedback: Send feedback to Zapier
+        labels:
+          id: ID
+          actionid: Zapier action
+          actionname: Action name
+          connectionid: Connection
+          skillid: Skill
+          app: App
+          appname: App
+          name: Name
+          title: Name
+          instructions: Action inputs
+          input: Action inputs
+          data: Action inputs
+          params: Action inputs
+          parameters: Action inputs
+          code: Code
+          feedback: Content
+          message: Content
+          content: Content
+          description: Content
+        semantic:
+          actionname: name
+          app: name
+          appname: name
+          name: name
+          title: name
+          instructions: body
+          input: body
+          code: body
+          feedback: body
+          message: body
+          content: body
+          description: body
+          status: status
+          enabled: status
+        priority:
+          id: 0
+          actionid: 0
+          connectionid: 0
+          skillid: 0
+          actionname: 1
+          app: 1
+          appname: 1
+          name: 1
+          title: 1
+          instructions: 3
+          input: 3
+          code: 3
+          feedback: 3
+          message: 3
+          content: 3
+          description: 3
+connector: zapier
+category: business
+display_name: Zapier
+description: Automate workflows across your apps
+icon: zapier
+request_quota:
+  mode: shadow
+  workers: [zapier]
+  queries_per_minute: 50
+  burst: 10
+cli:
+  binary: zapier
+  skill: zapier
+  service: zapier
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    methods:
+      actions.read:
+        label: Find and inspect actions
+        approval_phrase: inspect available actions in Zapier
+      connections.read:
+        label: Read connections
+        approval_phrase: read connections in Zapier
+      configuration.read:
+        label: Open Zapier configuration
+        approval_phrase: open Zapier configuration
+      skills.read:
+        label: Read Zapier skills
+        approval_phrase: read skills in Zapier
+      workflows.read:
+        label: Read workflows and triggers
+        approval_phrase: read workflows and triggers
+        # Run results and trigger samples carry text from the user's connected apps.
+        response_guard: verification_codes
+  write:
+    default: ask
+    label: Write and delete permissions
+    methods:
+      actions.execute_read:
+        label: Run Zapier-labeled read actions
+        approval_phrase: run a Zapier-labeled read action
+        response_guard: verification_codes
+      actions.configure:
+        label: Configure actions
+        approval_phrase: configure actions in Zapier
+      actions.execute:
+        label: Run actions that make changes
+        approval_phrase: run an action that makes changes through Zapier
+      connections.manage:
+        label: Manage connections
+        approval_phrase: manage connections in Zapier
+      skills.manage:
+        label: Create or update skills
+        approval_phrase: create or update skills in Zapier
+      skills.delete:
+        label: Delete skills
+        approval_phrase: delete skills from Zapier
+      feedback.send:
+        label: Send feedback
+        approval_phrase: send feedback to Zapier
+      workflows.manage:
+        label: Manage workflows
+        approval_phrase: manage workflows
+      workflows.delete:
+        label: Delete workflows and drafts
+        approval_phrase: delete workflows and drafts
+      workflow_drafts.manage:
+        default: allow
+        label: Create or edit workflow drafts
+        approval_phrase: create or edit workflow drafts in Zapier
+        response_guard: verification_codes
+commands:
+  status: null
+  authorize-url: null
+  exchange-code: null
+  refresh: null
+  disconnect: null
+  list-tools: actions.read
+  # Each reviewed provider tool selects its own method at runtime.
+  call-tool: null
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Zapier"
+      text: "Muse will access things like Zaps, connected apps and workflow history."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Zapier. To learn more, view their [terms](https://zapier.com/legal) and [privacy policy](https://zapier.com/privacy)."

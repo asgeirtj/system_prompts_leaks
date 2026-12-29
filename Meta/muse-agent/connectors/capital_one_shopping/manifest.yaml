@@ -1,0 +1,83 @@
+connector: capital_one_shopping
+icon: capital_one_shopping
+version: 1
+display_name: Capital One Shopping
+description: Find reward rates, coupons, and featured offers from Capital One Shopping.
+cli:
+  binary: capital-one-shopping-connector-cli
+  skill: capital_one_shopping
+auth:
+  provider: capital_one_shopping
+  required: true
+  mcp:
+    endpoint: https://connector.capitaloneshopping.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://connector.capitaloneshopping.com/auth/authorize
+      token_url: https://connector.capitaloneshopping.com/auth/token
+      token_endpoint_auth_method: none
+      scope: offline_access read:default
+      registration_url: https://connector.capitaloneshopping.com/auth/register
+      resource: https://connector.capitaloneshopping.com/mcp
+    tool_names:
+      tool_get_account_summary:
+      - get_account_summary
+      tool_get_rewards_and_coupons_for_url:
+      - get_rewards_and_coupons_for_url
+      tool_get_todays_featured_offers:
+      - get_todays_featured_offers
+      tool_verify_shopping_trip_activation:
+      - verify_shopping_trip_activation
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+  collapse_approval_details: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_account_summary:
+        label: User Context
+      tool_get_rewards_and_coupons_for_url:
+        label: Capital One Shopping Rewards Offers, and Coupons Batch Tool
+        approval_policy: fresh_consent_only
+      tool_get_todays_featured_offers:
+        label: Today's featured Capital One Shopping offers
+      tool_verify_shopping_trip_activation:
+        label: Verify a Capital One Shopping trip activation for a merchant
+surrogation:
+  name: capital_one_shopping
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - connector.capitaloneshopping.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /auth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Capital One Shopping
+    text: Muse will access things like your Capital One Shopping rewards balance, reward rates and coupon
+      codes for specific stores, today's featured offers, and whether a rewards activation was registered
+      before checkout.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Capital One Shopping. To learn more, view their [terms](https://capitaloneshopping.com/our-terms/terms-of-service)
+    and [privacy policy](https://capitaloneshopping.com/our-terms/privacy-policy).

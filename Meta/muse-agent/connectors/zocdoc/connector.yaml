@@ -1,0 +1,16 @@
+id: zocdoc
+title: "Zocdoc"
+description: "Use Zocdoc to find US healthcare providers, check insurance coverage and deductibles, and book available appointments."
+aliases: [zocdoc]
+search_terms: [doctors, doctor appointments, dentists]
+sites: [zocdoc.com]
+include_in_prompt: false
+require_auth: false
+auth:
+  authorize: cli
+  disconnect: cli
+availability:
+  # Off until a CVM launch adds a CVM disclosure with non_confidential, gives
+  # the CAGI TEE gateway Zocdoc's client credentials, and removes the worker's
+  # non_confidential_only in bundle-setup/manifests/privsep.yaml.
+  confidential_vm: false

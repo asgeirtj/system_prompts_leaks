@@ -1,0 +1,10 @@
+id: agenttask
+title: "AgentTask"
+description: "AgentTask lets you manage your work directly from Muse. You can create projects and tasks, check what is pending, find your highest-priority item, look up task details and recent activity, add comments, update statuses, and search across your spaces — all without leaving your conversation."
+aliases: [agenttask-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

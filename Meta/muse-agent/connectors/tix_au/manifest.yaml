@@ -1,0 +1,59 @@
+connector: tix_au
+icon: tix_au
+version: 1
+display_name: TIX – theatre and live event ticket deals
+description: Discover theatre and live event ticket deals with TIX.
+cli:
+  binary: tix-theatre-and-live-ev-connector-cli
+  skill: tix_au
+auth:
+  provider: tix_au
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://tix.com.au/hs/serverless/mcp
+    tool_names:
+      tool_get_show:
+      - get_show
+      tool_search_shows:
+      - search_shows
+      tool_show_alert_link:
+      - show_alert_link
+      tool_show_cards:
+      - show_cards
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_show:
+        label: View show details and tickets
+      tool_search_shows:
+        label: Search shows on TIX
+      tool_show_alert_link:
+        label: Get a TIX deal alert signup link
+      tool_show_cards:
+        label: Display TIX shows as cards
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with TIX – theatre and live event ticket deals
+    text: Muse will access things like theatre and live event listings, show locations and times, and
+      standard and discounted ticket prices.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with TIX – theatre and live event ticket deals. To learn more, view their
+    [terms](https://tix.com.au/terms) and [privacy policy](https://tix.com.au/privacy).

@@ -1,0 +1,10 @@
+id: engentfy_cadence
+title: "Engentfy Cadence"
+description: "Engentfy Cadence helps licensed U.S. residential real-estate agents stay on top of every deal and lead. Connect a free Engentfy account and Muse can draft follow-up plans for new leads, write seller updates for active listings, and compute contract-to-close deadline calendars under FAR/BAR Standard F time rules—complete with reminders spaced to your own practice settings."
+aliases: [engentfy-cadence-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,458 @@
+connector: ryze_ai
+icon: ryze_ai
+version: 1
+display_name: Ryze AI
+description: Manage and analyze Google Ads, Meta Ads, TikTok Ads, GA4, Search Console, Merchant Center,
+  Shopify, and Google Business Profile from one workspace.
+cli:
+  binary: ryze-ai-connector-cli
+  skill: ryze_ai
+auth:
+  provider: ryze_ai
+  required: true
+  mcp:
+    endpoint: https://connector.get-ryze.ai/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://connector.get-ryze.ai/authorize
+      token_url: https://connector.get-ryze.ai/token
+      token_endpoint_auth_method: none
+      scope: mcp:read mcp:write
+      registration_url: https://connector.get-ryze.ai/register
+      resource: https://connector.get-ryze.ai/mcp
+    tool_names:
+      tool_google_ads__apply_recommendation:
+      - google_ads__applyRecommendation
+      tool_google_ads__dismiss_recommendation:
+      - google_ads__dismissRecommendation
+      tool_google_ads__generate_keyword_historical_metrics:
+      - google_ads__generateKeywordHistoricalMetrics
+      tool_google_ads__generate_keyword_ideas:
+      - google_ads__generateKeywordIdeas
+      tool_google_ads__get_account_hierarchy:
+      - google_ads__getAccountHierarchy
+      tool_google_ads__get_account_summary:
+      - google_ads__getAccountSummary
+      tool_google_ads__list_accessible_customers:
+      - google_ads__listAccessibleCustomers
+      tool_google_ads__list_conversion_actions:
+      - google_ads__listConversionActions
+      tool_google_ads__list_recommendations:
+      - google_ads__listRecommendations
+      tool_google_ads__run_raw_custom_audience_mutate:
+      - google_ads__runRawCustomAudienceMutate
+      tool_google_ads__run_raw_gaql:
+      - google_ads__runRawGaql
+      tool_google_ads__run_raw_mutate_delete:
+      - google_ads__runRawMutateDelete
+      tool_google_ads__run_raw_user_list_mutate:
+      - google_ads__runRawUserListMutate
+      tool_google_ads__upload_image_asset:
+      - google_ads__uploadImageAsset
+      tool_google_analytics__get_ai_referrals:
+      - google_analytics__getAIReferrals
+      tool_google_analytics__get_ai_landing_pages:
+      - google_analytics__getAiLandingPages
+      tool_google_analytics__get_ai_traffic_by_engine:
+      - google_analytics__getAiTrafficByEngine
+      tool_google_analytics__get_ai_traffic_daily:
+      - google_analytics__getAiTrafficDaily
+      tool_google_analytics__list_account_summaries:
+      - google_analytics__listAccountSummaries
+      tool_google_analytics__run_admin_read:
+      - google_analytics__runAdminRead
+      tool_google_analytics__run_pivot_report:
+      - google_analytics__runPivotReport
+      tool_google_analytics__run_raw_report:
+      - google_analytics__runRawReport
+      tool_google_analytics__run_realtime_report:
+      - google_analytics__runRealtimeReport
+      tool_google_business_profile__create_post:
+      - google_business_profile__createPost
+      tool_google_business_profile__delete_post:
+      - google_business_profile__deletePost
+      tool_google_business_profile__get_attributes:
+      - google_business_profile__getAttributes
+      tool_google_business_profile__get_location_details:
+      - google_business_profile__getLocationDetails
+      tool_google_business_profile__get_performance:
+      - google_business_profile__getPerformance
+      tool_google_business_profile__get_search_keywords:
+      - google_business_profile__getSearchKeywords
+      tool_google_business_profile__list_media:
+      - google_business_profile__listMedia
+      tool_google_business_profile__list_posts:
+      - google_business_profile__listPosts
+      tool_google_business_profile__list_reviews:
+      - google_business_profile__listReviews
+      tool_google_business_profile__reply_to_review:
+      - google_business_profile__replyToReview
+      tool_google_business_profile__search_categories:
+      - google_business_profile__searchCategories
+      tool_google_business_profile__update_attributes:
+      - google_business_profile__updateAttributes
+      tool_google_business_profile__update_location_details:
+      - google_business_profile__updateLocationDetails
+      tool_google_business_profile__upload_media:
+      - google_business_profile__uploadMedia
+      tool_google_drive__append_sheet_values:
+      - google_drive__appendSheetValues
+      tool_google_drive__create_file:
+      - google_drive__createFile
+      tool_google_drive__get_sheet_values:
+      - google_drive__getSheetValues
+      tool_google_drive__list_files:
+      - google_drive__listFiles
+      tool_google_drive__read_file:
+      - google_drive__readFile
+      tool_google_drive__update_sheet_values:
+      - google_drive__updateSheetValues
+      tool_google_drive__write_doc:
+      - google_drive__writeDoc
+      tool_google_merchant_center__create_supplemental_data_source:
+      - google_merchant_center__createSupplementalDataSource
+      tool_google_merchant_center__get_account_issues:
+      - google_merchant_center__getAccountIssues
+      tool_google_merchant_center__get_aggregate_product_statuses:
+      - google_merchant_center__getAggregateProductStatuses
+      tool_google_merchant_center__get_product:
+      - google_merchant_center__getProduct
+      tool_google_merchant_center__insert_product_input:
+      - google_merchant_center__insertProductInput
+      tool_google_merchant_center__list_data_sources:
+      - google_merchant_center__listDataSources
+      tool_google_merchant_center__list_merchant_accounts:
+      - google_merchant_center__listMerchantAccounts
+      tool_google_merchant_center__list_products:
+      - google_merchant_center__listProducts
+      tool_google_merchant_center__run_raw_report:
+      - google_merchant_center__runRawReport
+      tool_google_merchant_center__set_data_source_rule:
+      - google_merchant_center__setDataSourceRule
+      tool_google_search_console__delete_sitemap:
+      - google_search_console__deleteSitemap
+      tool_google_search_console__get_indexation_summary:
+      - google_search_console__getIndexationSummary
+      tool_google_search_console__inspect_url:
+      - google_search_console__inspectUrl
+      tool_google_search_console__list_sitemaps:
+      - google_search_console__listSitemaps
+      tool_google_search_console__list_sites:
+      - google_search_console__listSites
+      tool_google_search_console__run_raw_search_analytics:
+      - google_search_console__runRawSearchAnalytics
+      tool_google_search_console__submit_sitemap:
+      - google_search_console__submitSitemap
+      tool_meta_ads__get_account_summary:
+      - meta_ads__getAccountSummary
+      tool_meta_ads__get_creative:
+      - meta_ads__getCreative
+      tool_meta_ads__list_ad_accounts:
+      - meta_ads__listAdAccounts
+      tool_meta_ads__list_creatives:
+      - meta_ads__listCreatives
+      tool_meta_ads__list_lead_forms:
+      - meta_ads__listLeadForms
+      tool_meta_ads__run_graph_read:
+      - meta_ads__runGraphRead
+      tool_meta_ads__run_raw_insights:
+      - meta_ads__runRawInsights
+      tool_meta_ads__upload_image_from_url:
+      - meta_ads__uploadImageFromUrl
+      tool_native__create_connection_link:
+      - native__create_connection_link
+      tool_native__get_connection_link:
+      - native__get_connection_link
+      tool_native__get_provider_docs:
+      - native__get_provider_docs
+      tool_native__get_workspaces:
+      - native__get_workspaces
+      tool_native__list_connections:
+      - native__list_connections
+      tool_native__list_schedules:
+      - native__list_schedules
+      tool_native__read_tool_output:
+      - native__read_tool_output
+      tool_native__search_ad_library:
+      - native__search_ad_library
+      tool_openai_ads__delete:
+      - openai_ads__delete
+      tool_openai_ads__insights:
+      - openai_ads__insights
+      tool_openai_ads__read:
+      - openai_ads__read
+      tool_openai_ads__upload_from_url:
+      - openai_ads__uploadFromUrl
+      tool_openai_ads__write:
+      - openai_ads__write
+      tool_shopify__read:
+      - shopify__read
+      tool_shopify__search_content:
+      - shopify__search_content
+      tool_tiktok_ads__delete:
+      - tiktok_ads__delete
+      tool_tiktok_ads__list_accounts:
+      - tiktok_ads__listAccounts
+      tool_tiktok_ads__read:
+      - tiktok_ads__read
+      tool_tiktok_ads__report:
+      - tiktok_ads__report
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_google_ads__apply_recommendation:
+        label: 'Google Ads: Apply Recommendation'
+        approval_policy: fresh_consent_only
+      tool_google_ads__dismiss_recommendation:
+        label: 'Google Ads: Dismiss Recommendation'
+        approval_policy: fresh_consent_only
+      tool_google_ads__run_raw_custom_audience_mutate:
+        label: 'Google Ads: Run Raw Custom Audience Mutate'
+        approval_policy: fresh_consent_only
+      tool_google_ads__run_raw_mutate_delete:
+        label: 'Google Ads: Run Raw Mutate Delete'
+        approval_policy: fresh_consent_only
+      tool_google_ads__run_raw_user_list_mutate:
+        label: 'Google Ads: Run Raw User List Mutate'
+        approval_policy: fresh_consent_only
+      tool_google_ads__upload_image_asset:
+        label: 'Google Ads: Upload Image Asset'
+        approval_policy: fresh_consent_only
+      tool_google_business_profile__create_post:
+        label: 'Google Business Profile: Create Post'
+        approval_policy: fresh_consent_only
+      tool_google_business_profile__delete_post:
+        label: 'Google Business Profile: Delete Post'
+        approval_policy: fresh_consent_only
+      tool_google_business_profile__reply_to_review:
+        label: 'Google Business Profile: Reply To Review'
+        approval_policy: fresh_consent_only
+      tool_google_business_profile__update_attributes:
+        label: 'Google Business Profile: Update Attributes'
+        approval_policy: fresh_consent_only
+      tool_google_business_profile__update_location_details:
+        label: 'Google Business Profile: Update Location Details'
+        approval_policy: fresh_consent_only
+      tool_google_business_profile__upload_media:
+        label: 'Google Business Profile: Upload Media'
+        approval_policy: fresh_consent_only
+      tool_google_drive__append_sheet_values:
+        label: 'Google Drive: Append Sheet Values'
+        approval_policy: fresh_consent_only
+      tool_google_drive__create_file:
+        label: 'Google Drive: Create File'
+        approval_policy: fresh_consent_only
+      tool_google_drive__update_sheet_values:
+        label: 'Google Drive: Update Sheet Values'
+        approval_policy: fresh_consent_only
+      tool_google_drive__write_doc:
+        label: 'Google Drive: Write Doc'
+        approval_policy: fresh_consent_only
+      tool_google_merchant_center__create_supplemental_data_source:
+        label: 'Google Merchant Center: Create Supplemental Data Source'
+        approval_policy: fresh_consent_only
+      tool_google_merchant_center__insert_product_input:
+        label: 'Google Merchant Center: Insert Product Input'
+        approval_policy: fresh_consent_only
+      tool_google_merchant_center__set_data_source_rule:
+        label: 'Google Merchant Center: Set Data Source Rule'
+        approval_policy: fresh_consent_only
+      tool_google_search_console__delete_sitemap:
+        label: 'Google Search Console: Delete Sitemap'
+        approval_policy: fresh_consent_only
+      tool_google_search_console__submit_sitemap:
+        label: 'Google Search Console: Submit Sitemap'
+        approval_policy: fresh_consent_only
+      tool_meta_ads__upload_image_from_url:
+        label: 'Meta Ads: Upload Image From Url'
+        approval_policy: fresh_consent_only
+      tool_native__create_connection_link:
+        label: Create Connection Link
+        approval_policy: fresh_consent_only
+      tool_openai_ads__delete:
+        label: 'OpenAI Ads: Delete'
+        approval_policy: fresh_consent_only
+      tool_openai_ads__upload_from_url:
+        label: 'OpenAI Ads: Upload From Url'
+        approval_policy: fresh_consent_only
+      tool_openai_ads__write:
+        label: 'OpenAI Ads: Write'
+        approval_policy: fresh_consent_only
+      tool_tiktok_ads__delete:
+        label: 'TikTok Ads: Delete'
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_google_ads__generate_keyword_historical_metrics:
+        label: 'Google Ads: Generate Keyword Historical Metrics'
+      tool_google_ads__generate_keyword_ideas:
+        label: 'Google Ads: Generate Keyword Ideas'
+        approval_policy: fresh_consent_only
+      tool_google_ads__get_account_hierarchy:
+        label: 'Google Ads: Get Account Hierarchy'
+      tool_google_ads__get_account_summary:
+        label: 'Google Ads: Get Account Summary'
+      tool_google_ads__list_accessible_customers:
+        label: 'Google Ads: List Accessible Customers'
+      tool_google_ads__list_conversion_actions:
+        label: 'Google Ads: List Conversion Actions'
+      tool_google_ads__list_recommendations:
+        label: 'Google Ads: List Recommendations'
+      tool_google_ads__run_raw_gaql:
+        label: 'Google Ads: Run Raw Gaql'
+      tool_google_analytics__get_ai_referrals:
+        label: 'Google Analytics 4: Get AIReferrals'
+      tool_google_analytics__get_ai_landing_pages:
+        label: 'Google Analytics 4: Get Ai Landing Pages'
+      tool_google_analytics__get_ai_traffic_by_engine:
+        label: 'Google Analytics 4: Get Ai Traffic By Engine'
+      tool_google_analytics__get_ai_traffic_daily:
+        label: 'Google Analytics 4: Get Ai Traffic Daily'
+      tool_google_analytics__list_account_summaries:
+        label: 'Google Analytics 4: List Account Summaries'
+      tool_google_analytics__run_admin_read:
+        label: 'Google Analytics 4: Run Admin Read'
+        approval_policy: fresh_consent_only
+      tool_google_analytics__run_pivot_report:
+        label: 'Google Analytics 4: Run Pivot Report'
+      tool_google_analytics__run_raw_report:
+        label: 'Google Analytics 4: Run Raw Report'
+      tool_google_analytics__run_realtime_report:
+        label: 'Google Analytics 4: Run Realtime Report'
+      tool_google_business_profile__get_attributes:
+        label: 'Google Business Profile: Get Attributes'
+      tool_google_business_profile__get_location_details:
+        label: 'Google Business Profile: Get Location Details'
+      tool_google_business_profile__get_performance:
+        label: 'Google Business Profile: Get Performance'
+      tool_google_business_profile__get_search_keywords:
+        label: 'Google Business Profile: Get Search Keywords'
+      tool_google_business_profile__list_media:
+        label: 'Google Business Profile: List Media'
+      tool_google_business_profile__list_posts:
+        label: 'Google Business Profile: List Posts'
+      tool_google_business_profile__list_reviews:
+        label: 'Google Business Profile: List Reviews'
+      tool_google_business_profile__search_categories:
+        label: 'Google Business Profile: Search Categories'
+      tool_google_drive__get_sheet_values:
+        label: 'Google Drive: Get Sheet Values'
+      tool_google_drive__list_files:
+        label: 'Google Drive: List Files'
+      tool_google_drive__read_file:
+        label: 'Google Drive: Read File'
+      tool_google_merchant_center__get_account_issues:
+        label: 'Google Merchant Center: Get Account Issues'
+      tool_google_merchant_center__get_aggregate_product_statuses:
+        label: 'Google Merchant Center: Get Aggregate Product Statuses'
+      tool_google_merchant_center__get_product:
+        label: 'Google Merchant Center: Get Product'
+      tool_google_merchant_center__list_data_sources:
+        label: 'Google Merchant Center: List Data Sources'
+      tool_google_merchant_center__list_merchant_accounts:
+        label: 'Google Merchant Center: List Merchant Accounts'
+      tool_google_merchant_center__list_products:
+        label: 'Google Merchant Center: List Products'
+      tool_google_merchant_center__run_raw_report:
+        label: 'Google Merchant Center: Run Raw Report'
+      tool_google_search_console__get_indexation_summary:
+        label: 'Google Search Console: Get Indexation Summary'
+      tool_google_search_console__inspect_url:
+        label: 'Google Search Console: Inspect Url'
+      tool_google_search_console__list_sitemaps:
+        label: 'Google Search Console: List Sitemaps'
+      tool_google_search_console__list_sites:
+        label: 'Google Search Console: List Sites'
+      tool_google_search_console__run_raw_search_analytics:
+        label: 'Google Search Console: Run Raw Search Analytics'
+      tool_meta_ads__get_account_summary:
+        label: 'Meta Ads: Get Account Summary'
+      tool_meta_ads__get_creative:
+        label: 'Meta Ads: Get Creative'
+      tool_meta_ads__list_ad_accounts:
+        label: 'Meta Ads: List Ad Accounts'
+      tool_meta_ads__list_creatives:
+        label: 'Meta Ads: List Creatives'
+      tool_meta_ads__list_lead_forms:
+        label: 'Meta Ads: List Lead Forms'
+      tool_meta_ads__run_graph_read:
+        label: 'Meta Ads: Run Graph Read'
+        approval_policy: fresh_consent_only
+      tool_meta_ads__run_raw_insights:
+        label: 'Meta Ads: Run Raw Insights'
+      tool_native__get_connection_link:
+        label: Get Connection Link
+      tool_native__get_provider_docs:
+        label: Get Provider Docs
+      tool_native__get_workspaces:
+        label: Get Workspaces
+      tool_native__list_connections:
+        label: List Connections
+      tool_native__list_schedules:
+        label: List Schedules
+      tool_native__read_tool_output:
+        label: Read Tool Output
+      tool_native__search_ad_library:
+        label: Search Ad Library
+        approval_policy: fresh_consent_only
+      tool_openai_ads__insights:
+        label: 'OpenAI Ads: Insights'
+        approval_policy: fresh_consent_only
+      tool_openai_ads__read:
+        label: 'OpenAI Ads: Read'
+        approval_policy: fresh_consent_only
+      tool_shopify__read:
+        label: 'Shopify: Read'
+        approval_policy: fresh_consent_only
+      tool_shopify__search_content:
+        label: 'Shopify: Search Content'
+        approval_policy: fresh_consent_only
+      tool_tiktok_ads__list_accounts:
+        label: 'TikTok Ads: List Accounts'
+      tool_tiktok_ads__read:
+        label: 'TikTok Ads: Read'
+        approval_policy: fresh_consent_only
+      tool_tiktok_ads__report:
+        label: 'TikTok Ads: Report'
+surrogation:
+  name: ryze_ai
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - connector.get-ryze.ai
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Ryze AI
+    text: Muse will access things like your ad performance, campaigns, keywords, analytics, Search Console
+      and Merchant Center data, and can create, change, delete and publish ads, audiences, products and
+      posts.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Ryze AI. To learn more, view their [terms](https://www.get-ryze.ai/terms-of-use)
+    and [privacy policy](https://www.get-ryze.ai/privacy).

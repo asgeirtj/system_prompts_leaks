@@ -1,0 +1,10 @@
+id: kavak
+title: "Kavak"
+description: "Search Kavak vehicle inventory, inspect a vehicle, answer policy questions, and find hubs and services."
+aliases: [kavak]
+include_in_prompt: false
+require_auth: true
+availability:
+  confidential_vm: false
+auth:
+  connect: managed_consent

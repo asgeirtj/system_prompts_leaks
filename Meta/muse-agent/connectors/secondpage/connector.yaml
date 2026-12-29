@@ -1,0 +1,10 @@
+id: secondpage
+title: "SecondPage"
+description: "SecondPage lets you create, update, and share web pages directly from your conversations. Turn notes, outlines, or data into shareable pages and slide decks, connect live data sources so pages update automatically, read and reply to comments, manage who can view or edit each page, and check how many people have opened something you sent. A SecondPage account is required; making pages visible to others needs your approval in a browser."
+aliases: [secondpage-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

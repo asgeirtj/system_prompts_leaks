@@ -1,0 +1,10 @@
+id: capital_one_shopping
+title: "Capital One Shopping"
+description: "Find reward rates, coupons, and featured offers from Capital One Shopping."
+aliases: [capital-one-shopping-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

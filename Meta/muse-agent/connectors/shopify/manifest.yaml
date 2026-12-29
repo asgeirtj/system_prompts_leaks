@@ -1,0 +1,243 @@
+version: 1
+declarable_scopes: [read_all_orders, read_analytics, read_apps, read_companies, read_legal_policies, read_reports, write_checkout_branding_settings, write_checkouts, write_collective.access, write_content, write_customers, write_digital_products_product, write_discounts, write_draft_orders, write_files, write_fulfillments, write_inventory, write_locales, write_locations, write_marketing_events, write_markets, write_merchant_managed_fulfillment_orders, write_metaobject_definitions, write_metaobjects, write_online_store_navigation, write_order_edits, write_orders, write_price_rules, write_products, write_publications, write_returns, write_shipping, write_themes, write_translations, write_validations, write_theme_agent.access]
+metadata:
+  visible_in_settings: true
+auth:
+  # Shopify registers Muse as an OAuth public client. Shopify's authorization
+  # metadata advertises PKCE S256 and token_endpoint_auth_method=none, so this
+  # identifier is expected-public and there is no client secret in the binary.
+  client_id: "9f0495eb5319a794a7f080445a095ca6"
+  provider: shopify
+  required: true
+  mcp:
+    endpoint: https://setup.shopify.com/mcp
+    protocol_version: "2025-03-26"
+    oauth:
+      type: oauth
+      authorization_url: https://setup.shopify.com/oauth/authorize
+      token_url: https://setup.shopify.com/oauth/token
+      scope: read_all_orders read_analytics read_apps read_companies read_legal_policies read_reports write_checkout_branding_settings write_checkouts write_collective.access write_content write_customers write_digital_products_product write_discounts write_draft_orders write_files write_fulfillments write_inventory write_locales write_locations write_marketing_events write_markets write_merchant_managed_fulfillment_orders write_metaobject_definitions write_metaobjects write_online_store_navigation write_order_edits write_orders write_price_rules write_products write_publications write_returns write_shipping write_themes write_translations write_validations write_theme_agent.access
+      token_endpoint_auth_method: none
+    guest:
+      write_methods:
+        graphql_mutation: preview.admin.manage
+        theme_bash: preview.themes.edit
+        theme_publish: preview.themes.publish
+      tools:
+      - search_docs_chunks
+      - find_mock_shop_catalogs
+      - use_skill
+      - create_store
+      - graphql_mutation
+      - graphql_query
+      - graphql_schema
+      - import_mock_shop
+      - store_info
+      - theme_bash
+      - theme_commit
+      - theme_publish
+      - theme_screenshot
+    tool_names:
+      preview.admin.manage: []
+      preview.themes.edit: []
+      preview.themes.publish: []
+      shopify_sma.read: []
+      shopify_sma.write: []
+      shopify_sma.onboard: []
+      documentation.read:
+      - search_docs_chunks
+      - use_skill
+      planning.read:
+      - find_mock_shop_catalogs
+      catalog.read:
+      - store_info
+      admin.read:
+      - graphql_schema
+      - graphql_query
+      catalog.import:
+      - import_mock_shop
+      store.switch:
+      - switch-shop
+      admin.manage:
+      - graphql_mutation
+      store.create:
+      - create_store
+      themes.edit:
+      - theme_bash
+      themes.manage:
+      - theme_commit
+      themes.publish:
+      - theme_publish
+      themes.read:
+      - theme_screenshot
+      files.manage:
+      - upload_file
+      apps.manage:
+      - open-digital-products-install
+      digital_products.read:
+      - get-digital-products-install-status
+      - get-digital-product
+      digital_products.manage:
+      - create-digital-product
+      - upload-digital-product-file
+      digital_products.publish:
+      - publish-digital-product
+connector: shopify
+category: business
+display_name: Shopify
+description: Manage your store’s products, orders and customers
+icon: shopify
+request_quota:
+  mode: shadow
+  workers: [shopify]
+  queries_per_minute: 60
+  burst: 10
+cli:
+  binary: shopify
+  skill: shopify
+  service: shopify
+# Each listed path gets its own telemetry tool variant (`shopify/meta-app/status`).
+# Only the Meta app setup commands are listed, so the Shopify MCP commands keep
+# the bare `shopify` identity that their privacy policy is keyed on.
+cli_subcommands:
+  - meta-app status
+  - meta-app install
+  - meta-app onboard
+actions:
+  read:
+    default: allow
+    label: Read Shopify documentation, store planning suggestions, and store data
+    methods:
+      documentation.read:
+        label: Search Shopify documentation and read Shopify guides
+        approval_phrase: search Shopify documentation and read Shopify guides
+        response_guard: disabled
+      planning.read:
+        label: Read sample catalogs
+        approval_phrase: read Shopify store planning suggestions
+        response_guard: disabled
+      catalog.read:
+        label: Read store details and preview or save links
+        approval_phrase: read Shopify store details and get preview or save links
+        response_guard: disabled
+      admin.read:
+        label: Read analytics, orders, customers, and other store data
+        approval_phrase: read analytics, orders, customers, or other Shopify Admin data
+        response_guard: disabled
+      themes.read:
+        label: Read theme screenshots and preview links
+        requires_scopes: ["write_themes write_theme_agent.access"]
+        approval_phrase: read a Shopify theme preview
+        response_guard: disabled
+      digital_products.read:
+        label: Read Digital Products and app status
+        approval_phrase: read Shopify Digital Products and app status
+        response_guard: disabled
+      shopify_sma.read:
+        label: Check the Facebook & Instagram app connection
+        approval_phrase: check whether your Shopify store is connected to Facebook and Instagram
+  write:
+    default: ask
+    label: Create or change Shopify store data
+    methods:
+      catalog.import:
+        approval_policy: fresh_consent_only
+        label: Publish sample products or apply a store design
+        approval_phrase: publish sample products and collections in your Shopify store or replace your preview store's design, or both, as selected
+        approval_button_variants:
+          connected:
+            approval_phrase: import and publish sample products and collections in your connected Shopify store
+          products:
+            approval_phrase: import and publish sample products and collections in your Shopify preview store
+          design:
+            approval_phrase: replace the design of your Shopify preview store with the sample design
+          both:
+            approval_phrase: publish sample products and collections and replace the design of your Shopify preview store
+      store.switch:
+        label: Switch the connected store
+        approval_phrase: switch the connected Shopify store
+      admin.manage:
+        label: Update connected store data with GraphQL
+        approval_phrase: change data in your connected Shopify store with GraphQL
+      preview.admin.manage:
+        label: Update preview store data with GraphQL
+        approval_phrase: change data in your Shopify preview store with GraphQL
+      store.create:
+        label: Create a preview store
+        approval_phrase: create a Shopify preview store
+      themes.edit:
+        label: Prepare connected store theme edits
+        requires_scopes: ["write_themes write_theme_agent.access"]
+        approval_phrase: prepare theme edits in your connected Shopify store
+      preview.themes.edit:
+        label: Prepare preview store theme edits
+        approval_phrase: prepare theme edits in your Shopify preview store
+      themes.manage:
+        approval_policy: fresh_consent_only
+        label: Save pending theme edits
+        requires_scopes: ["write_themes write_theme_agent.access"]
+        approval_phrase: save Shopify theme changes without publishing on a connected store or apply them immediately on a preview store
+        approval_button_variants:
+          connected:
+            approval_phrase: save theme changes in your connected Shopify store without publishing them
+          preview:
+            approval_phrase: apply theme changes immediately to your Shopify preview store
+      themes.publish:
+        label: Publish a connected store theme
+        requires_scopes: ["write_themes write_theme_agent.access"]
+        approval_phrase: publish a theme in your connected Shopify store
+      preview.themes.publish:
+        label: Publish a preview store theme
+        approval_phrase: publish a theme in your Shopify preview store
+      files.manage:
+        default: allow
+        label: Get a file upload link
+        approval_phrase: get a Shopify file upload link
+      apps.manage:
+        default: allow
+        label: Prepare the Digital Products app
+        approval_phrase: get the Shopify Digital Products installation link
+      digital_products.manage:
+        label: Create drafts and prepare digital product assets
+        approval_phrase: create Shopify digital product drafts and prepare their assets
+      digital_products.publish:
+        label: Publish a digital product
+        approval_phrase: publish a Shopify digital product
+  shopify_sma_write:
+    default: ask
+    label: Connect to Facebook and Instagram
+    methods:
+      shopify_sma.write:
+        default: allow
+        label: Install the Facebook & Instagram app
+        approval_phrase: create a link to install the Facebook & Instagram app on your Shopify store
+      shopify_sma.onboard:
+        approval_policy: fresh_consent_always
+        label: Connect your business portfolio to Shopify
+        approval_phrase: connect your business portfolio to Shopify
+        approval_buttons:
+          allow_once: "Confirm"
+          deny: "Not now"
+          deny.task: "Not now"
+commands:
+  "meta-app status": shopify_sma.read
+  "meta-app install": shopify_sma.write
+  "meta-app onboard": shopify_sma.onboard
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Shopify"
+      text: "Muse will access things like products, orders, customers, discounts and store content."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Shopify. To learn more, view their [terms](https://www.shopify.com/legal/terms) and [privacy policy](https://www.shopify.com/legal/privacy/merchants)."
+    - "Public documentation, store planning and preview-store tools work before sign-in; connected-store tools use your Shopify identity. You can disconnect at any time in Settings."

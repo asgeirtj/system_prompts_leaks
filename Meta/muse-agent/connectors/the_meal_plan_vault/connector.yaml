@@ -1,0 +1,10 @@
+id: the_meal_plan_vault
+title: "The Meal Plan Vault"
+description: "The Meal Plan Vault connects your recipe vault, weekly meal plan, pantry, and grocery lists so you can plan dinners around what you already have, keep dietary preferences like meatless days, batch-cook and track leftovers, import recipes from any public URL or followed site, build aisle-sorted grocery lists from your plan, check off items while shopping, spot expiring pantry items, review meal history, and see per-day or per-week nutrition — all through conversation."
+aliases: [the-meal-plan-vault-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

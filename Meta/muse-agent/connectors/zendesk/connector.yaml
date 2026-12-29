@@ -1,0 +1,10 @@
+id: zendesk
+title: "Zendesk"
+description: "Support tickets in Zendesk: find and summarize a customer's tickets, create tickets, add replies, and update status, priority, assignee, or group. Also reads users, organizations, chats, SLA policies, satisfaction ratings, ticket metrics, and phone queue stats, and publishes or edits help center articles."
+aliases: [zendesk-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

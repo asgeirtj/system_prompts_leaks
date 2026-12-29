@@ -1,0 +1,10 @@
+id: pethubble
+title: "PetHubble"
+description: "Track the health of your dogs and cats in your PetHubble account. You can read profiles, medications, vaccinations, appointments, reminders, dose history, weight, symptoms, vet reports, documents, insurance and walks. On a paid plan or the trial, you can also add and update records, log weight and symptoms, and mark doses as given, skipped or missed. Marking a dose skipped notifies the other people who care for the pet."
+aliases: [pethubble-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

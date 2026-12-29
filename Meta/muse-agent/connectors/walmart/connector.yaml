@@ -1,0 +1,29 @@
+id: walmart
+title: "Walmart"
+description: "Search Walmart's US catalog, ask Walmart's shopping assistant, build a Walmart cart and place orders you approve."
+aliases: [walmart]
+search_terms: [groceries, grocery shopping]
+# Listed for guests too: Walmart search, product details and the cart need no
+# connected account, and an unlisted connector left walmart.com to the browser.
+include_in_prompt: true
+features:
+  walmart-connector:
+    gk: hatch_connector_walmart_enable
+    # Walmart guidance in Shopping, Groceries and the browser purchase preapproval guide.
+  walmart-first-order-offer:
+    gk: hatch_walmart_first_order_offer
+    confidential_vm: false
+    # What the "First-time purchase discount" line on a quote is, for owners
+    # whose worker can apply Walmart's first-order coupon.
+require_auth: true
+# A new browser task that names walmart.com first points to this doc
+# (hatch-browser delegate/tools/browser_delegate/connector_doc.rs).
+sites: [walmart.com]
+# Walmart's search cards and the recommendations on its product pages say
+# where the user found the item, and the product details read sends that back
+# to Walmart as `discoverySource`.
+card_discovery_source: true
+availability:
+  confidential_vm: false
+auth:
+  authorize: cli

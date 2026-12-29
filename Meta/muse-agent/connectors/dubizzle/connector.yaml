@@ -1,0 +1,13 @@
+id: dubizzle
+title: dubizzle
+description: "Browse and search dubizzle across the UAE: used cars, property for rent and sale, holiday homes, jobs, services, classifieds, motors and rental cars. Filter by price, emirate and category — from mileage to bedrooms — view full listing details, save searches for alerts, and draft messages to sellers, all from your conversation."
+aliases: [dubizzle-connector-cli]
+search_terms: [property, rent, jobs, used cars, holiday homes, motors, classifieds, services, car rental, maids]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  gk: hatch_connector_dubizzle_enabled
+  confidential_vm: true
+  scopes: [internal-test, external-connectors-test, alpha, c1, canary, quail, prod, swarm, redteam, prod-cvm, canary-cvm, canary-cvm-2, swarm-cvm, redteam-cvm]

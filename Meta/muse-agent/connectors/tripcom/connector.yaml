@@ -1,0 +1,75 @@
+id: tripcom
+title: "Trip.com"
+description: "Find Trip.com hotels, compare rates and book rechecked offers you approve."
+aliases: [tripcom-connector-cli]
+search_terms: [hotels, stays, travel, Ctrip]
+include_in_prompt: false
+require_auth: false
+features:
+  tripcom-in-chat-booking:
+    gk: hatch_tripcom_in_chat_booking
+    # Trip.com's own reservation tools. Closed until Trip.com's checkout
+    # takes payment through Muse: every stay books on trip.com in the
+    # browser meanwhile, the worker refuses these methods, and the doc's
+    # text about them is left out.
+    methods: [tool_availability_double_check, tool_submit_booking]
+availability:
+  gk: hatch_connector_tripcom_enabled
+  # Standard VMs only while stays book on trip.com: a confidential VM's
+  # hotel connector must book in chat and search again for See all.
+  confidential_vm: false
+  scopes: [internal-test, external-connectors-test, canary, quail, prod, alpha, c1]
+hotels:
+  # The shared hotel output, written once a discovery's hotels have been
+  # priced room by room: Trip.com's discovery names no room, so the search
+  # reads each hotel's room offers for its room, terms and photos. Details
+  # ask Trip.com again for the card's room and rate plan from the quote's
+  # BookURL; See all serves the hotels saved with the cards, since discovery
+  # is a free-text search a repeat can't pin down. Stays book on trip.com
+  # from the quote's own page until Trip.com's checkout takes payment here.
+  output: shared
+  cards: hotel_results_v2
+  named_on_cards: true
+  image_hosts: [tripcdn.com, c-ctrip.com, trip.com]
+  booking: site
+  site_hosts: [trip.com]
+  reads: cli
+  see_all: saved
+  merge_rank: 40
+  short_room_names: true
+  # Discovery answers an area by name with hotels from all over it, which a
+  # merged list's search circle would leave out. The rows keep each hotel's
+  # position for its map pin, and `hotels` leaves the hotels unplaced.
+  unplaced: true
+  search:
+    command: [hotel_discover]
+    timeout_seconds: 75
+    text_only:
+      list: result.other_hotels
+      name: name
+      id: hotel_id
+      amount: starting_price.amount
+      currency: starting_price.currency
+      terms: [starting_price.basis, reason, read_error.status]
+    output_flag: --json-output-file
+    arguments_json: --arguments-json
+    max_rooms: 1
+    max_adults: 9
+    max_children: 6
+    named_hotel: place
+    args:
+      area: hotelSearch.location
+      query: query
+      check_in: check_in
+      check_out: check_out
+      adults:
+        to: adults
+        with:
+          rooms: 1
+      child_ages: children_ages
+      currency: currency
+      language:
+        to: locale
+        values: [en, ja, ko, zh, fr, de, es, it, th]
+auth:
+  hidden: true

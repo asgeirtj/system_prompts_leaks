@@ -1,0 +1,80 @@
+connector: servicepros_hub
+icon: servicepros_hub
+version: 1
+display_name: ServicePros Hub
+description: Connect your ServicePros Hub schedule, customers, and business activity.
+cli:
+  binary: servicepros-hub-connector-cli
+  skill: servicepros_hub
+auth:
+  provider: servicepros_hub
+  required: true
+  mcp:
+    endpoint: https://serviceproshub.com/api/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://serviceproshub.com/connect/authorize
+      token_url: https://serviceproshub.com/api/oauth/token
+      token_endpoint_auth_method: none
+      scope: read
+      registration_url: https://serviceproshub.com/api/oauth/register
+      resource: https://serviceproshub.com/api/mcp
+    tool_names:
+      tool_business_numbers:
+      - business_numbers
+      tool_day_schedule:
+      - day_schedule
+      tool_find_customers:
+      - find_customers
+      tool_look_at_work:
+      - look_at_work
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_business_numbers:
+        label: Look up business numbers
+      tool_day_schedule:
+        label: See a day's schedule
+      tool_find_customers:
+        label: Find a customer
+      tool_look_at_work:
+        label: Look at the Work board
+surrogation:
+  name: servicepros_hub
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - serviceproshub.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /api/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with ServicePros Hub
+    text: Muse will access things like daily schedules, requests, proposals, jobs, invoices, customer
+      details, and business figures such as monthly collections.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with ServicePros Hub. To learn more, view their [terms](https://serviceproshub.com/terms)
+    and [privacy policy](https://serviceproshub.com/privacy#ai-apps).

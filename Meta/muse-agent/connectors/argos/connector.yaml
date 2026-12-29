@@ -1,0 +1,12 @@
+id: argos
+title: "Argos"
+description: "Search the Argos UK catalogue, compare product details and prices, and check stock at nearby stores or for delivery to a postcode, then buy on argos.co.uk."
+aliases: [argos]
+include_in_prompt: false
+require_auth: false
+proactivity_reads: false
+non_confidential: true
+availability:
+  confidential_vm: true
+auth:
+  connect: managed_consent

@@ -1,0 +1,181 @@
+connector: turkish_airlines
+icon: turkish_airlines
+version: 1
+display_name: Turkish Airlines
+description: Search Turkish Airlines flights, check flight status and look up your bookings.
+cli:
+  binary: turkish-airlines-connector-cli
+  skill: turkish_airlines
+auth:
+  provider: turkish_airlines
+  required: true
+  mcp:
+    endpoint: https://mcp-app.turkishtechlab.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://mcp-app.turkishtechlab.com/authorize
+      token_url: https://mcp-app.turkishtechlab.com/token
+      token_endpoint_auth_method: none
+      scope: bookings:read flights:search profile:read
+      cimd: true
+      resource: https://mcp-app.turkishtechlab.com/mcp
+    tool_names:
+      tool_add_message_to_baggage_case:
+      - add_message_to_baggage_case
+      tool_check_stopover_eligibility:
+      - check_stopover_eligibility
+      tool_check_stopover_routes:
+      - check_stopover_routes
+      tool_create_business_upgrade_payment_link:
+      - create_business_upgrade_payment_link
+      tool_find_flight_price_calendar:
+      - find_flight_price_calendar
+      tool_id.666c696768742d737461747573:
+      - flight-status
+      tool_id.666c696768742d7374617475732d62792d726f757465:
+      - flight-status-by-route
+      tool_generate_baggage_issue_link:
+      - generate_baggage_issue_link
+      tool_generate_holidays_search_link:
+      - generate_holidays_search_link
+      tool_get_airline_promotions:
+      - get_airline_promotions
+      tool_get_baggage_case_details:
+      - get_baggage_case_details
+      tool_get_booking_baggage_allowance:
+      - get_booking_baggage_allowance
+      tool_get_booking_details:
+      - get_booking_details
+      tool_get_business_upgrade_offers:
+      - get_business_upgrade_offers
+      tool_get_city_guide:
+      - get_city_guide
+      tool_get_contact_info:
+      - get_contact_info
+      tool_get_feedback_status:
+      - get_feedback_status
+      tool_get_member_profile:
+      - get_member_profile
+      tool_get_miles_expiry:
+      - get_miles_expiry
+      tool_get_miles_history:
+      - get_miles_history
+      tool_get_miles_summary:
+      - get_miles_summary
+      tool_manage_booking_link:
+      - manage_booking_link
+      tool_pnr_finder:
+      - pnr_finder
+      tool_search_flights:
+      - search_flights
+      tool_search_hotel_packages:
+      - search_hotel_packages
+      tool_search_inbound_flights:
+      - search_inbound_flights
+      tool_search_thy_faq:
+      - search_thy_faq
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_message_to_baggage_case:
+        label: Add Message to Baggage Case
+        approval_policy: fresh_consent_only
+      tool_create_business_upgrade_payment_link:
+        label: Business Upgrade Payment Link
+        approval_policy: fresh_consent_only
+      tool_pnr_finder:
+        label: Recover Lost PNR / Booking Reference
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: allow
+    methods:
+      tool_check_stopover_eligibility:
+        label: Check Stopover in Istanbul Eligibility
+      tool_check_stopover_routes:
+        label: Check Stopover in Istanbul Routes
+      tool_find_flight_price_calendar:
+        label: Find Cheapest Flight Dates
+      tool_id.666c696768742d737461747573:
+        label: Check Flight Status by Number
+      tool_id.666c696768742d7374617475732d62792d726f757465:
+        label: Check Flight Status by Route
+      tool_generate_baggage_issue_link:
+        label: Generate Baggage Issue Form Link
+      tool_generate_holidays_search_link:
+        label: Flight + Hotel Packages Link for a Route
+      tool_get_airline_promotions:
+        label: Get Airline Promotions
+      tool_get_baggage_case_details:
+        label: Get Baggage Case Status
+      tool_get_booking_baggage_allowance:
+        label: Get Booking Baggage Allowance
+      tool_get_booking_details:
+        label: Get Booking Details
+      tool_get_business_upgrade_offers:
+        label: Business Upgrade Offers for a Booking
+      tool_get_city_guide:
+        label: Get City Guide
+      tool_get_contact_info:
+        label: Get Turkish Airlines Contact Info
+      tool_get_feedback_status:
+        label: Get Feedback / Complaint Status
+      tool_get_member_profile:
+        label: Miles&Smiles Profile
+      tool_get_miles_expiry:
+        label: Miles&Smiles Expiring Miles
+      tool_get_miles_history:
+        label: Miles&Smiles Statement
+      tool_get_miles_summary:
+        label: Miles&Smiles Balance and Tier
+      tool_manage_booking_link:
+        label: Manage Booking / Web Check-in Link
+      tool_search_flights:
+        label: Search Flights
+      tool_search_hotel_packages:
+        label: Search Turkish Airlines Holiday Packages
+      tool_search_inbound_flights:
+        label: Search Inbound Flights
+      tool_search_thy_faq:
+        label: Search Turkish Airlines FAQ
+surrogation:
+  name: turkish_airlines
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp-app.turkishtechlab.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Turkish Airlines
+    text: Muse will access things like your bookings, baggage allowance and baggage cases. If you sign
+      in with Miles&Smiles, it can also see your miles balance, tier and history. Muse can search flights
+      and fares for you, post messages to your baggage cases, ask Turkish Airlines to resend your booking
+      reference, and give you links to manage a booking or pay for a Business upgrade.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Turkish Airlines. To learn more, view their [terms](https://www.turkishairlines.com/en-int/legal-notice/terms-of-use/)
+    and [privacy policy](https://www.turkishairlines.com/en-int/legal-notice/privacy-policy/).

@@ -1,0 +1,244 @@
+connector: perspective_ai
+icon: perspective_ai
+version: 1
+display_name: Perspective AI
+description: Work with your Perspective AI workspaces and conversations
+cli:
+  binary: perspective-ai-connector-cli
+  skill: perspective_ai
+auth:
+  provider: perspective_ai
+  required: true
+  mcp:
+    endpoint: https://getperspective.ai/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://getperspective.ai/api/oauth/authorize
+      token_url: https://getperspective.ai/api/oauth/token
+      token_endpoint_auth_method: none
+      scope: mcp offline_access
+      registration_url: https://getperspective.ai/api/oauth/register
+      resource: https://getperspective.ai/mcp
+    tool_names:
+      tool_agent_template_get:
+      - agent_template_get
+      tool_agent_template_search:
+      - agent_template_search
+      tool_automation_create:
+      - automation_create
+      tool_automation_delete:
+      - automation_delete
+      tool_automation_list:
+      - automation_list
+      tool_automation_test:
+      - automation_test
+      tool_automation_update:
+      - automation_update
+      tool_campaign_get:
+      - campaign_get
+      tool_conversations_data_analysis:
+      - conversations_data_analysis
+      tool_conversations_explorer:
+      - conversations_explorer
+      tool_conversations_search:
+      - conversations_search
+      tool_integration_manage:
+      - integration_manage
+      tool_onboarding_start:
+      - onboarding_start
+      tool_participant_invite:
+      - participant_invite
+      tool_participant_search:
+      - participant_search
+      tool_perspective_await_job:
+      - perspective_await_job
+      tool_perspective_create:
+      - perspective_create
+      tool_perspective_get:
+      - perspective_get
+      tool_perspective_get_conversation:
+      - perspective_get_conversation
+      tool_perspective_get_conversations:
+      - perspective_get_conversations
+      tool_perspective_get_embed_options:
+      - perspective_get_embed_options
+      tool_perspective_get_preview_link:
+      - perspective_get_preview_link
+      tool_perspective_get_stats:
+      - perspective_get_stats
+      tool_perspective_import_conversation:
+      - perspective_import_conversation
+      tool_perspective_list:
+      - perspective_list
+      tool_perspective_list_conversations:
+      - perspective_list_conversations
+      tool_perspective_participate:
+      - perspective_participate
+      tool_perspective_respond:
+      - perspective_respond
+      tool_perspective_update:
+      - perspective_update
+      tool_read_insight:
+      - read_insight
+      tool_read_insights:
+      - read_insights
+      tool_read_perspective_status:
+      - read_perspective_status
+      tool_slack_channel_refresh:
+      - slack_channel_refresh
+      tool_slack_channel_refresh_status:
+      - slack_channel_refresh_status
+      tool_slack_channel_resolve:
+      - slack_channel_resolve
+      tool_slack_channel_search:
+      - slack_channel_search
+      tool_workspace_get:
+      - workspace_get
+      tool_workspace_get_default:
+      - workspace_get_default
+      tool_workspace_list:
+      - workspace_list
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_agent_template_get:
+        label: Read an Agent Library template
+      tool_agent_template_search:
+        label: Search Agent Library templates
+      tool_automation_list:
+        label: List a perspective's automations
+      tool_campaign_get:
+        label: Read a perspective's outreach campaign
+      tool_conversations_data_analysis:
+        label: Analyze conversation statistics
+      tool_conversations_explorer:
+        label: Explore conversation transcripts
+        approval_policy: fresh_consent_only
+      tool_conversations_search:
+        label: Search conversation transcripts by theme
+      tool_integration_manage:
+        label: View workspace integration setup
+        approval_policy: fresh_consent_only
+      tool_participant_search:
+        label: Search workspace participants and groups
+      tool_perspective_await_job:
+        label: Check a running Perspective job
+      tool_perspective_get:
+        label: Read a perspective's setup
+      tool_perspective_get_conversation:
+        label: Read a conversation in full
+      tool_perspective_get_conversations:
+        label: Read conversations in bulk
+      tool_perspective_get_embed_options:
+        label: Get interview links and embed code
+      tool_perspective_get_preview_link:
+        label: Get a no-login interview preview link
+        approval_phrase: get a non-expiring link that lets anyone who holds it start a preview interview without signing in
+      tool_perspective_get_stats:
+        label: View interview conversation stats
+      tool_perspective_list:
+        label: List or search perspectives
+      tool_perspective_list_conversations:
+        label: List a perspective's conversations
+      tool_read_insight:
+        label: Read an insight
+      tool_read_insights:
+        label: List a perspective's insights
+      tool_read_perspective_status:
+        label: Read a perspective's status
+      tool_slack_channel_refresh_status:
+        label: Check a Slack channel directory refresh
+      tool_slack_channel_search:
+        label: Search Slack channels
+      tool_workspace_get:
+        label: Read a workspace's details
+      tool_workspace_get_default:
+        label: Find your default workspace
+      tool_workspace_list:
+        label: List your workspaces
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_automation_create:
+        label: Automate delivery of interview results
+        approval_phrase: send interview results automatically by email or to connected apps
+        approval_policy: fresh_consent_only
+      tool_automation_delete:
+        label: Delete an automation permanently
+        approval_policy: fresh_consent_only
+      tool_automation_test:
+        label: Test an automation with real messages
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_automation_update:
+        label: Change how an automation sends results
+        approval_phrase: change, pause or resume automatic sends or redirect them to another destination
+        approval_policy: fresh_consent_only
+      tool_onboarding_start:
+        label: Set up your Perspective account
+        approval_policy: fresh_consent_only
+      tool_participant_invite:
+        label: Create invite links with optional email
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_perspective_create:
+        label: Create a perspective
+        approval_policy: fresh_consent_only
+      tool_perspective_import_conversation:
+        label: Import a conversation transcript
+        approval_policy: fresh_consent_only
+      tool_perspective_participate:
+        label: Take part in a perspective as you
+        approval_policy: fresh_consent_only
+      tool_perspective_respond:
+        label: Answer the design agent's question
+        approval_policy: fresh_consent_only
+      tool_perspective_update:
+        label: Revise a perspective's outline
+        approval_policy: fresh_consent_only
+      tool_slack_channel_refresh:
+        label: Refresh the Slack channel directory
+        approval_policy: fresh_consent_only
+      tool_slack_channel_resolve:
+        label: Verify a Slack channel
+        approval_policy: fresh_consent_only
+surrogation:
+  name: perspective_ai
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - getperspective.ai
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /api/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Perspective AI
+    text: Muse will access things like your Perspective workspaces, lists of open conversations, participant
+      email addresses for invites, and interview content and summaries.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - Learn more about how we use this info in our [Privacy Policy](https://muse.ai/privacy) and [Health
+    Policy](https://www.facebook.com/privacy/policies/health/).
+  - Muse will exchange info with Perspective AI. To learn more, view their [terms](https://getperspective.ai/terms)
+    and [privacy policy](https://getperspective.ai/privacy).

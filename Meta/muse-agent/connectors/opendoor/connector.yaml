@@ -1,0 +1,9 @@
+id: opendoor
+title: "Opendoor"
+description: "Opendoor home value, selling comparisons, and mortgage estimates"
+aliases: [opendoor-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,10 @@
+id: peristyle_grocery_cart
+title: "Peristyle Grocery Cart"
+description: "Peristyle Grocery Cart turns recipes and meal plans into a grocery cart from Muse. Find recipes, match their ingredients to products at Kroger or Walmart, keep track of your pantry and preferences, and build your cart."
+aliases: [peristyle-grocery-cart-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

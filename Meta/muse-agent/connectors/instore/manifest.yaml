@@ -1,0 +1,59 @@
+connector: instore
+icon: instore
+version: 1
+display_name: instore
+description: Find products in nearby US stores.
+cli:
+  binary: instore-connector-cli
+  skill: instore
+auth:
+  provider: instore
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://www.instoreinc.com/api/mcp
+    tool_names:
+      tool_get_product:
+      - get_product
+      tool_get_store:
+      - get_store
+      tool_search_nearby:
+      - search_nearby
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_product:
+        label: Check store availability for a product
+      tool_get_store:
+        label: View what a store has in stock
+      tool_search_nearby:
+        label: Find in-store stock near a place
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with instore
+    text: Muse will access things like your location or the places you search near, nearby store information,
+      products, prices and in-store availability.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with instore. To learn more, view their [terms](https://www.instoreinc.com/terms-of-service)
+    and [privacy policy](https://www.instoreinc.com/privacy-policy).
+gating:
+  allowed_countries:
+    default: [US]
+    exempt_vm_channels: [prod, quail, canary, internal-test, external-muse-connector-developers]

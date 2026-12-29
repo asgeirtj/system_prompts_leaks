@@ -1,0 +1,24 @@
+version: 1
+gating:
+  # The Google Hotels address asks for US prices in US dollars.
+  allowed_countries: [US, PR]
+metadata:
+  visible_in_settings: false
+auth: none
+connector: google-travel
+cli:
+  binary: google-travel
+  skill: google-travel
+display_name: Google Travel
+description: Compare hotels and what each site charges for a stay on Google Hotels
+actions:
+  read:
+    default: allow
+    label: Build Google travel addresses
+    methods:
+      hotels.url:
+        label: Build the Google Hotels address of an area's hotels or one hotel's prices
+commands:
+  hotels-url: hotels.url
+cli_subcommands:
+  - hotels-url

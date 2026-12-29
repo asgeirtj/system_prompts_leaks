@@ -1,0 +1,10 @@
+id: cloudflare
+title: "Cloudflare"
+description: "Search Cloudflare documentation and manage resources through the Cloudflare API."
+aliases: [cloudflare]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

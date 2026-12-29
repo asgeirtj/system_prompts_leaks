@@ -1,0 +1,10 @@
+id: hey
+title: "HEY"
+description: "Connect your HEY account to read and organize your Imbox, The Feed, Paper Trail, Reply Later, Set Aside, and Bubble Up. Search across all your mail, read full threads and messages, and move threads between boxes. Draft new emails and replies—saved to HEY's Drafts for you to review and send with one press. Manage labels, check The Screener, and work with your HEY calendar: view the week ahead, add to-dos, and mark them done. Requires a HEY account."
+aliases: [hey-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

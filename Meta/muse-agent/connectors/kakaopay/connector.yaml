@@ -1,0 +1,11 @@
+id: kakaopay
+title: "KakaoPay"
+description: "Pay with your KakaoPay account at supported checkouts after approving the purchase."
+aliases: [kakaopay, kakao pay, 카카오페이]
+include_in_prompt: false
+availability:
+  gk: hatch_kakaopay_wallet_enabled
+  confidential_vm: true
+auth:
+  authorize: "{bin} authorize-url"
+  disconnect: kakaopay

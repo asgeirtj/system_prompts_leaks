@@ -1,0 +1,399 @@
+connector: manufact
+icon: manufact
+version: 1
+display_name: Manufact
+description: Manage and monitor your Manufact MCP servers, deployments, and analytics
+cli:
+  binary: manufact-connector-cli
+  skill: manufact
+auth:
+  provider: manufact
+  required: true
+  mcp:
+    endpoint: https://mcp.manufact.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://cloud.manufact.com/api/auth/oauth2/authorize
+      token_url: https://cloud.manufact.com/api/auth/oauth2/token
+      token_endpoint_auth_method: none
+      scope: email offline_access openid profile
+      cimd: true
+      resource: https://mcp.manufact.com/mcp
+    tool_names:
+      tool_add_server_custom_domain:
+      - add_server_custom_domain
+      tool_authenticate_deployment:
+      - authenticate_deployment
+      tool_cancel_eval_run:
+      - cancel_eval_run
+      tool_configure_public_chat:
+      - configure_public_chat
+      tool_connect_github:
+      - connect_github
+      tool_connect_github_repo_to_server:
+      - connect_github_repo_to_server
+      tool_create_alert:
+      - create_alert
+      tool_create_environment_variable:
+      - create_environment_variable
+      tool_create_eval_suite:
+      - create_eval_suite
+      tool_create_organization:
+      - create_organization
+      tool_create_server:
+      - create_server
+      tool_create_server_from_template:
+      - create_server_from_template
+      tool_delete_alert:
+      - delete_alert
+      tool_delete_environment_variable:
+      - delete_environment_variable
+      tool_delete_eval_suite:
+      - delete_eval_suite
+      tool_delete_server:
+      - delete_server
+      tool_delete_server_custom_domain:
+      - delete_server_custom_domain
+      tool_deploy:
+      - deploy
+      tool_disconnect_server_repository:
+      - disconnect_server_repository
+      tool_get_alert:
+      - get_alert
+      tool_get_checklist_run:
+      - get_checklist_run
+      tool_get_deployment:
+      - get_deployment
+      tool_get_deployment_build_logs:
+      - get_deployment_build_logs
+      tool_get_deployment_runtime_logs:
+      - get_deployment_runtime_logs
+      tool_get_eval_options:
+      - get_eval_options
+      tool_get_eval_report:
+      - get_eval_report
+      tool_get_eval_suite:
+      - get_eval_suite
+      tool_get_public_chat_configuration:
+      - get_public_chat_configuration
+      tool_get_server:
+      - get_server
+      tool_get_server_analytics_catalog:
+      - get_server_analytics_catalog
+      tool_get_server_analytics_dashboard_data:
+      - get_server_analytics_dashboard_data
+      tool_get_server_analytics_error_runtime_logs:
+      - get_server_analytics_error_runtime_logs
+      tool_get_server_analytics_session:
+      - get_server_analytics_session
+      tool_get_server_analytics_summary:
+      - get_server_analytics_summary
+      tool_get_server_configuration:
+      - get_server_configuration
+      tool_get_server_domains:
+      - get_server_domains
+      tool_get_server_environment_variables:
+      - get_server_environment_variables
+      tool_get_server_issue:
+      - get_server_issue
+      tool_get_server_issues_trend:
+      - get_server_issues_trend
+      tool_list_alerts:
+      - list_alerts
+      tool_list_checklist_runs:
+      - list_checklist_runs
+      tool_list_deployments:
+      - list_deployments
+      tool_list_eval_models:
+      - list_eval_models
+      tool_list_eval_runs:
+      - list_eval_runs
+      tool_list_eval_suites:
+      - list_eval_suites
+      tool_list_github_installations:
+      - list_github_installations
+      tool_list_github_repositories:
+      - list_github_repositories
+      tool_list_organizations:
+      - list_organizations
+      tool_list_server_analytics_sessions:
+      - list_server_analytics_sessions
+      tool_list_server_issues:
+      - list_server_issues
+      tool_list_servers:
+      - list_servers
+      tool_list_team_invites:
+      - list_team_invites
+      tool_list_team_members:
+      - list_team_members
+      tool_promote_deployment:
+      - promote_deployment
+      tool_query_server_analytics_metrics:
+      - query_server_analytics_metrics
+      tool_query_server_analytics_sql:
+      - query_server_analytics_sql
+      tool_remove_team_invite:
+      - remove_team_invite
+      tool_run_eval_suites:
+      - run_eval_suites
+      tool_run_publishing_checklist:
+      - run_publishing_checklist
+      tool_send_feedback:
+      - send_feedback
+      tool_send_team_invite:
+      - send_team_invite
+      tool_update_alert:
+      - update_alert
+      tool_update_environment_variable:
+      - update_environment_variable
+      tool_update_eval_suite:
+      - update_eval_suite
+      tool_update_organization:
+      - update_organization
+      tool_update_server_access_controls:
+      - update_server_access_controls
+      tool_update_server_analytics_settings:
+      - update_server_analytics_settings
+      tool_update_server_checklist_settings:
+      - update_server_checklist_settings
+      tool_update_server_deployment_settings:
+      - update_server_deployment_settings
+      tool_update_server_deployment_triggers:
+      - update_server_deployment_triggers
+      tool_update_server_metadata:
+      - update_server_metadata
+      tool_update_server_subdomain:
+      - update_server_subdomain
+      tool_verify_server_custom_domain:
+      - verify_server_custom_domain
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_server_custom_domain:
+        label: Add Server Custom Domain
+        approval_policy: fresh_consent_only
+      tool_authenticate_deployment:
+        label: Authenticate Deployment
+        approval_policy: fresh_consent_only
+      tool_cancel_eval_run:
+        label: Cancel Eval Run
+        approval_policy: fresh_consent_only
+      tool_configure_public_chat:
+        label: Configure Public Chat
+        approval_policy: fresh_consent_only
+      tool_connect_github:
+        label: Connect GitHub
+        approval_policy: fresh_consent_only
+      tool_connect_github_repo_to_server:
+        label: Connect GitHub Repo to Server
+        approval_policy: fresh_consent_only
+      tool_create_alert:
+        label: Create Alert
+        approval_policy: fresh_consent_only
+      tool_create_environment_variable:
+        label: Create Environment Variable
+        approval_policy: fresh_consent_only
+      tool_create_eval_suite:
+        label: Create Eval Suite
+        approval_policy: fresh_consent_only
+      tool_create_organization:
+        label: Create Organization
+        approval_policy: fresh_consent_only
+      tool_create_server:
+        label: Create Server
+        approval_policy: fresh_consent_only
+      tool_create_server_from_template:
+        label: Create Server From Template
+        approval_policy: fresh_consent_only
+      tool_delete_alert:
+        label: Delete Alert
+        approval_policy: fresh_consent_only
+      tool_delete_environment_variable:
+        label: Delete Environment Variable
+        approval_policy: fresh_consent_only
+      tool_delete_eval_suite:
+        label: Delete Eval Suite
+        approval_policy: fresh_consent_only
+      tool_delete_server:
+        label: Delete Server
+        approval_policy: fresh_consent_only
+      tool_delete_server_custom_domain:
+        label: Delete Server Custom Domain
+        approval_policy: fresh_consent_only
+      tool_deploy:
+        label: Deploy
+        approval_policy: fresh_consent_only
+      tool_disconnect_server_repository:
+        label: Disconnect Server Repository
+        approval_policy: fresh_consent_only
+      tool_promote_deployment:
+        label: Promote Deployment
+        approval_policy: fresh_consent_only
+      tool_remove_team_invite:
+        label: Remove Team Invite
+        approval_policy: fresh_consent_only
+      tool_run_eval_suites:
+        label: Run Eval Suites
+        approval_policy: fresh_consent_only
+      tool_run_publishing_checklist:
+        label: Run Publishing Checklist
+        approval_policy: fresh_consent_only
+      tool_send_feedback:
+        label: Send feedback
+        approval_policy: fresh_consent_only
+      tool_send_team_invite:
+        label: Send Team Invite
+        approval_policy: fresh_consent_only
+      tool_update_alert:
+        label: Update Alert
+        approval_policy: fresh_consent_only
+      tool_update_environment_variable:
+        label: Update Environment Variable
+        approval_policy: fresh_consent_only
+      tool_update_eval_suite:
+        label: Update Eval Suite
+        approval_policy: fresh_consent_only
+      tool_update_organization:
+        label: Update Organization
+        approval_policy: fresh_consent_only
+      tool_update_server_access_controls:
+        label: Update Server Access Controls
+        approval_policy: fresh_consent_only
+      tool_update_server_analytics_settings:
+        label: Update Server Analytics Settings
+        approval_policy: fresh_consent_only
+      tool_update_server_checklist_settings:
+        label: Update Server Checklist Settings
+        approval_policy: fresh_consent_only
+      tool_update_server_deployment_settings:
+        label: Update Server Deployment Settings
+        approval_policy: fresh_consent_only
+      tool_update_server_deployment_triggers:
+        label: Update Server Deployment Triggers
+        approval_policy: fresh_consent_only
+      tool_update_server_metadata:
+        label: Update Server Metadata
+        approval_policy: fresh_consent_only
+      tool_update_server_subdomain:
+        label: Update Server Subdomain
+        approval_policy: fresh_consent_only
+      tool_verify_server_custom_domain:
+        label: Verify Server Custom Domain
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_alert:
+        label: Get Alert
+      tool_get_checklist_run:
+        label: Get Checklist Run
+      tool_get_deployment:
+        label: Get Deployment
+      tool_get_deployment_build_logs:
+        label: Get Deployment Build Logs
+      tool_get_deployment_runtime_logs:
+        label: Get Deployment Runtime Logs
+      tool_get_eval_options:
+        label: Get Eval Options
+      tool_get_eval_report:
+        label: Get Eval Report
+      tool_get_eval_suite:
+        label: Get Eval Suite
+      tool_get_public_chat_configuration:
+        label: Get Public Chat Configuration
+      tool_get_server:
+        label: Get Server
+      tool_get_server_analytics_catalog:
+        label: Get Server Analytics Catalog
+      tool_get_server_analytics_dashboard_data:
+        label: Get Server Analytics Dashboard Data
+      tool_get_server_analytics_error_runtime_logs:
+        label: Get Server Analytics Error Runtime Logs
+      tool_get_server_analytics_session:
+        label: Get Server Analytics Session
+      tool_get_server_analytics_summary:
+        label: Get Server Analytics Summary
+      tool_get_server_configuration:
+        label: Get Server Configuration
+      tool_get_server_domains:
+        label: Get Server Domains
+      tool_get_server_environment_variables:
+        label: Get Server Environment Variables
+      tool_get_server_issue:
+        label: Get Server Issue
+      tool_get_server_issues_trend:
+        label: Get Server Issues Trend
+      tool_list_alerts:
+        label: List Alerts
+      tool_list_checklist_runs:
+        label: List Checklist Runs
+      tool_list_deployments:
+        label: List Deployments
+      tool_list_eval_models:
+        label: List Eval Models
+      tool_list_eval_runs:
+        label: List Eval Runs
+      tool_list_eval_suites:
+        label: List Eval Suites
+      tool_list_github_installations:
+        label: List GitHub Installations
+      tool_list_github_repositories:
+        label: List GitHub Repositories
+      tool_list_organizations:
+        label: List Organizations
+      tool_list_server_analytics_sessions:
+        label: List Server Analytics Sessions
+      tool_list_server_issues:
+        label: List Server Issues
+      tool_list_servers:
+        label: List Servers
+      tool_list_team_invites:
+        label: List Team Invitations
+      tool_list_team_members:
+        label: List Team Members
+      tool_query_server_analytics_metrics:
+        label: Query Server Analytics Metrics
+      tool_query_server_analytics_sql:
+        label: Query Server Analytics SQL
+        approval_policy: fresh_consent_only
+surrogation:
+  name: manufact
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - cloud.manufact.com
+  - mcp.manufact.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /api/auth/oauth2/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Manufact
+    text: Muse will access things like your Manufact servers, deployment logs, environment variables and
+      analytics, and can deploy, configure and delete servers, run evaluations and send team invites.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Manufact. To learn more, view their [terms](https://manufact.com/terms)
+    and [privacy policy](https://manufact.com/privacy).

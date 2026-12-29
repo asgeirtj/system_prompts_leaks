@@ -1,0 +1,104 @@
+connector: mercari_inc
+icon: mercari_inc
+version: 1
+gating:
+  allowed_countries:
+    default: [JP]
+    exempt_vm_channels:
+      - prod
+      - quail
+      - canary
+      - external-connectors-test
+display_name: Mercari
+description: Search for items, create listings, and manage your listings on Mercari
+cli:
+  binary: mercari-inc-connector-cli
+  skill: mercari_inc
+auth:
+  provider: mercari_inc
+  required: true
+  mcp:
+    endpoint: https://mcp.mercari.jp/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://auth.mercari.com/jp/v1/authorize
+      token_url: https://auth.mercari.com/jp/v1/token
+      token_endpoint_auth_method: none
+      scope: mcp offline_access
+      registration_url: https://auth.mercari.com/jp/v1/register
+      resource: https://mcp.mercari.jp
+    tool_names:
+      products.browse: [search_products, get_product_details, get_resource, get_profile]
+      sales.view: [list_drafts, get_listing_draft, list_my_listings, list_my_transactions]
+      tool_list_my_purchases: [list_my_purchases]
+      sales.manage: [upsert_draft, upload_next_listing_image, edit_listing]
+      tool_publish_draft: [publish_draft]
+      listings.resume: [suspend_listing, resume_listing]
+      tool_delete_drafts: [delete_drafts]
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  permissions_read:
+    label: Read permissions
+    default: allow
+    methods:
+      products.browse:
+        label: View products and profiles
+      sales.view:
+        label: View drafts and listed items
+      tool_list_my_purchases:
+        label: View purchases
+  permissions_write:
+    label: Write and delete permission
+    default: ask
+    methods:
+      sales.manage:
+        label: Create drafts and edit listings
+        approval_phrase: edit listings, create or update drafts, or upload listing photos on Mercari
+        approval_policy: fresh_consent_only
+      tool_publish_draft:
+        label: Publish drafts
+        approval_policy: fresh_consent_only
+      listings.resume:
+        label: Suspend or resume listings
+        approval_policy: fresh_consent_only
+      tool_delete_drafts:
+        label: Delete drafts (cannot be restored)
+        approval_phrase: permanently delete listing drafts on Mercari
+        approval_policy: fresh_consent_only
+surrogation:
+  name: mercari_inc
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - auth.mercari.com
+  - mcp.mercari.jp
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /jp/v1/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: What you can do with Mercari
+    text: Muse can access products, your drafts, and your listings on Mercari. It can search for products,
+      list items, and manage your listings on your behalf.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Mercari. To learn more, view their [terms](https://static.jp.mercari.com/tos)
+    and [privacy policy](https://static.jp.mercari.com/privacy).

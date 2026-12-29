@@ -1,0 +1,10 @@
+id: groundquote
+title: "GroundQuote"
+description: "Find verified fence contractors near a US ZIP code or city and get price ranges by material, style, height and length. You can draw your fence line on a map to see a contractor's price, and send a quote request that shares your name, email, phone and address with one contractor you choose. Fence contractors can create a free account, set prices and branding, and add a quote tool to their site or a hosted page."
+aliases: [groundquote-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

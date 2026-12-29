@@ -1,0 +1,116 @@
+connector: workouter
+icon: workouter
+version: 1
+display_name: Workouter
+description: Create and manage structured workouts in Workouter
+cli:
+  binary: workouter-connector-cli
+  skill: workouter
+auth:
+  provider: workouter
+  required: true
+  mcp:
+    endpoint: https://workouter.co/api/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://workouter.co/authorize
+      token_url: https://workouter.co/api/oauth/token
+      token_endpoint_auth_method: none
+      scope: read:user read:workouts send:workout-links write:workouts
+      cimd: true
+      resource: https://workouter.co/api/mcp
+    tool_names:
+      tool_create_workout:
+      - create_workout
+      tool_email_workout_link:
+      - email_workout_link
+      tool_get_delivery_status:
+      - get_delivery_status
+      tool_get_quota:
+      - get_quota
+      tool_get_workout:
+      - get_workout
+      tool_get_workout_delivery_status:
+      - get_workout_delivery_status
+      tool_get_workout_options:
+      - get_workout_options
+      tool_list_devices:
+      - list_devices
+      tool_list_workouts:
+      - list_workouts
+      tool_send_workout_to_garmin:
+      - send_workout_to_garmin
+      tool_set_preferred_device:
+      - set_preferred_device
+    protocol_version: '2025-06-18'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_create_workout:
+        label: Create workout
+        approval_policy: fresh_consent_only
+      tool_email_workout_link:
+        label: Email workout link
+        approval_policy: fresh_consent_only
+      tool_send_workout_to_garmin:
+        label: Send workout to Garmin
+        approval_policy: fresh_consent_only
+      tool_set_preferred_device:
+        label: Set preferred device
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_get_delivery_status:
+        label: Get delivery status
+      tool_get_quota:
+        label: Get quota
+      tool_get_workout:
+        label: Get workout
+      tool_get_workout_delivery_status:
+        label: Get workout delivery status
+      tool_get_workout_options:
+        label: Get workout options
+      tool_list_devices:
+        label: List connected devices
+      tool_list_workouts:
+        label: List workouts
+surrogation:
+  name: workouter
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - workouter.co
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /api/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Workouter
+    text: Muse will access things like your Workouter workouts, devices, delivery status and quota, and
+      can create workouts, email workout links, send workouts to devices and set your preferred device.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - Learn more about how we use this info in our [Privacy Policy](https://muse.ai/privacy) and [Health
+    Policy](https://www.facebook.com/privacy/policies/health/).
+  - Muse will exchange info with Workouter. To learn more, view their [terms](https://workouter.co/terms)
+    and [privacy policy](https://workouter.co/privacy).

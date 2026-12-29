@@ -1,0 +1,25 @@
+id: gmail
+title: "Gmail"
+description: "Search, read and count Gmail emails and attachments, draft, send, reply and forward with approval, and label, archive, trash or unsubscribe."
+aliases: [gmail]
+search_terms: [email, mail]
+include_in_prompt: true
+onboarding: true
+domain: email
+features:
+  gmail-webhooks:
+    gk: hatch_webhook_delivery
+    methods: [users.notifications.manage]
+  gmail-webhook-registration:
+    gk: abra_hatch_enable_gmail_webhook_relay_idtoken
+    confidential_vm: false
+availability:
+  confidential_vm: true
+auth:
+  authorize: "/opt/hatch/bin/hatch_gws_auth gmail authorize-url"
+sync:
+  fetch_kind: connector_sync_gmail
+  cadence_minutes: 60
+  read_methods: [users.messages.list, users.messages.get]
+  content_hints: [email]
+  group_key: evidence.thread_id

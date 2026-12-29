@@ -1,0 +1,117 @@
+version: 1
+auth: none
+connector: viator
+display_name: Viator
+icon: viator
+description: Find and book tours, activities, and attractions with Viator.
+metadata:
+  visible_in_settings: false
+cli:
+  binary: viator
+  skill: viator
+request_quota:
+  workers: [viator]
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    methods:
+      experience.read:
+        label: Search experiences
+        approval_phrase: search Viator experiences and check availability
+      booking.read:
+        label: Access bookings
+        approval_phrase: access your Viator bookings
+  write:
+    default: ask
+    label: Write permissions
+    methods:
+      booking.hold:
+        default: allow
+        label: Place a hold on an experience
+        approval_phrase: hold this Viator experience for checkout
+      booking.amend:
+        label: Amend a booking
+        approval_phrase: amend your Viator booking with the displayed price and details
+        approval_policy: fresh_consent_only
+      booking.cancel:
+        label: Cancel a booking
+        approval_phrase: cancel your Viator booking with the displayed refund terms
+        approval_policy: fresh_consent_only
+commands:
+  status: null
+  experiences: experience.read
+  search: experience.read
+  product: experience.read
+  booking-questions: experience.read
+  availability: experience.read
+  free-text: experience.read
+  attraction: experience.read
+  products: experience.read
+  recommendations: experience.read
+  reviews: experience.read
+  schedules: experience.read
+  saved: experience.read
+  hold: booking.hold
+  cart: booking.read
+  list-bookings: booking.read
+  prepare-book: experience.read
+  book: null
+  booking-status: booking.read
+  cancel-reasons: booking.read
+  cancellation-quote: booking.read
+  cancel: booking.cancel
+  amendment-check: booking.read
+  amendment-quote: booking.read
+  amend: booking.amend
+purchase_commands:
+  book: wallet
+cli_subcommands:
+  - status
+  - experiences search
+  - experiences details
+  - experiences availability
+  - search
+  - product
+  - booking-questions
+  - availability
+  - free-text
+  - attraction
+  - products
+  - recommendations
+  - reviews
+  - schedules
+  - saved
+  - hold
+  - cart
+  - list-bookings
+  - prepare-book
+  - book
+  - booking-status
+  - cancel-reasons
+  - cancellation-quote
+  - cancel
+  - amendment-check
+  - amendment-quote
+  - amend
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Find experiences with Viator"
+      text: "Muse can search tours, activities and attractions, read reviews, and check availability and prices."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Confirm important details"
+      text: "Availability, prices and cancellation terms can change. Confirm them on Viator before you book."
+  callout_title: "Non-confidential connector"
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        confidential_vm:
+          text: "Viator works by connecting through Meta, which means the info exchanged is visible to Meta. [Learn more](https://muse.ai/privacy)"
+          placement: callout
+        european_region:
+          omit: true
+    - "Muse will exchange info with Viator. To learn more, view their [terms](https://www.viator.com/support/termsAndConditions) and [privacy policy](https://www.viator.com/support/privacyPolicy)."

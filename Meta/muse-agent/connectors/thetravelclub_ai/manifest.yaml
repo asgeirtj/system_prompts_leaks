@@ -1,0 +1,102 @@
+connector: thetravelclub_ai
+icon: thetravelclub_ai
+version: 1
+display_name: TheTravelClub.ai
+description: Discover hotels and villas and compare member and public rates.
+cli:
+  binary: thetravelclub-ai-connector-cli
+  skill: thetravelclub_ai
+auth:
+  provider: thetravelclub_ai
+  required: true
+  api:
+    origin: https://thetravelclub.ai
+    model: none
+    tool_names:
+      tool_id.61736b41626f7574486f74656c:
+      - askAboutHotel
+      tool_id.6175746f636f6d706c657465506c61636573:
+      - autocompletePlaces
+      tool_id.676574416c7465726e61746976654461746573:
+      - getAlternativeDates
+      tool_id.676574486f74656c4272696566:
+      - getHotelBrief
+      tool_id.676574486f74656c50726963655472656e64:
+      - getHotelPriceTrend
+      tool_id.676574486f74656c5261746573:
+      - getHotelRates
+      tool_id.676574486f74656c52657669657773:
+      - getHotelReviews
+      tool_id.67657453696d696c6172486f74656c73:
+      - getSimilarHotels
+      tool_id.6765745374617957656174686572:
+      - getStayWeather
+      tool_id.7072696365486f74656c73:
+      - priceHotels
+      tool_id.7265736f6c7665486f74656c506c616365:
+      - resolveHotelPlace
+      tool_id.736561726368486f74656c73:
+      - searchHotels
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_id.61736b41626f7574486f74656c:
+        label: Ask a question about a hotel
+        approval_policy: fresh_consent_only
+      tool_id.6175746f636f6d706c657465506c61636573:
+        label: Find places by partial name
+        approval_policy: fresh_consent_only
+      tool_id.676574416c7465726e61746976654461746573:
+        label: View alternative dates
+        approval_policy: fresh_consent_only
+      tool_id.676574486f74656c4272696566:
+        label: View a hotel summary
+        approval_policy: fresh_consent_only
+      tool_id.676574486f74656c50726963655472656e64:
+        label: View a hotel's price trend
+        approval_policy: fresh_consent_only
+      tool_id.676574486f74656c5261746573:
+        label: View hotel rates
+        approval_policy: fresh_consent_only
+      tool_id.676574486f74656c52657669657773:
+        label: View hotel reviews
+        approval_policy: fresh_consent_only
+      tool_id.67657453696d696c6172486f74656c73:
+        label: View similar hotels
+        approval_policy: fresh_consent_only
+      tool_id.6765745374617957656174686572:
+        label: View the weather for a stay
+        approval_policy: fresh_consent_only
+      tool_id.7072696365486f74656c73:
+        label: Check live hotel prices and availability
+        approval_policy: fresh_consent_only
+      tool_id.7265736f6c7665486f74656c506c616365:
+        label: Match a selected place to a hotel
+        approval_policy: fresh_consent_only
+      tool_id.736561726368486f74656c73:
+        label: Search hotels
+        approval_policy: fresh_consent_only
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with TheTravelClub.ai
+    text: Muse will access things like hotel and villa listings, member and public rates, availability,
+      cancellation terms, price trends, guest reviews, hotel amenities, and destination weather.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with TheTravelClub.ai. To learn more, view their [terms](https://thetravelclub.ai/terms)
+    and [privacy policy](https://thetravelclub.ai/privacy).

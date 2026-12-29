@@ -1,0 +1,146 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  provider: stripe
+  required: true
+  mcp:
+    endpoint: https://mcp.stripe.com/
+    oauth:
+      type: oauth
+      authorization_url: https://access.stripe.com/mcp/oauth2/authorize
+      token_url: https://access.stripe.com/mcp/oauth2/token
+      # Stripe advertises RFC 7591 Dynamic Client Registration. Authd obtains
+      # a per-VM public PKCE client; no shared secret enters Muse.
+      registration_url: https://access.stripe.com/mcp/oauth2/register
+      revoke_url: https://access.stripe.com/mcp/oauth2/revoke
+      scope: mcp
+      resource: https://mcp.stripe.com
+    # Keep Stripe's provider-owned catalogue fail closed. New tools must be
+    # reviewed before they inherit a Sentinel permission. Stripe's API tools
+    # distinguish reads from writes even though each covers many API methods;
+    # `stripe_api_write` dispatches the reviewed operation its
+    # `stripe_api_operation_id` names, and the hosted provider resolves it.
+    tool_names:
+      api.discover: [stripe_api_search, stripe_api_details]
+      data.read: [stripe_api_read]
+      account.read: [list_available_accounts_or_orgs, get_stripe_account_info]
+      analytics.read: [stripe_analytics]
+      balances.read: [get_balance_summary]
+      documentation.read: [search_stripe_documentation, stripe_implementation_planner]
+      feedback.send: [send_stripe_feedback]
+    cli:
+      about: Use Stripe's official remote MCP server
+      display_name: Stripe
+      list_tools_method: api.discover
+      dispatch_tools: [stripe_api_write]
+      commands:
+        status: {about: "Check OAuth state and, when connected, verify the MCP server"}
+        authorize-url: {about: Generate an OAuth authorization URL}
+        exchange-code: {about: Exchange an OAuth authorization code for tokens}
+        refresh: {about: Refresh the stored access token}
+        disconnect: {about: Delete the stored OAuth connection}
+        list-tools: {about: List the live MCP tools and schemas}
+        call-tool: {about: Call a reviewed tool from the official MCP server}
+      # The hosted provider presents every call itself: an operation's card,
+      # a write's request text, nothing for a read.
+      approval: {}
+connector: stripe
+category: business
+display_name: Stripe
+description: Manage payments, customers and subscriptions
+icon: connectorStripe
+request_quota:
+  mode: shadow
+  workers: [stripe]
+  queries_per_minute: 50
+  burst: 10
+cli:
+  binary: stripe
+  skill: stripe
+  service: stripe
+actions:
+  read:
+    default: allow
+    label: Read Stripe data
+    methods:
+      api.discover:
+        label: Inspect Stripe API capabilities
+        approval_phrase: inspect available Stripe API capabilities
+      data.read:
+        label: Read Stripe data
+        approval_phrase: read data from Stripe
+      account.read:
+        label: Read account information
+        approval_phrase: read Stripe account information
+      analytics.read:
+        label: Analyze Stripe data
+        approval_phrase: analyze Stripe data
+      balances.read:
+        label: Read balances
+        approval_phrase: read balances in Stripe
+      documentation.read:
+        label: Search Stripe guidance
+        approval_phrase: search Stripe documentation and implementation guidance
+      invoices.preview:
+        label: Preview invoices
+        approval_phrase: preview invoices in Stripe
+  write:
+    default: ask
+    label: Change Stripe data
+    methods:
+      data.edit:
+        label: Create or update Stripe records
+        approval_phrase: create or update records in Stripe
+      payments.manage:
+        label: Manage payments
+        approval_phrase: manage payments in Stripe
+        approval_policy: fresh_consent_only
+      refunds.manage:
+        label: Manage refunds
+        approval_phrase: manage refunds in Stripe
+        approval_policy: fresh_consent_only
+      payouts.manage:
+        label: Manage payouts
+        approval_phrase: manage payouts in Stripe
+        approval_policy: fresh_consent_only
+      billing.manage:
+        label: Manage billing, payment settings, and disputes
+        approval_phrase: manage billing, payment settings, and disputes in Stripe
+        approval_policy: fresh_consent_only
+      feedback.send:
+        label: Send feedback to Stripe
+        approval_phrase: send feedback to Stripe
+  delete:
+    default: ask
+    label: Delete Stripe data
+    methods:
+      data.remove:
+        label: Delete Stripe records
+        approval_phrase: delete records in Stripe
+commands:
+  status: null
+  authorize-url: null
+  exchange-code: null
+  refresh: null
+  disconnect: null
+  list-tools: api.discover
+  # Each reviewed provider tool selects its own method at runtime.
+  call-tool: null
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Stripe"
+      text: "Muse will access things like customer info, payments, subscriptions and invoices."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Stripe. To learn more, view their [terms](https://stripe.com/legal/ssa) and [privacy policy](https://stripe.com/privacy)."

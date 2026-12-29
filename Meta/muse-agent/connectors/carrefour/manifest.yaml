@@ -1,0 +1,110 @@
+version: 1
+gating:
+  allowed_countries:
+    default: [FR]
+    exempt_vm_channels: [prod, quail, canary, internal-test]
+metadata:
+  visible_in_settings: true
+connector: carrefour
+display_name: "Carrefour"
+icon: carrefour
+description: "Shop for groceries at Carrefour for home delivery or Drive pickup"
+shopping:
+  website: https://www.carrefour.fr
+  cart: true
+  checkout: handoff
+  cart_checkout: true
+cli:
+  binary: carrefour
+  skill: carrefour
+auth:
+  provider: carrefour
+  required: true
+  # Carrefour Connect's pre-registered confidential client. CAGI holds its
+  # secret.
+  client_id: "carrefour_onecarrefour_chatgpt"
+  mcp:
+    endpoint: "https://muse.mcp.carrefour.fr/mcp"
+    protocol_version: "2025-11-25"
+    oauth:
+      type: "oauth"
+      authorization_url: "https://moncompte.carrefour.fr/iam/oauth2/carrefourconnect/authorize"
+      token_url: "https://moncompte.carrefour.fr/iam/oauth2/carrefourconnect/access_token"
+      scope: "openid"
+      # Local PKCE configuration only. brokers_provider routes exchange and
+      # refresh to CAGI, which authenticates with the client secret.
+      token_endpoint_auth_method: "none"
+    tool_names:
+      shopping.read:
+        - search_store
+        - auto_select_delivery_location
+        - search_products
+        - search_multiple_products
+        - get_substitutions
+        - get_cart
+        - get_user_info
+      cart.manage: [set_pickup_mode, set_store, add_to_cart]
+      cart.remove: [remove_from_cart]
+surrogation:
+  name: carrefour
+  schema: oauth
+  mode: direct_oauth
+  privsep: true
+  hosts:
+    - muse.mcp.carrefour.fr
+  token_proxy:
+    - field: credentials.access_token
+      placement: bearer_header
+  stripped:
+    - credentials.refresh_token
+actions:
+  read:
+    default: allow
+    label: "Read permissions"
+    methods:
+      shopping.read:
+        # Search results, stores and the cart hold no verification codes.
+        response_guard: disabled
+        label: "Find stores, search products and view your cart"
+        approval_phrase: "find Carrefour stores, search products or view your Carrefour cart"
+  write:
+    default: ask
+    label: "Write and delete permissions"
+    methods:
+      cart.manage:
+        # Choosing a store and adding products change only the cart, which
+        # places no order: orders are placed on carrefour.fr, in the Muse
+        # browser or by the user.
+        default: allow
+        label: "Choose a store and add products to your cart"
+        approval_phrase: "choose a Carrefour store or add products to your Carrefour cart"
+      cart.remove:
+        label: "Remove products from your cart"
+        approval_phrase: "remove products from your Carrefour cart"
+commands:
+  status: null
+  authorize-url: null
+  exchange-code: null
+  refresh: null
+  disconnect: null
+  list-tools: null
+  call-tool: null
+  cart-snapshot: shopping.read
+  add-to-cart: cart.manage
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Shop with Carrefour"
+      text: "Muse will access things like nearby stores, products, prices, your delivery address and your Carrefour cart."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse asks before removing products from your cart. Muse checks out on carrefour.fr in its browser only when you ask, and asks you to approve the payment first. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Prices and availability can change, so check your cart on carrefour.fr before you order."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Carrefour. To learn more, view their [terms](https://www.carrefour.fr/conditions-generales-utilisation) and [privacy policy](https://www.carrefour.fr/articles/politique-generale-protection-donnees-personnelles)."

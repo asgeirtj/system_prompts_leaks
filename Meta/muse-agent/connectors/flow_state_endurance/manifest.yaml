@@ -1,0 +1,218 @@
+connector: flow_state_endurance
+icon: flow_state_endurance
+version: 1
+display_name: Flow State Endurance
+description: AI-powered endurance training platform for running workouts, training plans, and performance
+  tracking
+cli:
+  binary: flow-state-endurance-connector-cli
+  skill: flow_state_endurance
+auth:
+  provider: flow_state_endurance
+  required: true
+  mcp:
+    endpoint: https://www.reachflowstate.ai/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://www.reachflowstate.ai/api/oauth/authorize
+      token_url: https://www.reachflowstate.ai/api/oauth/token
+      token_endpoint_auth_method: none
+      scope: flowstate.journal.write flowstate.read flowstate.tasks.write flowstate.write health:read read write
+      registration_url: https://www.reachflowstate.ai/api/oauth/register
+      resource: https://www.reachflowstate.ai/mcp
+    tool_names:
+      tool_analyze_workout:
+      - analyze_workout
+      tool_apply_training_plan:
+      - apply_training_plan
+      tool_create_event:
+      - create_event
+      tool_create_training_note:
+      - create_training_note
+      tool_create_training_plan:
+      - create_training_plan
+      tool_create_workout:
+      - create_workout
+      tool_delete_workout:
+      - delete_workout
+      tool_get_activity_intervals:
+      - get_activity_intervals
+      tool_get_activity_streams:
+      - get_activity_streams
+      tool_get_athlete_profile:
+      - get_athlete_profile
+      tool_get_calendar_availability:
+      - get_calendar_availability
+      tool_get_connector_operation:
+      - get_connector_operation
+      tool_get_race_history:
+      - get_race_history
+      tool_get_recovery:
+      - get_recovery
+      tool_get_training_load:
+      - get_training_load
+      tool_get_training_plan:
+      - get_training_plan
+      tool_get_training_snapshot:
+      - get_training_snapshot
+      tool_get_upcoming_races:
+      - get_upcoming_races
+      tool_get_verified_running_history:
+      - get_verified_running_history
+      tool_get_workout_detail:
+      - get_workout_detail
+      tool_get_workout_history:
+      - get_workout_history
+      tool_list_events:
+      - list_events
+      tool_list_mcp_activity:
+      - list_mcp_activity
+      tool_list_workouts:
+      - list_workouts
+      tool_open_training_calendar:
+      - open_training_calendar
+      tool_open_workout_panel:
+      - open_workout_panel
+      tool_preview_training_plan:
+      - preview_training_plan
+      tool_save_coach_memory:
+      - save_coach_memory
+      tool_sync_to_garmin:
+      - sync_to_garmin
+      tool_update_athlete_profile:
+      - update_athlete_profile
+      tool_update_workout:
+      - update_workout
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_analyze_workout:
+        label: Analyze workout
+        approval_policy: fresh_consent_only
+      tool_apply_training_plan:
+        label: Apply a confirmed training plan
+        approval_policy: fresh_consent_only
+      tool_create_event:
+        label: Create event
+        approval_policy: fresh_consent_only
+      tool_create_training_note:
+        label: Create training note
+        approval_policy: fresh_consent_only
+      tool_create_training_plan:
+        label: Create training plan
+        approval_policy: fresh_consent_only
+      tool_create_workout:
+        label: Create workout
+        approval_policy: fresh_consent_only
+      tool_delete_workout:
+        label: Delete workout
+        approval_policy: fresh_consent_only
+      tool_get_activity_intervals:
+        label: Get activity intervals
+        approval_policy: fresh_consent_only
+      tool_get_activity_streams:
+        label: Get activity streams
+        approval_policy: fresh_consent_only
+      tool_get_athlete_profile:
+        label: Get athlete profile
+        approval_policy: fresh_consent_only
+      tool_get_calendar_availability:
+        label: Explain calendar availability limits
+        approval_policy: fresh_consent_only
+      tool_get_connector_operation:
+        label: Check connector operation
+        approval_policy: fresh_consent_only
+      tool_get_race_history:
+        label: Get race history
+        approval_policy: fresh_consent_only
+      tool_get_recovery:
+        label: Get recovery metrics
+        approval_policy: fresh_consent_only
+      tool_get_training_load:
+        label: Get training load
+        approval_policy: fresh_consent_only
+      tool_get_training_plan:
+        label: Get training plan
+        approval_policy: fresh_consent_only
+      tool_get_training_snapshot:
+        label: Get training snapshot
+        approval_policy: fresh_consent_only
+      tool_get_upcoming_races:
+        label: Get upcoming races
+        approval_policy: fresh_consent_only
+      tool_get_verified_running_history:
+        label: Get verified original running history
+        approval_policy: fresh_consent_only
+      tool_get_workout_detail:
+        label: Get workout detail
+        approval_policy: fresh_consent_only
+      tool_get_workout_history:
+        label: Get workout history
+        approval_policy: fresh_consent_only
+      tool_list_events:
+        label: List events
+        approval_policy: fresh_consent_only
+      tool_list_mcp_activity:
+        label: List MCP activity
+        approval_policy: fresh_consent_only
+      tool_list_workouts:
+        label: List workouts
+        approval_policy: fresh_consent_only
+      tool_open_training_calendar:
+        label: Training calendar
+        approval_policy: fresh_consent_only
+      tool_open_workout_panel:
+        label: Workout panel
+        approval_policy: fresh_consent_only
+      tool_preview_training_plan:
+        label: Preview a training plan
+        approval_policy: fresh_consent_only
+      tool_save_coach_memory:
+        label: Save coach memory
+        approval_policy: fresh_consent_only
+      tool_sync_to_garmin:
+        label: Sync to Garmin
+        approval_policy: fresh_consent_only
+      tool_update_athlete_profile:
+        label: Update athlete profile
+        approval_policy: fresh_consent_only
+      tool_update_workout:
+        label: Update workout
+        approval_policy: fresh_consent_only
+surrogation:
+  name: flow_state_endurance
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - www.reachflowstate.ai
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /api/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Flow State Endurance
+    text: Muse will access things like your athlete profile, workouts, training plans, races and recovery
+      metrics, and can create, update and delete workouts and plans and sync them to Garmin.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - Learn more about how we use this info in our [Privacy Policy](https://muse.ai/privacy) and [Health
+    Policy](https://www.facebook.com/privacy/policies/health/).
+  - Muse will exchange info with Flow State Endurance. To learn more, view their [terms](https://www.reachflowstate.ai/terms)
+    and [privacy policy](https://www.reachflowstate.ai/privacy).

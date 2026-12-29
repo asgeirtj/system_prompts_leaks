@@ -1,0 +1,83 @@
+connector: chargingnear_me
+icon: chargingnear_me
+version: 1
+display_name: ChargingNear.me
+description: Find U.S. public EV chargers near a place or along a route and check their plugs, power, prices and hours.
+cli:
+  binary: chargingnear-me-connector-cli
+  skill: chargingnear_me
+auth:
+  provider: chargingnear_me
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://chargingnear.me/api/mcp
+    tool_names:
+      tool_find_stations_on_route:
+      - find_stations_on_route
+      tool_get_catalog_totals:
+      - get_catalog_totals
+      tool_get_charging_gaps:
+      - get_charging_gaps
+      tool_get_city_charging_stats:
+      - get_city_charging_stats
+      tool_get_corridor_chargers:
+      - get_corridor_chargers
+      tool_get_nearest_stations:
+      - get_nearest_stations
+      tool_get_nevi_status:
+      - get_nevi_status
+      tool_get_state_charging_stats:
+      - get_state_charging_stats
+      tool_get_station_details:
+      - get_station_details
+      tool_search_stations:
+      - search_stations
+    protocol_version: '2025-06-18'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_find_stations_on_route:
+        label: Find charging stations along a route
+      tool_get_catalog_totals:
+        label: View US charging station totals
+      tool_get_charging_gaps:
+        label: Find highway stretches without chargers
+      tool_get_city_charging_stats:
+        label: View a city's charging stats
+      tool_get_corridor_chargers:
+        label: Get fast chargers on a Colorado highway
+      tool_get_nearest_stations:
+        label: Find the nearest charging stations
+      tool_get_nevi_status:
+        label: Check federal NEVI compliance
+      tool_get_state_charging_stats:
+        label: View a state's charging stats
+      tool_get_station_details:
+        label: View a charging station's details
+      tool_search_stations:
+        label: Search charging stations
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with ChargingNear.me
+    text: Muse will access things like EV charging stations, their plugs, prices and hours, and U.S. charging
+      statistics, and can send the places and routes you ask about to ChargingNear.me.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with ChargingNear.me. To learn more, view their [terms](https://chargingnear.me/terms)
+    and [privacy policy](https://chargingnear.me/privacy).

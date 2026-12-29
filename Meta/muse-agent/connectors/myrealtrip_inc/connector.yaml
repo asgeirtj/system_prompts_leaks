@@ -1,0 +1,12 @@
+id: myrealtrip_inc
+title: "Myrealtrip"
+description: "Search for flights, stays, tours and activities with Myrealtrip."
+aliases: [myrealtrip-inc-connector-cli]
+search_terms: [마이리얼트립, flights, stays, hotels, tours, activities, travel]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true
+  scopes: [internal-test, external-muse-connector-developers, external-connectors-test, prod, prod-cvm, alpha, alpha-cvm, c1, quail, canary]
+  gk: hatch_connector_myrealtrip_inc_enabled

@@ -1,0 +1,10 @@
+id: fidexa
+title: "Fidexa"
+description: "Fidexa lets you ask about your business finances in Muse. Search your transactions, see income and expense summaries, check your business mileage, and find out whether your tax report is ready for your accountant."
+aliases: [fidexa-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

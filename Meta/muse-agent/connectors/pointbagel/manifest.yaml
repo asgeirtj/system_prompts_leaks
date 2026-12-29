@@ -1,0 +1,121 @@
+connector: pointbagel
+icon: pointbagel
+version: 1
+display_name: 'PointBagel: Credit Card Rewards'
+description: Compare credit card rewards and understand your points portfolio.
+cli:
+  binary: pointbagel-credit-card-connector-cli
+  skill: pointbagel
+auth:
+  provider: pointbagel
+  required: true
+  mcp:
+    endpoint: https://pointbagel.com/api/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://pointbagel.com/oauth/authorize
+      token_url: https://pointbagel.com/api/oauth/token
+      token_endpoint_auth_method: none
+      scope: read:cards read:portfolio
+      cimd: true
+      resource: https://pointbagel.com/api/mcp
+    tool_names:
+      tool_add_cards_confirm:
+      - add_cards_confirm
+      tool_add_cards_preview:
+      - add_cards_preview
+      tool_application_eligibility:
+      - application_eligibility
+      tool_best_redemption:
+      - best_redemption
+      tool_card_detail:
+      - card_detail
+      tool_card_facts:
+      - card_facts
+      tool_card_impact:
+      - card_impact
+      tool_fee_verdict:
+      - fee_verdict
+      tool_portfolio_summary:
+      - portfolio_summary
+      tool_transfer_bonuses:
+      - transfer_bonuses
+      tool_welcome_offer:
+      - welcome_offer
+      tool_which_card:
+      - which_card
+      tool_which_card_for_named_cards:
+      - which_card_for_named_cards
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_cards_confirm:
+        label: Save cards to your wallet
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_add_cards_preview:
+        label: Prepare to save cards to your wallet
+      tool_application_eligibility:
+        label: Check card application eligibility
+      tool_best_redemption:
+        label: Compare a program’s redemption options
+      tool_card_detail:
+        label: View a wallet card’s details and credits
+      tool_card_facts:
+        label: Look up a card in the rewards catalog
+      tool_card_impact:
+        label: Estimate rewards from adding a card
+      tool_fee_verdict:
+        label: Check if a card is worth its annual fee
+      tool_portfolio_summary:
+        label: Summarize your points portfolio
+      tool_transfer_bonuses:
+        label: List available points transfer bonuses
+      tool_welcome_offer:
+        label: Check a welcome offer and your progress
+      tool_which_card:
+        label: Recommend a wallet card for a purchase
+      tool_which_card_for_named_cards:
+        label: Compare cards you name for a purchase
+surrogation:
+  name: pointbagel
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - pointbagel.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /api/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: 'Level up with PointBagel: Credit Card Rewards'
+    text: Muse will access things like the cards in your PointBagel wallet, points balances, fees, spending
+      and card offers, and can save cards to your wallet.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - 'Muse will exchange info with PointBagel: Credit Card Rewards. To learn more, view their [terms](https://pointbagel.com/terms)
+    and [privacy policy](https://pointbagel.com/privacy).'

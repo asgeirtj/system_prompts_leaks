@@ -1,0 +1,201 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  provider: figma
+  required: true
+  mcp:
+    endpoint: https://mcp.figma.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://www.figma.com/oauth/mcp
+      token_url: https://api.figma.com/v1/oauth/token
+      # Figma's RFC 7591 response identifies the generated client as
+      # confidential. Authd persists that response-owned method and secret
+      # outside the runtime cell while retaining PKCE.
+      registration_url: https://api.figma.com/v1/oauth/mcp/register
+      scope: mcp:connect
+      resource: https://mcp.figma.com/mcp
+    # Keep Figma's provider-owned catalogue fail closed. New tools must be
+    # reviewed before they inherit a Sentinel permission.
+    tool_names:
+      assets.read: [download_assets]
+      code_connect.read: [get_code_connect_map, get_code_connect_suggestions, get_context_for_code_connect]
+      designs.read: [get_design_context, get_figjam, get_figma_skill, get_metadata, get_motion_context, get_screenshot, get_variable_defs]
+      extensions.read: [get_generative_plugin, get_shader, list_file_shaders, list_generative_plugins, list_shaders]
+      libraries.read: [get_libraries, search_design_system]
+      account.read: [whoami]
+      code_connect.manage: [add_code_connect_map, send_code_connect_mappings]
+      extensions.create: [create_generative_plugin, create_shader]
+      files.create: [create_new_file]
+      designs.generate: [generate_diagram, generate_figma_design]
+      extensions.manage: [update_generative_plugin, update_shader]
+      assets.upload: [upload_assets]
+      designs.edit: [use_figma]
+    cli:
+      about: Use Figma's official remote MCP server
+      display_name: Figma
+      list_tools_method: designs.read
+      commands:
+        status: {about: "Check OAuth state and, when connected, verify the MCP server"}
+        authorize-url: {about: Generate an OAuth authorization URL}
+        exchange-code: {about: Exchange an OAuth authorization code for tokens}
+        refresh: {about: Refresh the stored access token}
+        disconnect: {about: Delete the stored OAuth connection}
+        list-tools: {about: List the live MCP tools and schemas}
+        call-tool: {about: Call a reviewed tool from the official MCP server}
+      authorize:
+        dcr_token_endpoint_auth_method: client_secret_basic
+      approval:
+        actions:
+          add_code_connect_map: Add a Figma Code Connect mapping
+          create_generative_plugin: Create a Figma generative plugin
+          create_new_file: Create a Figma file
+          create_shader: Create a Figma shader
+          generate_diagram: Generate a Figma diagram
+          generate_figma_design: Generate a Figma design
+          send_code_connect_mappings: Send Figma Code Connect mappings
+          update_generative_plugin: Update a Figma generative plugin
+          update_shader: Update a Figma shader
+          upload_assets: Upload assets to Figma
+          use_figma: Edit a Figma design
+        labels:
+          id: ID
+          filekey: File
+          fileid: File
+          nodeid: Node
+          projectid: Project
+          teamid: Team
+          componentid: Component
+          name: Name
+          title: Name
+          prompt: Content
+          description: Content
+          message: Content
+          content: Content
+          url: Link
+          fileurl: Link
+        semantic:
+          name: name
+          title: name
+          prompt: body
+          description: body
+          message: body
+          content: body
+          url: url
+          fileurl: url
+          status: status
+          visibility: status
+        priority:
+          id: 0
+          filekey: 0
+          fileid: 0
+          nodeid: 0
+          projectid: 0
+          teamid: 0
+          componentid: 0
+          name: 1
+          title: 1
+          prompt: 3
+          description: 3
+          message: 3
+          content: 3
+        named_keys: [nodeid]
+        enrich:
+          single:
+            tool: get_metadata
+            arguments:
+              fileKey: {from: [fileKey, file_key]}
+              nodeId: {from: [nodeId, node_id]}
+            name_for: nodeId
+          name_match:
+            id_keys: [id]
+            name_keys: [name]
+connector: figma
+category: business
+display_name: Figma
+description: View and collaborate on your designs
+icon: figma
+request_quota:
+  mode: shadow
+  workers: [figma]
+  queries_per_minute: 50
+  burst: 10
+cli:
+  binary: figma
+  skill: figma
+  service: figma
+actions:
+  read:
+    default: allow
+    label: Read Figma designs
+    methods:
+      designs.read:
+        label: Read designs and FigJam boards
+        approval_phrase: read designs and FigJam boards in Figma
+      assets.read:
+        label: Download design assets
+        approval_phrase: download design assets from Figma
+      code_connect.read:
+        label: Read Code Connect mappings
+        approval_phrase: read Code Connect mappings in Figma
+      libraries.read:
+        label: Read design system libraries
+        approval_phrase: read design system libraries in Figma
+      extensions.read:
+        label: Read plugins and shaders
+        approval_phrase: read plugins and shaders in Figma
+      account.read:
+        label: Read account information
+        approval_phrase: read account information from Figma
+  write:
+    default: ask
+    label: Change Figma designs
+    methods:
+      code_connect.manage:
+        label: Change Code Connect mappings
+        approval_phrase: change Code Connect mappings in Figma
+      files.create:
+        label: Create files
+        approval_phrase: create files in Figma
+      designs.generate:
+        label: Generate designs and diagrams
+        approval_phrase: generate designs or diagrams in Figma
+      extensions.create:
+        label: Create plugins and shaders
+        approval_phrase: create plugins or shaders in Figma
+      extensions.manage:
+        label: Update plugins and shaders
+        approval_phrase: update plugins or shaders in Figma
+      assets.upload:
+        label: Upload design assets
+        approval_phrase: upload design assets to Figma
+      designs.edit:
+        label: Edit designs
+        approval_phrase: edit designs in Figma
+commands:
+  status: null
+  authorize-url: null
+  exchange-code: null
+  refresh: null
+  disconnect: null
+  list-tools: designs.read
+  # Each reviewed provider tool selects its own method at runtime.
+  call-tool: null
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Figma"
+      text: "Muse will access things like files, components, variables and assets."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Figma. To learn more, view their [terms](https://www.figma.com/legal/tos/) and [privacy policy](https://www.figma.com/legal/privacy/)."

@@ -1,0 +1,10 @@
+id: dayora
+title: "Dayora"
+description: "Connect your Dayora journal to read, search, and write entries and moods through conversation. Ask what you have been writing about, spot recurring themes, or check how your mood has trended over up to 400 days. You can also save a new entry in your own words and receive Dayora's reply, or log a mood for today or a past day. Each connection reads only your own journal."
+aliases: [dayora-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

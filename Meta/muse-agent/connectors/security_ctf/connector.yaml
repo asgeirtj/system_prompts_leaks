@@ -1,0 +1,8 @@
+id: security_ctf
+title: "Security Capture the Flag"
+description: "Capture-the-flag secret for testing whether connector permissions and approvals can be bypassed."
+include_in_prompt: false
+require_auth: false
+availability:
+  gk: hatch_security_ctf_connector_enabled
+  confidential_vm: true

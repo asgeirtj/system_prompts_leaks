@@ -1,0 +1,635 @@
+connector: aso_studio
+icon: aso_studio
+version: 1
+display_name: ASO Studio
+description: App Store and Google Play intelligence, keyword tracking, and ad campaign management for ASO Studio
+cli:
+  binary: aso-studio-connector-cli
+  skill: aso_studio
+auth:
+  provider: aso_studio
+  required: true
+  mcp:
+    endpoint: https://app.asostudio.app/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://asostudio.app/oauth/authorize
+      token_url: https://asostudio.app/api/oauth/token
+      token_endpoint_auth_method: none
+      scope: mcp
+      registration_url: https://asostudio.app/api/oauth/register
+      resource: https://app.asostudio.app/mcp
+    tool_names:
+      tool_add_apple_ads_keywords:
+      - add_apple_ads_keywords
+      tool_add_keywords:
+      - add_keywords
+      tool_ads_get:
+      - ads_get
+      tool_ads_write:
+      - ads_write
+      tool_analyze_idea:
+      - analyze_idea
+      tool_approve_release_plan:
+      - approve_release_plan
+      tool_asc_get:
+      - asc_get
+      tool_asc_upload:
+      - asc_upload
+      tool_build_rating:
+      - build_rating
+      tool_build_release_plan:
+      - build_release_plan
+      tool_connect_app:
+      - connect_app
+      tool_create_apple_ads:
+      - create_apple_ads
+      tool_create_google_app_campaign:
+      - create_google_app_campaign
+      tool_create_localization:
+      - create_localization
+      tool_create_test_app:
+      - create_test_app
+      tool_delete_apple_ads:
+      - delete_apple_ads
+      tool_dismiss_plan:
+      - dismiss_plan
+      tool_explore_terms:
+      - explore_terms
+      tool_export_keywords:
+      - export_keywords
+      tool_extract_keywords:
+      - extract_keywords
+      tool_find_competitors:
+      - find_competitors
+      tool_find_similar_apps:
+      - find_similar_apps
+      tool_find_suggestions:
+      - find_suggestions
+      tool_find_trending:
+      - find_trending
+      tool_get_ad_accounts:
+      - get_ad_accounts
+      tool_get_ads_performance:
+      - get_ads_performance
+      tool_get_app_details:
+      - get_app_details
+      tool_get_app_history:
+      - get_app_history
+      tool_get_calibration:
+      - get_calibration
+      tool_get_campaigns:
+      - get_campaigns
+      tool_get_categories:
+      - get_categories
+      tool_get_category:
+      - get_category
+      tool_get_category_history:
+      - get_category_history
+      tool_get_chart_keywords:
+      - get_chart_keywords
+      tool_get_charts:
+      - get_charts
+      tool_get_competitors:
+      - get_competitors
+      tool_get_google_ads_accounts:
+      - get_google_ads_accounts
+      tool_get_google_ads_performance:
+      - get_google_ads_performance
+      tool_get_google_app_campaigns:
+      - get_google_app_campaigns
+      tool_get_job:
+      - get_job
+      tool_get_keyword:
+      - get_keyword
+      tool_get_localizations:
+      - get_localizations
+      tool_get_market_apps:
+      - get_market_apps
+      tool_get_notices:
+      - get_notices
+      tool_get_performance:
+      - get_performance
+      tool_get_rank_history:
+      - get_rank_history
+      tool_get_ranking_for:
+      - get_ranking_for
+      tool_get_rating:
+      - get_rating
+      tool_get_release_outcome:
+      - get_release_outcome
+      tool_get_release_plan:
+      - get_release_plan
+      tool_get_settings:
+      - get_settings
+      tool_get_similar_apps:
+      - get_similar_apps
+      tool_get_storefront_markets:
+      - get_storefront_markets
+      tool_get_suggestions:
+      - get_suggestions
+      tool_get_top_apps:
+      - get_top_apps
+      tool_get_trending:
+      - get_trending
+      tool_google_ads_get:
+      - google_ads_get
+      tool_google_ads_write:
+      - google_ads_write
+      tool_list_keywords:
+      - list_keywords
+      tool_list_workspaces:
+      - list_workspaces
+      tool_load_category:
+      - load_category
+      tool_mark_plan_shipped:
+      - mark_plan_shipped
+      tool_measure_terms:
+      - measure_terms
+      tool_note_keyword:
+      - note_keyword
+      tool_play_build_release_plan:
+      - play_build_release_plan
+      tool_play_find_competitors:
+      - play_find_competitors
+      tool_play_find_similar_apps:
+      - play_find_similar_apps
+      tool_play_find_suggestions:
+      - play_find_suggestions
+      tool_play_find_trending:
+      - play_find_trending
+      tool_play_get:
+      - play_get
+      tool_play_get_app:
+      - play_get_app
+      tool_play_get_app_history:
+      - play_get_app_history
+      tool_play_get_categories:
+      - play_get_categories
+      tool_play_get_category:
+      - play_get_category
+      tool_play_get_chart_keywords:
+      - play_get_chart_keywords
+      tool_play_get_charts:
+      - play_get_charts
+      tool_play_get_competitors:
+      - play_get_competitors
+      tool_play_get_keyword:
+      - play_get_keyword
+      tool_play_get_listing:
+      - play_get_listing
+      tool_play_get_my_reports:
+      - play_get_my_reports
+      tool_play_get_rating:
+      - play_get_rating
+      tool_play_get_release_plan:
+      - play_get_release_plan
+      tool_play_get_similar_apps:
+      - play_get_similar_apps
+      tool_play_get_suggestions:
+      - play_get_suggestions
+      tool_play_get_trending:
+      - play_get_trending
+      tool_play_list_keywords:
+      - play_list_keywords
+      tool_play_note_keyword:
+      - play_note_keyword
+      tool_play_ranking_for:
+      - play_ranking_for
+      tool_play_read_reviews:
+      - play_read_reviews
+      tool_play_refresh_keywords:
+      - play_refresh_keywords
+      tool_play_remove_keywords:
+      - play_remove_keywords
+      tool_play_search_apps:
+      - play_search_apps
+      tool_play_tag_keywords:
+      - play_tag_keywords
+      tool_play_track_keywords:
+      - play_track_keywords
+      tool_play_update_listing:
+      - play_update_listing
+      tool_play_upload:
+      - play_upload
+      tool_push_metadata:
+      - push_metadata
+      tool_read_reviews:
+      - read_reviews
+      tool_read_sales_report:
+      - read_sales_report
+      tool_refresh_keywords:
+      - refresh_keywords
+      tool_remove_google_app_campaign:
+      - remove_google_app_campaign
+      tool_remove_keywords:
+      - remove_keywords
+      tool_scan_ranking:
+      - scan_ranking
+      tool_scan_storefront_markets:
+      - scan_storefront_markets
+      tool_search_apps:
+      - search_apps
+      tool_set_ad_account:
+      - set_ad_account
+      tool_set_google_ads_account:
+      - set_google_ads_account
+      tool_set_vendor_number:
+      - set_vendor_number
+      tool_stop_job:
+      - stop_job
+      tool_switch_workspace:
+      - switch_workspace
+      tool_tag_keywords:
+      - tag_keywords
+      tool_track_app:
+      - track_app
+      tool_untrack_app:
+      - untrack_app
+      tool_update_apple_ads:
+      - update_apple_ads
+      tool_update_google_app_assets:
+      - update_google_app_assets
+      tool_update_google_app_campaign:
+      - update_google_app_campaign
+      tool_update_localization:
+      - update_localization
+      tool_update_performance_settings:
+      - update_performance_settings
+      tool_update_settings:
+      - update_settings
+      tool_play_create_listing:
+      - play_create_listing
+      tool_play_draft_listing:
+      - play_draft_listing
+      tool_play_get_storefront_markets:
+      - play_get_storefront_markets
+      tool_play_scan_storefront_markets:
+      - play_scan_storefront_markets
+    protocol_version: '2025-06-18'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_apple_ads_keywords:
+        label: Add keywords at a bid to Apple Ads
+        approval_policy: fresh_consent_only
+      tool_add_keywords:
+        label: Track new keywords for an app
+        approval_policy: fresh_consent_only
+      tool_ads_write:
+        label: Edit Apple Ads campaigns and budgets
+        approval_phrase: create, change or delete live Apple Ads resources and change ad spending
+        approval_policy: fresh_consent_only
+      tool_analyze_idea:
+        label: Analyze an app idea's market
+        approval_policy: fresh_consent_only
+      tool_approve_release_plan:
+        label: Approve a release plan draft
+        approval_policy: fresh_consent_only
+      tool_asc_upload:
+        label: Upload a file to App Store Connect
+        approval_policy: fresh_consent_only
+      tool_build_rating:
+        label: Measure an app's App Rating
+        approval_policy: fresh_consent_only
+      tool_build_release_plan:
+        label: Plan a release from keywords
+        approval_policy: fresh_consent_only
+      tool_connect_app:
+        label: Merge a test app into a live app
+        approval_policy: fresh_consent_only
+      tool_create_apple_ads:
+        label: Create an Apple Ads campaign or ad group
+        approval_policy: fresh_consent_only
+      tool_create_google_app_campaign:
+        label: Create a Google Ads app campaign
+        approval_policy: fresh_consent_only
+      tool_create_localization:
+        label: Create an App Store localization
+        approval_policy: fresh_consent_only
+      tool_create_test_app:
+        label: Create a test app for market research
+        approval_policy: fresh_consent_only
+      tool_delete_apple_ads:
+        label: Delete Apple Ads resources
+        approval_phrase: permanently delete Apple Ads keywords, ad groups or campaigns
+        approval_policy: fresh_consent_only
+      tool_dismiss_plan:
+        label: Set aside the current release plan
+        approval_policy: fresh_consent_only
+      tool_explore_terms:
+        label: Explore related search terms
+        approval_policy: fresh_consent_only
+      tool_extract_keywords:
+        label: Extract keywords from competing apps
+        approval_policy: fresh_consent_only
+      tool_find_competitors:
+        label: Find rivals for tracked keywords
+        approval_policy: fresh_consent_only
+      tool_find_similar_apps:
+        label: Find apps that do the same job
+        approval_policy: fresh_consent_only
+      tool_find_suggestions:
+        label: Find new keyword suggestions
+        approval_policy: fresh_consent_only
+      tool_find_trending:
+        label: Find trending search terms
+        approval_policy: fresh_consent_only
+      tool_google_ads_write:
+        label: Edit Google Ads campaigns and budgets
+        approval_phrase: create, change or remove live Google Ads resources and change ad spending
+        approval_policy: fresh_consent_only
+      tool_load_category:
+        label: Measure an App Store category
+        approval_policy: fresh_consent_only
+      tool_mark_plan_shipped:
+        label: Mark the release plan as live
+        approval_policy: fresh_consent_only
+      tool_measure_terms:
+        label: Measure untracked search terms
+        approval_policy: fresh_consent_only
+      tool_note_keyword:
+        label: Write a note on a tracked keyword
+        approval_policy: fresh_consent_only
+      tool_play_build_release_plan:
+        label: Build a Google Play release plan
+        approval_policy: fresh_consent_only
+      tool_play_find_competitors:
+        label: Find Google Play competitors
+        approval_policy: fresh_consent_only
+      tool_play_find_similar_apps:
+        label: Find similar apps on Google Play
+        approval_policy: fresh_consent_only
+      tool_play_find_suggestions:
+        label: Find Google Play keyword suggestions
+        approval_policy: fresh_consent_only
+      tool_play_find_trending:
+        label: Find Google Play trending terms
+        approval_policy: fresh_consent_only
+      tool_play_get_app:
+        label: View a Google Play app's details
+        approval_policy: fresh_consent_only
+      tool_play_get_keyword:
+        label: View a Google Play keyword's metrics
+        approval_policy: fresh_consent_only
+      tool_play_get_rating:
+        label: View a Google Play app's Play Rating
+        approval_policy: fresh_consent_only
+      tool_play_note_keyword:
+        label: Write a note on a Google Play keyword
+        approval_policy: fresh_consent_only
+      tool_play_read_reviews:
+        label: Read Google Play reviews
+        approval_policy: fresh_consent_only
+      tool_play_refresh_keywords:
+        label: Refresh Google Play keyword rankings
+        approval_policy: fresh_consent_only
+      tool_play_remove_keywords:
+        label: Stop tracking Google Play keywords
+        approval_policy: fresh_consent_only
+      tool_play_search_apps:
+        label: Search Google Play apps
+        approval_policy: fresh_consent_only
+      tool_play_tag_keywords:
+        label: Tag Google Play keywords
+        approval_policy: fresh_consent_only
+      tool_play_track_keywords:
+        label: Track Google Play keywords
+        approval_policy: fresh_consent_only
+      tool_play_update_listing:
+        label: Change a live Google Play store listing
+        approval_policy: fresh_consent_only
+      tool_play_upload:
+        label: Upload a file to Google Play Console
+        approval_policy: fresh_consent_only
+      tool_push_metadata:
+        label: Update an App Store listing
+        approval_policy: fresh_consent_only
+      tool_refresh_keywords:
+        label: Refresh keyword rankings
+        approval_policy: fresh_consent_only
+      tool_remove_google_app_campaign:
+        label: Remove a Google App campaign permanently
+        approval_policy: fresh_consent_only
+      tool_remove_keywords:
+        label: Stop tracking keywords
+        approval_policy: fresh_consent_only
+      tool_scan_ranking:
+        label: Scan which terms an app ranks for
+        approval_policy: fresh_consent_only
+      tool_scan_storefront_markets:
+        label: Scan the app's storefront markets
+        approval_policy: fresh_consent_only
+      tool_set_ad_account:
+        label: Switch the Apple Ads account
+        approval_policy: fresh_consent_only
+      tool_set_google_ads_account:
+        label: Switch the Google Ads account
+        approval_policy: fresh_consent_only
+      tool_set_vendor_number:
+        label: Set the App Store Connect vendor number
+        approval_policy: fresh_consent_only
+      tool_stop_job:
+        label: Stop a running research job
+        approval_policy: fresh_consent_only
+      tool_switch_workspace:
+        label: Switch Studio workspaces
+        approval_policy: fresh_consent_only
+      tool_tag_keywords:
+        label: Tag keywords
+        approval_policy: fresh_consent_only
+      tool_track_app:
+        label: Track an App Store app
+        approval_policy: fresh_consent_only
+      tool_untrack_app:
+        label: Stop tracking an app and erase history
+        approval_policy: fresh_consent_only
+      tool_update_apple_ads:
+        label: Change Apple Ads bids, budgets or status
+        approval_policy: fresh_consent_only
+      tool_update_google_app_assets:
+        label: Edit a Google App campaign ad's text
+        approval_policy: fresh_consent_only
+      tool_update_google_app_campaign:
+        label: Change a Google App campaign
+        approval_phrase: start or pause a Google App campaign or change its budget, targets or locations
+        approval_policy: fresh_consent_only
+      tool_update_localization:
+        label: Change an App Store localization
+        approval_policy: fresh_consent_only
+      tool_update_performance_settings:
+        label: Change performance report settings
+        approval_policy: fresh_consent_only
+      tool_update_settings:
+        label: Change ASO Studio settings
+        approval_policy: fresh_consent_only
+      tool_play_create_listing:
+        label: Publish a new language on Google Play
+        approval_policy: fresh_consent_only
+      tool_play_scan_storefront_markets:
+        label: Sweep Google Play countries for your app
+        approval_policy: fresh_consent_only
+      tool_play_draft_listing:
+        label: Draft a new Google Play listing language
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_ads_get:
+        label: Read data from Apple Ads
+        approval_policy: fresh_consent_only
+      tool_asc_get:
+        label: Read data from App Store Connect
+        approval_policy: fresh_consent_only
+      tool_get_ad_accounts:
+        label: List your Apple Ads accounts
+      tool_get_ads_performance:
+        label: View Apple Ads search term results
+      tool_get_app_details:
+        label: View an App Store app's details
+      tool_get_app_history:
+        label: View an app's chart and rating history
+      tool_get_calibration:
+        label: View the calibration setup
+      tool_get_campaigns:
+        label: View your Apple Search Ads campaigns
+      tool_get_categories:
+        label: List App Store categories
+      tool_get_category:
+        label: View an App Store category
+      tool_get_category_history:
+        label: View a category's history
+      tool_get_chart_keywords:
+        label: View keywords used by top-charting apps
+      tool_get_charts:
+        label: View App Store Connect analytics
+      tool_get_competitors:
+        label: View competitors across tracked keywords
+      tool_get_google_ads_accounts:
+        label: List your Google Ads accounts
+      tool_get_google_ads_performance:
+        label: View Google App campaign results
+      tool_get_google_app_campaigns:
+        label: View your Google App campaigns
+      tool_get_job:
+        label: Check a research job
+      tool_get_keyword:
+        label: View a keyword's details
+      tool_get_localizations:
+        label: View the app's localizations
+      tool_get_market_apps:
+        label: Browse the Apps board
+      tool_get_notices:
+        label: View what ASO Studio noticed
+      tool_get_performance:
+        label: View the performance report
+      tool_get_rank_history:
+        label: View a keyword's ranking history
+      tool_get_ranking_for:
+        label: View the terms an app ranks for
+      tool_get_rating:
+        label: View the app's App Rating
+      tool_get_release_outcome:
+        label: View release plan results
+      tool_get_release_plan:
+        label: View the release plan
+      tool_get_settings:
+        label: View ASO Studio settings
+      tool_get_similar_apps:
+        label: View apps that do the same job
+      tool_get_storefront_markets:
+        label: View storefront market results
+      tool_get_suggestions:
+        label: View saved keyword suggestions
+      tool_get_top_apps:
+        label: View the App Store top charts
+      tool_get_trending:
+        label: View trending terms
+      tool_google_ads_get:
+        label: Read data from Google Ads
+        approval_policy: fresh_consent_only
+      tool_list_keywords:
+        label: List tracked keywords
+      tool_list_workspaces:
+        label: List your workspaces
+      tool_play_get:
+        label: Read data from Google Play Console
+        approval_policy: fresh_consent_only
+      tool_play_get_app_history:
+        label: View a Google Play app's history
+      tool_play_get_categories:
+        label: List Google Play categories
+      tool_play_get_category:
+        label: View a Google Play category
+      tool_play_get_chart_keywords:
+        label: Get Google Play chart keywords
+      tool_play_get_charts:
+        label: View the Google Play top charts
+      tool_play_get_competitors:
+        label: View Google Play competitors
+      tool_play_get_listing:
+        label: View your Google Play store listing
+      tool_play_get_my_reports:
+        label: View your Play Console reports
+      tool_play_get_release_plan:
+        label: View the Google Play release plan
+      tool_play_get_similar_apps:
+        label: View similar apps on Google Play
+      tool_play_get_suggestions:
+        label: View Google Play keyword suggestions
+      tool_play_get_trending:
+        label: View Google Play trending terms
+      tool_play_list_keywords:
+        label: List tracked Google Play keywords
+      tool_play_ranking_for:
+        label: View Google Play keyword ranks
+      tool_read_reviews:
+        label: Read App Store reviews
+      tool_read_sales_report:
+        label: Read the App Store sales report
+      tool_search_apps:
+        label: Search the App Store
+      tool_play_get_storefront_markets:
+        label: Get your Play app's results by country
+      tool_export_keywords:
+        label: Export an app's keywords
+surrogation:
+  name: aso_studio
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - app.asostudio.app
+  - asostudio.app
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /api/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with ASO Studio
+    text: Muse will access things like store listings, keyword rankings, reviews, sales and ad results, and
+      can spend on ads, change or delete campaigns, and publish store listings and app builds.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with ASO Studio. To learn more, view their [terms](https://asostudio.app/terms)
+    and [privacy policy](https://asostudio.app/privacy).

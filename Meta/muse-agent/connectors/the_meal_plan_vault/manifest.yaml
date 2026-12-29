@@ -1,0 +1,266 @@
+connector: the_meal_plan_vault
+icon: the_meal_plan_vault
+version: 1
+display_name: The Meal Plan Vault
+description: Plan meals and organize recipes, groceries, and pantry items with The Meal Plan Vault.
+cli:
+  binary: the-meal-plan-vault-connector-cli
+  skill: the_meal_plan_vault
+auth:
+  provider: the_meal_plan_vault
+  required: true
+  mcp:
+    endpoint: https://www.mealplanvault.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://www.mealplanvault.com/mcp/oauth/authorize
+      token_url: https://www.mealplanvault.com/mcp/oauth/token
+      token_endpoint_auth_method: none
+      scope: mcp:read mcp:write
+      registration_url: https://www.mealplanvault.com/mcp/oauth/register
+      resource: https://www.mealplanvault.com/mcp
+    tool_names:
+      tool_add_grocery_list_item:
+      - add_grocery_list_item
+      tool_add_grocery_list_to_store_cart:
+      - add_grocery_list_to_store_cart
+      tool_add_pantry_item:
+      - add_pantry_item
+      tool_add_recipe_site:
+      - add_recipe_site
+      tool_check_grocery_list_item:
+      - check_grocery_list_item
+      tool_copy_meal_plan_week:
+      - copy_meal_plan_week
+      tool_create_grocery_list:
+      - create_grocery_list
+      tool_create_recipe:
+      - create_recipe
+      tool_delete_grocery_list:
+      - delete_grocery_list
+      tool_delete_recipe:
+      - delete_recipe
+      tool_find_recipes_on_sale:
+      - find_recipes_on_sale
+      tool_find_recipes_with_ingredients:
+      - find_recipes_with_ingredients
+      tool_get_account:
+      - get_account
+      tool_get_day_nutrition:
+      - get_day_nutrition
+      tool_get_grocery_list:
+      - get_grocery_list
+      tool_get_meal_history:
+      - get_meal_history
+      tool_get_meal_plan_nutrition:
+      - get_meal_plan_nutrition
+      tool_get_meal_plan_week:
+      - get_meal_plan_week
+      tool_get_prep_day:
+      - get_prep_day
+      tool_get_recipe:
+      - get_recipe
+      tool_get_recipe_site_feed:
+      - get_recipe_site_feed
+      tool_hide_recipe_from_site_feed:
+      - hide_recipe_from_site_feed
+      tool_import_recipe_from_url:
+      - import_recipe_from_url
+      tool_list_grocery_lists:
+      - list_grocery_lists
+      tool_list_meal_preps:
+      - list_meal_preps
+      tool_list_pantry_items:
+      - list_pantry_items
+      tool_list_recipe_sites:
+      - list_recipe_sites
+      tool_list_recipes:
+      - list_recipes
+      tool_list_store_connections:
+      - list_store_connections
+      tool_plan_meal_prep:
+      - plan_meal_prep
+      tool_plan_starter_week:
+      - plan_starter_week
+      tool_price_grocery_list:
+      - price_grocery_list
+      tool_refresh_store_sale_items:
+      - refresh_store_sale_items
+      tool_remove_grocery_list_item:
+      - remove_grocery_list_item
+      tool_remove_meal_plan_entry:
+      - remove_meal_plan_entry
+      tool_remove_meal_prep:
+      - remove_meal_prep
+      tool_remove_pantry_item:
+      - remove_pantry_item
+      tool_remove_recipe_site:
+      - remove_recipe_site
+      tool_save_recipe_from_site:
+      - save_recipe_from_site
+      tool_set_meal_plan_entry:
+      - set_meal_plan_entry
+      tool_update_meal_prep:
+      - update_meal_prep
+      tool_update_pantry_item:
+      - update_pantry_item
+      tool_update_recipe_notes:
+      - update_recipe_notes
+    protocol_version: '2025-06-18'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_grocery_list_item:
+        label: Add an item to a grocery list
+        approval_policy: fresh_consent_only
+      tool_add_grocery_list_to_store_cart:
+        label: Add unchecked groceries to a store cart
+        approval_policy: fresh_consent_only
+      tool_add_pantry_item:
+        label: Add an item to the pantry
+        approval_policy: fresh_consent_only
+      tool_add_recipe_site:
+        label: Follow a recipe site
+        approval_policy: fresh_consent_only
+      tool_check_grocery_list_item:
+        label: Check or uncheck a grocery list item
+        approval_policy: fresh_consent_only
+      tool_copy_meal_plan_week:
+        label: Copy a week of the meal plan
+        approval_policy: fresh_consent_only
+      tool_create_grocery_list:
+        label: Create a grocery list
+        approval_policy: fresh_consent_only
+      tool_create_recipe:
+        label: Create a recipe
+        approval_policy: fresh_consent_only
+      tool_delete_grocery_list:
+        label: Delete a grocery list
+        approval_phrase: delete the grocery list and all its items permanently
+        approval_policy: fresh_consent_only
+      tool_delete_recipe:
+        label: Delete a household recipe
+        approval_phrase: delete the recipe from the household’s collection and every meal plan containing it
+        approval_policy: fresh_consent_only
+      tool_hide_recipe_from_site_feed:
+        label: Hide a recipe from the household feed
+        approval_policy: fresh_consent_only
+      tool_import_recipe_from_url:
+        label: Import a recipe from a link
+        approval_policy: fresh_consent_only
+      tool_plan_meal_prep:
+        label: Plan meal prep
+        approval_policy: fresh_consent_only
+      tool_plan_starter_week:
+        label: Plan a starter week of dinners
+        approval_policy: fresh_consent_only
+      tool_price_grocery_list:
+        label: Price a grocery list at a store
+        approval_policy: fresh_consent_only
+      tool_refresh_store_sale_items:
+        label: Refresh store sale items
+        approval_policy: fresh_consent_only
+      tool_remove_grocery_list_item:
+        label: Remove an item from a grocery list
+        approval_policy: fresh_consent_only
+      tool_remove_meal_plan_entry:
+        label: Remove a meal plan entry
+        approval_policy: fresh_consent_only
+      tool_remove_meal_prep:
+        label: Remove a meal prep and its planned meals
+        approval_policy: fresh_consent_only
+      tool_remove_pantry_item:
+        label: Remove a pantry item
+        approval_policy: fresh_consent_only
+      tool_remove_recipe_site:
+        label: Unfollow a recipe site
+        approval_policy: fresh_consent_only
+      tool_save_recipe_from_site:
+        label: Save a recipe from a followed site
+        approval_policy: fresh_consent_only
+      tool_set_meal_plan_entry:
+        label: Schedule a meal on the household plan
+        approval_policy: fresh_consent_only
+      tool_update_meal_prep:
+        label: Update a meal prep
+        approval_policy: fresh_consent_only
+      tool_update_pantry_item:
+        label: Update a pantry item
+        approval_policy: fresh_consent_only
+      tool_update_recipe_notes:
+        label: Update recipe notes
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_find_recipes_on_sale:
+        label: Find recipes with ingredients on sale
+      tool_find_recipes_with_ingredients:
+        label: Find recipes with ingredients
+      tool_get_account:
+        label: View the household account and plan
+      tool_get_day_nutrition:
+        label: Get a day's nutrition
+      tool_get_grocery_list:
+        label: View a grocery list
+      tool_get_meal_history:
+        label: Get meal history
+      tool_get_meal_plan_nutrition:
+        label: Get meal plan nutrition
+      tool_get_meal_plan_week:
+        label: View one week of the meal plan
+      tool_get_prep_day:
+        label: View meal prep for a day
+      tool_get_recipe:
+        label: View a recipe
+      tool_get_recipe_site_feed:
+        label: View the feed from followed recipe sites
+      tool_list_grocery_lists:
+        label: List grocery lists
+      tool_list_meal_preps:
+        label: List meal preps
+      tool_list_pantry_items:
+        label: List pantry items
+      tool_list_recipe_sites:
+        label: List followed recipe sites
+      tool_list_recipes:
+        label: List recipes
+      tool_list_store_connections:
+        label: List store connections
+surrogation:
+  name: the_meal_plan_vault
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - www.mealplanvault.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /mcp/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with The Meal Plan Vault
+    text: Muse will access things like saved recipes and recipe notes, weekly meal plans, grocery lists
+      and checked-off items, pantry expiration information, meal-prep leftovers, and meal history.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - Learn more about how we use this info in our [Privacy Policy](https://muse.ai/privacy) and [Health
+    Policy](https://www.facebook.com/privacy/policies/health/).
+  - Muse will exchange info with The Meal Plan Vault. To learn more, view their [terms](https://mealplanvault.com/terms)
+    and [privacy policy](https://mealplanvault.com/privacy).

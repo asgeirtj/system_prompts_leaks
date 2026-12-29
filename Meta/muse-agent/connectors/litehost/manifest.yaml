@@ -1,0 +1,116 @@
+connector: litehost
+icon: litehost
+version: 1
+display_name: Litehost
+description: Publish and manage shareable links with Litehost
+cli:
+  binary: litehost-connector-cli
+  skill: litehost
+auth:
+  provider: litehost
+  required: true
+  mcp:
+    endpoint: https://connect.litehost.io/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://litehost.io/oauth/authorize
+      token_url: https://connect.litehost.io/oauth/token
+      token_endpoint_auth_method: none
+      scope: projects
+      registration_url: https://connect.litehost.io/oauth/register
+      resource: https://connect.litehost.io/mcp
+    tool_names:
+      tool_create_upload_link:
+      - create_upload_link
+      tool_delete_project:
+      - delete_project
+      tool_get_account:
+      - get_account
+      tool_get_link_opens:
+      - get_link_opens
+      tool_get_project:
+      - get_project
+      tool_get_qr_code:
+      - get_qr_code
+      tool_list_projects:
+      - list_projects
+      tool_publish_site:
+      - publish_site
+      tool_update_project_files:
+      - update_project_files
+      tool_update_project_settings:
+      - update_project_settings
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_create_upload_link:
+        label: Create a file upload page
+        approval_phrase: create an upload page for a shared file or replace the file at its existing link
+        approval_policy: fresh_consent_only
+      tool_delete_project:
+        label: Delete a project and its link
+        approval_policy: fresh_consent_only
+      tool_publish_site:
+        label: Publish a shareable link
+        approval_policy: fresh_consent_only
+      tool_update_project_files:
+        label: Publish a new version
+        approval_policy: fresh_consent_only
+      tool_update_project_settings:
+        label: Change project settings or access
+        approval_phrase: rename a project or change its address, password, expiry or public access
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_account:
+        label: View the connected account and plan
+      tool_get_link_opens:
+        label: View activity for a shared link
+      tool_get_project:
+        label: Get a project
+      tool_get_qr_code:
+        label: Get a QR code for a shared link
+      tool_list_projects:
+        label: List projects
+surrogation:
+  name: litehost
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - connect.litehost.io
+  - litehost.io
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Litehost
+    text: Muse will access things like your Litehost project files, published links, and link-open information
+      to publish pages and update existing projects.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Litehost. To learn more, view their [terms](https://litehost.io/terms)
+    and [privacy policy](https://litehost.io/privacy).

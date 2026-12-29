@@ -1,0 +1,88 @@
+connector: sorted_travel
+icon: sorted_travel
+version: 1
+display_name: Sorted Travel - Find Better Trips
+description: Sorted Travel - Find Better Trips
+cli:
+  binary: sorted-travel-find-bett-connector-cli
+  skill: sorted_travel
+auth:
+  provider: sorted_travel
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://sorted.travel/mcp
+    tool_names:
+      tool_check_visa_requirements:
+      - check_visa_requirements
+      tool_get_destination_info:
+      - get_destination_info
+      tool_get_destination_weather:
+      - get_destination_weather
+      tool_get_profile_preferences:
+      - get_profile_preferences
+      tool_get_recommended_destinations:
+      - get_recommended_destinations
+      tool_render_destination_info:
+      - render_destination_info
+      tool_render_destination_weather:
+      - render_destination_weather
+      tool_render_recommended_destinations:
+      - render_recommended_destinations
+      tool_resolve_destination:
+      - resolve_destination
+      tool_update_profile_preferences:
+      - update_profile_preferences
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_check_visa_requirements:
+        label: Check visa requirements
+      tool_get_destination_info:
+        label: View destination information
+      tool_get_destination_weather:
+        label: View destination weather
+      tool_get_profile_preferences:
+        label: View your travel preferences
+      tool_get_recommended_destinations:
+        label: View recommended destinations
+      tool_render_destination_info:
+        label: Show the destination information card
+      tool_render_destination_weather:
+        label: Show the destination weather card
+      tool_render_recommended_destinations:
+        label: Show destination recommendations
+      tool_resolve_destination:
+        label: Look up a travel destination
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_update_profile_preferences:
+        label: Update your travel preferences
+        approval_policy: fresh_consent_only
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Sorted Travel - Find Better Trips
+    text: Muse will access things like destination rankings, destination facts, weather details, and visa
+      information.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Sorted Travel - Find Better Trips. To learn more, view their [terms](https://sorted.travel/terms)
+    and [privacy policy](https://sorted.travel/privacy).

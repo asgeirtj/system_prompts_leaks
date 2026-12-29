@@ -1,0 +1,10 @@
+id: rankify
+title: "Rankify"
+description: "See how your website does on Google and in AI search with your free Rankify account. You can read your SEO score, keyword rankings, action plan, monthly SEO brief, keyword ideas, drafted content and Autopilot activity. You can also scan any public website, check your credits, and get a checkout link to upgrade your plan. Payment happens in Rankify, not in Muse."
+aliases: [rankify-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

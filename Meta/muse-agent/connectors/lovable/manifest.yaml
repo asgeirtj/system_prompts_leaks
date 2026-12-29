@@ -1,0 +1,260 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  # Lovable provisioned a fixed Muse OAuth client. The identifier is
+  # expected-public; CAGI supplies the secret only for exchange/refresh.
+  client_id: "6216645f5dc542e9b1dbeb4175d1f173"
+  provider: lovable
+  required: true
+  mcp:
+    endpoint: https://mcp.lovable.dev
+    oauth:
+      type: oauth
+      authorization_url: https://lovable.dev/oauth/authorize
+      token_url: https://lovable.dev/oauth/token
+      revoke_url: https://lovable.dev/oauth/revoke
+      scope: offline projects:read workspaces:read
+      # Lovable requires its advertised RFC 8707 resource. CAGI sends the same
+      # fixed value on exchange and refresh, so change the two together.
+      resource: https://mcp.lovable.dev
+    # Keep the provider-owned catalogue fail closed. In particular,
+    # get_file_upload_url remains unavailable until its signed URL can be
+    # consumed inside the trusted worker rather than returned to the caller.
+    tool_names:
+      workspaces.read: [get_me, list_workspaces, get_workspace]
+      projects.read: [list_projects, get_project, list_template_projects, list_design_systems, render_project_widget, get_message, list_messages]
+      projects.create: [create_project, remix_project]
+      projects.edit: [send_message, move_projects_to_folder, import-claude-design-from-url]
+      projects.publish: [deploy_project]
+      project_sharing.manage: [set_project_visibility]
+      workspace_sharing.manage: [set_folder_visibility]
+      workspace_knowledge.read: [get_workspace_knowledge, list_workspace_skills, get_workspace_skill]
+      project_knowledge.read: [get_project_knowledge]
+      workspace_knowledge.manage: [set_workspace_knowledge, create_workspace_skill, update_workspace_skill]
+      project_knowledge.manage: [set_project_knowledge]
+      workspace_knowledge.delete: [delete_workspace_skill]
+      code.read: [get_diff, list_files, read_file, list_edits]
+      database.read: [get_database_status]
+      database.manage: [enable_database]
+      database.query: [query_database]
+      connectors.read: [list_connectors, list_connections, list_custom_connectors, list_available_connectors]
+      connectors.manage: [add_connector, remove_connector]
+      analytics.read: [get_project_analytics, get_project_analytics_trend]
+    cli:
+      about: Use Lovable's official remote MCP server
+      display_name: Lovable
+      list_tools_method: workspaces.read
+      commands:
+        status: {about: Check OAuth state or whether the grant covers one command, for_command: true}
+        authorize-url: {about: Generate an OAuth authorization URL}
+        exchange-code: {about: Exchange an OAuth authorization code for tokens}
+        refresh: {about: Refresh the stored access token}
+        disconnect: {about: Delete the stored OAuth connection}
+        list-tools: {about: List the live MCP tools and schemas}
+        call-tool: {about: Call a reviewed tool from the official MCP server}
+      authorize:
+        send_scope: true
+        store_resource: true
+      approval:
+        actions:
+          create_project: Create a Lovable project
+          remix_project: Remix a Lovable project
+          send_message: Send a message to a Lovable project
+          move_projects_to_folder: Move Lovable projects to a folder
+          import-claude-design-from-url: Import a Claude design into Lovable
+          deploy_project: Deploy a Lovable project
+          set_project_visibility: Change Lovable project visibility
+          set_folder_visibility: Change Lovable folder visibility
+          set_workspace_knowledge: Update Lovable workspace knowledge
+          set_project_knowledge: Update Lovable project knowledge
+          create_workspace_skill: Create a Lovable workspace skill
+          update_workspace_skill: Update a Lovable workspace skill
+          delete_workspace_skill: Delete a Lovable workspace skill
+          enable_database: Enable a Lovable project database
+          query_database: Query a Lovable project database
+          add_connector: Connect an integration to a Lovable project
+          remove_connector: Remove an integration from a Lovable project
+        labels:
+          id: ID
+          projectid: Project
+          workspaceid: Workspace
+          folderid: Folder
+          skillid: Skill
+          connectorid: Connector
+          name: Name
+          title: Name
+          prompt: Content
+          message: Content
+          content: Content
+          knowledge: Content
+          url: Link
+          designurl: Link
+        semantic:
+          name: name
+          title: name
+          prompt: body
+          message: body
+          content: body
+          knowledge: body
+          description: body
+          url: url
+          designurl: url
+          visibility: status
+          status: status
+        priority:
+          id: 0
+          projectid: 0
+          workspaceid: 0
+          folderid: 0
+          skillid: 0
+          connectorid: 0
+          name: 1
+          title: 1
+          prompt: 3
+          message: 3
+          content: 3
+          knowledge: 3
+          description: 3
+        named_keys: [projectid, workspaceid]
+        enrich:
+          lookups:
+            - {keys: [projectid], tool: get_project, param: project_id}
+            - {keys: [workspaceid], tool: get_workspace, param: workspace_id}
+          name_match:
+            id_keys: [id]
+            name_keys: [name, title]
+          share_session: true
+connector: lovable
+category: business
+display_name: Lovable
+description: Build, edit and deploy apps with AI
+icon: lovable
+request_quota:
+  mode: shadow
+  workers: [lovable]
+  queries_per_minute: 50
+  burst: 10
+cli:
+  binary: lovable
+  skill: lovable
+  service: lovable
+declarable_scopes: &all_scopes
+  - offline
+  - projects:read
+  - projects:write
+  - workspaces:read
+  - workspaces:write
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    methods:
+      workspaces.read:
+        label: Read workspaces
+        approval_phrase: read workspaces in Lovable
+        requires_scopes: &read_access
+          - offline projects:read workspaces:read
+      projects.read:
+        label: Read projects and messages
+        approval_phrase: read projects in Lovable
+        requires_scopes: *read_access
+      workspace_knowledge.read:
+        label: Read workspace knowledge and skills
+        approval_phrase: read workspace knowledge and skills in Lovable
+        requires_scopes: *read_access
+      project_knowledge.read:
+        label: Read project knowledge
+        approval_phrase: read project knowledge in Lovable
+        requires_scopes: *read_access
+      code.read:
+        label: Read project code and edits
+        approval_phrase: read project code in Lovable
+        requires_scopes: *read_access
+      database.read:
+        label: Read database status
+        approval_phrase: read database status in Lovable
+        requires_scopes: *read_access
+      connectors.read:
+        label: Read connectors
+        approval_phrase: read connector information in Lovable
+        requires_scopes: *read_access
+      analytics.read:
+        label: Read project analytics
+        approval_phrase: read project analytics in Lovable
+        requires_scopes: *read_access
+  write:
+    default: ask
+    label: Write permissions
+    methods:
+      projects.create:
+        label: Create or remix projects
+        approval_phrase: create or remix projects in Lovable
+        requires_scopes: &write_access
+          - offline projects:read projects:write workspaces:read workspaces:write
+      projects.edit:
+        label: Edit projects
+        approval_phrase: edit projects in Lovable
+        requires_scopes: *write_access
+      projects.publish:
+        label: Publish projects
+        approval_phrase: publish projects from Lovable
+        requires_scopes: *write_access
+      project_sharing.manage:
+        label: Change project visibility
+        approval_phrase: change project visibility in Lovable
+        requires_scopes: *write_access
+      workspace_sharing.manage:
+        label: Change folder visibility
+        approval_phrase: change folder visibility in Lovable
+        requires_scopes: *write_access
+      workspace_knowledge.manage:
+        label: Change workspace knowledge and skills
+        approval_phrase: change workspace knowledge and skills in Lovable
+        requires_scopes: *write_access
+      project_knowledge.manage:
+        label: Change project knowledge
+        approval_phrase: change project knowledge in Lovable
+        requires_scopes: *write_access
+      workspace_knowledge.delete:
+        label: Delete workspace skills
+        approval_phrase: delete workspace skills from Lovable
+        requires_scopes: *write_access
+      database.manage:
+        label: Enable project databases
+        approval_phrase: enable project databases in Lovable
+        requires_scopes: *write_access
+      database.query:
+        label: Run database queries
+        approval_phrase: run database queries in Lovable
+        requires_scopes: *write_access
+      connectors.manage:
+        label: Add or remove connectors
+        approval_phrase: add or remove connectors in Lovable
+        requires_scopes: *write_access
+commands:
+  status: null
+  authorize-url: null
+  exchange-code: null
+  refresh: null
+  disconnect: null
+  list-tools: workspaces.read
+  # Each reviewed provider tool selects its own method at runtime.
+  call-tool: null
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Lovable"
+      text: "Muse will access things like projects, prompts, source code, files and deployment status."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "The first connection requests read-only access. You can add write access in Settings when you want Muse to change Lovable projects or workspaces; those actions still require approval."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Lovable. To learn more, view their [terms](https://lovable.dev/terms) and [privacy policy](https://lovable.dev/privacy)."

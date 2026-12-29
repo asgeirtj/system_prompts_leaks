@@ -1,0 +1,47 @@
+connector: bayut
+icon: bayut
+version: 1
+display_name: Bayut
+description: Search UAE property listings on Bayut
+cli:
+  binary: bayut-connector-cli
+  skill: bayut
+auth:
+  provider: bayut
+  required: false
+  mcp:
+    unauthenticated:
+      endpoint: https://prod.bayutmcp.com/api/mcp/muserm8vngxa8wzmqnhj97
+    tool_names:
+      tool_bayut_search_uae_property_listings:
+      - bayut_search_uae_property_listings
+    protocol_version: '2025-06-18'
+metadata:
+  visible_in_settings: false
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_bayut_search_uae_property_listings:
+        label: Search Bayut UAE property listings
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Bayut
+    text: Muse will access things like UAE property listings including apartment and villa details, pricing,
+      location, and bedroom counts by searching the Bayut catalog.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Bayut. To learn more, view their [terms](https://www.bayut.com/terms.html)
+    and [privacy policy](https://www.bayut.com/privacy.html).

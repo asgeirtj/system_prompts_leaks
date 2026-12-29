@@ -1,0 +1,101 @@
+# Consolidated from submission catalog 2192625264676442, permission review revision 1.
+connector: xero
+icon: xero
+version: 1
+display_name: Xero
+description: Read Xero financial reports, invoices, bills, contacts and bank transactions.
+cli:
+  binary: xero-connector-cli
+  skill: xero
+auth:
+  provider: xero
+  required: true
+  mcp:
+    endpoint: https://mcp.xero.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://login.xero.com/identity/connect/authorize
+      token_url: https://identity.xero.com/connect/token
+      token_endpoint_auth_method: none
+      scope: accounting.banktransactions.read accounting.contacts.read accounting.invoices.read accounting.payments.read
+        accounting.reports.aged.read accounting.reports.balancesheet.read accounting.reports.profitandloss.read
+        accounting.reports.tenninetynine.read accounting.settings.read email offline_access
+        openid profile
+      resource: https://mcp.xero.com/mcp
+    tool_names:
+      accounting.read:
+      - get_connected_organisations
+      - get_organisation_financial_year
+      - get_organisation_info
+      - get_chart_of_accounts
+      - get_tracking_categories
+      - get_cash_position
+      - get_financial_position
+      - get_profit_and_loss
+      - get_top_customers_by_revenue
+      - get_aged_payables
+      - get_aged_receivables
+      - get_invoices
+      - get_repeating_invoices
+      - show_invoices_summary
+      - get_bills
+      - get_repeating_bills
+      - get_purchase_orders
+      - get_contacts
+      bank_transactions.read:
+      - get_bank_account_transactions
+      tax_summaries.read:
+      - get_1099_report_summary
+    protocol_version: '2025-11-25'
+  client_id: 271359A215CB4A56B771ACB94BA75666
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: allow
+    response_guard: disabled
+    methods:
+      accounting.read:
+        label: Read accounting data
+      bank_transactions.read:
+        label: Read bank transactions
+      tax_summaries.read:
+        label: Read 1099 tax summaries
+surrogation:
+  name: xero
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - identity.xero.com
+  - login.xero.com
+  - mcp.xero.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /connect/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Xero
+    text: Muse will access things like profit, outstanding and overdue invoices, and your current cash
+      position and changes over time.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve AI
+      at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Xero. To learn more, view their [terms](https://www.xero.com/us/legal/terms/)
+    and [privacy policy](https://www.xero.com/us/legal/privacy/).

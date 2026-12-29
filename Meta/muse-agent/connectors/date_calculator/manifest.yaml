@@ -1,0 +1,59 @@
+connector: date_calculator
+icon: date_calculator
+version: 1
+display_name: Date Calculator
+description: Calendar date and business-day calculations with public holiday information.
+cli:
+  binary: date-calculator-connector-cli
+  skill: date_calculator
+auth:
+  provider: date_calculator
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://mcp.onlinealarmkur.com/
+    tool_names:
+      tool_count_days:
+      - count_days
+      tool_get_holidays:
+      - get_holidays
+      tool_list_locations:
+      - list_locations
+      tool_shift_date:
+      - shift_date
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_count_days:
+        label: Count days between dates
+      tool_get_holidays:
+        label: Get public holidays
+      tool_list_locations:
+        label: Find countries and regions
+      tool_shift_date:
+        label: Add or subtract time from a date
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Date Calculator
+    text: Muse will access things like calendar dates, country or region codes, date calculations, business-day
+      calculations, and public holiday lists.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Date Calculator. To learn more, view their [terms](https://onlinealarmkur.com/terms/en/)
+    and [privacy policy](https://onlinealarmkur.com/privacy/en/).

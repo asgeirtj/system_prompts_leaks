@@ -1,0 +1,27 @@
+id: instagram
+title: "Instagram"
+description: "Search Instagram accounts; read profiles, posts, comments, stories, feeds, saved items, insights and archived content; publish or schedule stories, posts, reels and carousels; reply to and hide comments; archive content and change post settings; and manage saved collections, interests and profile details."
+aliases: [instagram]
+features:
+  instagram-ads-profile-prep:
+    gk: hatch_ads_profile_prep
+    files: [references/ads-profile-prep.md]
+  # The Meta Catalog connector doc also uses this feature's blocks: a feature
+  # needs a connector with a CLI, and meta_catalog_search has none. Facebook has
+  # its own feature on the same gate.
+  catalog-source-product:
+    gk: hatch_catalog_search_source_product
+include_in_prompt: true
+sites: [instagram.com]
+onboarding: true
+non_confidential: true
+availability:
+  confidential_vm: true
+auth:
+  confidential_vm_consent: true
+sync:
+  fetch_kind: connector_sync_instagram
+  cadence_minutes: 30
+  read_methods: [content.read, interactions.read]
+  content_hints: [social]
+  group_key: evidence.subject.post_id

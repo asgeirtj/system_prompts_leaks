@@ -1,0 +1,251 @@
+connector: dinner_button
+icon: dinner_button
+version: 1
+display_name: Dinner Button
+description: Plan meals and organize recipes, pantry items, and groceries with Dinner Button.
+cli:
+  binary: dinner-button-connector-cli
+  skill: dinner_button
+auth:
+  provider: dinner_button
+  required: true
+  mcp:
+    endpoint: https://dinnerbutton.com/api/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://dinnerbutton.com/oauth/authorize
+      token_url: https://dinnerbutton.com/oauth/token
+      token_endpoint_auth_method: none
+      scope: dinner.read dinner.write
+      cimd: true
+      resource: https://dinnerbutton.com/api/mcp
+    tool_names:
+      tool_add_dish_to_special_meal:
+      - add_dish_to_special_meal
+      tool_add_special_meal:
+      - add_special_meal
+      tool_add_to_pantry:
+      - add_to_pantry
+      tool_add_to_shopping_list:
+      - add_to_shopping_list
+      tool_add_to_special_meal_list:
+      - add_to_special_meal_list
+      tool_fill_missing_recipe_details:
+      - fill_missing_recipe_details
+      tool_find_dinner_button_recipes:
+      - find_dinner_button_recipes
+      tool_get_import_status:
+      - get_import_status
+      tool_get_kitchen_summary:
+      - get_kitchen_summary
+      tool_get_list_for_store:
+      - get_list_for_store
+      tool_get_meal_plan:
+      - get_meal_plan
+      tool_get_pantry:
+      - get_pantry
+      tool_get_recipe:
+      - get_recipe
+      tool_get_shopping_list:
+      - get_shopping_list
+      tool_get_special_meal:
+      - get_special_meal
+      tool_import_recipe_from_link:
+      - import_recipe_from_link
+      tool_import_recipe_from_text:
+      - import_recipe_from_text
+      tool_list_special_meals:
+      - list_special_meals
+      tool_mark_meal_made:
+      - mark_meal_made
+      tool_mark_out_of_pantry:
+      - mark_out_of_pantry
+      tool_mark_recipe_estimates_checked:
+      - mark_recipe_estimates_checked
+      tool_move_planned_meal:
+      - move_planned_meal
+      tool_plan_meal:
+      - plan_meal
+      tool_preview_store_cart:
+      - preview_store_cart
+      tool_put_groceries_away:
+      - put_groceries_away
+      tool_remove_dish_from_special_meal:
+      - remove_dish_from_special_meal
+      tool_remove_planned_meal:
+      - remove_planned_meal
+      tool_save_dinner_button_recipe:
+      - save_dinner_button_recipe
+      tool_save_import:
+      - save_import
+      tool_save_recipe:
+      - save_recipe
+      tool_search_recipes:
+      - search_recipes
+      tool_send_list_to_store_cart:
+      - send_list_to_store_cart
+      tool_set_busy_day:
+      - set_busy_day
+      tool_set_household_preferences:
+      - set_household_preferences
+      tool_set_meal_servings:
+      - set_meal_servings
+      tool_suggest_dinners:
+      - suggest_dinners
+      tool_update_shopping_list_item:
+      - update_shopping_list_item
+      tool_update_special_meal:
+      - update_special_meal
+      tool_what_can_i_cook_tonight:
+      - what_can_i_cook_tonight
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_dish_to_special_meal:
+        label: Add a dish to a special meal
+        approval_policy: fresh_consent_only
+      tool_add_special_meal:
+        label: Add a special meal
+        approval_policy: fresh_consent_only
+      tool_add_to_pantry:
+        label: Add to the pantry
+        approval_policy: fresh_consent_only
+      tool_add_to_shopping_list:
+        label: Add to the shopping list
+        approval_policy: fresh_consent_only
+      tool_add_to_special_meal_list:
+        label: Add to a special meal's list
+        approval_policy: fresh_consent_only
+      tool_fill_missing_recipe_details:
+        label: Fill in a recipe's missing details
+        approval_policy: fresh_consent_only
+      tool_import_recipe_from_link:
+        label: Import a recipe from a link
+        approval_policy: fresh_consent_only
+      tool_import_recipe_from_text:
+        label: Import a recipe from text
+        approval_policy: fresh_consent_only
+      tool_mark_meal_made:
+        label: Mark a meal as made
+        approval_policy: fresh_consent_only
+      tool_mark_out_of_pantry:
+        label: Mark foods as used up
+        approval_policy: fresh_consent_only
+      tool_mark_recipe_estimates_checked:
+        label: Mark a recipe's AI estimates as checked
+        approval_policy: fresh_consent_only
+      tool_move_planned_meal:
+        label: Move a planned meal
+        approval_policy: fresh_consent_only
+      tool_plan_meal:
+        label: Plan a meal
+        approval_policy: fresh_consent_only
+      tool_put_groceries_away:
+        label: Put groceries away
+        approval_policy: fresh_consent_only
+      tool_remove_dish_from_special_meal:
+        label: Take a dish off a special meal
+        approval_policy: fresh_consent_only
+      tool_remove_planned_meal:
+        label: Take a meal off the plan
+        approval_policy: fresh_consent_only
+      tool_save_dinner_button_recipe:
+        label: Save a Dinner Button recipe
+        approval_policy: fresh_consent_only
+      tool_save_import:
+        label: Save an imported recipe
+        approval_policy: fresh_consent_only
+      tool_save_recipe:
+        label: Save a recipe
+        approval_policy: fresh_consent_only
+      tool_send_list_to_store_cart:
+        label: Send the list to the store cart
+        approval_policy: fresh_consent_only
+      tool_set_busy_day:
+        label: Mark a busy day
+        approval_policy: fresh_consent_only
+      tool_set_household_preferences:
+        label: Set household preferences
+        approval_policy: fresh_consent_only
+      tool_set_meal_servings:
+        label: Change a meal's servings
+        approval_policy: fresh_consent_only
+      tool_update_shopping_list_item:
+        label: Change a shopping list item
+        approval_policy: fresh_consent_only
+      tool_update_special_meal:
+        label: Change a special meal
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_find_dinner_button_recipes:
+        label: Find Dinner Button recipes
+      tool_get_import_status:
+        label: Check a recipe import
+      tool_get_kitchen_summary:
+        label: Get a kitchen summary
+      tool_get_list_for_store:
+        label: Get the list to paste into a store
+      tool_get_meal_plan:
+        label: Get the meal plan
+      tool_get_pantry:
+        label: Get the pantry
+      tool_get_recipe:
+        label: Get a recipe
+      tool_get_shopping_list:
+        label: Get the shopping list
+      tool_get_special_meal:
+        label: Get a special meal
+      tool_list_special_meals:
+        label: List special meals
+      tool_preview_store_cart:
+        label: Preview the store cart
+      tool_search_recipes:
+        label: Search saved recipes
+      tool_suggest_dinners:
+        label: Suggest dinners for empty nights
+      tool_what_can_i_cook_tonight:
+        label: Find what you can cook tonight
+surrogation:
+  name: dinner_button
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - dinnerbutton.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Dinner Button
+    text: Muse will access things like recipes, pantry items, dinner plans, shopping lists, holiday meal
+      plans, store price estimates, and the ability to add shopping-list items to a connected store cart.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - Learn more about how we use this info in our [Privacy Policy](https://muse.ai/privacy) and [Health
+    Policy](https://www.facebook.com/privacy/policies/health/).
+  - Muse will exchange info with Dinner Button. To learn more, view their [terms](https://dinnerbutton.com/terms)
+    and [privacy policy](https://dinnerbutton.com/privacy).
+gating:
+  allowed_countries:
+    default: [US]
+    exempt_vm_channels: [prod, quail, canary, internal-test, external-muse-connector-developers]

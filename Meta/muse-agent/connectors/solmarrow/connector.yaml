@@ -1,0 +1,10 @@
+id: solmarrow
+title: "SolMarrow"
+description: "Plan and schedule posts on the social accounts you connected in SolMarrow. You can save drafts, schedule posts to one or more accounts, upload images and videos, and see your scheduled and published posts. You can also read likes, comments, shares and views, and delete draft, scheduled or failed posts. A SolMarrow account is needed."
+aliases: [solmarrow-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

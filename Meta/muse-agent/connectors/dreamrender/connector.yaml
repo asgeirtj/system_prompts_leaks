@@ -1,0 +1,13 @@
+id: dreamrender
+title: "Dream Render"
+description: "Make finished multi-scene video ads and social videos from product photos or an idea, kept as editable Dream Render projects."
+aliases: [dream-render, dreamrender-connector-cli]
+include_in_prompt: false
+require_auth: true
+non_confidential: true
+availability:
+  scopes: [internal-test, external-connectors-test, alpha, canary, quail, prod, hatch-evals, hatch-e2e]
+  gk: hatch_connector_dreamrender_enabled
+  confidential_vm: true
+auth:
+  authorize: cli

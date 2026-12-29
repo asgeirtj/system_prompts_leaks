@@ -1,0 +1,10 @@
+id: pointbagel
+title: "PointBagel: Credit Card Rewards"
+description: "PointBagel: Credit Card Rewards connects Muse to your PointBagel wallet so you can ask which card to use at any store or category, see your full points portfolio and its estimated value, check whether a card's annual fee is still worth it, explore the best ways to redeem a points balance, review live transfer bonuses, and look up catalog facts or welcome offers for any U.S. credit card. A free PointBagel account is required; one feature requires the Plus plan."
+aliases: [pointbagel-credit-card-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

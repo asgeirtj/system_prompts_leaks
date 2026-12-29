@@ -1,0 +1,75 @@
+connector: garagescout
+icon: garagescout
+version: 1
+display_name: GarageScout
+description: Research vehicles for sale, recorded sales and vehicle histories with GarageScout.
+cli:
+  binary: garagescout-connector-cli
+  skill: garagescout
+auth:
+  provider: garagescout
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://www.garagescout.ai/api/mcp
+    tool_names:
+      tool_decode_vin:
+      - decode_vin
+      tool_get_fuel_economy:
+      - get_fuel_economy
+      tool_get_recalls:
+      - get_recalls
+      tool_get_vehicle:
+      - get_vehicle
+      tool_get_vehicle_answers:
+      - get_vehicle_answers
+      tool_get_vehicle_changes:
+      - get_vehicle_changes
+      tool_get_vin_history:
+      - get_vin_history
+      tool_search_vehicles:
+      - search_vehicles
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_decode_vin:
+        label: Decode a vehicle identification number
+      tool_get_fuel_economy:
+        label: Get EPA fuel economy
+      tool_get_recalls:
+        label: Get NHTSA safety recalls
+      tool_get_vehicle:
+        label: View a vehicle record
+      tool_get_vehicle_answers:
+        label: View a seller's vehicle answers
+      tool_get_vehicle_changes:
+        label: Get recorded listing changes
+      tool_get_vin_history:
+        label: Get VIN listing history
+      tool_search_vehicles:
+        label: Search vehicles for sale
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with GarageScout
+    text: Muse will access things like vehicle listings, recorded sales, listing histories across dealers,
+      auctions and marketplaces, VIN decoding and history, recalls and fuel-economy information.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with GarageScout. To learn more, view their [terms](https://www.garagescout.ai/terms)
+    and [privacy policy](https://www.garagescout.ai/privacy).

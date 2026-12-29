@@ -1,0 +1,13 @@
+connector: flights
+cli:
+  binary: flights
+  skill: flights
+cli_subcommands:
+  - search
+  - merge
+  - route
+  - recheck
+  - fare-watch
+  - gflights-url
+  - awards
+  - awards reach

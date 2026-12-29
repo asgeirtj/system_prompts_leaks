@@ -1,0 +1,237 @@
+connector: voder
+icon: voder
+version: 1
+display_name: VODER
+description: Ask plain-language questions about your accounting data from Xero, QuickBooks Online, MYOB, or FreshBooks
+cli:
+  binary: voder-connector-cli
+  skill: voder
+auth:
+  provider: voder
+  required: true
+  mcp:
+    endpoint: https://app.voder.ai/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://app.voder.ai/authorize
+      token_url: https://app.voder.ai/token
+      token_endpoint_auth_method: none
+      scope: mcp
+      registration_url: https://app.voder.ai/register
+      resource: https://app.voder.ai/mcp
+    tool_names:
+      tool_voder_aged_payables_by_contact:
+      - voder_aged_payables_by_contact
+      tool_voder_aged_receivables_by_contact:
+      - voder_aged_receivables_by_contact
+      tool_voder_customer_project_count:
+      - voder_customer_project_count
+      tool_voder_executive_overview:
+      - voder_executive_overview
+      tool_voder_expenses_by_month:
+      - voder_expenses_by_month
+      tool_voder_expenses_by_quarter:
+      - voder_expenses_by_quarter
+      tool_voder_expenses_by_year:
+      - voder_expenses_by_year
+      tool_voder_get_bank_transaction_attachment:
+      - voder_get_bank_transaction_attachment
+      tool_voder_get_expenses_by_account_and_contact:
+      - voder_get_expenses_by_account_and_contact
+      tool_voder_get_feedback_detail:
+      - voder_get_feedback_detail
+      tool_voder_get_invoice_attachment:
+      - voder_get_invoice_attachment
+      tool_voder_get_invoice_pdf:
+      - voder_get_invoice_pdf
+      tool_voder_get_quote:
+      - voder_get_quote
+      tool_voder_get_quote_pdf:
+      - voder_get_quote_pdf
+      tool_voder_indirect_tax_position:
+      - voder_indirect_tax_position
+      tool_voder_list_accounts:
+      - voder_list_accounts
+      tool_voder_list_bank_transaction_attachments:
+      - voder_list_bank_transaction_attachments
+      tool_voder_list_bank_transactions:
+      - voder_list_bank_transactions
+      tool_voder_list_contacts:
+      - voder_list_contacts
+      tool_voder_list_credit_notes:
+      - voder_list_credit_notes
+      tool_voder_list_feedback:
+      - voder_list_feedback
+      tool_voder_list_invoice_attachments:
+      - voder_list_invoice_attachments
+      tool_voder_list_invoices:
+      - voder_list_invoices
+      tool_voder_list_management_subtotals:
+      - voder_list_management_subtotals
+      tool_voder_list_organisations:
+      - voder_list_organisations
+      tool_voder_list_payments:
+      - voder_list_payments
+      tool_voder_list_purchase_orders:
+      - voder_list_purchase_orders
+      tool_voder_list_repeating_templates:
+      - voder_list_repeating_templates
+      tool_voder_organisation_details:
+      - voder_organisation_details
+      tool_voder_profit_and_loss_by_month:
+      - voder_profit_and_loss_by_month
+      tool_voder_profit_and_loss_by_quarter:
+      - voder_profit_and_loss_by_quarter
+      tool_voder_profit_and_loss_by_year:
+      - voder_profit_and_loss_by_year
+      tool_voder_rank_customers_by_sales:
+      - voder_rank_customers_by_sales
+      tool_voder_record_feedback:
+      - voder_record_feedback
+      tool_voder_revenue_by_month:
+      - voder_revenue_by_month
+      tool_voder_revenue_by_quarter:
+      - voder_revenue_by_quarter
+      tool_voder_revenue_by_year:
+      - voder_revenue_by_year
+      tool_voder_search_quotes:
+      - voder_search_quotes
+      tool_voder_trial_balance:
+      - voder_trial_balance
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_voder_aged_payables_by_contact:
+        label: View amounts owed to a supplier by age
+      tool_voder_aged_receivables_by_contact:
+        label: View amounts a customer owes by age
+      tool_voder_customer_project_count:
+        label: Count customers and projects
+      tool_voder_executive_overview:
+        label: View an executive financial overview
+      tool_voder_expenses_by_month:
+        label: Compare monthly expenses by account
+      tool_voder_expenses_by_quarter:
+        label: Compare quarterly expenses by account
+      tool_voder_expenses_by_year:
+        label: Compare annual expenses by account
+      tool_voder_get_bank_transaction_attachment:
+        label: Get a bank transaction attachment
+      tool_voder_get_expenses_by_account_and_contact:
+        label: View expenses by account and contact
+      tool_voder_get_feedback_detail:
+        label: Read the details of a feedback entry
+      tool_voder_get_invoice_attachment:
+        label: Get a customer invoice attachment
+        approval_policy: fresh_consent_only
+      tool_voder_get_invoice_pdf:
+        label: Get an original invoice PDF
+      tool_voder_get_quote:
+        label: View an accounting quote
+      tool_voder_get_quote_pdf:
+        label: Get an original quote PDF
+      tool_voder_indirect_tax_position:
+        label: View indirect taxes for a period
+      tool_voder_list_accounts:
+        label: View the chart of accounts
+      tool_voder_list_bank_transaction_attachments:
+        label: List bank transaction attachments
+      tool_voder_list_bank_transactions:
+        label: List reconciled bank transactions
+      tool_voder_list_contacts:
+        label: List accounting contacts
+      tool_voder_list_credit_notes:
+        label: List accounting credit notes
+      tool_voder_list_feedback:
+        label: Check feedback status and follow-ups
+      tool_voder_list_invoice_attachments:
+        label: List customer invoice attachments
+        approval_policy: fresh_consent_only
+      tool_voder_list_invoices:
+        label: List accounting invoices
+      tool_voder_list_management_subtotals:
+        label: List custom profit and loss rows
+      tool_voder_list_organisations:
+        label: List your organisations
+      tool_voder_list_payments:
+        label: List accounting payments
+      tool_voder_list_purchase_orders:
+        label: List accounting purchase orders
+      tool_voder_list_repeating_templates:
+        label: List recurring bill & invoice templates
+      tool_voder_organisation_details:
+        label: View organization details
+      tool_voder_profit_and_loss_by_month:
+        label: Compare monthly profit and loss
+      tool_voder_profit_and_loss_by_quarter:
+        label: Compare quarterly profit and loss
+      tool_voder_profit_and_loss_by_year:
+        label: Compare annual profit and loss
+      tool_voder_rank_customers_by_sales:
+        label: Rank accounting customers by sales
+      tool_voder_revenue_by_month:
+        label: Compare monthly revenue by account
+      tool_voder_revenue_by_quarter:
+        label: Compare quarterly revenue by account
+      tool_voder_revenue_by_year:
+        label: Compare annual revenue by account
+      tool_voder_search_quotes:
+        label: Search accounting quotes
+      tool_voder_trial_balance:
+        label: View the trial balance and cash position
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_voder_record_feedback:
+        label: Send feedback to the VODER team
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+surrogation:
+  name: voder
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - app.voder.ai
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with VODER
+    text: Muse will access things like cash balances across connected accounts, who owes you money and
+      overdue amounts, whether customers have paid their invoices, and outstanding bills to suppliers
+      from your Xero, QuickBooks Online, MYOB, or FreshBooks accounting data.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve
+      AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+      united_kingdom:
+        omit: true
+      country_br:
+        omit: true
+      country_au:
+        omit: true
+  - Muse will exchange info with VODER. To learn more, view their [terms](https://voder.ai/terms/) and
+    [privacy policy](https://voder.ai/privacy/).

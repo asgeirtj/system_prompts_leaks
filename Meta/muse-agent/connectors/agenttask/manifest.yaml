@@ -1,0 +1,379 @@
+connector: agenttask
+icon: agenttask
+version: 1
+display_name: AgentTask
+description: Manage tasks, projects, and AI agent runs in AgentTask
+cli:
+  binary: agenttask-connector-cli
+  skill: agenttask
+auth:
+  provider: agenttask
+  required: true
+  mcp:
+    endpoint: https://app.agent-task.com/v1/public/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://app.agent-task.com/v1/public/oauth/authorize
+      token_url: https://app.agent-task.com/v1/public/oauth/token
+      token_endpoint_auth_method: none
+      scope: comments:read comments:write labels:read labels:write members:read notes:read notes:write
+        projects:read projects:write subtasks:read subtasks:write task_groups:read task_groups:write tasks:read
+        tasks:write
+      registration_url: https://app.agent-task.com/v1/public/oauth/register
+      resource: https://app.agent-task.com/v1/public/mcp
+    tool_names:
+      tool_add_comment:
+      - add_comment
+      tool_ask_human:
+      - ask_human
+      tool_cancel_fleet_schedule:
+      - cancel_fleet_schedule
+      tool_cancel_run:
+      - cancel_run
+      tool_conclude_project:
+      - conclude_project
+      tool_configure_project_agent:
+      - configure_project_agent
+      tool_continue_run:
+      - continue_run
+      tool_create_label:
+      - create_label
+      tool_create_note:
+      - create_note
+      tool_create_note_group:
+      - create_note_group
+      tool_create_note_version:
+      - create_note_version
+      tool_create_profile:
+      - create_profile
+      tool_create_project:
+      - create_project
+      tool_create_subtask:
+      - create_subtask
+      tool_create_task:
+      - create_task
+      tool_create_task_group:
+      - create_task_group
+      tool_delete_comment:
+      - delete_comment
+      tool_delete_label:
+      - delete_label
+      tool_delete_note_group:
+      - delete_note_group
+      tool_export_run_artifacts:
+      - export_run_artifacts
+      tool_fetch:
+      - fetch
+      tool_get_agent_context:
+      - get_agent_context
+      tool_get_note_version:
+      - get_note_version
+      tool_get_plan_guide:
+      - get_plan_guide
+      tool_get_profile:
+      - get_profile
+      tool_get_run:
+      - get_run
+      tool_get_workspace_plan:
+      - get_workspace_plan
+      tool_handoff_run:
+      - handoff_run
+      tool_launch_task:
+      - launch_task
+      tool_link_entities:
+      - link_entities
+      tool_list_comments:
+      - list_comments
+      tool_list_favorites:
+      - list_favorites
+      tool_list_fleet_schedules:
+      - list_fleet_schedules
+      tool_list_labels:
+      - list_labels
+      tool_list_machines:
+      - list_machines
+      tool_list_note_groups:
+      - list_note_groups
+      tool_list_note_versions:
+      - list_note_versions
+      tool_list_notes:
+      - list_notes
+      tool_list_profiles:
+      - list_profiles
+      tool_list_projects:
+      - list_projects
+      tool_list_runs:
+      - list_runs
+      tool_list_space_members:
+      - list_space_members
+      tool_list_spaces:
+      - list_spaces
+      tool_list_subtasks:
+      - list_subtasks
+      tool_list_task_groups:
+      - list_task_groups
+      tool_list_tasks_and_subtasks:
+      - list_tasks_and_subtasks
+      tool_preview_run_cleanup:
+      - preview_run_cleanup
+      tool_publish_run_result:
+      - publish_run_result
+      tool_recover_run_workspace:
+      - recover_run_workspace
+      tool_restore_note_version:
+      - restore_note_version
+      tool_schedule_fleet_run:
+      - schedule_fleet_run
+      tool_search:
+      - search
+      tool_set_my_profile_prefs:
+      - set_my_profile_prefs
+      tool_start_work:
+      - start_work
+      tool_suggest_group:
+      - suggest_group
+      tool_take_task:
+      - take_task
+      tool_unlink_entities:
+      - unlink_entities
+      tool_update_comment:
+      - update_comment
+      tool_update_label:
+      - update_label
+      tool_update_note:
+      - update_note
+      tool_update_note_group:
+      - update_note_group
+      tool_update_profile:
+      - update_profile
+      tool_update_project:
+      - update_project
+      tool_update_subtask:
+      - update_subtask
+      tool_update_task:
+      - update_task
+      tool_update_task_claim:
+      - update_task_claim
+      tool_update_task_group:
+      - update_task_group
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_comment:
+        label: Add Comment
+        approval_policy: fresh_consent_only
+      tool_ask_human:
+        label: Ask Human
+        approval_policy: fresh_consent_only
+      tool_cancel_fleet_schedule:
+        label: Cancel Fleet Schedule
+        approval_policy: fresh_consent_only
+      tool_cancel_run:
+        label: Cancel Run
+        approval_policy: fresh_consent_only
+      tool_conclude_project:
+        label: Conclude Project
+        approval_policy: fresh_consent_only
+      tool_configure_project_agent:
+        label: Configure Project Agent
+        approval_policy: fresh_consent_only
+      tool_continue_run:
+        label: Continue Run
+        approval_policy: fresh_consent_only
+      tool_create_label:
+        label: Create Label
+        approval_policy: fresh_consent_only
+      tool_create_note:
+        label: Create Note
+        approval_policy: fresh_consent_only
+      tool_create_note_group:
+        label: Create Note Group
+        approval_policy: fresh_consent_only
+      tool_create_note_version:
+        label: Create Note Version
+        approval_policy: fresh_consent_only
+      tool_create_profile:
+        label: Create Agent Profile
+        approval_policy: fresh_consent_only
+      tool_create_project:
+        label: Create Project
+        approval_policy: fresh_consent_only
+      tool_create_subtask:
+        label: Create Subtask
+        approval_policy: fresh_consent_only
+      tool_create_task:
+        label: Create Task
+        approval_policy: fresh_consent_only
+      tool_create_task_group:
+        label: Create Task Group
+        approval_policy: fresh_consent_only
+      tool_delete_comment:
+        label: Delete Comment
+        approval_policy: fresh_consent_only
+      tool_delete_label:
+        label: Delete Label
+        approval_policy: fresh_consent_only
+      tool_delete_note_group:
+        label: Delete Note Group
+        approval_policy: fresh_consent_only
+      tool_export_run_artifacts:
+        label: Export Run Artifacts
+        approval_policy: fresh_consent_only
+      tool_handoff_run:
+        label: Hand Off Run
+        approval_policy: fresh_consent_only
+      tool_launch_task:
+        label: Launch Task
+        approval_policy: fresh_consent_only
+      tool_link_entities:
+        label: Link Entities
+        approval_policy: fresh_consent_only
+      tool_publish_run_result:
+        label: Publish Run Result
+        approval_policy: fresh_consent_only
+      tool_recover_run_workspace:
+        label: Recover Run Workspace
+        approval_policy: fresh_consent_only
+      tool_restore_note_version:
+        label: Restore Note Version
+        approval_policy: fresh_consent_only
+      tool_schedule_fleet_run:
+        label: Schedule Fleet Run
+        approval_policy: fresh_consent_only
+      tool_set_my_profile_prefs:
+        label: Set My Profile Preferences
+        approval_policy: fresh_consent_only
+      tool_start_work:
+        label: Start Work
+        approval_policy: fresh_consent_only
+      tool_take_task:
+        label: Take Task
+        approval_policy: fresh_consent_only
+      tool_unlink_entities:
+        label: Unlink Entities
+        approval_policy: fresh_consent_only
+      tool_update_comment:
+        label: Update Comment
+        approval_policy: fresh_consent_only
+      tool_update_label:
+        label: Update Label
+        approval_policy: fresh_consent_only
+      tool_update_note:
+        label: Update Note
+        approval_policy: fresh_consent_only
+      tool_update_note_group:
+        label: Update Note Group
+        approval_policy: fresh_consent_only
+      tool_update_profile:
+        label: Update Agent Profile
+        approval_policy: fresh_consent_only
+      tool_update_project:
+        label: Update Project
+        approval_policy: fresh_consent_only
+      tool_update_subtask:
+        label: Update Subtask
+        approval_policy: fresh_consent_only
+      tool_update_task:
+        label: Update Task
+        approval_policy: fresh_consent_only
+      tool_update_task_claim:
+        label: Update Task Claim
+        approval_policy: fresh_consent_only
+      tool_update_task_group:
+        label: Update Task Group
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_fetch:
+        label: Fetch Entity
+      tool_get_agent_context:
+        label: Get Agent Context
+      tool_get_note_version:
+        label: Get Note Version
+      tool_get_plan_guide:
+        label: Get Plan Guide
+      tool_get_profile:
+        label: Get Agent Profile
+      tool_get_run:
+        label: Get Run
+      tool_get_workspace_plan:
+        label: Get Workspace Plan
+      tool_list_comments:
+        label: List Comments
+      tool_list_favorites:
+        label: List Favorites
+      tool_list_fleet_schedules:
+        label: List Fleet Schedules
+      tool_list_labels:
+        label: List Labels
+      tool_list_machines:
+        label: List Machines
+      tool_list_note_groups:
+        label: List Note Groups
+      tool_list_note_versions:
+        label: List Note Versions
+      tool_list_notes:
+        label: List Notes
+      tool_list_profiles:
+        label: List Agent Profiles
+      tool_list_projects:
+        label: List Projects
+      tool_list_runs:
+        label: List Runs
+      tool_list_space_members:
+        label: List Space Members
+      tool_list_spaces:
+        label: List Spaces
+      tool_list_subtasks:
+        label: List Subtasks
+      tool_list_task_groups:
+        label: List Task Groups
+      tool_list_tasks_and_subtasks:
+        label: List Tasks & Subtasks
+      tool_preview_run_cleanup:
+        label: Preview Run Cleanup
+      tool_search:
+        label: Search Workspace
+      tool_suggest_group:
+        label: Suggest Group
+surrogation:
+  name: agenttask
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - app.agent-task.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /v1/public/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with AgentTask
+    text: Muse will access things like your tasks, projects, notes, comments, runs and schedules, and
+      can create, update, delete, launch, schedule and publish them.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with AgentTask. To learn more, view their [terms](https://www.agent-task.com/legal/terms)
+    and [privacy policy](https://www.agent-task.com/legal/privacy).

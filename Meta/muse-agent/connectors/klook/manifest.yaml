@@ -1,0 +1,186 @@
+connector: klook
+icon: klook
+version: 1
+display_name: Klook
+description: Find and book tickets, tours, and travel essentials with Klook.
+cli:
+  binary: klook-connector-cli
+  skill: klook
+auth:
+  provider: klook
+  required: true
+  mcp:
+    endpoint: https://muse.klook.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://muse.klook.com/mcp-oauth/authorize
+      token_url: https://muse.klook.com/mcp-oauth/token
+      token_endpoint_auth_method: none
+      scope: mcp
+      registration_url: https://muse.klook.com/mcp-oauth/register
+      resource: https://muse.klook.com
+    tool_names:
+      tool_find_created_order:
+      - find_created_order
+      tool_get_hotel_info:
+      - get_hotel_info
+      tool_get_order_list:
+      - get_order_list
+      tool_get_payment_options:
+      - get_payment_options
+      tool_get_payment_status:
+      - get_payment_status
+      tool_get_play_info:
+      - get_play_info
+      tool_get_play_package_info:
+      - get_play_package_info
+      tool_hotel_create_order:
+      - hotel_create_order
+      tool_hotel_get_booking_options:
+      - hotel_get_booking_options
+      tool_hotel_get_order_detail:
+      - hotel_get_order_detail
+      tool_hotel_get_voucher:
+      - hotel_get_voucher
+      tool_hotel_select_booking_option:
+      - hotel_select_booking_option
+      tool_list_supported_currencies:
+      - list_supported_currencies
+      tool_pay_order:
+      - pay_order
+      tool_search_hotel_products:
+      - search_hotel_products
+      tool_search_ttd_products:
+      - search_ttd_products
+      tool_ttd_create_order:
+      - ttd_create_order
+      tool_ttd_get_booking_options:
+      - ttd_get_booking_options
+      tool_ttd_get_order_detail:
+      - ttd_get_order_detail
+      tool_ttd_get_voucher:
+      - ttd_get_voucher
+      tool_ttd_select_booking_option:
+      - ttd_select_booking_option
+      tool_update_user_preferences:
+      - update_user_preferences
+    protocol_version: '2025-11-25'
+gating:
+  allowed_countries:
+    default: [SG, HK, TW]
+    exempt_vm_channels: [prod, quail, canary, internal-test, external-connectors-test, external-muse-connector-developers]
+metadata:
+  visible_in_settings: true
+request_quota:
+  mode: shadow
+  workers: [klook-connector-cli]
+  limits:
+    total:
+      global: { per_day: 600 }
+actions:
+  read:
+    label: Read permissions
+    default: allow
+    methods:
+      tool_find_created_order:
+        label: Find the order a create order call may have created
+      tool_get_hotel_info:
+        label: Get Klook hotel details
+      tool_get_order_list:
+        label: List Klook orders
+      tool_get_payment_options:
+        label: Get Klook payment options for an order
+      tool_get_payment_status:
+        label: Check the result of a Klook payment page payment
+      tool_get_play_info:
+        label: Get Klook activity details
+      tool_get_play_package_info:
+        label: Get Klook package details
+      tool_hotel_get_booking_options:
+        label: Get Klook hotel rooms and rates
+      tool_hotel_get_order_detail:
+        label: Get Klook hotel order details
+      tool_hotel_get_voucher:
+        label: Get Klook hotel voucher
+      tool_list_supported_currencies:
+        label: List supported currencies
+      tool_search_hotel_products:
+        label: Search Klook hotels
+      tool_search_ttd_products:
+        label: Search Klook activities
+      tool_ttd_get_booking_options:
+        label: Get Klook activity booking options
+      tool_ttd_get_order_detail:
+        label: Get Klook activity order details
+      tool_ttd_get_voucher:
+        label: Get Klook activity voucher
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_hotel_create_order:
+        label: Create a Klook hotel order
+        approval_policy: fresh_consent_only
+        approval_buttons:
+          allow_once: Create order
+          deny: Don't create
+          deny.task: Don't create
+      tool_hotel_select_booking_option:
+        label: Get a Klook hotel price quote
+        default: allow
+      tool_pay_order:
+        purchase: merchant_saved
+        label: Pay a Klook order with a saved card
+        approval_policy: fresh_consent_only
+        approval_buttons:
+          allow_once: Pay
+          deny: Don't pay
+          deny.task: Don't pay
+      tool_ttd_create_order:
+        label: Create a Klook activity order
+        approval_policy: fresh_consent_only
+        approval_buttons:
+          allow_once: Create order
+          deny: Don't create
+          deny.task: Don't create
+      tool_ttd_select_booking_option:
+        label: Get a Klook activity price quote
+        default: allow
+      tool_update_user_preferences:
+        label: Update Klook language / currency
+        approval_policy: fresh_consent_only
+surrogation:
+  name: klook
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - muse.klook.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /mcp-oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Klook Muse Agent
+    text: Muse will access things like attraction and theme park ticket searches and bookings, rail passes
+      and transport reservations, day tours and experiences, travel connectivity products, and dining
+      and wellness vouchers via Klook, and can accept payments.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Klook Muse Agent. To learn more, view their [terms](https://www.klook.com/conditions/)
+    and [privacy policy](https://www.klook.com/policy/).

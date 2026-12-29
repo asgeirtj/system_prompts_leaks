@@ -1,0 +1,98 @@
+connector: fitxr
+category: health
+icon: fitxr
+version: 1
+display_name: FitXR
+description: Personalized fitness classes you can play in your browser.
+cli:
+  binary: fitxr-connector-cli
+  skill: fitxr
+auth:
+  provider: fitxr
+  required: true
+  mcp:
+    endpoint: https://play.fitxr-edge.com/mcp
+    stateless: true
+    guest:
+      tools:
+      - search_public_moves
+      - create_public_class
+    oauth:
+      type: oauth
+      authorization_url: https://play.fitxr-edge.com/oauth/authorize
+      token_url: https://play.fitxr-edge.com/oauth/token
+      revoke_url: https://play.fitxr-edge.com/oauth/token
+      revoke_on_disconnect: true
+      token_endpoint_auth_method: none
+      scope: planning
+      registration_url: https://play.fitxr-edge.com/oauth/register
+      resource: https://play.fitxr-edge.com/mcp
+    tool_names:
+      training.read:
+      - search_public_moves
+      - get_training_context
+      - get_journey
+      workouts.create:
+      - create_public_class
+      - prepare_workout
+      training.manage:
+      - record_feedback
+      - start_journey
+      - review_journey
+      - cancel_journey_change
+      - end_journey
+      saved_facts.manage:
+      - remember_facts
+      - forget_fact
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+  collapse_approval_details: true
+actions:
+  read:
+    label: Read permissions
+    default: allow
+    methods:
+      training.read:
+        label: Read your training context, journeys and exercises
+        approval_phrase: read your training context, journeys and exercises in FitXR
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      workouts.create:
+        default: allow
+        label: Create workout classes
+        approval_phrase: create a workout class in FitXR
+      training.manage:
+        label: Save feedback and manage journeys
+        approval_phrase: save feedback or manage your journey in FitXR
+      saved_facts.manage:
+        label: Save or delete health and training facts
+        approval_phrase: save or delete health and training facts in FitXR
+        approval_policy: fresh_consent_only
+surrogation:
+  name: fitxr
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - play.fitxr-edge.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  data_class: health
+  access_summary: Muse will access things like your training facts, restrictions, and workouts, and can
+    create personalized classes and save or delete health facts.
+  terms_url: https://fitxr.com/pages/eula
+  privacy_url: https://fitxr.com/pages/privacy-policies
+  overrides:
+    access:
+      variants:
+        country_kr:
+          text: "Muse will store and use information from FitXR shared after you connect for your tasks. It can also create personalized classes and save or delete health facts."

@@ -1,0 +1,237 @@
+connector: tai_ecosistema
+icon: tai_ecosistema
+version: 1
+display_name: TAI - Ecosistema Inteligente
+description: Review merchant activity and manage campaigns with TAI - Ecosistema Inteligente.
+cli:
+  binary: tai-ecosistema-intelige-connector-cli
+  skill: tai_ecosistema
+auth:
+  provider: tai_ecosistema
+  required: true
+  api:
+    origin: https://app.mangolabs.icu
+    model: user_supplied_api_key
+    placement:
+      kind: bearer_header
+    probe:
+      method: getDailySummary
+      arguments: {}
+    tool_names:
+      tool_id.617070726f766543616d706169676e:
+      - approveCampaign
+      tool_id.63616e63656c43616d706169676e:
+      - cancelCampaign
+      tool_id.63726561746541726d526561637469766174696f6e:
+      - createArmReactivation
+      tool_id.63726561746543616d706169676e:
+      - createCampaign
+      tool_id.6765744163636f756e74496d70726f76656d656e7473:
+      - getAccountImprovements
+      tool_id.676574416e616c79746963734368616e6e656c73:
+      - getAnalyticsChannels
+      tool_id.676574416e616c79746963734f70706f7274756e6974696573:
+      - getAnalyticsOpportunities
+      tool_id.676574416e616c797469637353756d6d617279:
+      - getAnalyticsSummary
+      tool_id.676574416e616c7974696373546f7050726f6475637473:
+      - getAnalyticsTopProducts
+      tool_id.67657443616d706169676e:
+      - getCampaign
+      tool_id.67657443616d706169676e526573756c7473:
+      - getCampaignResults
+      tool_id.676574437573746f6d6572:
+      - getCustomer
+      tool_id.6765744461696c7953756d6d617279:
+      - getDailySummary
+      tool_id.6765744d65726368616e7443656e746572497373756573:
+      - getMerchantCenterIssues
+      tool_id.6765744d65726368616e7443656e7465724f70706f7274756e6974696573:
+      - getMerchantCenterOpportunities
+      tool_id.6765744d65726368616e7443656e74657253756d6d617279:
+      - getMerchantCenterSummary
+      tool_id.6765744f72646572537461747573:
+      - getOrderStatus
+      tool_id.67657453656f5061676573:
+      - getSeoPages
+      tool_id.67657453656f53756d6d617279:
+      - getSeoSummary
+      tool_id.676574536869706d656e74:
+      - getShipment
+      tool_id.676574576c696e6b53756d6d617279:
+      - getWlinkSummary
+      tool_id.6c69737441726d466f6c6c6f77557073:
+      - listArmFollowUps
+      tool_id.6c69737441726d4f70706f7274756e6974696573:
+      - listArmOpportunities
+      tool_id.6c69737443616d706169676e54656d706c61746573:
+      - listCampaignTemplates
+      tool_id.6c69737443616d706169676e73:
+      - listCampaigns
+      tool_id.6c697374437573746f6d65725365676d656e7473:
+      - listCustomerSegments
+      tool_id.6c697374437573746f6d657273:
+      - listCustomers
+      tool_id.6c6973744c65616473:
+      - listLeads
+      tool_id.6c69737452657669657773:
+      - listReviews
+      tool_id.6c697374536869706d656e7473:
+      - listShipments
+      tool_id.6c6973745768617473617070436f6e766572736174696f6e73:
+      - listWhatsappConversations
+      tool_id.6c697374576c696e6b4c696e6b73:
+      - listWlinkLinks
+      tool_id.7072657669657741756469656e6365:
+      - previewAudience
+      tool_id.7363686564756c6543616d706169676e:
+      - scheduleCampaign
+      tool_id.73656e6443616d706169676e:
+      - sendCampaign
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_id.617070726f766543616d706169676e:
+        label: Approve a campaign
+        approval_policy: fresh_consent_only
+      tool_id.63616e63656c43616d706169676e:
+        label: Cancel a campaign
+        approval_policy: fresh_consent_only
+      tool_id.63726561746541726d526561637469766174696f6e:
+        label: Create a reactivation campaign draft
+        approval_policy: fresh_consent_only
+      tool_id.63726561746543616d706169676e:
+        label: Create a campaign draft
+        approval_policy: fresh_consent_only
+      tool_id.6765744163636f756e74496d70726f76656d656e7473:
+        label: View account improvements
+        approval_policy: fresh_consent_only
+      tool_id.676574416e616c79746963734368616e6e656c73:
+        label: View analytics channels
+        approval_policy: fresh_consent_only
+      tool_id.676574416e616c79746963734f70706f7274756e6974696573:
+        label: View analytics opportunities
+        approval_policy: fresh_consent_only
+      tool_id.676574416e616c797469637353756d6d617279:
+        label: View analytics summary
+        approval_policy: fresh_consent_only
+      tool_id.676574416e616c7974696373546f7050726f6475637473:
+        label: View top products by revenue or views
+        approval_policy: fresh_consent_only
+      tool_id.67657443616d706169676e:
+        label: View a campaign
+        approval_policy: fresh_consent_only
+      tool_id.67657443616d706169676e526573756c7473:
+        label: View campaign results
+        approval_policy: fresh_consent_only
+      tool_id.676574437573746f6d6572:
+        label: View a customer
+        approval_policy: fresh_consent_only
+      tool_id.6765744d65726368616e7443656e746572497373756573:
+        label: View Merchant Center issues
+        approval_policy: fresh_consent_only
+      tool_id.6765744d65726368616e7443656e7465724f70706f7274756e6974696573:
+        label: View Merchant Center opportunities
+        approval_policy: fresh_consent_only
+      tool_id.6765744d65726368616e7443656e74657253756d6d617279:
+        label: View the Merchant Center summary
+        approval_policy: fresh_consent_only
+      tool_id.6765744f72646572537461747573:
+        label: View an order's status
+        approval_policy: fresh_consent_only
+      tool_id.67657453656f5061676573:
+        label: View search performance by page
+        approval_policy: fresh_consent_only
+      tool_id.67657453656f53756d6d617279:
+        label: View the SEO summary
+        approval_policy: fresh_consent_only
+      tool_id.676574536869706d656e74:
+        label: View a shipment
+        approval_policy: fresh_consent_only
+      tool_id.676574576c696e6b53756d6d617279:
+        label: View the Wlink summary
+        approval_policy: fresh_consent_only
+      tool_id.6c69737441726d466f6c6c6f77557073:
+        label: List ARM follow-ups
+        approval_policy: fresh_consent_only
+      tool_id.6c69737441726d4f70706f7274756e6974696573:
+        label: List ARM opportunities
+        approval_policy: fresh_consent_only
+      tool_id.6c69737443616d706169676e54656d706c61746573:
+        label: List campaign templates
+        approval_policy: fresh_consent_only
+      tool_id.6c69737443616d706169676e73:
+        label: List campaigns
+        approval_policy: fresh_consent_only
+      tool_id.6c697374437573746f6d65725365676d656e7473:
+        label: List customer segments
+        approval_policy: fresh_consent_only
+      tool_id.6c697374437573746f6d657273:
+        label: List customers
+        approval_policy: fresh_consent_only
+      tool_id.6c6973744c65616473:
+        label: List leads
+        approval_policy: fresh_consent_only
+      tool_id.6c69737452657669657773:
+        label: List reviews
+        approval_policy: fresh_consent_only
+      tool_id.6c697374536869706d656e7473:
+        label: List shipments
+        approval_policy: fresh_consent_only
+      tool_id.6c6973745768617473617070436f6e766572736174696f6e73:
+        label: List WhatsApp conversations
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_id.6c697374576c696e6b4c696e6b73:
+        label: List WLink links
+        approval_policy: fresh_consent_only
+      tool_id.7072657669657741756469656e6365:
+        label: Preview a campaign audience
+        approval_policy: fresh_consent_only
+      tool_id.7363686564756c6543616d706169676e:
+        label: Schedule a campaign
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_id.73656e6443616d706169676e:
+        label: Send a campaign now
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_id.6765744461696c7953756d6d617279:
+        label: View the daily summary
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with TAI - Ecosistema Inteligente
+    text: Muse will access things like customer records, WhatsApp conversations, leads, reviews, orders
+      and analytics, and can draft, approve, schedule, send or cancel campaigns.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve
+      AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+      united_kingdom:
+        omit: true
+      country_br:
+        omit: true
+      country_au:
+        omit: true
+  - Muse will exchange info with TAI - Ecosistema Inteligente. To learn more, view their [terms](https://app.mangolabs.icu/terms)
+    and [privacy policy](https://app.mangolabs.icu/privacy).

@@ -1,0 +1,10 @@
+id: certarc
+title: "CertArc"
+description: "CertArc helps you prepare for CISSP, CISM, CISA, AAISM, and AAIA certifications. Ask for a free practice question or quiz on any of those exams, explore exam domains and study guides, or check your answer with a full explanation. Connect your CertArc account to see your readiness score, sprint and exam results, study patterns, blind spots, calendar, and what to study next."
+aliases: [certarc-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

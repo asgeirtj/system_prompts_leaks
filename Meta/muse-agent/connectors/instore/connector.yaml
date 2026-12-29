@@ -1,0 +1,9 @@
+id: instore
+title: instore
+description: "Check real-time in-store inventory at physical retail shops across the US — with the strongest coverage in New York, Los Angeles, and San Francisco. Ask about clothing, shoes, bags, accessories, jewelry, beauty, fragrance, home goods, kids' items, or outdoor gear by neighborhood or address, with optional size and price filters. No account or sign-in is needed."
+aliases: [instore-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

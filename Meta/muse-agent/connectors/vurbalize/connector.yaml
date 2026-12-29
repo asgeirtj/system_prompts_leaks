@@ -1,0 +1,10 @@
+id: vurbalize
+title: "Vurbalize"
+description: "Vurbalize connects your Vurbalize account so you can ask questions about your website chat performance in plain language. You can pull headline KPIs and compare them to the prior period, see which campaigns, traffic sources, and landing pages produce leads, explore how visitors move through your site, identify which accounts are active and worth reaching out to, and search conversation transcripts to find what visitors said about specific topics like pricing or competitors."
+aliases: [vurbalize-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

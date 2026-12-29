@@ -1,0 +1,61 @@
+connector: boulanger
+icon: boulanger
+version: 1
+display_name: Boulanger
+description: Find Boulanger products and check delivery dates.
+cli:
+  binary: boulanger-connector-cli
+  skill: boulanger
+auth:
+  provider: boulanger
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://boulanger.customer.lab.alpic.ai/muse
+    tool_names:
+      tool_get_delivery_promise:
+      - get_delivery_promise
+      tool_id.7365617263682d70726f6475637473:
+      - search-products
+      tool_id.73686f772d70726f6475637473:
+      - show-products
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_delivery_promise:
+        label: Check delivery options for a product
+      tool_id.7365617263682d70726f6475637473:
+        label: Search Boulanger products
+      tool_id.73686f772d70726f6475637473:
+        label: Show Boulanger products
+        approval_policy: fresh_consent_only
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Boulanger
+    text: Muse will access things like Boulanger's product catalogue, prices, customer ratings, seller
+      offers and delivery options, using the searches, postal code and short summary of your shopping
+      goal that Muse shares with Boulanger.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Boulanger. To learn more, view their [terms](https://www.boulanger.com/evenement/conditions-generales-vente-boulanger)
+    and [privacy policy](https://www.boulanger.com/evenement/infos-legales).
+gating:
+  allowed_countries:
+    default: [FR]
+    exempt_vm_channels: [prod, quail, canary, internal-test, external-muse-connector-developers]

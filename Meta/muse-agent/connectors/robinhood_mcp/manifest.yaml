@@ -1,0 +1,197 @@
+version: 1
+gating:
+  allowed_countries: [US, PR]
+metadata:
+  visible_in_settings: true
+connector: robinhood_mcp
+category: productivity
+display_name: "Robinhood"
+icon: robinhood
+description: "Review your Robinhood portfolio, positions, quotes and trades"
+cli:
+  binary: robinhood-mcp
+  skill: robinhood_mcp
+auth:
+  provider: robinhood_mcp
+  required: true
+  mcp:
+    endpoint: "https://agent.robinhood.com/mcp/trading"
+    oauth:
+      type: "oauth"
+      authorization_url: "https://robinhood.com/oauth"
+      token_url: "https://api.robinhood.com/oauth2/token/"
+      registration_url: "https://agent.robinhood.com/oauth/trading/register"
+      resource: "https://agent.robinhood.com/mcp/trading"
+      token_endpoint_auth_method: "none"
+    tool_names:
+      account.read:
+        - get_accounts
+        - get_portfolio
+        - get_equity_positions
+        - get_equity_orders
+        - get_equity_tradability
+        - review_equity_order
+        - get_equity_tax_lots
+        - get_option_positions
+        - get_option_orders
+        - get_option_watchlist
+        - get_option_level_upgrade_info
+        - review_option_order
+        - get_advanced_orders
+        - review_advanced_order
+        - get_crypto_positions
+        - get_crypto_orders
+        - get_crypto_tax_lots
+        - get_crypto_account_onboarding_info
+        - preview_crypto_order
+        - get_watchlists
+        - get_watchlist_items
+        - get_alerts
+        - get_alert_log
+        - get_realized_pnl
+        - get_pnl_trade_history
+        - get_limited_margin_upgrade_info
+        - get_trade_approvals
+        - get_trade_approval_setting
+      market.read:
+        - search
+        - get_equity_quotes
+        - get_equity_fundamentals
+        - get_equity_historicals
+        - get_equity_analyst_ratings
+        - get_equity_price_book
+        - get_equity_technical_indicators
+        - get_financials
+        - get_earnings_calendar
+        - get_earnings_results
+        - get_politician_trades
+        - get_sec_filing
+        - get_sec_filing_facts
+        - get_sec_filing_facts_catalog
+        - get_sec_filing_index
+        - get_option_chains
+        - get_option_instruments
+        - get_option_quotes
+        - get_option_historicals
+        - get_crypto_quotes
+        - get_currency_pairs
+        - get_indexes
+        - get_index_quotes
+        - get_index_historicals
+        - get_popular_watchlists
+        - get_scans
+        - get_scanner_filter_specs
+        - get_scanner_datapoints
+        - preview_scan
+        - run_scan
+      banking.read:
+        - get_bank_accounts
+        - get_banking_transactions
+        - get_credit_card_account
+        - get_credit_transactions
+      legend.read:
+        - get_legend_charts
+        - get_legend_layouts
+        - get_legend_chart_values
+        - get_legend_indicators
+        - get_legend_indicator_catalog
+        - get_legend_custom_indicators
+      lists.write:
+        - create_watchlist
+        - update_watchlist
+        - add_to_watchlist
+        - remove_from_watchlist
+        - follow_watchlist
+        - unfollow_watchlist
+        - add_option_to_watchlist
+        - remove_option_from_watchlist
+        - create_alert
+        - update_alert
+        - delete_alert
+        - mark_alerts_read
+        - create_scan
+        - update_scan_config
+        - update_scan_filters
+      legend.write:
+        - add_legend_indicator
+        - update_legend_indicator
+        - remove_legend_indicator
+        - create_legend_custom_indicator
+        - update_legend_custom_indicator
+        - set_legend_chart_settings
+      orders.cancel:
+        - cancel_equity_order
+        - cancel_option_order
+        - cancel_option_exercise
+        - cancel_advanced_order
+        - cancel_crypto_order
+        - decline_trade_approval
+      orders.place:
+        - place_equity_order
+        - place_option_order
+        - exercise_option
+        - place_crypto_order
+        - place_advanced_order
+actions:
+  read:
+    default: allow
+    label: "Read permissions"
+    response_guard: disabled
+    methods:
+      account.read:
+        label: "Read your accounts, positions, orders and P&L"
+        approval_phrase: "view your Robinhood accounts"
+      market.read:
+        label: "Read market data and research"
+        approval_phrase: "look up Robinhood market data"
+      banking.read:
+        label: "Read banking and credit card activity"
+        approval_phrase: "view your Robinhood banking and credit card activity"
+      legend.read:
+        label: "Read your Legend charts"
+        approval_phrase: "view your Robinhood Legend charts"
+  write:
+    default: ask
+    label: "Write permissions"
+    response_guard: disabled
+    methods:
+      lists.write:
+        approval_policy: fresh_consent_always
+        label: "Manage watchlists, alerts and scans"
+        approval_phrase: "update your Robinhood watchlists, alerts or scans"
+        approval_attention: trading_risk
+      legend.write:
+        approval_policy: fresh_consent_always
+        label: "Change your Legend charts"
+        approval_phrase: "change your Robinhood Legend charts"
+        approval_attention: trading_risk
+      orders.cancel:
+        approval_policy: fresh_consent_always
+        label: "Cancel orders and decline trade approvals"
+        approval_phrase: "cancel an order with Robinhood"
+        approval_attention: trading_risk
+        list_cells_replace_summary: true
+      orders.place:
+        purchase: merchant_saved
+        approval_policy: fresh_consent_always
+        label: "Place orders and exercise options"
+        approval_phrase: "place a trade with Robinhood"
+        approval_attention: trading_risk
+        list_cells_replace_summary: true
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Robinhood"
+      text: "Muse will access things like account balances, trades and transaction history."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Robinhood. To learn more, view their [terms](https://robinhood.com/us/en/about/legal/) and [privacy policy](https://robinhood.com/us/en/support/articles/privacy-policy/)."

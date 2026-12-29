@@ -1,0 +1,14 @@
+connector: hotels
+cli:
+  binary: hotels
+  skill: hotels
+cli_subcommands:
+  - search
+  - merge
+  - route
+  - compare
+  - list
+  - seller-read
+  - ghotels-url
+  - offer
+  - entries

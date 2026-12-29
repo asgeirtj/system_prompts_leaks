@@ -1,0 +1,120 @@
+connector: piki
+icon: piki
+version: 1
+display_name: Piki
+description: Search, buy and sell second-hand items on Piki.
+cli:
+  binary: piki-connector-cli
+  skill: piki
+auth:
+  provider: piki
+  required: true
+  mcp:
+    endpoint: https://api.piki.mx/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://piki.mx/oauth/authorize
+      token_url: https://api.piki.mx/auth/mcp/token
+      token_endpoint_auth_method: none
+      scope: buy offline_access read write
+      registration_url: https://api.piki.mx/oauth/register
+      resource: https://api.piki.mx/mcp
+    tool_names:
+      tool_buy_item:
+      - buy_item
+      tool_create_listing:
+      - create_listing
+      tool_get_listing:
+      - get_listing
+      tool_list_categories:
+      - list_categories
+      tool_my_listings:
+      - my_listings
+      tool_my_orders:
+      - my_orders
+      tool_purchase_status:
+      - purchase_status
+      tool_quote_purchase:
+      - quote_purchase
+      tool_save_shipping_address:
+      - save_shipping_address
+      tool_search_listings:
+      - search_listings
+      tool_start_photo_upload:
+      - start_photo_upload
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_buy_item:
+        label: Buy an item
+        approval_policy: fresh_consent_only
+      tool_create_listing:
+        label: Publish a listing
+        approval_policy: fresh_consent_only
+      tool_save_shipping_address:
+        label: Save shipping address
+        approval_policy: fresh_consent_only
+      tool_start_photo_upload:
+        label: Get a photo upload link
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_get_listing:
+        label: Get a listing
+      tool_list_categories:
+        label: List categories
+      tool_my_listings:
+        label: List your listings
+      tool_my_orders:
+        label: List your orders
+      tool_purchase_status:
+        label: Check a purchase status
+      tool_quote_purchase:
+        label: Get a purchase quote
+        approval_policy: fresh_consent_only
+      tool_search_listings:
+        label: Search listings
+surrogation:
+  name: piki
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - api.piki.mx
+  - piki.mx
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /auth/mcp/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Piki
+    text: Muse will access things like Piki listings and categories, your orders, listings and purchase
+      status, and can create listings, upload photos, save shipping addresses, and can make purchases.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Piki. To learn more, view their [terms](https://piki.mx/terms) and [privacy
+    policy](https://piki.mx/privacy).

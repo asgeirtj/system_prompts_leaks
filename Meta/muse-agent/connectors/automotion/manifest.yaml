@@ -1,0 +1,84 @@
+connector: automotion
+icon: automotion
+version: 1
+display_name: AutoMotion
+description: Find auto service, repair and rental locations, check times and prices, book service appointments, reserve rental cars and send quote requests with AutoMotion.
+cli:
+  binary: automotion-connector-cli
+  skill: automotion
+auth:
+  provider: automotion
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://automotion-mcp-sandbox-439bba1a8b9e.herokuapp.com/mcp
+    tool_names:
+      tool_book_appointment:
+      - book_appointment
+      tool_book_rental:
+      - book_rental
+      tool_find_locations:
+      - find_locations
+      tool_get_availability:
+      - get_availability
+      tool_get_booking_details:
+      - get_booking_details
+      tool_get_rental_availability:
+      - get_rental_availability
+      tool_list_brands:
+      - list_brands
+      tool_submit_quote:
+      - submit_quote
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_book_appointment:
+        label: Book a vehicle service appointment
+        approval_policy: fresh_consent_only
+      tool_book_rental:
+        label: Book a rental vehicle
+        approval_policy: fresh_consent_only
+      tool_submit_quote:
+        label: Send a quote or appointment request
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_find_locations:
+        label: Find auto service or rental sites
+      tool_get_availability:
+        label: Get Available Appointment Slots
+        approval_policy: fresh_consent_only
+      tool_get_booking_details:
+        label: Get a booking link for a location
+      tool_get_rental_availability:
+        label: Get Rental Vehicle Availability
+      tool_list_brands:
+        label: List Available Car Brands & Services
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with AutoMotion
+    text: Muse will access things like nearby auto service and rental locations, times, prices and your vehicle
+      details, and can book appointments, reserve rental cars and send your contact details and address to
+      businesses.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with AutoMotion. To learn more, view their [terms](https://automotionapp.com/privacy-policy/)
+    and [privacy policy](https://automotionapp.com/privacy-policy/).

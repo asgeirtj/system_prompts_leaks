@@ -1,0 +1,214 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  # The client ID is public. CAGI supplies the confidential client secret
+  # only for token exchange and refresh, so it never enters the Muse VM.
+  client_id: "1218807804607913"
+  provider: asana
+  required: true
+  authorization_query:
+    display_ui: always
+  identity:
+    cli:
+      subcommand: identity
+    provider_account_id_composite:
+      fields: [data.gid, data.workspaces.0.gid]
+      separator: ":"
+    display_name_fields:
+      - data.workspaces.0.name
+  mcp:
+    endpoint: https://mcp.asana.com/v2/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://app.asana.com/-/oauth_authorize
+      token_url: https://app.asana.com/-/oauth_token
+      revoke_url: https://app.asana.com/-/oauth_revoke
+      # Asana MCP apps reject ordinary API scopes. The provider documents
+      # `default` or omission; omission keeps the request least surprising.
+      resource: https://mcp.asana.com/v2
+    # Keep the provider-owned catalogue fail closed. New tools must be
+    # reviewed before they can inherit a Sentinel permission. `get_attachments`
+    # remains unavailable until its temporary download URLs can be consumed
+    # inside the trusted worker rather than returned to the caller.
+    tool_names:
+      workspace.read: [search_objects, get_user, get_me, get_users, get_teams, get_agent, get_workspace_agents]
+      tasks.read: [get_task, get_tasks, get_my_tasks, search_tasks, search_tasks_preview]
+      projects.read: [get_project, get_projects, get_status_overview]
+      portfolios.read: [get_portfolio, get_portfolios, get_items_for_portfolio]
+      tasks.create: [create_tasks, create_task_preview]
+      tasks.manage: [update_tasks]
+      tasks.delete: [delete_task]
+      comments.create: [add_comment]
+      projects.create: [create_project, create_project_preview]
+      status_updates.create: [create_project_status_update]
+    cli:
+      about: Use Asana's official remote MCP server
+      display_name: Asana
+      list_tools_method: workspace.read
+      commands:
+        status: {about: "Check OAuth state and, when connected, verify the MCP server"}
+        accounts: {about: "List linked Asana workspaces available for `--account` selection"}
+        authorize-url: {about: Generate an OAuth authorization URL}
+        exchange-code: {about: Exchange an OAuth authorization code for tokens}
+        refresh: {about: Refresh the stored access token}
+        disconnect: {about: Return the link the user opens in Muse to disconnect Asana}
+        identity: {about: Resolve the workspace identity for an authd-owned OAuth record}
+        list-tools: {about: List the live MCP tools and schemas}
+        call-tool: {about: Call a reviewed tool from the official MCP server}
+      accounts:
+        identity_tool: get_user
+        identity_arguments:
+          user_id: me
+          opt_fields: gid,name,email,workspaces.gid,workspaces.name
+      approval:
+        actions:
+          create_tasks: Create Asana tasks
+          create_task_preview: Preview Asana task creation
+          update_tasks: Update Asana tasks
+          delete_task: Delete an Asana task
+          add_comment: Post an Asana comment
+          create_project: Create an Asana project
+          create_project_preview: Preview Asana project creation
+          create_project_status_update: Post an Asana project status update
+        labels:
+          gid: ID
+          id: ID
+          taskgid: Task
+          taskid: Task
+          projectgid: Project
+          projectid: Project
+          workspacegid: Workspace
+          workspaceid: Workspace
+          assigneegid: Assignee
+          assigneeid: Assignee
+          dueat: Due
+          dueon: Due
+          notes: Content
+          text: Content
+        semantic:
+          name: name
+          title: name
+          notes: body
+          text: body
+          description: body
+          comment: body
+          assignee: recipient
+          assigneegid: recipient
+          assigneeid: recipient
+          status: status
+        priority:
+          gid: 0
+          id: 0
+          taskgid: 0
+          taskid: 0
+          projectgid: 0
+          projectid: 0
+          workspacegid: 0
+          workspaceid: 0
+          assigneegid: 0
+          assigneeid: 0
+          name: 1
+          title: 1
+          notes: 3
+          text: 3
+          description: 3
+          comment: 3
+        named_keys: [taskgid, taskid, projectgid, projectid, assigneegid, assigneeid, id, gid]
+        enrich:
+          lookups:
+            - {keys: [taskgid, taskid], tool: get_task, param: task_id}
+            - {keys: [projectgid, projectid], tool: get_project, param: project_id}
+            - {keys: [assigneegid, assigneeid], tool: get_user, param: user_id}
+            - {keys: [gid, id], tools: [update_tasks, delete_task, add_comment], tool: get_task, param: task_id}
+            - {keys: [gid, id], tools: [create_project_status_update], tool: get_project, param: project_id}
+          name_match:
+            id_keys: [id, gid]
+            name_keys: [name, title, display_name, email]
+          share_session: true
+connector: asana
+category: business
+display_name: Asana
+description: Plan and track projects and tasks
+icon: asana
+multi_account:
+  backend: oauth
+  domains:
+    - mcp.asana.com
+    - app.asana.com
+  expose_routing_metadata: true
+request_quota:
+  mode: shadow
+  workers: [asana]
+  queries_per_minute: 50
+  burst: 10
+cli:
+  binary: asana
+  skill: asana
+  service: asana
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    methods:
+      workspace.read:
+        label: Read workspace information
+        approval_phrase: read workspace information in Asana
+      tasks.read:
+        label: Read and search tasks
+        approval_phrase: read tasks in Asana
+      projects.read:
+        label: Read projects and status
+        approval_phrase: read projects in Asana
+      portfolios.read:
+        label: Read portfolios
+        approval_phrase: read portfolios in Asana
+  write:
+    default: ask
+    label: Write permissions
+    methods:
+      tasks.create:
+        label: Create tasks
+        approval_phrase: create tasks in Asana
+      tasks.manage:
+        label: Update tasks
+        approval_phrase: update tasks in Asana
+      tasks.delete:
+        label: Delete tasks
+        approval_phrase: delete tasks from Asana
+      projects.create:
+        label: Create projects
+        approval_phrase: create projects in Asana
+      comments.create:
+        label: Add comments
+        approval_phrase: add comments in Asana
+      status_updates.create:
+        label: Post project status updates
+        approval_phrase: post project status updates in Asana
+commands:
+  status: null
+  accounts: null
+  authorize-url: null
+  exchange-code: null
+  refresh: null
+  disconnect: null
+  list-tools: workspace.read
+  # Each reviewed provider tool selects its own method at runtime.
+  call-tool: null
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Asana"
+      text: "Muse will access things like projects, tasks, comments and team member names and emails."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Asana. To learn more, view their [terms](https://asana.com/terms) and [privacy policy](https://asana.com/terms#privacy-policy)."

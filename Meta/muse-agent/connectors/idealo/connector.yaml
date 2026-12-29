@@ -1,0 +1,11 @@
+id: idealo
+title: idealo
+description: "Search the idealo catalog to find products, compare prices across multiple shops, check delivery dates and payment options, and review 30-day price history to decide whether now is a good time to buy. Supported marketplaces include Germany, Austria, the United Kingdom, France, Italy, and Spain."
+aliases: [idealo-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  gk: hatch_connector_idealo_enabled
+  confidential_vm: true

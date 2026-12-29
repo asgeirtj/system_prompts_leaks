@@ -1,0 +1,10 @@
+id: himalayas
+title: "Himalayas"
+description: "Himalayas is a remote job platform where you can search thousands of remote jobs and companies worldwide, filter by country, seniority, salary, and skills, and look up salary benchmarks for any role. With a free Himalayas account you can save jobs to an application tracker, generate a tailored resume and cover letter for a specific role, practice interviews, reply to recruiters, and post a job for your company at no cost. Searching jobs, companies, and salaries requires no account at all."
+aliases: [himalayas-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

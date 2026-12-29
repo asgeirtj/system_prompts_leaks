@@ -1,0 +1,9 @@
+id: glassnode
+title: "Glassnode"
+description: "Explore cryptocurrency market data, on-chain metrics, and Glassnode research."
+aliases: [glassnode-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

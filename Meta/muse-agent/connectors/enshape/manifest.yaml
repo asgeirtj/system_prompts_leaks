@@ -1,0 +1,127 @@
+connector: enshape
+icon: enshape
+version: 1
+display_name: Enshape
+description: Food diary and nutrition tracking with Enshape.
+cli:
+  binary: enshape-connector-cli
+  skill: enshape
+auth:
+  provider: enshape
+  required: true
+  mcp:
+    endpoint: https://enshapeapp.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://enshapeapp.com/connect-assistant
+      token_url: https://enshapeapp.com/oauth/token
+      token_endpoint_auth_method: none
+      scope: feedback:write meals:delete meals:read meals:write targets:write
+      registration_url: https://enshapeapp.com/oauth/register
+      resource: https://enshapeapp.com/mcp
+    tool_names:
+      tool_delete_meal:
+      - delete_meal
+      tool_find_foods:
+      - find_foods
+      tool_get_account_status:
+      - get_account_status
+      tool_get_daily_summary:
+      - get_daily_summary
+      tool_get_meals:
+      - get_meals
+      tool_get_nearby_meal_suggestions:
+      - get_nearby_meal_suggestions
+      tool_get_nutrition_targets:
+      - get_nutrition_targets
+      tool_get_nutrition_trends:
+      - get_nutrition_trends
+      tool_get_usual_meals:
+      - get_usual_meals
+      tool_log_food_reference:
+      - log_food_reference
+      tool_log_meal:
+      - log_meal
+      tool_recent_foods:
+      - recent_foods
+      tool_request_restaurant:
+      - request_restaurant
+      tool_update_nutrition_targets:
+      - update_nutrition_targets
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_delete_meal:
+        label: Delete a meal from Enshape
+        approval_policy: fresh_consent_only
+      tool_log_food_reference:
+        label: Log a food from Enshape by reference
+        approval_policy: fresh_consent_only
+      tool_log_meal:
+        label: Log a meal in Enshape
+        approval_policy: fresh_consent_only
+      tool_request_restaurant:
+        label: Request a restaurant for Enshape review
+        approval_policy: fresh_consent_only
+      tool_update_nutrition_targets:
+        label: Update saved Enshape nutrition targets
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_find_foods:
+        label: Find Enshape foods and menu items
+      tool_get_account_status:
+        label: Check Enshape plan and assistant usage
+      tool_get_daily_summary:
+        label: Read your daily nutrition summary
+      tool_get_meals:
+        label: Read your Enshape food diary
+      tool_get_nearby_meal_suggestions:
+        label: Suggest meals at nearby restaurants
+      tool_get_nutrition_targets:
+        label: Read saved Enshape nutrition targets
+      tool_get_nutrition_trends:
+        label: Read Enshape nutrition trends
+      tool_get_usual_meals:
+        label: Find the user’s usual Enshape meals
+      tool_recent_foods:
+        label: Find recently logged Enshape foods
+surrogation:
+  name: enshape
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - enshapeapp.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Enshape
+    text: Muse will access things like food diaries, nutrition, daily totals and usage counts, with described
+      capabilities to log or delete entries, change targets and submit restaurant requests.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - Learn more about how we use this info in our [Privacy Policy](https://muse.ai/privacy) and [Health
+    Policy](https://www.facebook.com/privacy/policies/health/).
+  - Muse will exchange info with Enshape. To learn more, view their [terms](https://enshapeapp.com/terms-and-conditions)
+    and [privacy policy](https://enshapeapp.com/privacy-policy).

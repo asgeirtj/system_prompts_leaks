@@ -1,0 +1,200 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  provider: dropbox
+  required: true
+  mcp:
+    # Dropbox provisioned this route specifically for Muse/Meta. It is the
+    # reviewed production resource and must not fall back to the generic endpoint.
+    endpoint: https://mcp.dropbox.com/muse_app_mcp
+    oauth:
+      type: oauth
+      # authd preserves provider-owned query parameters from this URL while
+      # adding the standard OAuth/PKCE parameters. Dropbox requires this to
+      # issue a refresh token.
+      authorization_url: https://www.dropbox.com/oauth2/authorize?token_access_type=offline
+      token_url: https://api.dropboxapi.com/oauth2/token
+      registration_url: https://www.dropbox.com/oauth2/register
+      revoke_url: https://api.dropboxapi.com/2/auth/token/revoke
+      # The initial grant covers reads; writes step up to the full tier.
+      scope: account_info.read file_requests.read files.content.read files.metadata.read sharing.read
+    # Dropbox's Muse MCP route catalogue as advertised on 2026-09-17. Keep this
+    # explicit so a provider-added mutation cannot silently inherit read access.
+    # Tool names are provider-owned and case-sensitive; the server advertises
+    # snake_case names. The dropbox binary exposes `download_link` as `download`.
+    tool_names:
+      content.read: [check_job_status, fetch, get_file_metadata, list_folder, search, who_am_i]
+      files.download: [download_link]
+      file_requests.read: [get_file_request, list_file_requests]
+      sharing.read: [get_shared_link_metadata, list_shared_links]
+      content.manage: [copy, create_folder, move]
+      file_requests.manage: [create_file_request]
+      sharing.manage: [create_shared_link]
+      content.delete: [delete]
+    # The dropbox binary owns its command line (`create-file` and the download
+    # output file), the public `download` name and its token retry; the engine
+    # runs the OAuth lifecycle, scope status and the approval cards.
+    cli:
+      display_name: Dropbox
+      list_tools_method: content.read
+      authorize:
+        send_scope: true
+        # The dynamic client registers every scope it may later step up to.
+        registration_scope: account_info.read file_requests.read file_requests.write files.content.read files.content.write files.metadata.read sharing.read sharing.write
+      approval:
+        actions:
+          copy: Copy Dropbox content
+          create_file_request: Create a Dropbox file request
+          create_folder: Create a Dropbox folder
+          create_shared_link: Create a Dropbox shared link
+          delete: Delete Dropbox content
+          move: Move Dropbox content
+        labels:
+          id: Dropbox item
+          fileid: Dropbox item
+          folderid: Dropbox item
+          path: Path
+          filepath: Path
+          frompath: Source
+          sourcepath: Source
+          topath: Destination
+          destinationpath: Destination
+          name: Name
+          title: Name
+          content: Content
+          text: Content
+          description: Content
+          url: Link
+          sharedlink: Link
+          email: Recipient
+          emails: Recipient
+        semantic:
+          name: name
+          title: name
+          content: body
+          text: body
+          description: body
+          topath: to
+          destinationpath: to
+          url: url
+          sharedlink: url
+          email: recipients
+          emails: recipients
+        priority:
+          id: 0
+          fileid: 0
+          folderid: 0
+          path: 0
+          filepath: 0
+          frompath: 0
+          sourcepath: 0
+          topath: 0
+          destinationpath: 0
+          email: 0
+          emails: 0
+          name: 1
+          title: 1
+          content: 3
+          text: 3
+          description: 3
+connector: dropbox
+category: business
+display_name: Dropbox
+description: Find, organize, and share your work
+icon: dropbox
+request_quota:
+  mode: shadow
+  workers: [dropbox]
+  queries_per_minute: 60
+  burst: 10
+cli:
+  binary: dropbox
+  skill: dropbox
+  service: dropbox
+declarable_scopes:
+  - account_info.read
+  - file_requests.read
+  - file_requests.write
+  - files.content.read
+  - files.content.write
+  - files.metadata.read
+  - sharing.read
+  - sharing.write
+actions:
+  read:
+    default: allow
+    label: Read Dropbox files and account information
+    methods:
+      content.read:
+        label: Search and read files, folders, and account information
+        approval_phrase: search and read content in Dropbox
+        requires_scopes: &read_access
+          - >-
+            account_info.read file_requests.read files.content.read
+            files.metadata.read sharing.read
+      files.download:
+        default: ask
+        label: Download files
+        approval_phrase: download files from Dropbox
+        requires_scopes: *read_access
+      sharing.read:
+        label: Read shared links
+        approval_phrase: read shared links in Dropbox
+        requires_scopes: *read_access
+      file_requests.read:
+        label: Read file requests
+        approval_phrase: read file requests in Dropbox
+        requires_scopes: *read_access
+  write:
+    default: ask
+    label: Create or change Dropbox content
+    methods:
+      content.manage:
+        label: Create and organize content
+        approval_phrase: create or organize content in Dropbox
+        requires_scopes: &full_access
+          - >-
+            account_info.read file_requests.read file_requests.write
+            files.content.read files.content.write files.metadata.read
+            sharing.read sharing.write
+      content.delete:
+        label: Delete content
+        approval_phrase: delete content from Dropbox
+        requires_scopes: *full_access
+      sharing.manage:
+        label: Share content and manage links
+        approval_phrase: share content or manage links in Dropbox
+        requires_scopes: *full_access
+      file_requests.manage:
+        label: Create and manage file requests
+        approval_phrase: create or manage file requests in Dropbox
+        requires_scopes: *full_access
+commands:
+  status: null
+  authorize-url: null
+  exchange-code: null
+  refresh: null
+  disconnect: null
+  list-tools: content.read
+  create-file: content.manage
+  # The CLI classifies every documented Dropbox tool at runtime. Unknown or
+  # newly advertised tools remain unavailable until reviewed.
+  call-tool: null
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Dropbox"
+      text: "Muse will access things like file content, metadata, and shared links."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Dropbox. To learn more, view their [terms](https://www.dropbox.com/terms) and [privacy policy](https://www.dropbox.com/en/privacy)."

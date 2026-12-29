@@ -1,0 +1,9 @@
+id: spill_singapore_deals
+title: "Spill: Singapore Deals"
+description: "Discover promotions and deals in Singapore with Spill."
+aliases: [spill-singapore-deals-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

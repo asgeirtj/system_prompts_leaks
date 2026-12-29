@@ -1,0 +1,10 @@
+id: dinner_button
+title: "Dinner Button"
+description: "Dinner Button connects your recipe box, pantry, meal plan, and shopping list so you can plan dinners for the week, find out what you can cook with what you already have, save recipes from a link, manage your pantry, and build a shopping list automatically from your planned meals. You can also set up holiday or party meals with their own menus and lists, and send your shopping list directly to a King Soopers or Kroger-family store cart."
+aliases: [dinner-button-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,71 @@
+connector: tern_visa
+icon: tern_visa
+version: 1
+display_name: Tern Australian Visa Info
+description: Australian visa information on processing times, eligibility and government charges.
+cli:
+  binary: tern-australian-visa-in-connector-cli
+  skill: tern_visa
+auth:
+  provider: tern_visa
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://ternvisa.com/mcp
+    tool_names:
+      tool_check_88_day_area:
+      - check_88_day_area
+      tool_get_country_profile:
+      - get_country_profile
+      tool_get_policy_updates:
+      - get_policy_updates
+      tool_get_processing_times:
+      - get_processing_times
+      tool_get_tern_services:
+      - get_tern_services
+      tool_get_visa_fees:
+      - get_visa_fees
+      tool_get_whm_cap_status:
+      - get_whm_cap_status
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_check_88_day_area:
+        label: Check working holiday visa job criteria
+      tool_get_country_profile:
+        label: View visa figures by nationality
+      tool_get_policy_updates:
+        label: View Australian visa policy updates
+      tool_get_processing_times:
+        label: Check Australian visa processing times
+      tool_get_tern_services:
+        label: View Tern’s services and prices
+      tool_get_visa_fees:
+        label: Check Australian government visa charges
+      tool_get_whm_cap_status:
+        label: Check Work and Holiday visa caps
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Tern Australian Visa Info
+    text: Muse will access things like Australian visa processing times, Work and Holiday visa cap status,
+      postcode-based eligibility for specified work, and government visa charges.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Tern Australian Visa Info. To learn more, view their [terms](https://ternvisa.com/en/terms-and-conditions)
+    and [privacy policy](https://ternvisa.com/en/privacy-policy).

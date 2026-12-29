@@ -1,0 +1,7 @@
+name: social_publishing
+title: "Social Publishing"
+description: "Write social posts for an account the user manages, from captions, hashtags and replies to post ideas, series, giveaways and content calendars, in the account's own voice and from its own facts. Use it for any post or post idea, even a quick caption, and to publish or schedule once the user approves the exact copy and media, then verify each post went out."
+category: "Business"
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,109 @@
+connector: gett_rides
+icon: gett_rides
+version: 1
+display_name: Gett rides
+description: Book and manage Gett taxi rides through Muse
+request_quota:
+  workers:
+  - gett-rides-connector-cli
+gating:
+  allowed_countries:
+    default: [IL]
+    exempt_vm_channels: [prod, quail, canary, internal-test]
+cli:
+  binary: gett-rides-connector-cli
+  skill: gett_rides
+shopping:
+  website: https://www.gett.com
+auth:
+  provider: gett_rides
+  required: true
+  mcp:
+    endpoint: https://rides-mcp.gett.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://b2cgateway.gett.com/oauth2/realms/riders-realm/protocol/openid-connect/auth
+      token_url: https://b2cgateway.gett.com/oauth2/realms/riders-realm/protocol/openid-connect/token
+      token_endpoint_auth_method: none
+      scope: offline_access openid
+      resource: https://rides-mcp.gett.com/mcp
+    tool_names:
+      tool_rider_mcp___book_ride:
+      - rider-mcp___book_ride
+      tool_rider_mcp___booking_status:
+      - rider-mcp___booking_status
+      tool_rider_mcp___cancel_ride:
+      - rider-mcp___cancel_ride
+      tool_rider_mcp___get_ride:
+      - rider-mcp___get_ride
+      tool_rider_mcp___get_ride_options:
+      - rider-mcp___get_ride_options
+      tool_rider_mcp___my_rides:
+      - rider-mcp___my_rides
+      tool_rider_mcp___search_places:
+      - rider-mcp___search_places
+    protocol_version: '2025-11-25'
+  client_id: muse
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_rider_mcp___book_ride:
+        purchase: merchant_saved
+        label: Book ride
+        approval_policy: fresh_consent_always
+      tool_rider_mcp___cancel_ride:
+        label: Cancel ride
+        approval_policy: fresh_consent_only
+  read:
+    label: Search places and view ride options, history, and status
+    default: allow
+    methods:
+      tool_rider_mcp___booking_status:
+        label: Booking status
+      tool_rider_mcp___get_ride:
+        label: Ride status
+      tool_rider_mcp___get_ride_options:
+        label: Ride options
+      tool_rider_mcp___my_rides:
+        label: My rides
+      tool_rider_mcp___search_places:
+        label: Search places
+surrogation:
+  name: gett_rides
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - b2cgateway.gett.com
+  - rides-mcp.gett.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth2/realms/riders-realm/protocol/openid-connect/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Gett rides
+    text: Muse will access things like your ride history, booking status, and ride details, and can search
+      places, retrieve fare options, book new rides, and cancel rides on your Gett account.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Gett rides. To learn more, view their [terms](https://www.gett.com/il/legal)
+    and [privacy policy](https://www.gett.com/il/legal/privacy).

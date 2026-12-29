@@ -1,0 +1,9 @@
+id: boulanger
+title: "Boulanger"
+description: "Browse and search Boulanger's French electronics and appliance catalogue — from washing machines and TVs to laptops and food processors, including refurbished options. Get product recommendations, compare models by price and features, filter by budget or customer rating, and check delivery options for any French postal code. No account or setup needed. All purchases are completed on boulanger.com."
+aliases: [boulanger-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

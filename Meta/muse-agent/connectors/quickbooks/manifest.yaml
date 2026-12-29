@@ -1,0 +1,271 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  # OAuth client ids are public. The paired secret remains in CAGI and
+  # never enters the Hatch VM.
+  client_id: "ABAhP56crs17W2kj9stDYEqvnJUocvc6lq2sgVDks7HBgxLgVk"
+  provider: quickbooks
+  required: true
+  mcp:
+    endpoint: https://mcp.quickbooks.intuit.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://appcenter.intuit.com/connect/oauth2
+      token_url: https://oauth.platform.intuit.com/oauth2/v1/tokens/bearer
+      # Connect with accounting reads and the complete payroll tier;
+      # accounting changes request the complete accounting manifest tier
+      # through the scope-status consent link.
+      scope: foundations.tools.companyprofile.read foundations.tools.businessreports.read sales.tools.invoice.read sales.tools.estimate.read sales.tools.payment-link.read sales.tools.settings.read contact.tools.customer.read catalog.tools.item.read payroll.tools.employer.read payroll.tools.employer.manage payroll.tools.run.read payroll.tools.run.manage payroll.tools.employee.read payroll.tools.employee.manage worker-mgmt.tools.employee.read worker-mgmt.tools.employee.manage payroll.tools.tax.read time-tracking.tools.timeentry.read
+    # Final openai-preauth-qbo-apps and sales-ai-tools catalogues supplied by
+    # Intuit on 2026-09-26. Every reviewed tool uses the connected user's 3LO
+    # token; newly advertised tools must not become callable before their
+    # approval posture has been reviewed.
+    tool_names:
+      business_tools.read: [benchmarking_against_industry, cash_flow_generator, industry_recommendation, profit-loss-generator, profit_loss_generator, quickbooks_import_status, benchmarking_against_industry_text]
+      business_reports.read: [benchmarking_quickbooks_account, cash_flow_quickbooks_account, profit_loss_quickbooks_account, qbo_accounting_get_ar_aging_summary, qbo_accounting_get_ar_aging_detail, qbo_accounting_get_ap_aging_summary, qbo_accounting_get_ap_aging_detail, qbo_accounting_get_balance_sheet, qbo_accounting_get_sales_by_customer_summary, qbo_accounting_get_sales_by_product_summary, qbo_accounting_get_product_service_list, benchmarking_quickbooks_account_text, cash_flow_quickbooks_account_text, profit_loss_quickbooks_account_text, qbo_accounting_get_ar_aging_summary_text, qbo_accounting_get_balance_sheet_text, qbo_accounting_get_sales_by_customer_summary_text, qbo_accounting_get_sales_by_product_summary_text]
+      company_profile.read: [company_info]
+      company_profile.update: [quickbooks_profile_info_update]
+      imports.start: [quickbooks_transaction_import]
+      customers.create: [qbo_contact_create_customer]
+      customers.read: [qbo_contact_search_customer]
+      sales_documents.manage: [qbo_sales_create_invoice, qbo_sales_update_invoice, qbo_sales_duplicate_invoice, qbo_sales_create_estimate, qbo_sales_update_estimate, qbo_sales_duplicate_estimate, qbo_sales_create_payment_link, qbo_sales_update_payment_link]
+      sales_documents.delete: [qbo_sales_delete_invoice, qbo_sales_delete_recurring_invoice, qbo_sales_delete_estimate]
+      sales_documents.read: [qbo_sales_get_invoices, qbo_sales_get_recurring_invoices, qbo_sales_get_estimates, qbo_sales_get_payment_links, qbo_sales_get_transaction_document]
+      sales_documents.send: [qbo_sales_send_invoice, qbo_sales_send_invoice_reminder, qbo_sales_send_estimate, qbo_sales_send_payment_link]
+      recurring_invoices.write: [qbo_sales_create_recurring_invoice, qbo_sales_update_recurring_invoice, qbo_sales_operate_recurring_invoice]
+      sales.settings.read: [qbo_sales_get_settings]
+      sales.settings.update: [qbo_sales_update_settings]
+      catalog.create: [qbo_catalog_create_product]
+      products.read: [qbo_catalog_search_products]
+      # Exact provider-owned payroll and lending names promoted after
+      # validation on the scoped test connector. Payroll execution, money
+      # movement, employee deletion, lending applications and tax-filing
+      # writes remain absent.
+      lending.help.read: [qbo_lending_help]
+      payroll.data.read: [qbo_payroll_get_company_info, qbo_payroll_get_employees, qbo_payroll_search_employee, qbo_payroll_get_payslips, qbo_payroll_get_payslip_details, qbo_payroll_get_company_pay_types, qbo_payroll_get_company_timeoff_details, qbo_payroll_get_company_deductions_contributions, qbo_payroll_get_company_last_payroll_run, qbo_payroll_get_employee_contract_details, qbo_payroll_get_employee_details, qbo_payroll_get_employee_compensations, qbo_payroll_get_employee_deductions, qbo_payroll_get_employee_manager_details, qbo_payroll_get_employee_payroll_readiness, qbo_payroll_get_employee_timeoff_assignments, qbo_payroll_get_employees_by_work_location, qbo_payroll_get_company_payroll_readiness, qbo_payroll_get_pay_schedules, qbo_payroll_get_employer_tax_setup, qbo_payroll_get_tax_filings_summary]
+      payroll.employees.write: [qbo_payroll_create_employee, qbo_payroll_update_employee, qbo_payroll_assign_employee_work_location]
+      payroll.contracts.manage: [qbo_payroll_save_employee_contract_details]
+    # The quickbooks binary owns the Intuit transport, the live schema
+    # validation before every call, its approval cards and the scope recovery
+    # results; the engine runs the OAuth lifecycle and the scope status.
+    cli:
+      display_name: QuickBooks
+      list_tools_method: business_tools.read
+      token_timeout_secs: 90
+      approval: {}
+connector: quickbooks
+category: business
+display_name: QuickBooks
+description: Manage accounting, payroll, employees and financial reports
+icon: quickbooks
+gating:
+  allowed_countries: [US, PR]
+request_quota:
+  mode: shadow
+  workers: [quickbooks]
+  queries_per_minute: 30
+  burst: 5
+cli:
+  binary: quickbooks
+  skill: quickbooks
+  service: quickbooks
+# The connected 3LO grant declares one complete consent tier. Every reviewed
+# tool uses the user grant. Hatch permissions gate execution.
+declarable_scopes:
+  - foundations.tools.companyprofile.read
+  - foundations.tools.businessreports.read
+  - sales.tools.invoice.read
+  - sales.tools.estimate.read
+  - sales.tools.payment-link.read
+  - sales.tools.settings.read
+  - contact.tools.customer.read
+  - catalog.tools.item.read
+  - foundations.tools.transactions.write
+  - foundations.tools.companyprofile.write
+  - sales.tools.invoice
+  - sales.tools.estimate
+  - sales.tools.payment-link
+  - sales.tools.settings
+  - contact.tools.customer
+  - catalog.tools.item
+  - payroll.tools.employer.read
+  - payroll.tools.employer.manage
+  - payroll.tools.run.read
+  - payroll.tools.run.manage
+  - payroll.tools.employee.read
+  - payroll.tools.employee.manage
+  - worker-mgmt.tools.employee.read
+  - worker-mgmt.tools.employee.manage
+  - payroll.tools.tax.read
+  - time-tracking.tools.timeentry.read
+actions:
+  read:
+    default: allow
+    label: Read QuickBooks information
+    methods:
+      company_profile.read:
+        label: Read company profile information
+        approval_phrase: read company profile information in QuickBooks
+        requires_scopes:
+          - foundations.tools.companyprofile.read
+      business_reports.read:
+        label: Read company information and business reports
+        approval_phrase: read company information and business reports in QuickBooks
+        requires_scopes:
+          - foundations.tools.businessreports.read
+      sales_documents.read:
+        label: Read invoices, estimates, recurring invoices, and payment links
+        approval_phrase: read sales documents in QuickBooks
+        requires_scopes: &read_scopes
+          - >-
+            foundations.tools.companyprofile.read
+            foundations.tools.businessreports.read
+            sales.tools.invoice.read
+            sales.tools.estimate.read
+            sales.tools.payment-link.read
+            sales.tools.settings.read
+            contact.tools.customer.read
+            catalog.tools.item.read
+      sales.settings.read:
+        label: Read sales settings
+        approval_phrase: read sales settings in QuickBooks
+        requires_scopes: *read_scopes
+      customers.read:
+        label: Read customers
+        approval_phrase: read customers in QuickBooks
+        requires_scopes: *read_scopes
+      products.read:
+        label: Search products and services
+        approval_phrase: search products and services in QuickBooks
+        requires_scopes: *read_scopes
+      business_tools.read:
+        label: Use public business tools and check import status
+        approval_phrase: use public business tools and check import status in QuickBooks
+        requires_scopes: *read_scopes
+      payroll.data.read:
+        label: Read employee, payslip, payroll and tax information
+        approval_phrase: read payroll and employee information in QuickBooks Payroll
+        requires_scopes:
+          - >-
+            payroll.tools.employer.read
+            payroll.tools.run.read
+            payroll.tools.employee.read
+            worker-mgmt.tools.employee.read
+            payroll.tools.tax.read
+            time-tracking.tools.timeentry.read
+      lending.help.read:
+        label: Read QuickBooks lending help
+        approval_phrase: read lending help information in QuickBooks
+  write:
+    default: ask
+    label: Create or change QuickBooks records
+    methods:
+      sales_documents.manage:
+        label: Create and edit invoices, estimates, and payment links
+        approval_phrase: create or edit sales documents in QuickBooks
+        requires_scopes: &all_scopes
+          - >-
+            foundations.tools.companyprofile.read
+            foundations.tools.businessreports.read
+            sales.tools.invoice.read
+            sales.tools.estimate.read
+            sales.tools.payment-link.read
+            sales.tools.settings.read
+            contact.tools.customer.read
+            catalog.tools.item.read
+            foundations.tools.transactions.write
+            foundations.tools.companyprofile.write
+            sales.tools.invoice
+            sales.tools.estimate
+            sales.tools.payment-link
+            sales.tools.settings
+            contact.tools.customer
+            catalog.tools.item
+      sales_documents.send:
+        label: Send invoices, estimates, payment links, and reminders
+        approval_phrase: send sales documents or reminders from QuickBooks
+        requires_scopes: *all_scopes
+      recurring_invoices.write:
+        label: Create, edit, and manage recurring invoices
+        approval_phrase: manage recurring invoices in QuickBooks
+        requires_scopes: *all_scopes
+      customers.create:
+        label: Create customers
+        approval_phrase: create customers in QuickBooks
+        requires_scopes: *all_scopes
+      catalog.create:
+        label: Create products and services
+        approval_phrase: create products or services in QuickBooks
+        requires_scopes: *all_scopes
+      imports.start:
+        label: Import transactions
+        approval_phrase: import transactions into QuickBooks
+        requires_scopes: *all_scopes
+      company_profile.update:
+        label: Update company profile information
+        approval_phrase: update company profile information in QuickBooks
+        requires_scopes: *all_scopes
+      sales.settings.update:
+        label: Change sales settings
+        approval_phrase: change sales settings in QuickBooks
+        requires_scopes: *all_scopes
+      payroll.employees.write:
+        label: Create or edit employees and assign work locations
+        approval_phrase: create or change an employee record in QuickBooks Payroll
+        requires_scopes: &payroll_scopes
+          - >-
+            payroll.tools.employer.read
+            payroll.tools.employer.manage
+            payroll.tools.run.read
+            payroll.tools.run.manage
+            payroll.tools.employee.read
+            payroll.tools.employee.manage
+            worker-mgmt.tools.employee.read
+            worker-mgmt.tools.employee.manage
+            payroll.tools.tax.read
+            time-tracking.tools.timeentry.read
+        # Employment and work-location changes affect payroll/tax setup.
+        # Standing or task Allow must not authorize a later change.
+        approval_policy: fresh_consent_only
+      payroll.contracts.manage:
+        label: Create or change employee contract details
+        approval_phrase: create or change employee contract details in QuickBooks Payroll
+        requires_scopes: *payroll_scopes
+        # A contract change requires approval of this exact employee and terms.
+        approval_policy: fresh_consent_only
+  delete:
+    default: ask
+    label: Delete QuickBooks records
+    methods:
+      sales_documents.delete:
+        label: Delete invoices, estimates, and recurring invoices
+        approval_phrase: delete sales documents or recurring invoices from QuickBooks
+        requires_scopes: *all_scopes
+commands:
+  status: null
+  authorize-url: null
+  exchange-code: null
+  refresh: null
+  disconnect: null
+  list-tools: business_tools.read
+  # The CLI classifies every reviewed tool at runtime. Unknown or newly
+  # advertised tools remain unavailable until their approval posture is reviewed.
+  call-tool: null
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with QuickBooks"
+      text: "Muse will access things like customers, vendors, invoices, payments and financial reports."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with QuickBooks. To learn more, view their [terms](https://www.intuit.com/legal/terms/en-us/quickbooks/online/) and [privacy policy](https://www.intuit.com/privacy/statement)."

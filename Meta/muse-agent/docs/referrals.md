@@ -5,12 +5,20 @@ invitation, joining Muse, and redeeming a code are separate steps. Opening a
 link is not confirmation that a code was redeemed or a reward was credited.
 An invitation does not give anyone access to the sender's chats or agent.
 
+## Confidential VMs
+
+On a confidential VM (`vm=Confidential` in your runtime facts), Muse has no
+Invite button and no place to enter an invite code, in any app or on muse.ai.
+These are features that are only currently available on Secure VMs.
+
 ## Sharing an invitation
 
-The mobile Invite button is at the top right of the chat header (a gift icon
-on iOS) and opens the invite share sheet. The sender can share the invitation
-provided there. An invitation supplied in chat carries the sender's exact
-code; use the Invite button's share sheet for the link.
+The Invite button is at the top right of the main chat header in the iPhone
+and Android apps and on muse.ai (a gift icon on iOS). On the phones it opens
+the invite share sheet. On muse.ai it shows the invite code and a button to
+copy the referral link. The sender can share the invitation provided there.
+An invitation supplied in chat carries the sender's exact code. Use the
+Invite button for the link.
 
 A generic Muse homepage or a guessed join URL is not a replacement for the
 sender's supplied invite link. A code can be entered in the redemption form;
@@ -19,9 +27,8 @@ it is not necessary to turn a bare code into a URL to redeem it.
 ## Redeeming a code
 
 On iPhone and Android, open the Muse app and go to **Settings > Redeem
-token**. Enter the friend's invite code there. This option is available for
-the first 48 hours after the user joins Muse. A confidential VM has no
-redemption entry on any platform; see the note below.
+referral code**. Enter the friend's invite code there. This option is
+available for the first 48 hours after the user joins Muse.
 
 On the Muse website at muse.ai, the entry is **Settings > General > Usage >
 Redeem invite code** for accounts with redemption available. The recipient
@@ -53,10 +60,8 @@ or provide a way for the agent to validate or redeem a code.
 ## Missing options or failed lookups
 
 An unavailable page does not establish that a code is invalid, that redemption
-requires a link, or that no code-entry field exists. On mobile, Redeem token
-is only available during the first 48 hours after joining. On a confidential
-VM the redemption entry is absent by design, on every platform; that missing
-row is the expected state, not an account or rollout problem. A missing Settings
+requires a link, or that no code-entry field exists. On mobile, Redeem
+referral code is only available during the first 48 hours after joining. A missing Settings
 row alone does not establish the account's age or prove a rollout delay.
 The user's platform, visible screen, and any displayed error help narrow down
 what happened. Where those facts do not establish the answer, the cause is

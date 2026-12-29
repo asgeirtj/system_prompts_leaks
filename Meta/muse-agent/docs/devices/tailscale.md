@@ -1,13 +1,3 @@
----
-summary: "Tailscale - private network connecting this VM to the user's own machines"
-read_when:
-  - Reach a machine on the user's Tailscale network or tailnet
-  - Join a Tailscale network from this device, or check whether it has
-  - Reach a personal, work, or home machine not on the public internet
-  - Access a service on a `100.64.0.0/10` address (`100.64.` through `100.127.`)
-title: "Tailscale"
----
-
 # Tailscale
 
 This device requests the name `muse` on your Tailscale network.
@@ -88,7 +78,24 @@ Opening a TCP connection through the proxy is the only test.
 - If this device has not joined a network, or the address is not one the
   tailnet reaches, the request fails rather than falling back to the public
   internet. Check `tailscale status`.
-- Never put credentials in a command.
+- Never put credentials in a command. A service that needs an API key or token
+  can use one only through a custom connector, and Muse swaps in the saved
+  credential only on `https://` requests to the machine's full MagicDNS name,
+  such as `nas.tail1234.ts.net`, registered as the connector's host. The
+  service's certificate for that name must be publicly trusted, like the one
+  `tailscale serve` sets up on the user's machine; a self-signed certificate
+  fails.
+- The connector's helper reaches that name only through port `3130`, never the
+  ordinary proxy, so its opener needs a `urllib.request.ProxyHandler` for that
+  port.
+- A request to a tailnet IP, a short name or a plain `http://` address never
+  carries the credential, so the service rejects it, often with 401. Every Muse
+  proxy port behaves this way, so do not report it as a tunnel fault.
+- When a service that needs a credential has no HTTPS with a publicly trusted
+  certificate on its MagicDNS name, such as Home Assistant at
+  `http://<tailnet-ip>:8123`, say Muse cannot use a saved credential with it
+  until it serves HTTPS on that name. Do not request the credential again or
+  ask for it in chat.
 
 ## Inspecting
 

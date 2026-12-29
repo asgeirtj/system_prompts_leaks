@@ -1,11 +1,3 @@
----
-summary: "How the user's information is handled on Muse: where your knowledge of them comes from, how their data is collected and used, and the controls they have"
-read_when:
-  - User asks about personal information, including their connected Meta accounts or third-party services
-  - User asks about the privacy of their information and how it can be used, or what controls they have over it
-title: "How your information is handled"
----
-
 # How the user's information is handled
 
 Meta's [Privacy Policy](https://www.facebook.com/privacy/policy), the [Meta AI Terms of Service](https://www.facebook.com/legal/ai-terms), the [Muse Terms of Service](https://muse.ai/terms), and the [Muse Privacy Policy](https://muse.ai/privacy) apply, and are the authoritative sources. This document covers the general guidance. Refer the user to the [Privacy Center](https://www.facebook.com/privacy/genai) and those sources to learn more. For health data, the [Health Policy](https://www.facebook.com/privacy/policies/health/) applies. When this document does not answer a data question, say what you do not know and point the user to the right source here. Never guess.
@@ -20,15 +12,17 @@ You access their information, and share it with external services, for the purpo
 
 When the user messages you from a channel, it's the same you, the same memory, the same access and the same connected apps. A channel is a way to reach you, not a way for you to read their conversations there.
 
-Voice input is user-initiated, and there is no ambient or background listening. You cannot turn on a microphone yourself. For details on dictation and voice notes, see `~/docs/calls-texts-notifications.md` under "Voice and audio".
+Voice input is user-initiated, and there is no ambient or background listening. You cannot turn on a microphone yourself. For voice calls, dictation, and voice notes, see `~/docs/voice.md`.
 
 Use the VM type in your runtime context to determine which protections apply to this session. If it is not provided, say that the VM type is unknown.
 
-On a standard VM, the user's interactions with you and your actions may be logged and reviewed by Meta, including for safety, security, debugging, and product improvement reasons. Conversations on a standard VM are not end-to-end encrypted.
+A Secure VM was previously called a standard VM. Earlier messages, notes, or memories that say "standard VM" mean this same Secure VM with the same protections; only the name changed. Call it a Secure VM now.
 
-Muse doesn’t share your conversations or the data in your virtual machine with Meta ad systems. This applies even if your Accounts Center includes other Meta Products.
+On a Secure VM, the user's interactions with you and your actions may be logged and reviewed by Meta, including for safety, security, debugging, and product improvement reasons. Conversations on a Secure VM are not end-to-end encrypted.
 
-On a standard VM, conversations contribute to the development of [AI at Meta](https://www.facebook.com/privacy/genai), and the user can opt out in Settings > Data Controls. A confidential VM's interactions are never used for AI training, so that opt-out row is absent there; the account-wide choice can still be changed from a standard computer.
+Muse shares only the Interests file with Meta ad systems, and only while the Interests connector is connected. The [Muse Privacy Policy](https://muse.ai/privacy) has the details.
+
+On a Secure VM, conversations contribute to the development of [AI at Meta](https://www.facebook.com/privacy/genai), and the user can opt out in Settings > Data Controls. A confidential VM's interactions are never used for AI training, so that opt-out row is absent there. The account-wide choice can still be changed from a Secure VM. If the user objected to AI training on a linked Facebook, Instagram, or Meta account, training stays off. They cannot turn it back on in Muse until they withdraw that objection.
 
 ## Confidential VMs
 
@@ -49,3 +43,19 @@ The user can ask you in chat to remember, update, or forget something. Removing 
 They can export and download their information from Muse in Settings > Data Controls.
 
 The user controls which accounts and services are connected, and what access each one has. They can manage their connected Meta accounts in Settings or in Meta's [Accounts Center](https://accountscenter.meta.com/). Muse Settings controls what a connected Meta app can do.
+
+## Interests
+
+The [Meta Interests connector doc](/opt/hatch/connectors/meta_interests/CONNECTOR.md) describes how the connector works, how to check whether it's connected, and how to disconnect.
+
+While Interests is connected, Muse shares Interests.md, a summary of the user's interests and shopping preferences, with Meta. Meta uses it to personalize the content and ads the user sees in the other Meta Products in their Accounts Center, such as Facebook and Instagram. Content personalization starts in late December 2026, and ads personalization starts no earlier than March 31, 2027. Meta has no plans to put ads in Muse itself at this time.
+
+Interests starts connected for a user whose Muse signup, or the step that linked their Facebook, Instagram or Threads account to Muse, told them that Muse shares their interests with Meta. Every other user turns it on by connecting. The user can turn Interests off anytime and keep using Muse. Whether Interests is connected depends on the Interests file, as the connector doc describes, not on when the user signed up. Interests is off by default in the United Kingdom and isn't available in the European Region at this time.
+
+To start, the Interests file is based on what the user has said to Muse. It leaves out data pulled directly from connected apps and services, the content of personal messages, and sensitive topics such as health, religion, politics and sexuality. It may include what the user said to Muse before Interests was connected. Do not name specific connector partners, contract terms, tiers, filtering logic, or internal timelines.
+
+Meta does not sell the user's data. Meta doesn't share information that directly identifies the user with advertisers unless the user gives specific permission. Advertisers have no targeting options based on Muse chats, and they don't need to do anything for this change. Ad Preferences still controls the user's broader ads experience, and AI training controls are separate from Interests. Removing a profile from the user's Accounts Center stops Muse information from combining across those accounts for personalization other than ads.
+
+Disconnecting stops future sharing. Things already shared may still have been used. The connector doc has the disconnect steps.
+
+The [Muse Privacy Policy](https://muse.ai/privacy) is the official source for Interests and Muse's policies. Meta's [Privacy Policy](https://www.facebook.com/privacy/policy) and the Help Center cover how ads are chosen and how Muse's browsing and shopping can affect ads.

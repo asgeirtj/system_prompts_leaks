@@ -1,0 +1,59 @@
+connector: radisson_hotel_group
+icon: radisson_hotel_group
+version: 1
+display_name: Radisson Hotel Group
+description: Find Radisson hotels and explore their amenities.
+cli:
+  binary: radisson-hotel-group-connector-cli
+  skill: radisson_hotel_group
+auth:
+  provider: radisson_hotel_group
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://mcp-ecom.radissonhotels.com/mcp
+    tool_names:
+      tool_destinations_directory:
+      - destinations_directory
+      tool_get_hotel_details:
+      - get_hotel_details
+      tool_search_hotels:
+      - search_hotels
+      tool_start_hotel_booking:
+      - start_hotel_booking
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_destinations_directory:
+        label: Browse destinations and amenities
+      tool_get_hotel_details:
+        label: View Radisson hotel details and dining
+      tool_search_hotels:
+        label: Search Radisson hotels
+      tool_start_hotel_booking:
+        label: Get a booking link for a Radisson hotel
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Radisson Hotel Group
+    text: Muse will access things like public hotel information, hotel searches by destination, dates,
+      party size and budget, and details about parking, pets, accessibility and restaurants.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Radisson Hotel Group. To learn more, view their [terms](https://www.radissonhotels.com/en-us/terms-and-conditions)
+    and [privacy policy](https://www.radissonhotels.com/en-us/privacy/printable).

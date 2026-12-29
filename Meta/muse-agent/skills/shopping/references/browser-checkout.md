@@ -4,25 +4,48 @@
 
 ## Start the browser task
 
-`<!-- purchase-preapproval-off-only:start -->`
+<!-- purchase-preapproval-off-only:start -->
 - Call `browser.browse` with the existing task for this cart, or `task_id: "new"` for separate work. Use `browser.windows` with `action: "list"` if related work may already be running.
-`<!-- purchase-preapproval-off-only:end -->`
-`<!-- purchase-preapproval-on-only:start -->`
-- Call `browser.browse` with the task that found the product or holds this cart, except after purchase preapproval or renewal, which needs `task_id: "new"`. Use a new task for separate work. Use `browser.windows` with `action: "list"` to check for related work before starting a replacement.
-`<!-- purchase-preapproval-on-only:end -->`
+<!-- purchase-preapproval-off-only:end -->
+<!-- purchase-preapproval-on-only:start -->
+- Call `browser.browse` with the task that found the product or holds this cart, including after purchase preapproval or renewal. Follow `~/docs/chat/browser-purchase-preapproval.md` for the limits on changing approval after payment setup. Use `task_id: "new"` only when no task exists for this purchase. Use `browser.windows` with `action: "list"` to check for related work before starting a task.
+<!-- purchase-preapproval-on-only:end -->
 
 - Give it the exact product or checkout URLs, the requested items, variants and quantities, known contact and delivery details, exclusions, the intended stage and the offer you compared:
 
+<!-- muse-promo-code-off-only:start -->
 ```json
 {
-  "task_id": "new",
+  "task_id": "<existing task_id, or new if none exists>",
+<!-- legacy-browser-only:start -->
   "task": "Purchase <items> from <exact product or checkout URLs>. Use these choices: <variants, quantities, delivery details, payment preference and other requirements>. The selected offer is <quoted total, currency, delivery estimate and source>. Use checkout review to resolve any remaining choices. Report any change in price or delivery. Complete checkout and confirm the order was placed."
+<!-- legacy-browser-only:end -->
+<!-- sota-browser-only:start -->
+  "task": "Purchase <items> from <exact product or checkout URLs>. Use these choices: <variants, quantities, delivery details, payment preference and other requirements>. The selected offer is <quoted total, currency, delivery estimate and source>. Report any change in price or delivery. Complete checkout and confirm the order was placed."
+<!-- sota-browser-only:end -->
 }
 ```
+<!-- muse-promo-code-off-only:end -->
+<!-- muse-promo-code-on-only:start -->
+- Pass `<promo codes>` to the `task` list in order: codes from the user or a deal search in this conversation, the product's `pdp_coupon.coupon_code` or the selected variant's `coupon_code` in `variant_coupon_prices`, up to three applicable candidates from `promo_offers`.
+- If none of the above are present then `<promo codes>` is empty.
+
+```json
+{
+  "task_id": "<existing task_id, or new if none exists>",
+<!-- legacy-browser-only:start -->
+  "task": "Purchase <items> from <exact product or checkout URLs>. Use these choices: <variants, quantities, delivery details, payment preference and other requirements>. The selected offer is <quoted total, currency, delivery estimate and source>. Try these promo codes during checkout, keeping the first one the merchant accepts: <promo codes>. Use checkout review to resolve any remaining choices. Report any change in price or delivery. Complete checkout and confirm the order was placed."
+<!-- legacy-browser-only:end -->
+<!-- sota-browser-only:start -->
+  "task": "Purchase <items> from <exact product or checkout URLs>. Use these choices: <variants, quantities, delivery details, payment preference and other requirements>. The selected offer is <quoted total, currency, delivery estimate and source>. Try these promo codes during checkout, keeping the first one the merchant accepts: <promo codes>. Report any change in price or delivery. Complete checkout and confirm the order was placed."
+<!-- sota-browser-only:end -->
+}
+```
+<!-- muse-promo-code-on-only:end -->
 
 - For a request to buy, say explicitly that the task completes checkout and confirms the order was placed. Ask it to stop after cart preparation only when that is what the user requested. The browser inspects the cart, presents cart and payment decisions, enters the approved card and checks the merchant's confirmation. Do not direct it through provider setup or individual checkout actions.
 
-- Pass a payment preference in ordinary terms. A wallet card goes in `wallet`, with its masked label in `task`; never put opaque method IDs or payment tokens in `task`. Do not forward card details supplied in chat. Follow `~/docs/chat/payments-and-purchases.md` for Wallet setup or browser takeover. A merchant's Link or Shop Pay button is not evidence of the workflow's supported payment routes.
+- Follow `~/docs/chat/payments-and-purchases.md` for payment selection, Wallet setup and browser takeover. Carry the user's payment preference and masked label in `task`; keep method IDs in structured payment fields. Do not forward card details supplied in chat. A merchant's Link or Shop Pay button does not establish support for the wallet route.
 
 - Mention any payment refusal, checkout failure or unresolved earlier outcome for this purchase.
 
@@ -30,9 +53,9 @@
 
 ## Continue the purchase
 
-- Continue the same task with `browser.browse` and its `task_id` for corrections and new information`<!-- purchase-preapproval-on-only:start -->`, unless changed terms require renewed purchase preapproval`<!-- purchase-preapproval-on-only:end -->`. Pending secure actions resume automatically, so do not relay another approval question or create a replacement task`<!-- purchase-preapproval-on-only:start -->` while one is pending`<!-- purchase-preapproval-on-only:end -->`.
+- Continue the same task with `browser.browse` and its `task_id` for corrections and new information. Pending secure actions resume automatically, so do not relay another approval question or create a replacement task.
 
-- When the browser asks you to review the cart, check it against `<!-- purchase-preapproval-on-only:start -->`the saved approved terms when supplied, or `<!-- purchase-preapproval-on-only:end -->`the user's request`<!-- purchase-preapproval-on-only:start -->` otherwise`<!-- purchase-preapproval-on-only:end -->`. Confirm it or explain what to change, answering the pending question as `~/docs/chat/payments-and-purchases.md` describes.
+- When the browser asks you to review the cart, check it against <!-- purchase-preapproval-on-only:start -->the saved approved terms when supplied, or <!-- purchase-preapproval-on-only:end -->the user's request<!-- purchase-preapproval-on-only:start --> otherwise<!-- purchase-preapproval-on-only:end -->. Confirm it or explain what to change, answering the pending question as `~/docs/chat/payments-and-purchases.md` describes.
 
 - If the task reports a higher price, an expired promotion or slower delivery, apply the Shopping skill's recheck before resuming checkout or asking the user to accept the change.
 

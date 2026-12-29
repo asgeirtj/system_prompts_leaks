@@ -1,0 +1,17 @@
+id: shopee
+title: "Shopee"
+description: "Shop Shopee: search products, view listings, and estimate order prices"
+aliases: [shopee-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+features:
+  shopee-connector:
+    gk: hatch_connector_shopee_enabled
+    confidential_vm: false
+    # The Shopping skill's Shopee "When available" line. Same gate as the
+    # connector itself, so it shows only where the connector does.
+availability:
+  confidential_vm: false
+  gk: hatch_connector_shopee_enabled

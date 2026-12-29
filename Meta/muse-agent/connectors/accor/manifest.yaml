@@ -1,0 +1,36 @@
+connector: accor
+icon: accor
+version: 1
+display_name: ALL Accor
+description: Search Accor hotels, room rates and member prices, with links to book on ALL.com.
+gating:
+  allowed_countries:
+    default: [AT, AX, BE, BG, BL, CY, CZ, DE, DK, EE, ES, FI, FR, GB, GF, GI, GP, GR, HR, HU, IE, IT, LT, LU, LV, MF, MQ, MT, NC, NL, PF, PL, PM, PT, RE, RO, SE, SI, SK, TF, WF, YT]
+    exempt_vm_channels: [internal-test, external-connectors-test, swarm, redteam]
+cli:
+  binary: accor-connector-cli
+  skill: accor
+# The runtime's native hotel card details read (`ProviderHooks::hotel_read`).
+cli_subcommands:
+  - hotels details
+auth:
+  provider: accor
+  required: false
+  mcp:
+    unauthenticated:
+      endpoint: https://mcp.dams.aws.accor.com/green/v1/mcp/muse/apps
+    tool_names:
+      hotels.read:
+      - get_hotel_offers
+      - search_best_hotel_rates
+      - search_hotel_by_name
+    protocol_version: '2025-06-18'
+metadata:
+  visible_in_settings: false
+actions:
+  read:
+    label: Read permissions
+    default: allow
+    methods:
+      hotels.read:
+        label: Search hotels and room rates

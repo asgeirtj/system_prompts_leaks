@@ -1,0 +1,155 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  provider: replit
+  required: true
+  mcp:
+    # Replit's official MCP guide publishes this endpoint on replit-mcp.com
+    # while OAuth authorization is hosted on replit.com.
+    endpoint: https://replit-mcp.com/server/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://replit.com/oidc/auth
+      token_url: https://replit.com/oidc/token
+      registration_url: https://replit.com/oidc/reg
+      scope: apps:read offline_access
+      resource: https://replit-mcp.com/server/mcp
+    tool_names:
+      apps.read: [search_apps, resolve_app_by_name, list_apps, ask_question, get_publish_status]
+      apps.create: [create_app_from_prompt]
+      apps.edit: [update_app_using_prompt]
+      apps.publish: [publish_app]
+    cli:
+      about: Use Replit's official remote MCP server
+      display_name: Replit
+      list_tools_method: apps.read
+      commands:
+        status: {about: Check OAuth state or whether the grant covers one command, for_command: true}
+        authorize-url: {about: Generate an OAuth authorization URL}
+        exchange-code: {about: Exchange an OAuth authorization code for tokens}
+        refresh: {about: Refresh the stored access token}
+        disconnect: {about: Delete the stored OAuth connection}
+        list-tools: {about: List the live MCP tools and schemas}
+        call-tool: {about: Call a reviewed tool from the official MCP server}
+      authorize:
+        send_scope: true
+        # The dynamic client registers every scope it may later step up to.
+        registration_scope: apps:read apps:write offline_access
+      approval:
+        actions:
+          create_app_from_prompt: Create a Replit app
+          update_app_using_prompt: Update a Replit app
+          publish_app: Publish a Replit app
+        labels:
+          id: ID
+          appid: App
+          replid: App
+          appname: App name
+          userspecifiedappname: App name
+          name: App name
+          title: App name
+          prompt: Build instructions
+          question: Question
+          description: Content
+          message: Content
+          content: Content
+          url: Link
+        semantic:
+          appname: name
+          userspecifiedappname: name
+          name: name
+          title: name
+          prompt: body
+          question: body
+          description: body
+          message: body
+          content: body
+          url: url
+          status: status
+          visibility: status
+        priority:
+          id: 0
+          appid: 0
+          replid: 0
+          appname: 1
+          userspecifiedappname: 1
+          name: 1
+          title: 1
+          prompt: 3
+          question: 3
+          description: 3
+          appdescription: 3
+          message: 3
+          content: 3
+connector: replit
+category: business
+display_name: Replit
+description: Build, update and publish apps with AI
+icon: replit
+request_quota:
+  mode: shadow
+  workers: [replit]
+  queries_per_minute: 50
+  burst: 10
+cli:
+  binary: replit
+  skill: replit
+  service: replit
+declarable_scopes: &all_scopes
+  - apps:read
+  - apps:write
+  - offline_access
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    methods:
+      apps.read:
+        label: Find and inspect apps
+        approval_phrase: read apps in Replit
+        requires_scopes: &read_access
+          - apps:read offline_access
+  write:
+    default: ask
+    label: Write permissions
+    methods:
+      apps.create:
+        label: Create apps
+        approval_phrase: create apps in Replit
+        requires_scopes: &write_access
+          - apps:read apps:write offline_access
+      apps.edit:
+        label: Edit apps
+        approval_phrase: edit apps in Replit
+        requires_scopes: *write_access
+      apps.publish:
+        label: Publish apps
+        approval_phrase: publish apps from Replit
+        requires_scopes: *write_access
+commands:
+  status: null
+  authorize-url: null
+  exchange-code: null
+  refresh: null
+  disconnect: null
+  list-tools: apps.read
+  # Each reviewed provider tool selects its own method at runtime.
+  call-tool: null
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Replit"
+      text: "Muse will access things like apps, prompts and publishing status."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "The first connection requests read-only access. You can add write access in Settings when you want Muse to create, edit, or publish Replit apps; those actions still require approval."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Replit. To learn more, view their [terms](https://replit.com/terms-of-service) and [privacy policy](https://replit.com/privacy-policy)."

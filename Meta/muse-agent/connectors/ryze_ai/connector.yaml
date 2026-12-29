@@ -1,0 +1,10 @@
+id: ryze_ai
+title: "Ryze AI"
+description: "Ryze AI lets you analyze and manage your marketing accounts from Muse. Audit Google Ads and Meta ads spend, compare results across channels, find wasted search terms, check Search Console and Analytics traffic including visits from AI assistants, and make changes to your campaigns."
+aliases: [ryze-ai-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,198 @@
+connector: mallary
+icon: mallary
+version: 1
+display_name: Mallary
+description: Plan, schedule, and review your social posts with Mallary.
+cli:
+  binary: mallary-connector-cli
+  skill: mallary
+auth:
+  provider: mallary
+  required: true
+  mcp:
+    endpoint: https://mallary.ai/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://auth.mallary.ai/auth
+      token_url: https://auth.mallary.ai/token
+      token_endpoint_auth_method: none
+      scope: mallary.engage mallary.manage mallary.publish mallary.read offline_access
+      cimd: true
+      resource: https://mallary.ai/mcp
+    tool_names:
+      tool_mallary_attach_tiktok_post_url:
+      - mallary_attach_tiktok_post_url
+      tool_mallary_create_draft:
+      - mallary_create_draft
+      tool_mallary_create_post:
+      - mallary_create_post
+      tool_mallary_create_profile:
+      - mallary_create_profile
+      tool_mallary_create_upload_url:
+      - mallary_create_upload_url
+      tool_mallary_create_webhook:
+      - mallary_create_webhook
+      tool_mallary_delete_draft:
+      - mallary_delete_draft
+      tool_mallary_delete_post:
+      - mallary_delete_post
+      tool_mallary_delete_webhook:
+      - mallary_delete_webhook
+      tool_mallary_disconnect_platform:
+      - mallary_disconnect_platform
+      tool_mallary_get_analytics:
+      - mallary_get_analytics
+      tool_mallary_get_audience:
+      - mallary_get_audience
+      tool_mallary_get_draft:
+      - mallary_get_draft
+      tool_mallary_get_job:
+      - mallary_get_job
+      tool_mallary_get_post:
+      - mallary_get_post
+      tool_mallary_get_settings:
+      - mallary_get_settings
+      tool_mallary_list_comments:
+      - mallary_list_comments
+      tool_mallary_list_drafts:
+      - mallary_list_drafts
+      tool_mallary_list_platforms:
+      - mallary_list_platforms
+      tool_mallary_list_posts:
+      - mallary_list_posts
+      tool_mallary_list_profiles:
+      - mallary_list_profiles
+      tool_mallary_list_webhooks:
+      - mallary_list_webhooks
+      tool_mallary_rename_profile:
+      - mallary_rename_profile
+      tool_mallary_reply_to_comment:
+      - mallary_reply_to_comment
+      tool_mallary_submit_draft:
+      - mallary_submit_draft
+      tool_mallary_update_draft:
+      - mallary_update_draft
+      tool_mallary_update_scheduled_post:
+      - mallary_update_scheduled_post
+      tool_mallary_update_settings:
+      - mallary_update_settings
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_mallary_attach_tiktok_post_url:
+        label: Attach the published TikTok post's URL
+        approval_policy: fresh_consent_only
+      tool_mallary_create_draft:
+        label: Save an unpublished draft
+        approval_policy: fresh_consent_only
+      tool_mallary_create_post:
+        label: Publish or schedule a social post
+        approval_policy: fresh_consent_only
+      tool_mallary_create_profile:
+        label: Create a connection profile
+        approval_policy: fresh_consent_only
+      tool_mallary_create_upload_url:
+        label: Create a link for uploading media
+        approval_policy: fresh_consent_only
+      tool_mallary_create_webhook:
+        label: Send Mallary events to an external URL
+        approval_policy: fresh_consent_only
+      tool_mallary_delete_draft:
+        label: Delete an unpublished draft permanently
+        approval_policy: fresh_consent_only
+      tool_mallary_delete_post:
+        label: Delete a scheduled post permanently
+        approval_policy: fresh_consent_only
+      tool_mallary_delete_webhook:
+        label: Delete a webhook permanently
+        approval_policy: fresh_consent_only
+      tool_mallary_disconnect_platform:
+        label: Disconnect a social platform
+        approval_policy: fresh_consent_only
+      tool_mallary_rename_profile:
+        label: Rename a connection profile
+        approval_policy: fresh_consent_only
+      tool_mallary_reply_to_comment:
+        label: Publish a reply to a comment
+        approval_policy: fresh_consent_only
+      tool_mallary_submit_draft:
+        label: Publish or schedule a saved draft
+        approval_policy: fresh_consent_only
+      tool_mallary_update_draft:
+        label: Edit an unpublished draft
+        approval_policy: fresh_consent_only
+      tool_mallary_update_scheduled_post:
+        label: Edit a scheduled social post
+        approval_policy: fresh_consent_only
+      tool_mallary_update_settings:
+        label: Edit settings or enable public replies
+        approval_phrase: update the profile settings, optionally turning on AI auto-replies that publish publicly
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_mallary_get_analytics:
+        label: Get post analytics
+      tool_mallary_get_audience:
+        label: View audience counts by account
+      tool_mallary_get_draft:
+        label: Read an unpublished draft
+      tool_mallary_get_job:
+        label: Check a publishing job's status
+      tool_mallary_get_post:
+        label: View a saved social post
+      tool_mallary_get_settings:
+        label: Get profile settings
+      tool_mallary_list_comments:
+        label: List post comments
+      tool_mallary_list_drafts:
+        label: List unpublished drafts
+      tool_mallary_list_platforms:
+        label: List connected platforms
+      tool_mallary_list_posts:
+        label: List social posts
+      tool_mallary_list_profiles:
+        label: List connection profiles
+      tool_mallary_list_webhooks:
+        label: List webhooks
+surrogation:
+  name: mallary
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - auth.mallary.ai
+  - mallary.ai
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Mallary
+    text: Muse will access things like your connected social accounts, posts, comments and engagement metrics,
+      and can publish, schedule, edit or delete posts and replies, and send events to an outside URL.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Mallary. To learn more, view their [terms](https://mallary.ai/tos) and
+    [privacy policy](https://mallary.ai/privacy).

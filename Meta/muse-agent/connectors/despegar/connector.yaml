@@ -1,0 +1,65 @@
+id: despegar
+title: "Despegar"
+description: "Search and compare flight itineraries, flexible dates, monthly price trends and destination deals."
+aliases: [despegar, decolar]
+search_terms: [Despegar, Decolar, flights, airline tickets, travel]
+include_in_prompt: false
+require_auth: false
+features:
+  despegar-checkout:
+    gk: hatch_despegar_checkout
+    methods: [flight.checkout]
+availability:
+  confidential_vm: false
+auth:
+  hidden: true
+flights:
+  # Fares from many airlines, in the flight-offers shape; a trip continues
+  # to Despegar's own checkout through the action its row carries.
+  output: offers
+  booking: connector
+  search:
+    # How `flights search` runs `flight-search` for a trip: one place each
+    # way, the first airport, or the city's code for a side that is São
+    # Paulo's, Rio's, Buenos Aires' or Belo Horizonte's airports, which the
+    # request hook sends as the name Despegar resolves to all of them.
+    # Despegar prices on its Mexico and Brazil storefronts, so a traveler
+    # from another country runs it only when the request names it, on its
+    # default Mexico storefront. Its time ranges must
+    # span two hours, so the windows stay off the request and the report
+    # says so.
+    command: [flight-search]
+    timeout_seconds: 60
+    arguments_json: --arguments-json
+    output_flag: --json-output-file
+    args:
+      origins:
+        to: origin_city
+        list: city
+        values: [SAO, RIO, BUE, BHZ]
+      destinations:
+        to: destination_name
+        list: city
+        values: [SAO, RIO, BUE, BHZ]
+      departure_date: departure_date
+      return_date: return_date
+      trip_type:
+        to: flight_type
+        values:
+          one_way: ONEWAY
+          round_trip: ROUNDTRIP
+      adults: adults
+      child_ages:
+        to: minor_ages
+        infant_age: 1
+      cabin:
+        to: cabin_type
+        values:
+          economy: ECONOMY
+          premium_economy: PREMIUM_ECONOMY
+          business: BUSINESS
+          first: FIRSTCLASS
+      country:
+        to: pricing_country
+        values: [MX, BR]
+      max_stops: stops

@@ -1,0 +1,143 @@
+version: 1
+gating:
+  allowed_countries: [US, PR]
+metadata:
+  visible_in_settings: true
+connector: coinbase
+category: productivity
+display_name: "Coinbase"
+icon: coinbase
+description: "Check crypto balances, prices and orders in your Coinbase account"
+cli:
+  binary: coinbase-connector-cli
+  skill: coinbase
+auth:
+  provider: coinbase
+  required: true
+  mcp:
+    endpoint: "https://agents.coinbase.com/mcp"
+    oauth:
+      type: "oauth"
+      authorization_url: "https://login.coinbase.com/oauth2/auth"
+      token_url: "https://login.coinbase.com/oauth2/token"
+      registration_url: "https://login.coinbase.com/oauth2/register"
+      revoke_url: "https://login.coinbase.com/oauth2/revoke"
+      resource: "https://agents.coinbase.com/mcp"
+      token_endpoint_auth_method: "none"
+      scope: "mcp:accounts:read mcp:portfolios:read mcp:portfolios:update mcp:orders:read mcp:orders:create mcp:orders:delete mcp:trades:read mcp:trades:create mcp:transfers:create mcp:products:read offline_access"
+surrogation:
+  name: coinbase
+  schema: oauth
+  mode: direct_oauth
+  privsep: true
+  hosts:
+    - agents.coinbase.com
+    - login.coinbase.com
+  token_proxy:
+    - field: credentials.access_token
+      placement: bearer_header
+  stripped:
+    - credentials.refresh_token
+  token_refresh:
+    - path: /oauth2/token
+declarable_scopes:
+  - mcp:accounts:read
+actions:
+  read:
+    default: allow
+    label: "Read permissions"
+    response_guard: disabled
+    methods:
+      coinbase_products_get:
+        label: "Coinbase products get"
+      coinbase_products_list:
+        label: "Coinbase products list"
+      coinbase_products_ticker:
+        label: "Coinbase products ticker"
+      coinbase_products_book:
+        label: "Coinbase products book"
+      coinbase_products_candles:
+        label: "Coinbase products candles"
+      coinbase_products_best_bid_ask:
+        label: "Coinbase products best bid ask"
+      coinbase_products_funding_history:
+        label: "View funding rate history"
+      coinbase_orders_list:
+        label: "Coinbase orders list"
+      coinbase_orders_get:
+        label: "Coinbase orders get"
+      coinbase_orders_fills:
+        label: "Coinbase orders fills"
+      coinbase_balance:
+        label: "Coinbase balance"
+        requires_scopes:
+          - mcp:accounts:read
+      coinbase_settlements_list:
+        label: "View derivatives settlements"
+        requires_scopes:
+          - mcp:accounts:read
+      coinbase_portfolios_list:
+        label: "Coinbase portfolios list"
+      coinbase_portfolios_get:
+        label: "Coinbase portfolios get"
+      coinbase_portfolios_leverage:
+        label: "View perpetual leverage"
+      coinbase_convert_get:
+        label: "Coinbase convert get"
+      coinbase_fees:
+        label: "Coinbase fees"
+      coinbase_orders_preview:
+        label: "Preview trade costs"
+      coinbase_orders_edit_preview:
+        label: "Preview order changes"
+  write:
+    default: ask
+    label: "Write permissions"
+    response_guard: disabled
+    methods:
+      coinbase_orders_create:
+        purchase: merchant_saved
+        approval_policy: fresh_consent_always
+        label: "Place a trade"
+        approval_phrase: "place a buy or sell order in Coinbase"
+        approval_attention: trading_risk
+        list_cells_replace_summary: true
+      coinbase_orders_edit:
+        approval_policy: fresh_consent_always
+        label: "Modify an open trade"
+        approval_phrase: "modify an open buy or sell order in Coinbase"
+        approval_attention: trading_risk
+        list_cells_replace_summary: true
+      coinbase_orders_close_position:
+        approval_policy: fresh_consent_always
+        label: "Close a trading position"
+        approval_phrase: "place a closing trade for a position in Coinbase"
+        approval_attention: trading_risk
+        list_cells_replace_summary: true
+      coinbase_orders_cancel:
+        approval_policy: fresh_consent_always
+        label: "Cancel trades"
+        approval_phrase: "cancel open buy or sell orders in Coinbase"
+        list_cells_replace_summary: true
+        approval_attention: trading_risk
+      coinbase_feedback_submit:
+        approval_policy: fresh_consent_always
+        label: "Send feedback to Coinbase"
+        approval_phrase: "send feedback about Coinbase's tools to Coinbase"
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Coinbase"
+      text: "Muse will access things like account balances, transaction history and asset prices."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Coinbase. To learn more, view their [terms](https://www.coinbase.com/legal/user_agreement) and [privacy policy](https://www.coinbase.com/legal/privacy)."

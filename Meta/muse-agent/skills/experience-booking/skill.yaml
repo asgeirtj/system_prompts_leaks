@@ -1,0 +1,11 @@
+name: experience_booking
+title: "Experience Booking"
+description: "Find and book things to do at a destination: tours, day trips, classes, attraction tickets and other experiences, compared across experience partners in one search."
+category: "Travel and local plans"
+include_in_prompt: true
+availability:
+  confidential_vm: true
+cli:
+  binary: experiences
+foreground_waits:
+  search: 30

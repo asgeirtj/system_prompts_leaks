@@ -1,0 +1,145 @@
+connector: pantry_persona
+icon: pantry_persona
+version: 1
+display_name: Pantry Persona
+description: Manage your pantry, meal plans, recipes, and shopping lists with Pantry Persona
+cli:
+  binary: pantry-persona-connector-cli
+  skill: pantry_persona
+auth:
+  provider: pantry_persona
+  required: true
+  mcp:
+    endpoint: https://www.pantrypersona.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://www.pantrypersona.com/api/oauth/authorize
+      token_url: https://www.pantrypersona.com/api/oauth/token
+      token_endpoint_auth_method: none
+      scope: insights:read meal-plans:read meal-plans:write pantry:read pantry:write profile:read profile:write
+        recipes:read recipes:write shopping:read shopping:write
+      registration_url: https://www.pantrypersona.com/api/oauth/register
+      resource: https://www.pantrypersona.com/mcp
+    tool_names:
+      tool_find_recipes:
+      - find_recipes
+      tool_get_insights:
+      - get_insights
+      tool_get_next_steps:
+      - get_next_steps
+      tool_get_pantry:
+      - get_pantry
+      tool_get_user_context:
+      - get_user_context
+      tool_manage_collections:
+      - manage_collections
+      tool_manage_meal_plan:
+      - manage_meal_plan
+      tool_manage_pantry:
+      - manage_pantry
+      tool_manage_preferences:
+      - manage_preferences
+      tool_manage_profiles:
+      - manage_profiles
+      tool_manage_recipes:
+      - manage_recipes
+      tool_manage_shopping:
+      - manage_shopping
+      tool_post_cook:
+      - post_cook
+      tool_process_receipt:
+      - process_receipt
+      tool_shop_for_meal_plan:
+      - shop_for_meal_plan
+      tool_show_meal_plan:
+      - show_meal_plan
+      tool_show_shopping:
+      - show_shopping
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_find_recipes:
+        label: Find recipes
+      tool_get_insights:
+        label: Get insights
+      tool_get_next_steps:
+        label: Get personalized next steps
+      tool_get_pantry:
+        label: Get pantry data
+      tool_get_user_context:
+        label: Get kitchen snapshot
+      tool_show_meal_plan:
+        label: Show meal plan
+      tool_show_shopping:
+        label: Show shopping list
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_manage_collections:
+        label: Manage collections
+        approval_policy: fresh_consent_only
+      tool_manage_meal_plan:
+        label: Manage meal plan
+        approval_policy: fresh_consent_only
+      tool_manage_pantry:
+        label: Manage pantry inventory
+        approval_policy: fresh_consent_only
+      tool_manage_preferences:
+        label: Manage preferences
+        approval_policy: fresh_consent_only
+      tool_manage_profiles:
+        label: Manage profiles
+        approval_policy: fresh_consent_only
+      tool_manage_recipes:
+        label: Manage recipes
+        approval_policy: fresh_consent_only
+      tool_manage_shopping:
+        label: Manage shopping list
+        approval_policy: fresh_consent_only
+      tool_post_cook:
+        label: Log cooked recipe
+        approval_policy: fresh_consent_only
+      tool_process_receipt:
+        label: Process receipt
+        approval_policy: fresh_consent_only
+      tool_shop_for_meal_plan:
+        label: Shop for meal plan
+        approval_policy: fresh_consent_only
+surrogation:
+  name: pantry_persona
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - www.pantrypersona.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /api/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Pantry Persona
+    text: Muse will access things like your pantry, recipes, meal plans, shopping lists, household profiles
+      and dietary preferences, and can create, update and delete items across them.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - Learn more about how we use this info in our [Privacy Policy](https://muse.ai/privacy) and [Health
+    Policy](https://www.facebook.com/privacy/policies/health/).
+  - Muse will exchange info with Pantry Persona. To learn more, view their [terms](https://www.pantrypersona.com/terms)
+    and [privacy policy](https://www.pantrypersona.com/privacy).

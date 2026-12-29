@@ -1,0 +1,10 @@
+id: haven
+title: "Haven"
+description: "Haven is a subscription-based personal and household financial management platform (havenwealth.au). With a registered account and eligible subscription, you can ask about your household budget tracking, remaining spend in categories, upcoming bills, savings goal progress, account totals, cash projections, net worth, and recent transactions — all in AUD. Access is read-only; no transactions or money movement are performed. Availability is subject to your subscription entitlements."
+aliases: [haven-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,121 @@
+connector: find_a_pro
+icon: find_a_pro
+version: 1
+display_name: Find a Pro
+description: Find licensed home-service pros and manage your home reminders and family calendar.
+cli:
+  binary: find-a-pro-connector-cli
+  skill: find_a_pro
+auth:
+  provider: find_a_pro
+  required: true
+  mcp:
+    endpoint: https://findaprohub.com/api/mcp/home
+    oauth:
+      type: oauth
+      authorization_url: https://wxfpfyuqqgjakhhnsxzv.supabase.co/auth/v1/oauth/authorize
+      token_url: https://wxfpfyuqqgjakhhnsxzv.supabase.co/auth/v1/oauth/token
+      token_endpoint_auth_method: none
+      scope: email offline_access openid profile
+      registration_url: https://wxfpfyuqqgjakhhnsxzv.supabase.co/auth/v1/oauth/clients/register
+      resource: https://findaprohub.com/api/mcp/home
+    tool_names:
+      tool_add_calendar_event:
+      - add_calendar_event
+      tool_add_reminder:
+      - add_reminder
+      tool_check_license:
+      - check_license
+      tool_complete_reminder:
+      - complete_reminder
+      tool_family_calendar:
+      - family_calendar
+      tool_find_pros:
+      - find_pros
+      tool_get_pro:
+      - get_pro
+      tool_list_coverage:
+      - list_coverage
+      tool_my_reminders:
+      - my_reminders
+      tool_my_saved_pros:
+      - my_saved_pros
+      tool_save_pro:
+      - save_pro
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_add_calendar_event:
+        label: Add to my family calendar
+        approval_policy: fresh_consent_only
+      tool_add_reminder:
+        label: Add a home reminder
+        approval_policy: fresh_consent_only
+      tool_complete_reminder:
+        label: Mark a reminder done
+        approval_policy: fresh_consent_only
+      tool_save_pro:
+        label: Save a pro to My Home
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_check_license:
+        label: Check a license number
+      tool_family_calendar:
+        label: Get your family calendar
+      tool_find_pros:
+        label: Find license-checked pros
+      tool_get_pro:
+        label: Get a pro's details
+        approval_policy: fresh_consent_only
+      tool_list_coverage:
+        label: List cities and trades
+      tool_my_reminders:
+        label: Get your home maintenance reminders
+      tool_my_saved_pros:
+        label: List your saved pros
+surrogation:
+  name: find_a_pro
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - findaprohub.com
+  - wxfpfyuqqgjakhhnsxzv.supabase.co
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /auth/v1/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Find a Pro
+    text: Muse will access things like home-service pro listings, license records, your saved pros, home
+      maintenance reminders and family calendar, and can save pros, add reminders and events, and complete
+      reminders.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Find a Pro. To learn more, view their [terms](https://findaprohub.com/terms)
+    and [privacy policy](https://findaprohub.com/privacy#connector).

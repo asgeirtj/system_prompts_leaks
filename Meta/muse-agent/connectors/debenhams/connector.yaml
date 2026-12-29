@@ -1,0 +1,10 @@
+id: debenhams
+title: "Debenhams"
+description: "Search Debenhams for clothing, beauty, home and more, check sizes, stock, prices and UK delivery, build a basket with promo codes, and check out on debenhams.com."
+aliases: [debenhams]
+include_in_prompt: false
+require_auth: false
+availability:
+  confidential_vm: false
+auth:
+  connect: managed_consent

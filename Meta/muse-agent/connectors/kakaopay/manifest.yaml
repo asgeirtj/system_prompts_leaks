@@ -1,0 +1,56 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  # KakaoPay's production REST API key (public; it appears in every sign-in
+  # link). The client secret stays in CAGI and never reaches the VM.
+  client_id: "4844BB3E31CFFD4C2860"
+  provider: kakaopay
+  required: true
+cli:
+  binary: kakaopay
+  skill: kakaopay
+connector: kakaopay
+category: wallet
+display_name: KakaoPay
+description: Pay with KakaoPay at supported checkouts
+icon: kakaopay
+request_quota:
+  mode: enforce
+  workers:
+    - kakaopay
+  queries_per_minute: 60
+  burst: 10
+actions:
+  write:
+    default: ask
+    label: Approve a KakaoPay checkout
+    methods:
+      payment_window.create:
+        approval_policy: dedicated_consent
+        label: Approve a KakaoPay checkout
+        approval_phrase: approve a payment from your KakaoPay wallet
+commands:
+  status: null
+  authorize-url: null
+  exchange-code: null
+  disconnect: null
+  payment-options: null
+
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Pay with KakaoPay"
+      text: "Muse can use your KakaoPay account to pay at checkouts you approve."
+    - icon: info
+      title: "You approve every payment"
+      text: "Muse asks before each payment, and KakaoPay asks you to verify it. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with KakaoPay."

@@ -1,0 +1,10 @@
+id: sentworth
+title: "Sentworth"
+description: "Sentworth lets you schedule, edit, and cancel posts across your connected social accounts—X, Instagram, TikTok, Facebook, YouTube, LinkedIn, and Bluesky—directly from Muse. You can post immediately, pick an exact time, use your next usual posting slot, save drafts, build multi-part threads, attach photos or video, reschedule upcoming posts, and check whether yesterday's content went live with links to each published post."
+aliases: [sentworth-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

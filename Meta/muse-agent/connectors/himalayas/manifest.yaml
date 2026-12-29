@@ -1,0 +1,439 @@
+connector: himalayas
+icon: himalayas
+version: 1
+display_name: Himalayas
+description: Find remote jobs and manage candidate and company profiles on Himalayas.
+cli:
+  binary: himalayas-connector-cli
+  skill: himalayas
+auth:
+  provider: himalayas
+  required: true
+  mcp:
+    endpoint: https://mcp.himalayas.app/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.himalayas.app/authorize
+      token_url: https://mcp.himalayas.app/oauth/token
+      token_endpoint_auth_method: none
+      scope: read_company read_company_jobs read_jobs read_messages read_profile write_company write_company_jobs
+        write_jobs write_messages write_profile
+      cimd: true
+      resource: https://mcp.himalayas.app/mcp
+    tool_names:
+      tool_add_company_perk:
+      - add_company_perk
+      tool_add_education:
+      - add_education
+      tool_add_experience:
+      - add_experience
+      tool_check_job_payment_status:
+      - check_job_payment_status
+      tool_create_company_job:
+      - create_company_job
+      tool_delete_company_job:
+      - delete_company_job
+      tool_delete_conversation:
+      - delete_conversation
+      tool_delete_document:
+      - delete_document
+      tool_delete_education:
+      - delete_education
+      tool_delete_experience:
+      - delete_experience
+      tool_delete_saved_answer:
+      - delete_saved_answer
+      tool_generate_application_documents:
+      - generate_application_documents
+      tool_get_apply_link:
+      - get_apply_link
+      tool_get_billing_portal_link:
+      - get_billing_portal_link
+      tool_get_coach_chat:
+      - get_coach_chat
+      tool_get_companies:
+      - get_companies
+      tool_get_company_details:
+      - get_company_details
+      tool_get_company_perks:
+      - get_company_perks
+      tool_get_company_profile:
+      - get_company_profile
+      tool_get_conversation:
+      - get_conversation
+      tool_get_correct_country_name:
+      - get_correct_country_name
+      tool_get_document:
+      - get_document
+      tool_get_headshots_link:
+      - get_headshots_link
+      tool_get_interview_practice_link:
+      - get_interview_practice_link
+      tool_get_interview_results:
+      - get_interview_results
+      tool_get_job_details:
+      - get_job_details
+      tool_get_jobs:
+      - get_jobs
+      tool_get_my_conversation:
+      - get_my_conversation
+      tool_get_my_profile:
+      - get_my_profile
+      tool_get_new_matches:
+      - get_new_matches
+      tool_get_related_jobs:
+      - get_related_jobs
+      tool_get_remote_work_statistics:
+      - get_remote_work_statistics
+      tool_get_salary_data:
+      - get_salary_data
+      tool_get_saved_jobs:
+      - get_saved_jobs
+      tool_get_talent_profile:
+      - get_talent_profile
+      tool_get_verification_link:
+      - get_verification_link
+      tool_import_profile:
+      - import_profile
+      tool_join_radar_waitlist:
+      - join_radar_waitlist
+      tool_list_coach_chats:
+      - list_coach_chats
+      tool_list_company_jobs:
+      - list_company_jobs
+      tool_list_conversations:
+      - list_conversations
+      tool_list_documents:
+      - list_documents
+      tool_list_headshots:
+      - list_headshots
+      tool_list_interviews:
+      - list_interviews
+      tool_list_my_conversations:
+      - list_my_conversations
+      tool_list_notifications:
+      - list_notifications
+      tool_list_saved_answers:
+      - list_saved_answers
+      tool_mark_message_read:
+      - mark_message_read
+      tool_mark_my_message_read:
+      - mark_my_message_read
+      tool_mark_notifications_read:
+      - mark_notifications_read
+      tool_remove_company_perk:
+      - remove_company_perk
+      tool_remove_saved_job:
+      - remove_saved_job
+      tool_reply_to_message:
+      - reply_to_message
+      tool_save_job:
+      - save_job
+      tool_search_companies:
+      - search_companies
+      tool_search_jobs:
+      - search_jobs
+      tool_search_talent:
+      - search_talent
+      tool_send_message:
+      - send_message
+      tool_show_company_job:
+      - show_company_job
+      tool_skip_job:
+      - skip_job
+      tool_start_conversation:
+      - start_conversation
+      tool_submit_feedback:
+      - submit_feedback
+      tool_update_account:
+      - update_account
+      tool_update_company_job:
+      - update_company_job
+      tool_update_company_profile:
+      - update_company_profile
+      tool_update_company_tech_stack:
+      - update_company_tech_stack
+      tool_update_document:
+      - update_document
+      tool_update_education:
+      - update_education
+      tool_update_email_preferences:
+      - update_email_preferences
+      tool_update_experience:
+      - update_experience
+      tool_update_job_status:
+      - update_job_status
+      tool_update_profile:
+      - update_profile
+      tool_update_profile_photo:
+      - update_profile_photo
+      tool_update_saved_answer:
+      - update_saved_answer
+      tool_update_tech_stack:
+      - update_tech_stack
+      tool_use_headshot_as_profile_photo:
+      - use_headshot_as_profile_photo
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_company_perk:
+        label: Add a company perk
+        approval_policy: fresh_consent_only
+      tool_add_education:
+        label: Add an education entry to a profile
+        approval_policy: fresh_consent_only
+      tool_add_experience:
+        label: Add work experience
+        approval_policy: fresh_consent_only
+      tool_create_company_job:
+        label: Create a company job posting
+        approval_policy: fresh_consent_only
+      tool_delete_company_job:
+        label: Delete a job and its paid extras
+        approval_phrase: review a Himalayas job posting or confirm permanent deletion of the posting and its paid extras
+        approval_policy: fresh_consent_only
+      tool_delete_conversation:
+        label: Erase a candidate chat for everyone
+        approval_phrase: review a Himalayas candidate conversation or confirm permanent deletion of its messages for everyone
+        approval_policy: fresh_consent_only
+      tool_delete_document:
+        label: Delete a resume or cover letter
+        approval_phrase: permanently delete a resume or cover letter from Himalayas
+        approval_policy: fresh_consent_only
+      tool_delete_education:
+        label: Delete an education entry permanently
+        approval_policy: fresh_consent_only
+      tool_delete_experience:
+        label: Delete a work experience entry
+        approval_phrase: permanently remove a work experience entry from your Himalayas profile
+        approval_policy: fresh_consent_only
+      tool_delete_saved_answer:
+        label: Erase a saved application answer
+        approval_phrase: permanently delete a saved application answer from Himalayas
+        approval_policy: fresh_consent_only
+      tool_generate_application_documents:
+        label: Tailor a resume and cover letter
+        approval_policy: fresh_consent_only
+      tool_get_apply_link:
+        label: Get a job’s application link
+        approval_policy: fresh_consent_only
+      tool_get_billing_portal_link:
+        label: Get a link to the Stripe billing portal
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_get_new_matches:
+        label: Get new job matches
+        approval_policy: fresh_consent_only
+      tool_get_verification_link:
+        label: Get an identity verification link
+        approval_policy: fresh_consent_only
+      tool_import_profile:
+        label: Import or replace your job profile
+        approval_phrase: fill in or overwrite your Himalayas profile using LinkedIn or a resume
+        approval_policy: fresh_consent_only
+      tool_join_radar_waitlist:
+        label: Join the Himalayas Radar waitlist
+        approval_policy: fresh_consent_only
+      tool_mark_message_read:
+        label: Mark an employer inbox message as read
+        approval_policy: fresh_consent_only
+      tool_mark_my_message_read:
+        label: Mark a job seeker inbox message as read
+        approval_policy: fresh_consent_only
+      tool_mark_notifications_read:
+        label: Mark notifications as read
+        approval_policy: fresh_consent_only
+      tool_remove_company_perk:
+        label: Remove a company perk
+        approval_policy: fresh_consent_only
+      tool_remove_saved_job:
+        label: Remove a saved job from the tracker
+        approval_policy: fresh_consent_only
+      tool_reply_to_message:
+        label: Send a reply from the job seeker inbox
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_save_job:
+        label: Save a job to the application tracker
+        approval_policy: fresh_consent_only
+      tool_send_message:
+        label: Send a message to a candidate
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_skip_job:
+        label: Skip a job match
+        approval_policy: fresh_consent_only
+      tool_start_conversation:
+        label: Start a conversation with a candidate
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_submit_feedback:
+        label: Send feedback to Himalayas
+        approval_policy: fresh_consent_only
+      tool_update_account:
+        label: Update the account’s time zone
+        approval_policy: fresh_consent_only
+      tool_update_company_job:
+        label: Update a company job posting
+        approval_policy: fresh_consent_only
+      tool_update_company_profile:
+        label: Update the company profile
+        approval_policy: fresh_consent_only
+      tool_update_company_tech_stack:
+        label: Update the company’s technology stack
+        approval_policy: fresh_consent_only
+      tool_update_document:
+        label: Update a resume or cover letter
+        approval_policy: fresh_consent_only
+      tool_update_education:
+        label: Update an education entry
+        approval_policy: fresh_consent_only
+      tool_update_email_preferences:
+        label: Update email preferences
+        approval_policy: fresh_consent_only
+      tool_update_experience:
+        label: Update a work experience entry
+        approval_policy: fresh_consent_only
+      tool_update_job_status:
+        label: Update an application’s status
+        approval_policy: fresh_consent_only
+      tool_update_profile:
+        label: Edit job profile details and visibility
+        approval_phrase: update the profile, including whether employers can find it and whether the contact email is shown
+        approval_policy: fresh_consent_only
+      tool_update_profile_photo:
+        label: Update the profile photo
+        approval_policy: fresh_consent_only
+      tool_update_saved_answer:
+        label: Update a saved application answer
+        approval_policy: fresh_consent_only
+      tool_update_tech_stack:
+        label: Update your listed technologies
+        approval_policy: fresh_consent_only
+      tool_use_headshot_as_profile_photo:
+        label: Use a headshot as the profile photo
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_check_job_payment_status:
+        label: Check job payment status
+      tool_get_coach_chat:
+        label: View a career coaching chat
+      tool_get_companies:
+        label: Browse remote companies
+      tool_get_company_details:
+        label: Get company details
+      tool_get_company_perks:
+        label: Get company perks
+      tool_get_company_profile:
+        label: View the employer’s company profile
+      tool_get_conversation:
+        label: Read a candidate conversation
+      tool_get_correct_country_name:
+        label: Look up a country by name
+      tool_get_document:
+        label: View a resume or cover letter
+      tool_get_headshots_link:
+        label: Get a link to AI headshots
+      tool_get_interview_practice_link:
+        label: Get a link to interview practice
+        approval_policy: fresh_consent_only
+      tool_get_interview_results:
+        label: Get interview practice results
+      tool_get_job_details:
+        label: Get job details
+      tool_get_jobs:
+        label: Browse remote jobs
+      tool_get_my_conversation:
+        label: View a job seeker inbox conversation
+      tool_get_my_profile:
+        label: View your Himalayas profile
+      tool_get_related_jobs:
+        label: Get related jobs
+      tool_get_remote_work_statistics:
+        label: Get remote work statistics
+      tool_get_salary_data:
+        label: Get salary data
+      tool_get_saved_jobs:
+        label: Get saved jobs
+      tool_get_talent_profile:
+        label: View a candidate’s profile
+      tool_list_coach_chats:
+        label: List career coach chats
+      tool_list_company_jobs:
+        label: List company jobs
+      tool_list_conversations:
+        label: List employer conversations
+      tool_list_documents:
+        label: List resumes and cover letters
+      tool_list_headshots:
+        label: List headshots
+      tool_list_interviews:
+        label: List interview practice sessions
+      tool_list_my_conversations:
+        label: List job seeker inbox conversations
+      tool_list_notifications:
+        label: List notifications
+        response_guard: disabled
+      tool_list_saved_answers:
+        label: List saved application answers
+      tool_search_companies:
+        label: Search remote companies
+      tool_search_jobs:
+        label: Search remote jobs
+      tool_search_talent:
+        label: Search talent
+        approval_policy: fresh_consent_only
+      tool_show_company_job:
+        label: View a company job posting
+surrogation:
+  name: himalayas
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.himalayas.app
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Himalayas
+    text: Muse will access things like job listings, profiles, application documents and interview results,
+      and can update profiles, create or delete job listings, with payments supported through Himalayas.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve
+      AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+      united_kingdom:
+        omit: true
+      country_br:
+        omit: true
+      country_au:
+        omit: true
+  - Muse will exchange info with Himalayas. To learn more, view their [terms](https://himalayas.app/terms)
+    and [privacy policy](https://himalayas.app/privacy).

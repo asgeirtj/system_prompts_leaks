@@ -1,0 +1,10 @@
+id: frank_ai_researcher
+title: "Frank AI Researcher"
+description: "Connect Frank AI Researcher to Muse to set up and manage AI-powered customer research studies without leaving your workflow. You can create and publish research studies, build structured interview guides with topics and questions, review completed interviews and transcripts, manage products, and configure website widgets to collect participant responses directly on your site. An active Frank account and access to the relevant Frank workspace are required."
+aliases: [frank-ai-researcher-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,10 @@
+id: royalbook
+title: "RoyalBook"
+description: "RoyalBook connects your barber calendar to Muse so you can check your schedule, find open slots, book or reschedule appointments, block off time, confirm or cancel client requests, record cash tips and payment methods, review your business analytics, check your payout balance and subscription, browse client profiles, read your reviews, and send announcements to all your clients — all by asking in plain language. Requires an active RoyalBook Barber Pro account."
+aliases: [royalbook-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

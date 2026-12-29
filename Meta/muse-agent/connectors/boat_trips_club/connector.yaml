@@ -1,0 +1,10 @@
+id: boat_trips_club
+title: "Boat Trips Club"
+description: "Explore boat tours, catamarans and yacht charters with Boat Trips Club."
+aliases: [boat-trips-club-connector-cli]
+search_terms: [boat tours, yacht charters, catamarans, things to do, travel]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

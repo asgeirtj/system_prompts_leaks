@@ -1,0 +1,179 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  client_id: "12032251177509.12069390060453"
+  provider: slack
+  required: true
+  mcp:
+    endpoint: https://mcp.slack.com/mcp
+    request_timeout_seconds: 60
+    oauth:
+      type: oauth
+      authorization_url: https://slack.com/oauth/v2_user/authorize
+      token_url: https://slack.com/api/oauth.v2.user.access
+      scope: canvases:read,canvases:write,channels:history,channels:read,channels:write,chat:write,emoji:read,files:read,files:write,groups:history,groups:read,groups:write,im:history,im:read,im:write,lists:read,lists:write,mpim:history,mpim:read,mpim:write,reactions:read,reactions:write,search:read.files,search:read.im,search:read.mpim,search:read.private,search:read.public,search:read.users,users:read,users:read.email
+    tool_names:
+      search.read:
+        - slack_search_public
+        - slack_search_public_and_private
+      channels.read:
+        - slack_search_channels
+        - slack_list_user_channels
+        - slack_list_channel_members
+      users.read:
+        - slack_search_users
+        - slack_read_user_profile
+      messages.read:
+        - slack_read_channel
+        - slack_read_thread
+        - slack_read_list_comments
+      canvases.read:
+        - slack_read_canvas
+      lists.read:
+        - slack_read_list
+      emoji.read:
+        - slack_search_emojis
+      reactions.read:
+        - slack_get_reactions
+      messages.send:
+        - slack_send_message
+      messages.schedule:
+        - slack_schedule_message
+      reactions.add:
+        - slack_add_reaction
+      conversations.create:
+        - slack_create_conversation
+      canvases.create:
+        - slack_create_canvas
+      canvases.update:
+        - slack_update_canvas
+      lists.write:
+        - slack_create_list
+        - slack_add_list_record
+        - slack_update_list_record
+      lists.comment:
+        - slack_add_list_comment
+        - slack_update_list_comment
+      drafts.create:
+        - slack_send_message_draft
+connector: slack
+category: business
+display_name: Slack
+description: Manage messages in your workspaces
+icon: slack
+request_quota:
+  mode: shadow
+  workers: [slack]
+  queries_per_minute: 50
+  burst: 10
+cli:
+  binary: slack
+  skill: slack
+  service: slack
+# Slack's fixed Marketplace consent requests the complete provider-documented
+# scope set. This connector does not use progressive OAuth grants.
+declarable_scopes: []
+# Slack message searches return message content even though they authorize
+# under a separate Search Slack permission. Reaction reads can carry the
+# message they describe. The worker refuses these whole while message reads
+# are not allowed; the MCP response has no trusted partial projection.
+data_classes:
+  message_content:
+    governed_by: messages.read
+    emitted_by:
+      - search.read
+      - reactions.read
+peer_connection_default: ask
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    methods:
+      search.read:
+        label: Search Slack
+        approval_phrase: search Slack
+      channels.read:
+        label: Read channels and members
+        approval_phrase: read channels and members in Slack
+      users.read:
+        label: Read user profiles
+        approval_phrase: read user profiles in Slack
+      messages.read:
+        label: Read messages and threads
+        approval_phrase: read messages and threads in Slack
+      canvases.read:
+        label: Read canvases
+        approval_phrase: read canvases in Slack
+      lists.read:
+        label: Read lists
+        approval_phrase: read lists in Slack
+      emoji.read:
+        label: Search custom emoji
+        approval_phrase: search custom emoji in Slack
+      reactions.read:
+        label: Read message reactions
+        approval_phrase: read message reactions in Slack
+  write:
+    default: ask
+    label: Write permissions
+    methods:
+      messages.send:
+        consent_policy: [eu_approve_each_send]
+        label: Send messages
+        approval_phrase: send this message in Slack
+      messages.schedule:
+        consent_policy: [eu_approve_each_send]
+        label: Schedule messages
+        approval_phrase: schedule this message in Slack
+      drafts.create:
+        label: Create message drafts
+        approval_phrase: create this message draft in Slack
+      reactions.add:
+        label: Add reactions
+        approval_phrase: add this reaction in Slack
+      conversations.create:
+        label: Create conversations
+        approval_phrase: create this conversation in Slack
+      canvases.create:
+        label: Create canvases
+        approval_phrase: create this canvas in Slack
+      canvases.update:
+        label: Update canvases
+        approval_phrase: update this canvas in Slack
+      lists.write:
+        label: Create lists and edit items
+        approval_phrase: create a list or change list items in Slack
+      lists.comment:
+        consent_policy: [eu_approve_each_send]
+        label: Comment on lists
+        approval_phrase: post or edit this comment on a Slack list item
+commands:
+  status: null
+  authorize-url: null
+  exchange-code: null
+  disconnect: null
+  refresh: null
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Slack"
+      text: "Muse will access things like channels, messages, threads, files and member profiles."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+        united_kingdom:
+          omit: true
+        country_br:
+          omit: true
+        country_au:
+          omit: true
+    - "Muse will exchange info with Slack. To learn more, view their [terms](https://slack.com/terms-of-service/user) and [privacy policy](https://slack.com/trust/privacy/privacy-policy)."

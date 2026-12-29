@@ -1,0 +1,591 @@
+connector: ai_manga_studio
+icon: ai_manga_studio
+version: 1
+display_name: AI Manga Studio
+description: Create and edit manga pages and story plans in AI Manga Studio
+cli:
+  binary: ai-manga-studio-connector-cli
+  skill: ai_manga_studio
+auth:
+  provider: ai_manga_studio
+  required: true
+  mcp:
+    endpoint: https://mcp.ai-manga-s.com/muse
+    oauth:
+      type: oauth
+      authorization_url: https://clerk.ai-manga-s.com/oauth/authorize
+      token_url: https://clerk.ai-manga-s.com/oauth/token
+      token_endpoint_auth_method: none
+      scope: email offline_access openid profile
+      resource: https://mcp.ai-manga-s.com/muse
+    tool_names:
+      tool_add_bubble:
+      - add_bubble
+      tool_add_character:
+      - add_character
+      tool_add_effect:
+      - add_effect
+      tool_add_page:
+      - add_page
+      tool_add_panel:
+      - add_panel
+      tool_add_text:
+      - add_text
+      tool_app_status:
+      - app_status
+      tool_apply_location_to_panel:
+      - apply_location_to_panel
+      tool_clear_page_art:
+      - clear_page_art
+      tool_create_work:
+      - create_work
+      tool_delete_page:
+      - delete_page
+      tool_duplicate_bubble:
+      - duplicate_bubble
+      tool_duplicate_panel:
+      - duplicate_panel
+      tool_duplicate_text:
+      - duplicate_text
+      tool_erase_effect:
+      - erase_effect
+      tool_extract_panel_overlay:
+      - extract_panel_overlay
+      tool_get_page_materials:
+      - get_page_materials
+      tool_get_panel_image:
+      - get_panel_image
+      tool_get_work:
+      - get_work
+      tool_link_account:
+      - link_account
+      tool_list_art_styles:
+      - list_art_styles
+      tool_list_bubble_shapes:
+      - list_bubble_shapes
+      tool_list_bubbles:
+      - list_bubbles
+      tool_list_characters:
+      - list_characters
+      tool_list_effects:
+      - list_effects
+      tool_list_layers:
+      - list_layers
+      tool_list_layouts:
+      - list_layouts
+      tool_list_locations:
+      - list_locations
+      tool_list_props:
+      - list_props
+      tool_list_works:
+      - list_works
+      tool_merge_bubbles:
+      - merge_bubbles
+      tool_move_page:
+      - move_page
+      tool_move_panel:
+      - move_panel
+      tool_planning_add_character:
+      - planning_add_character
+      tool_planning_add_foreshadowing:
+      - planning_add_foreshadowing
+      tool_planning_add_location:
+      - planning_add_location
+      tool_planning_add_prop:
+      - planning_add_prop
+      tool_planning_add_relationship:
+      - planning_add_relationship
+      tool_planning_add_setting_note:
+      - planning_add_setting_note
+      tool_planning_create:
+      - planning_create
+      tool_planning_generate_volume:
+      - planning_generate_volume
+      tool_planning_generate_work:
+      - planning_generate_work
+      tool_planning_get:
+      - planning_get
+      tool_planning_list:
+      - planning_list
+      tool_planning_remove_character:
+      - planning_remove_character
+      tool_planning_remove_foreshadowing:
+      - planning_remove_foreshadowing
+      tool_planning_remove_location:
+      - planning_remove_location
+      tool_planning_remove_prop:
+      - planning_remove_prop
+      tool_planning_remove_relationship:
+      - planning_remove_relationship
+      tool_planning_remove_setting_note:
+      - planning_remove_setting_note
+      tool_planning_resolve_foreshadowing:
+      - planning_resolve_foreshadowing
+      tool_planning_set_character_image:
+      - planning_set_character_image
+      tool_planning_set_episodes:
+      - planning_set_episodes
+      tool_planning_set_location_image:
+      - planning_set_location_image
+      tool_planning_set_prop_image:
+      - planning_set_prop_image
+      tool_planning_set_relationships:
+      - planning_set_relationships
+      tool_planning_set_series:
+      - planning_set_series
+      tool_planning_set_setting_notes:
+      - planning_set_setting_notes
+      tool_planning_unresolve_foreshadowing:
+      - planning_unresolve_foreshadowing
+      tool_planning_update_character:
+      - planning_update_character
+      tool_planning_update_episode:
+      - planning_update_episode
+      tool_planning_update_location:
+      - planning_update_location
+      tool_planning_update_panel:
+      - planning_update_panel
+      tool_planning_update_prop:
+      - planning_update_prop
+      tool_planning_update_relationship:
+      - planning_update_relationship
+      tool_remove_bubble:
+      - remove_bubble
+      tool_remove_character:
+      - remove_character
+      tool_remove_dialogue:
+      - remove_dialogue
+      tool_remove_effect:
+      - remove_effect
+      tool_remove_layer:
+      - remove_layer
+      tool_remove_location:
+      - remove_location
+      tool_remove_overlay:
+      - remove_overlay
+      tool_remove_panel:
+      - remove_panel
+      tool_remove_prop:
+      - remove_prop
+      tool_remove_text:
+      - remove_text
+      tool_rename_layer:
+      - rename_layer
+      tool_reorder_bubble:
+      - reorder_bubble
+      tool_reorder_layer:
+      - reorder_layer
+      tool_reorder_text:
+      - reorder_text
+      tool_reset_effect_mask:
+      - reset_effect_mask
+      tool_reset_panel:
+      - reset_panel
+      tool_resize_panel:
+      - resize_panel
+      tool_set_art_style:
+      - set_art_style
+      tool_set_character_costume:
+      - set_character_costume
+      tool_set_character_image:
+      - set_character_image
+      tool_set_layer_flip:
+      - set_layer_flip
+      tool_set_layer_offset:
+      - set_layer_offset
+      tool_set_layer_visibility:
+      - set_layer_visibility
+      tool_set_overlay_opacity:
+      - set_overlay_opacity
+      tool_set_page_layout:
+      - set_page_layout
+      tool_set_panel_border:
+      - set_panel_border
+      tool_set_panel_costume:
+      - set_panel_costume
+      tool_set_panel_shape:
+      - set_panel_shape
+      tool_set_reference_image:
+      - set_reference_image
+      tool_set_storyboard:
+      - set_storyboard
+      tool_set_text_ruby:
+      - set_text_ruby
+      tool_undo:
+      - undo
+      tool_unmerge_bubble:
+      - unmerge_bubble
+      tool_update_bubble:
+      - update_bubble
+      tool_update_character:
+      - update_character
+      tool_update_dialogue:
+      - update_dialogue
+      tool_update_effect:
+      - update_effect
+      tool_update_location:
+      - update_location
+      tool_update_panel:
+      - update_panel
+      tool_update_prop:
+      - update_prop
+      tool_update_text:
+      - update_text
+      tool_update_work:
+      - update_work
+    protocol_version: '2025-11-25'
+  client_id: 4qQHRSzVNssHqVsH
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_add_bubble:
+        label: Add a speech bubble
+        approval_policy: fresh_consent_only
+      tool_add_character:
+        label: Add a character
+        approval_policy: fresh_consent_only
+      tool_add_effect:
+        label: Add an effect to a panel
+        approval_policy: fresh_consent_only
+      tool_add_page:
+        label: Add a page
+        approval_policy: fresh_consent_only
+      tool_add_panel:
+        label: Add a panel to a page
+        approval_policy: fresh_consent_only
+      tool_add_text:
+        label: Add a text block
+        approval_policy: fresh_consent_only
+      tool_apply_location_to_panel:
+        label: Use a location image as a panel background
+        approval_policy: fresh_consent_only
+      tool_clear_page_art:
+        label: Clear the artwork of a page
+        approval_policy: fresh_consent_only
+      tool_create_work:
+        label: Create a work
+        approval_policy: fresh_consent_only
+      tool_delete_page:
+        label: Delete a page
+        approval_policy: fresh_consent_only
+      tool_duplicate_bubble:
+        label: Duplicate a speech bubble
+        approval_policy: fresh_consent_only
+      tool_duplicate_panel:
+        label: Duplicate a panel
+        approval_policy: fresh_consent_only
+      tool_duplicate_text:
+        label: Duplicate a text block
+        approval_policy: fresh_consent_only
+      tool_erase_effect:
+        label: Erase part of a panel effect
+        approval_policy: fresh_consent_only
+      tool_extract_panel_overlay:
+        label: Move a panel layer out of its frame
+        approval_policy: fresh_consent_only
+      tool_link_account:
+        label: Link AI Manga Studio
+        approval_policy: fresh_consent_only
+      tool_merge_bubbles:
+        label: Merge two speech bubbles
+        approval_policy: fresh_consent_only
+      tool_move_page:
+        label: Move a page
+        approval_policy: fresh_consent_only
+      tool_move_panel:
+        label: Move a panel
+        approval_policy: fresh_consent_only
+      tool_planning_add_character:
+        label: Add a character to a planning project
+        approval_policy: fresh_consent_only
+      tool_planning_add_foreshadowing:
+        label: Add a foreshadowing to a planning project
+        approval_policy: fresh_consent_only
+      tool_planning_add_location:
+        label: Add a location to a planning project
+        approval_policy: fresh_consent_only
+      tool_planning_add_prop:
+        label: Add a prop to a planning project
+        approval_policy: fresh_consent_only
+      tool_planning_add_relationship:
+        label: Add a relationship to a planning project
+        approval_policy: fresh_consent_only
+      tool_planning_add_setting_note:
+        label: Add a setting note to a planning project
+        approval_policy: fresh_consent_only
+      tool_planning_create:
+        label: Create a planning project
+        approval_policy: fresh_consent_only
+      tool_planning_generate_volume:
+        label: Make one volume from all episodes
+        approval_policy: fresh_consent_only
+      tool_planning_generate_work:
+        label: Make a work from an episode
+        approval_policy: fresh_consent_only
+      tool_planning_remove_character:
+        label: Remove a character from a planning project
+        approval_policy: fresh_consent_only
+      tool_planning_remove_foreshadowing:
+        label: Remove a foreshadowing from a planning project
+        approval_policy: fresh_consent_only
+      tool_planning_remove_location:
+        label: Remove a location from a planning project
+        approval_policy: fresh_consent_only
+      tool_planning_remove_prop:
+        label: Remove a prop from a planning project
+        approval_policy: fresh_consent_only
+      tool_planning_remove_relationship:
+        label: Remove a relationship from a planning project
+        approval_policy: fresh_consent_only
+      tool_planning_remove_setting_note:
+        label: Remove a setting note from a planning project
+        approval_policy: fresh_consent_only
+      tool_planning_resolve_foreshadowing:
+        label: Mark a foreshadowing as resolved
+        approval_policy: fresh_consent_only
+      tool_planning_set_character_image:
+        label: Set the sheet or face of a character
+        approval_policy: fresh_consent_only
+      tool_planning_set_episodes:
+        label: Replace the episode list
+        approval_policy: fresh_consent_only
+      tool_planning_set_location_image:
+        label: Set the image of a location card
+        approval_policy: fresh_consent_only
+      tool_planning_set_prop_image:
+        label: Set the image of a prop card
+        approval_policy: fresh_consent_only
+      tool_planning_set_relationships:
+        label: Replace the relationship chart
+        approval_policy: fresh_consent_only
+      tool_planning_set_series:
+        label: Change the series details
+        approval_policy: fresh_consent_only
+      tool_planning_set_setting_notes:
+        label: Replace the setting notes
+        approval_policy: fresh_consent_only
+      tool_planning_unresolve_foreshadowing:
+        label: Mark a foreshadowing as not resolved
+        approval_policy: fresh_consent_only
+      tool_planning_update_character:
+        label: Change a character of a planning project
+        approval_policy: fresh_consent_only
+      tool_planning_update_episode:
+        label: Change an episode of a planning project
+        approval_policy: fresh_consent_only
+      tool_planning_update_location:
+        label: Change a location of a planning project
+        approval_policy: fresh_consent_only
+      tool_planning_update_panel:
+        label: Change a panel of a planning project
+        approval_policy: fresh_consent_only
+      tool_planning_update_prop:
+        label: Change a prop of a planning project
+        approval_policy: fresh_consent_only
+      tool_planning_update_relationship:
+        label: Change a relationship of a planning project
+        approval_policy: fresh_consent_only
+      tool_remove_bubble:
+        label: Remove a speech bubble
+        approval_policy: fresh_consent_only
+      tool_remove_character:
+        label: Remove a character
+        approval_policy: fresh_consent_only
+      tool_remove_dialogue:
+        label: Remove one dialogue line
+        approval_policy: fresh_consent_only
+      tool_remove_effect:
+        label: Remove the effect of a panel
+        approval_policy: fresh_consent_only
+      tool_remove_layer:
+        label: Remove a layer inside a panel
+        approval_policy: fresh_consent_only
+      tool_remove_location:
+        label: Remove a location
+        approval_policy: fresh_consent_only
+      tool_remove_overlay:
+        label: Remove an overlay
+        approval_policy: fresh_consent_only
+      tool_remove_panel:
+        label: Remove a panel
+        approval_policy: fresh_consent_only
+      tool_remove_prop:
+        label: Remove a prop
+        approval_policy: fresh_consent_only
+      tool_remove_text:
+        label: Remove a text block
+        approval_policy: fresh_consent_only
+      tool_rename_layer:
+        label: Rename a layer
+        approval_policy: fresh_consent_only
+      tool_reorder_bubble:
+        label: Change the stacking order of a speech bubble
+        approval_policy: fresh_consent_only
+      tool_reorder_layer:
+        label: Change the layer order
+        approval_policy: fresh_consent_only
+      tool_reorder_text:
+        label: Change the stacking order of a text block
+        approval_policy: fresh_consent_only
+      tool_reset_effect_mask:
+        label: Restore erased parts of an effect
+        approval_policy: fresh_consent_only
+      tool_reset_panel:
+        label: Reset a panel
+        approval_policy: fresh_consent_only
+      tool_resize_panel:
+        label: Move and resize a panel
+        approval_policy: fresh_consent_only
+      tool_set_art_style:
+        label: Set the art style of a work
+        approval_policy: fresh_consent_only
+      tool_set_character_costume:
+        label: Set costume B or C of a character
+        approval_policy: fresh_consent_only
+      tool_set_character_image:
+        label: Set the character sheet or face of a character
+        approval_policy: fresh_consent_only
+      tool_set_layer_flip:
+        label: Flip an image inside a panel
+        approval_policy: fresh_consent_only
+      tool_set_layer_offset:
+        label: Move or zoom an image inside a panel
+        approval_policy: fresh_consent_only
+      tool_set_layer_visibility:
+        label: Show or hide a layer
+        approval_policy: fresh_consent_only
+      tool_set_overlay_opacity:
+        label: Change the opacity of an overlay
+        approval_policy: fresh_consent_only
+      tool_set_page_layout:
+        label: Change the panel layout of a page
+        approval_policy: fresh_consent_only
+      tool_set_panel_border:
+        label: Change the border of a panel
+        approval_policy: fresh_consent_only
+      tool_set_panel_costume:
+        label: Choose a costume for one panel
+        approval_policy: fresh_consent_only
+      tool_set_panel_shape:
+        label: Change the shape of a panel
+        approval_policy: fresh_consent_only
+      tool_set_reference_image:
+        label: Set the reference image of a panel
+        approval_policy: fresh_consent_only
+      tool_set_storyboard:
+        label: Write the storyboard
+        approval_policy: fresh_consent_only
+      tool_set_text_ruby:
+        label: Add or clear ruby (furigana)
+        approval_policy: fresh_consent_only
+      tool_undo:
+        label: Undo the last change
+        approval_policy: fresh_consent_only
+      tool_unmerge_bubble:
+        label: Unmerge a speech bubble
+        approval_policy: fresh_consent_only
+      tool_update_bubble:
+        label: Change a speech bubble
+        approval_policy: fresh_consent_only
+      tool_update_character:
+        label: Change a character
+        approval_policy: fresh_consent_only
+      tool_update_dialogue:
+        label: Change one dialogue line
+        approval_policy: fresh_consent_only
+      tool_update_effect:
+        label: Change the effect of a panel
+        approval_policy: fresh_consent_only
+      tool_update_location:
+        label: Rename or describe a location
+        approval_policy: fresh_consent_only
+      tool_update_panel:
+        label: Change the content of a panel
+        approval_policy: fresh_consent_only
+      tool_update_prop:
+        label: Rename or describe a prop
+        approval_policy: fresh_consent_only
+      tool_update_text:
+        label: Change a text block
+        approval_policy: fresh_consent_only
+      tool_update_work:
+        label: Change the title, synopsis or world setting
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_app_status:
+        label: Check account status
+      tool_get_page_materials:
+        label: Get the drawing materials of a page
+      tool_get_panel_image:
+        label: Get the image of a panel
+      tool_get_work:
+        label: Read a work
+      tool_list_art_styles:
+        label: List art styles
+      tool_list_bubble_shapes:
+        label: List speech bubble shapes
+      tool_list_bubbles:
+        label: List the speech bubbles of a page
+      tool_list_characters:
+        label: List the characters of a work
+      tool_list_effects:
+        label: List panel effects
+      tool_list_layers:
+        label: List the layers of a page
+      tool_list_layouts:
+        label: List panel layouts
+      tool_list_locations:
+        label: List the locations of a work
+      tool_list_props:
+        label: List the props of a work
+      tool_list_works:
+        label: List works
+      tool_planning_get:
+        label: Read a planning project
+      tool_planning_list:
+        label: List planning projects
+surrogation:
+  name: ai_manga_studio
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - clerk.ai-manga-s.com
+  - mcp.ai-manga-s.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with AI Manga Studio
+    text: Muse will access things like your manga works, pages, panels, characters, locations, props and
+      story plans, and can create, edit, rearrange and delete pages, panels, artwork, dialogue and planning
+      notes.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with AI Manga Studio. To learn more, view their [terms](https://ai-manga-s.com/terms-en.html)
+    and [privacy policy](https://ai-manga-s.com/privacy-policy.html?lang=en).

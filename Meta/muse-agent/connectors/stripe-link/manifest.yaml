@@ -1,0 +1,63 @@
+version: 1
+metadata:
+  visible_in_settings: true
+  # Stripe calls Link "Onelink" for UK accounts.
+  branding_by_country:
+    GB:
+      display_name: Onelink
+auth:
+  provider: stripe-link
+  required: true
+connector: stripe-link
+category: wallet
+display_name: Link
+icon: stripe
+description: Check out with a one-time card for each purchase
+request_quota:
+  mode: shadow
+  workers:
+    - stripe-link
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    methods:
+      financial_insights:
+        label: Read transactions
+        requires_capabilities:
+          - financial_insights
+  write:
+    default: ask
+    label: Write and delete permissions
+    methods:
+      spend_requests.create_delegated:
+        approval_policy: dedicated_consent
+        label: Create spend requests
+      spend_requests.transfer_ownership:
+        approval_policy: dedicated_consent
+        label: Manage spend requests
+
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Link by Stripe"
+      text: "Muse will access things like the last four digits of your credit card and your address. It will automatically be updated with the latest information, so it can help you keep up with what’s important to you. Muse cannot access your full credit card details, account or routing numbers."
+      variants:
+        united_kingdom:
+          title: "Level up with Onelink by Stripe"
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://www.facebook.com/privacy/genai/)"
+      variants:
+        european_region:
+          omit: true
+    - text: "Muse will exchange info with Link by Stripe. To learn more, view their [terms](https://stripe.com/legal/link) and [privacy policy](https://stripe.com/privacy)."
+      variants:
+        # Stripe calls Link "Onelink" for UK accounts, with its own terms.
+        united_kingdom:
+          text: "Muse will exchange info with Onelink by Stripe. To learn more, view their [terms](https://stripe.com/gb/legal/onelink) and [privacy policy](https://stripe.com/privacy)."

@@ -1,0 +1,65 @@
+version: 1
+gating:
+  allowed_countries: [US]
+metadata:
+  visible_in_settings: true
+  collapse_approval_details: true
+auth:
+  provider: sweetgreen
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://order.sweetgreen.com/mcp
+    # The server's widget-only tools are not bound.
+    tool_names:
+      menus.read:
+      - find_location_candidates
+      - render_location_candidates
+      - search_delivery_addresses
+      - find_delivery_location
+      - inspect_menu
+      - show_full_menu
+      - search_menu
+      - inspect_product_customization
+      bag.manage:
+      - update_proposed_bag
+      - render_proposed_bag
+      - create_checkout_link
+connector: sweetgreen
+display_name: Sweetgreen
+icon: sweetgreen
+description: Find US Sweetgreen restaurants and menus, build a bag and get a checkout link.
+cli:
+  binary: sweetgreen
+  skill: sweetgreen
+  service: sweetgreen
+declarable_scopes: []
+actions:
+  read:
+    default: ask
+    label: Read Sweetgreen
+    methods:
+      menus.read:
+        label: Find restaurants and read menus
+        approval_phrase: find Sweetgreen restaurants or read their menus
+      # The bag is held by the caller and the checkout link places no order.
+      bag.manage:
+        label: Build a bag and checkout link
+        approval_phrase: build a Sweetgreen bag or checkout link
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: Level up with Sweetgreen
+      text: Muse will access things like restaurants, menus, prices, nutrition, allergens and the area or delivery address you give.
+    - icon: info
+      title: You choose what Muse can do
+      text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings.
+    - icon: caution
+      title: Keep an eye on things
+      text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+    - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+      variants:
+        european_region:
+          omit: true
+    - Muse will exchange info with Sweetgreen. To learn more, view their [terms](https://www.sweetgreen.com/terms) and [privacy policy](https://www.sweetgreen.com/privacy-policy).

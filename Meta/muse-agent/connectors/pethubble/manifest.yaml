@@ -1,0 +1,174 @@
+connector: pethubble
+icon: pethubble
+version: 1
+display_name: PetHubble
+description: Track your pets' health records, medications and reminders with PetHubble
+cli:
+  binary: pethubble-connector-cli
+  skill: pethubble
+auth:
+  provider: pethubble
+  required: true
+  mcp:
+    endpoint: https://app.pethubble.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://app.pethubble.com/authorize
+      token_url: https://app.pethubble.com/token
+      token_endpoint_auth_method: none
+      scope: read write
+      registration_url: https://app.pethubble.com/register
+      resource: https://app.pethubble.com/mcp
+    tool_names:
+      tool_describe_schema:
+      - describe_schema
+      tool_get_active_walk:
+      - get_active_walk
+      tool_get_care_instructions:
+      - get_care_instructions
+      tool_get_document_details:
+      - get_document_details
+      tool_get_dose_history:
+      - get_dose_history
+      tool_get_insurance_info:
+      - get_insurance_info
+      tool_get_medical_info:
+      - get_medical_info
+      tool_get_medication_dose_history:
+      - get_medication_dose_history
+      tool_get_pet_details:
+      - get_pet_details
+      tool_get_pet_summaries:
+      - get_pet_summaries
+      tool_get_vet_contact:
+      - get_vet_contact
+      tool_get_vet_reports:
+      - get_vet_reports
+      tool_get_walk_leaderboard:
+      - get_walk_leaderboard
+      tool_list_allergies:
+      - list_allergies
+      tool_list_appointments:
+      - list_appointments
+      tool_list_conditions:
+      - list_conditions
+      tool_list_documents:
+      - list_documents
+      tool_list_medications:
+      - list_medications
+      tool_list_pets:
+      - list_pets
+      tool_list_procedures:
+      - list_procedures
+      tool_list_reminders:
+      - list_reminders
+      tool_list_symptoms:
+      - list_symptoms
+      tool_list_treatment_plans:
+      - list_treatment_plans
+      tool_list_vaccinations:
+      - list_vaccinations
+      tool_list_walks:
+      - list_walks
+      tool_list_weight_history:
+      - list_weight_history
+      tool_query_records:
+      - query_records
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_describe_schema:
+        label: Describe record types
+      tool_get_active_walk:
+        label: Get the walk in progress
+      tool_get_care_instructions:
+        label: Get care instructions
+      tool_get_document_details:
+        label: Get document details
+      tool_get_dose_history:
+        label: Get dose history
+      tool_get_insurance_info:
+        label: Get insurance info
+      tool_get_medical_info:
+        label: Get medical info
+      tool_get_medication_dose_history:
+        label: Get a medication's dose history
+      tool_get_pet_details:
+        label: Get pet details
+      tool_get_pet_summaries:
+        label: Get pet summaries
+      tool_get_vet_contact:
+        label: Get vet contact
+      tool_get_vet_reports:
+        label: Get vet reports
+      tool_get_walk_leaderboard:
+        label: Get the walk leaderboard
+      tool_list_allergies:
+        label: List allergies
+      tool_list_appointments:
+        label: List appointments
+      tool_list_conditions:
+        label: List health conditions
+      tool_list_documents:
+        label: List documents
+      tool_list_medications:
+        label: List medications
+      tool_list_pets:
+        label: List pets
+      tool_list_procedures:
+        label: List procedures
+      tool_list_reminders:
+        label: List reminders
+      tool_list_symptoms:
+        label: List symptoms
+      tool_list_treatment_plans:
+        label: List treatment plans
+      tool_list_vaccinations:
+        label: List vaccinations
+      tool_list_walks:
+        label: List walks
+      tool_list_weight_history:
+        label: Get weight history
+      tool_query_records:
+        label: Search records
+surrogation:
+  name: pethubble
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - app.pethubble.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with PetHubble
+    text: Muse will access things like your pets' profiles, medical records, medications, vaccinations,
+      appointments, reminders, weight, insurance and vet details, and can create and update records, log
+      doses and manage reminders.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with PetHubble. To learn more, view their [terms](https://pethubble.com/terms-conditions/)
+    and [privacy policy](https://pethubble.com/privacy-policy/).

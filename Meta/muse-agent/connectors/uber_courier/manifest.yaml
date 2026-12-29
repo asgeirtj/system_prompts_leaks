@@ -1,0 +1,110 @@
+version: 1
+gating:
+  allowed_countries: [US, CA, IN, MX]
+metadata:
+  visible_in_settings: true
+  branding_by_country:
+    IN:
+      display_name: Uber (Parcel)
+      description: Send and receive items with Uber Parcel service, and use other Uber services as they become available
+auth:
+  provider: uber_courier
+  client_id: "5i9EIAVDy1k7OOG5zGT2fNaOqcxoDI8S"
+  required: true
+  authorization_query:
+    prompt: consent
+cli:
+  binary: uber-courier
+  skill: uber_courier
+connector: uber_courier
+display_name: Uber (Courier)
+description: Send and receive items with Uber Courier service, and use other Uber services as they become available
+icon: uber_courier
+delivery_checkout:
+  terms_of_service:
+    default: https://www.uber.com/us/en/legal/courier-terms-and-conditions/
+    by_pickup_country:
+      CA: https://www.uber.com/ca/en/legal/courier-terms-and-conditions/
+      BR: https://www.uber.com/br/pt-br/legal/uber-connect-terms-and-conditions/
+      MX: https://www.uber.com/mx/es/legal/uber-connect-terms-and-conditions/
+      IN: https://www.uber.com/in/en/legal/courier-terms-and-conditions/
+request_quota:
+  mode: enforce
+  workers: [uber-courier]
+  queries_per_minute: 60
+  burst: 10
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    response_guard: disabled
+    methods:
+      deliveries.manage:
+        label: Access Courier delivery details
+        approval_phrase: manage your Uber Courier delivery
+  write:
+    default: ask
+    label: Write permissions
+    response_guard: disabled
+    methods:
+      orders.create:
+        purchase: merchant_saved
+        label: Request and pay for Courier delivery
+        approval_phrase: book and pay for this Uber Courier delivery
+        approval_button_variants:
+          parcel:
+            approval_phrase: book and pay for this Uber Parcel delivery
+        approval_policy: fresh_consent_only
+commands:
+  status: null
+  profile: deliveries.manage
+  authorize-url: null
+  exchange-code: null
+  refresh: null
+  disconnect: null
+  payment-summary: deliveries.manage
+  estimate: deliveries.manage
+  get-order: deliveries.manage
+  courier-home-link: deliveries.manage
+  cancellation-estimate: deliveries.manage
+  track-order: deliveries.manage
+  create-order: orders.create
+  cancel-order: deliveries.manage
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Uber (Courier)"
+      text: "Muse will access things like your profile information and saved payment methods to request Courier delivery."
+      variants:
+        country_in:
+          title: "Level up with Uber (Parcel)"
+          text: "Muse will access things like your profile information and saved payment methods to request Parcel delivery."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - text: "Muse will exchange info with Uber. To learn more, view their [terms](https://www.uber.com/legal/document/?name=general-terms-of-use) and [privacy policy](https://www.uber.com/legal/document/?name=privacy-notice)."
+      variants:
+        country_us:
+          text: "Muse will exchange info with Uber. To learn more, view their [terms](https://www.uber.com/us/en/legal/general-terms-of-use/) and [privacy policy](https://www.uber.com/global/en/legal/privacy-notice/)."
+        country_ca:
+          text: "Muse will exchange info with Uber. To learn more, view their [terms](https://www.uber.com/ca/en/legal/general-terms-of-use/) and [privacy policy](https://www.uber.com/global/en/legal/privacy-notice/)."
+        country_br:
+          text: "Muse will exchange info with Uber. To learn more, view their [terms](https://www.uber.com/br/pt-br/legal/general-terms-of-use/) and [privacy policy](https://www.uber.com/global/pt-br/legal/privacy-notice/)."
+        country_mx:
+          text: "Muse will exchange info with Uber. To learn more, view their [terms](https://www.uber.com/mx/es/legal/general-terms-of-use/) and [privacy policy](https://www.uber.com/global/es/legal/privacy-notice/)."
+        country_in:
+          text: "Muse will exchange info with Uber. To learn more, view their [terms](https://www.uber.com/in/en/legal/general-terms-of-use/) and [privacy policy](https://www.uber.com/global/en/legal/privacy-notice/)."
+# Per-account order limit, enforced by Sentinel
+# (hatch-sentinel/docs/checkout-handoff.md). Normal buyers rarely exceed it.
+connector_limits:
+  orders:
+    per_hour: 10
+    per_day: 20

@@ -1,0 +1,10 @@
+id: dns_doctor
+title: "DNS Doctor"
+description: "Check the email setup and DNS of any domain with DNS Doctor. You can scan for SPF, DKIM and DMARC problems, check records and global propagation, get DMARC records to publish, test how a real email from you authenticates, look up registration and check if names are free. With a free DNS Doctor account, you can also add domains to monitoring, read alerts and DMARC readiness, and get an email when a record change is live."
+aliases: [dns-doctor-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

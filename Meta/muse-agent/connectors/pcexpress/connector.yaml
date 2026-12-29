@@ -1,0 +1,24 @@
+id: pcexpress
+title: "PCExpress"
+description: "Shop Canadian groceries through PCExpress at its stores. Find nearby stores and products, manage the linked PCID account's cart and provide a retailer checkout link."
+aliases:
+  - pc express
+  - loblaw
+  - real canadian superstore
+  - atlantic superstore
+  - no frills
+  - fortinos
+  - maxi
+  - your independent grocer
+  - independent city market
+  - valu-mart
+  - zehrs
+  - provigo
+  - dominion
+  - wholesale club
+include_in_prompt: false
+require_auth: true
+availability:
+  confidential_vm: false
+auth:
+  authorize: cli

@@ -1,0 +1,10 @@
+id: circle
+title: "Circle"
+description: "Circle lets you run your online community from Muse. See members, spaces, courses and events, find members who need a nudge, manage access groups and paywalls, publish and pin posts, and schedule live sessions."
+aliases: [circle-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

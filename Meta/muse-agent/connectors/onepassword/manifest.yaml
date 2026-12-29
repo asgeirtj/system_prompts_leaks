@@ -1,0 +1,38 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  provider: onepassword
+  required: true
+cli:
+  binary: onepassword
+  skill: onepassword
+connector: onepassword
+category: productivity
+display_name: 1Password
+description: Securely use your passwords and vault items. You’ll need the 1Password app installed on this device.
+icon: onepassword
+actions:
+  read:
+    default: allow
+    label: Read information from 1Password
+    response_guard: disabled
+commands:
+  authorize-url: null
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with 1Password"
+      text: "Muse will use logins you choose to share."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with 1Password. To learn more, view their [terms](https://1password.com/legal/terms-of-service) and [privacy policy](https://1password.com/legal/privacy)."

@@ -1,0 +1,91 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  provider: granola
+  required: true
+  mcp:
+    endpoint: https://mcp.granola.ai/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://mcp-auth.granola.ai/oauth2/authorize
+      token_url: https://mcp-auth.granola.ai/oauth2/token
+      registration_url: https://mcp-auth.granola.ai/oauth2/register
+      scope: openid email profile offline_access
+    tool_names:
+      meetings.read: [get_account_info, get_agent_brief, get_meeting_transcript, get_meetings, list_meeting_folders, list_templates, search_meetings, search_transcripts]
+      attachments.read: [get_meeting_attachment]
+      notes.write: [create_meeting_note_from_transcript, generate_summary, update_meeting_title]
+      notes.edit: [update_private_notes, update_summary]
+      notes.share: [add_note_to_folder, create_folder, remove_note_from_folder, update_folder]
+      workspace.switch: [switch_workspace]
+connector: granola
+category: productivity
+display_name: Granola
+description: Find, review and organize your meeting notes
+icon: granola
+cli:
+  binary: granola-cli
+  skill: granola
+request_quota:
+  mode: enforce
+  workers:
+    - granola-cli
+  queries_per_minute: 100
+  burst: 50
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    response_guard: disabled
+    methods:
+      meetings.read:
+        label: Read meeting notes and transcripts
+        approval_phrase: read your Granola meetings, notes, summaries and transcripts
+      attachments.read:
+        label: View meeting screenshots and photos
+        approval_phrase: view Granola meeting screenshots and photos
+        default: ask
+  write:
+    default: ask
+    label: Write and delete permissions
+    response_guard: disabled
+    methods:
+      notes.write:
+        label: Create notes and summaries
+        approval_phrase: create Granola meeting notes or summaries, or rename meetings
+      notes.edit:
+        label: Edit summaries and private notes
+        approval_phrase: change the summary or your private notes for a Granola meeting
+      notes.share:
+        label: Manage folders
+        approval_phrase: create or edit Granola folders, or add or remove notes in them, which can change what other people see
+        approval_policy: fresh_consent_only
+      workspace.switch:
+        label: Switch workspaces
+        approval_phrase: change your default Granola workspace
+        approval_policy: fresh_consent_only
+commands:
+  status: null
+  authorize-url: null
+  exchange-code: null
+  refresh: null
+  disconnect: null
+
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Granola"
+      text: "Muse will access things like meeting notes, summaries, attendees, action items and transcripts."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Granola. To learn more, view their [terms](https://www.granola.ai/terms) and [privacy policy](https://www.granola.ai/privacy)."

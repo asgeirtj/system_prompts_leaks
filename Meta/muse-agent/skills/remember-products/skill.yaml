@@ -1,0 +1,7 @@
+name: remember_products
+title: "Remember Products"
+description: "Use when the user asks you to remember or save products you showed them, asks what products you remembered or saved, or asks to see, add to, remove from, move between or delete their saved product lists. Keeps each product's image, name, merchant and price, and shows remembered products again as product cards without a new search, refreshing catalog products' image, name and price first."
+category: "Shopping"
+include_in_prompt: true
+availability:
+  confidential_vm: true

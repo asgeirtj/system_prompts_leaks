@@ -1,0 +1,12 @@
+id: newt
+title: "NEWT"
+description: "Connect your NEWT account to search and compare hotels and tour packages across destinations such as Seoul, Hakone, Guam, Taipei, and more. Look up available rooms by dates and guest count, check prices in JPY, review cancellation terms, and get a booking link to complete payment on newt.net. You can also check the status of existing bookings, view hotel and flight details, and build a trip itinerary from your NEWT reservations. A NEWT account is required; booking pages are in Japanese."
+aliases: [newt-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true
+  gk: hatch_connector_newt_enabled
+search_terms: ["hotel search", "tour packages", "hotel booking quotation", "booking status", "trip itinerary"]

@@ -1,0 +1,10 @@
+id: sengi
+title: "Sengi"
+description: "Sengi helps recruiters build candidate long lists from professional networks and the open web. Describe a role and its requirements, and Sengi searches, scores each person against your must-haves and nice-to-haves, and returns a shareable long-list page. You can filter and review results, check your credit balance, and top up credits when needed. A Sengi account is required; new workspaces receive 5,000 free credits for seven days."
+aliases: [sengi-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

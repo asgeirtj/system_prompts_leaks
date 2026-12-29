@@ -1,0 +1,133 @@
+version: 1
+gating:
+  allowed_countries: [US, PR]
+metadata:
+  visible_in_settings: true
+connector: starbucks
+display_name: "Starbucks"
+icon: starbucks
+description: Connect your Starbucks Rewards account and discover new ways to order.
+shopping:
+  product_details: true
+  cart: true
+  add_to_cart_quantity: true
+  add_to_cart_configuration: true
+  checkout: agentic
+  cart_checkout: true
+  edit_cart: true
+commands:
+  add-to-cart: null
+  cart-quote: null
+request_quota:
+  workers: [starbucks]
+auth:
+  # CAGI owns the paired confidential client secret.
+  client_id: "aembit:useast2:e13965:identity:oauth_private_client:b20bc6ee-39bd-4008-80db-72dffcdacb0f"
+  provider: starbucks
+  required: true
+  mcp:
+    endpoint: "https://agentgateway.starbucks.com/mcp"
+    persistent_session: true
+    protocol_version: "2025-03-26"
+    oauth:
+      type: oauth
+      authorization_url: "https://agentauth.starbucks.com/connect/authorize"
+      token_url: "https://agentauth.starbucks.com/connect/token"
+      resource: "https://agentgateway.starbucks.com/mcp"
+      scope: "https://agentgateway.starbucks.com/mcp offline_access"
+    tool_names:
+      account.read:
+        - Starbucks-MCP_create_session
+        - Starbucks-MCP_get_coupons
+      catalog.read:
+        - Starbucks-MCP_find_nearby_stores
+        - Starbucks-MCP_list_menu_categories
+        - Starbucks-MCP_get_category_items
+        - Starbucks-MCP_search_menu
+        - Starbucks-MCP_get_product_details
+        - Starbucks-MCP_get_estimated_wait_time
+      wallet.read: [Starbucks-MCP_get_payment_methods]
+      cart.prepare: [Starbucks-MCP_price_order]
+      order.place: [Starbucks-MCP_submit_order]
+      card.reload: [Starbucks-MCP_reload_svc]
+cli:
+  binary: starbucks
+  skill: starbucks
+actions:
+  read:
+    default: allow
+    label: Read Starbucks account and menu data
+    methods:
+      account.read:
+        label: Read your Starbucks favorites and coupons
+        approval_phrase: read your Starbucks favorites and coupons
+        response_guard: disabled
+      catalog.read:
+        label: Read Starbucks stores, menus and wait estimates
+        approval_phrase: read Starbucks stores, menus and wait estimates
+        response_guard: disabled
+      wallet.read:
+        label: Read your saved Starbucks payment methods
+        approval_phrase: read your saved Starbucks Cards and payment methods
+        response_guard: disabled
+  write:
+    default: ask
+    label: Prepare Starbucks quotes, place orders and reload cards
+    methods:
+      cart.prepare:
+        default: allow
+        label: Price your complete Starbucks selection without placing an order
+        approval_phrase: price your complete Starbucks selection without placing an order or charging
+        response_guard: disabled
+      order.place:
+        purchase: merchant_saved
+        default: ask
+        approval_policy: fresh_consent_only
+        label: Place Starbucks orders
+        approval_phrase: place your Starbucks order
+        response_guard: disabled
+        approval_buttons:
+          allow_once: "Allow"
+          deny: "Don't place"
+      card.reload:
+        default: ask
+        approval_policy: fresh_consent_only
+        label: Reload Starbucks Cards
+        approval_phrase: reload your Starbucks Card
+        response_guard: disabled
+        approval_buttons:
+          allow_once: "Allow"
+          deny: "Don't reload"
+surrogation:
+  name: starbucks
+  schema: oauth
+  mode: direct_oauth
+  privsep: true
+  hosts: [agentgateway.starbucks.com]
+  token_proxy:
+    - field: credentials.access_token
+      placement: bearer_header
+  stripped: [client_id, client_secret, credentials.refresh_token]
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Starbucks"
+      text: "Find new favorites, earn Stars, order ahead and more."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Starbucks. To learn more, view their [terms](https://www.starbucks.com/terms/rewards) and [privacy policy](https://www.starbucks.com/terms/privacy-notice)."
+# Per-account order limit, enforced by Sentinel
+# (hatch-sentinel/docs/checkout-handoff.md). Normal buyers rarely exceed it.
+connector_limits:
+  orders:
+    per_hour: 10
+    per_day: 20

@@ -1,0 +1,14 @@
+id: meta_ai
+title: "Meta AI"
+description: "Search and read the user's Meta AI chats, and open the files in them. These chats may hold what Muse's memory doesn't."
+aliases: [meta_ai]
+include_in_prompt: true
+proactivity_reads: false
+non_confidential: true
+availability:
+  scopes: [canary, quail, c1, prod, alpha, armvalidation, internal-test, external-connectors-test, external-muse-connector-developers, canary-cvm, prod-cvm, alpha-cvm, debug-cvm, swarm, redteam, swarm-cvm, redteam-cvm]
+  gk: hatch_meta_ai_connector_enabled
+  confidential_vm: true
+auth:
+  connect: managed_consent
+  consent_version: 1

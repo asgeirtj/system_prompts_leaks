@@ -1,0 +1,10 @@
+id: app_00widget
+title: "00Widget"
+description: "Create dashboard widgets and track task progress with Live Activities on the Lock Screen and Dynamic Island."
+aliases: [app-00widget]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,75 @@
+connector: gift_genius
+icon: gift_genius
+version: 1
+display_name: Gift Genius
+description: Find gift ideas for different interests, occasions, and budgets.
+cli:
+  binary: gift-genius-connector-cli
+  skill: gift_genius
+auth:
+  provider: gift_genius
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://www.giftgenius.io/mcp
+    tool_names:
+      tool_check_gift_idea:
+      - check_gift_idea
+      tool_find_gift_ideas:
+      - find_gift_ideas
+      tool_find_hobby_gifts:
+      - find_hobby_gifts
+      tool_get_gift_guide:
+      - get_gift_guide
+      tool_list_gift_guides:
+      - list_gift_guides
+      tool_make_gift_shortlist:
+      - make_gift_shortlist
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_check_gift_idea:
+        label: Check a gift idea
+        approval_policy: fresh_consent_only
+      tool_find_gift_ideas:
+        label: Find gift ideas
+        approval_policy: fresh_consent_only
+      tool_find_hobby_gifts:
+        label: Find gifts for a hobbyist
+        approval_policy: fresh_consent_only
+      tool_get_gift_guide:
+        label: Get a gift guide
+      tool_list_gift_guides:
+        label: List gift guides
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_make_gift_shortlist:
+        label: Make a shareable gift shortlist page
+        approval_policy: fresh_consent_only
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Gift Genius
+    text: Muse will access things like gift ideas and where to buy them, and can share details about the person
+      you are shopping for and create shareable gift pages.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Gift Genius. To learn more, view their [terms](https://www.giftgenius.io/terms-of-service)
+    and [privacy policy](https://www.giftgenius.io/privacy-policy).

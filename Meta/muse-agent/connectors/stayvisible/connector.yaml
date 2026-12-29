@@ -1,0 +1,9 @@
+id: stayvisible
+title: "StayVisible"
+description: "Explore vacation rental availability, prices, and property details in Sámara, Costa Rica."
+aliases: [stayvisible-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

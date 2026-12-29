@@ -1,0 +1,41 @@
+id: google-travel
+title: "Google Travel"
+description: "Build a stay's Google Hotels address, where a browser task reads an area's hotels or what each site charges at one hotel."
+aliases: [google travel, google hotels]
+search_terms: [hotels, stays, travel]
+include_in_prompt: false
+features:
+  ghotels-fast-reader:
+    gk: hatch_browser_ghotels_fast_reader
+    # `hotels-url` builds the area and property addresses a browser task
+    # opens, under the same gate.
+    files: [references/google-hotels.md]
+    methods: [hotels.url]
+  google-hotels-beside-connectors:
+    gk: hatch_hotel_sources_google_beside_connectors
+    # Whether Hotel Booking's Google Hotels read runs beside the lodging
+    # connectors that cover a stay. Off, Google Hotels is the search
+    # only where no connector covers the stay (none available for it, or
+    # every one that ran returned nothing), and the connectors' cards are the
+    # search elsewhere. The skill's blocks of this name carry the two wordings;
+    # the runtime keeps accepting Google Hotels cards either way, for that
+    # fallback. Off until Google Hotels cards can carry photos.
+availability:
+  gk: hatch_browser_ghotels_fast_reader
+  # The guidance stays off on a confidential VM.
+  confidential_vm: false
+hotels:
+  # Google Hotels cards hold what a browser read saw, written by the in-cell
+  # `hotels compare`: no photo address, details and See all from the saved
+  # copy, booking on the seller the hotel's Google Hotels page names. They
+  # take only this connector's identity and never join a merged list.
+  output: shared
+  cards: hotel_results_v2
+  named_on_cards: true
+  requires_photo: false
+  image_hosts: []
+  booking: site
+  site_hosts: [www.google.com]
+  reads: saved
+  saved_window_minutes: 30
+  identity_only: true

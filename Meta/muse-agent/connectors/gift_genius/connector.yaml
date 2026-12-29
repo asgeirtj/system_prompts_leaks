@@ -1,0 +1,9 @@
+id: gift_genius
+title: "Gift Genius"
+description: "Find gift ideas for different interests, occasions, and budgets."
+aliases: [gift-genius-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

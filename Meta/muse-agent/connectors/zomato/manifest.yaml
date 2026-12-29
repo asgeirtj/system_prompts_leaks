@@ -1,0 +1,120 @@
+connector: zomato
+icon: zomato
+version: 1
+gating:
+  allowed_countries:
+    default:
+    - IN
+    exempt_vm_channels:
+    - internal-test
+    - prod
+    - quail
+    - canary
+    - prod-cvm
+    - canary-cvm
+    - canary-cvm-2
+    - external-connectors-test
+    - external-muse-connector-developers
+display_name: Zomato
+description: Order food delivery and explore restaurants on Zomato
+cli:
+  binary: zomato-connector-cli
+  skill: zomato
+auth:
+  provider: zomato
+  required: true
+  mcp:
+    endpoint: https://mcp-server.zomato.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://mcp-server.zomato.com/authorize
+      token_url: https://mcp-server.zomato.com/token
+      token_endpoint_auth_method: none
+      scope: offline openid
+      registration_url: https://mcp-server.zomato.com/register
+      resource: https://mcp-server.zomato.com/mcp
+    tool_names:
+      account.read:
+      - get_order_history
+      - get_order_tracking_info
+      - get_saved_addresses_for_user
+      cart.manage:
+      - create_cart
+      catalog.read:
+      - get_menu_items_listing
+      - get_restaurant_menu_by_categories
+      - get_restaurants_for_keyword
+      orders.place:
+      - checkout_cart
+      phone.link:
+      - bind_user_number
+      - bind_user_number_verify_code
+    protocol_version: '2025-11-25'
+request_quota:
+  workers: [zomato-connector-cli]
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      cart.manage:
+        default: allow
+        label: Create and update your Zomato cart
+        approval_phrase: update your Zomato cart
+      orders.place:
+        purchase: merchant_saved
+        label: Place and pay for Zomato orders
+        approval_phrase: place and pay for your Zomato order
+        approval_policy: fresh_consent_always
+      phone.link:
+        label: Link your phone number to your Zomato account
+        approval_phrase: link your phone number to your Zomato account
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: allow
+    methods:
+      catalog.read:
+        label: Search Zomato restaurants and menus
+        approval_phrase: search Zomato restaurants and menus
+      account.read:
+        label: View your Zomato addresses, order history and order tracking
+        approval_phrase: view your Zomato addresses, order history and order tracking
+surrogation:
+  name: zomato
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp-server.zomato.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Zomato
+    text: Muse will access things like your order history, saved addresses, restaurant menus, and
+      location. Muse can prepare a cart and place a UPI order after a fresh purchase approval. You
+      complete UPI payment in your app. Cash on delivery is unavailable in Muse; use the Zomato app for cash orders.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve AI
+      at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Zomato. To learn more, view their [terms](https://www.zomato.com/conditions)
+    and [privacy policy](https://www.zomato.com/privacy).

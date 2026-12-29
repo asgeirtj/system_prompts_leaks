@@ -1,0 +1,83 @@
+connector: pod_benchmark
+icon: pod_benchmark
+version: 1
+display_name: POD Benchmark
+description: Compare print-on-demand products, suppliers and prices with POD Benchmark.
+cli:
+  binary: pod-benchmark-connector-cli
+  skill: pod_benchmark
+auth:
+  provider: pod_benchmark
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://podbenchmark.com/api/mcp
+    tool_names:
+      tool_compare_product:
+      - compare_product
+      tool_get_product:
+      - get_product
+      tool_get_product_options:
+      - get_product_options
+      tool_get_supplier:
+      - get_supplier
+      tool_get_supplier_prices:
+      - get_supplier_prices
+      tool_list_categories:
+      - list_categories
+      tool_list_suppliers:
+      - list_suppliers
+      tool_resolve_supplier_link:
+      - resolve_supplier_link
+      tool_search_products:
+      - search_products
+      tool_supplier_guide:
+      - supplier_guide
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_compare_product:
+        label: Compare print-on-demand suppliers
+      tool_get_product:
+        label: Read a product's details
+      tool_get_product_options:
+        label: Find product configurations
+      tool_get_supplier:
+        label: Read a supplier's facts
+      tool_get_supplier_prices:
+        label: Compare a supplier’s prices
+      tool_list_categories:
+        label: List product categories
+      tool_list_suppliers:
+        label: List suppliers
+      tool_resolve_supplier_link:
+        label: Find the product behind a supplier link
+      tool_search_products:
+        label: Search POD Benchmark products
+      tool_supplier_guide:
+        label: Find suppliers that fit a shop
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with POD Benchmark
+    text: Muse will access things like print-on-demand catalogs, supplier guides, product options and
+      prices to compare suppliers and find links to the products you choose.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with POD Benchmark. To learn more, view their [terms](https://podbenchmark.com/terms)
+    and [privacy policy](https://podbenchmark.com/privacy).

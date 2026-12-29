@@ -1,0 +1,170 @@
+version: 1
+gating:
+  allowed_countries: [US, PR, CA, AU, GB, FR, DE, IT, PT, ES, IE, BE, HR, LU, NL]
+metadata:
+  visible_in_settings: false
+auth: none
+connector: duffel
+cli:
+  binary: duffel
+  skill: duffel
+display_name: Duffel
+description: Search and book flights and rental cars
+icon: duffel
+actions:
+  read:
+    default: allow
+    label: Read Duffel travel data
+    methods:
+      flight.read:
+        label: Read seat choices, bookings, and cancellation details
+      flight.quote:
+        label: Search, compare, and validate flight offers
+      flight.bags:
+        label: Read paid bags sold with flight offers
+      car.read:
+        label: Read rental car reservations
+      car.quote:
+        label: Search, compare, and quote rental cars
+      stay.quote:
+        label: Search, compare, and quote hotel rates
+      stay.read:
+        label: Read hotel bookings
+      flight.route:
+        label: Choose where to book the flights a Google Flights search found
+      traveler.read:
+        label: See the names of your saved travelers and which details each has saved
+  write:
+    default: ask
+    label: Create or change Duffel travel bookings
+    methods:
+      # Each cancellation is approved on its own: Allow once or Deny, never a
+      # standing grant, since it voids the tickets and cannot be undone.
+      booking.cancel:
+        label: Cancel a flight booking
+        approval_policy: fresh_consent_only
+        approval_phrase: cancel this flight booking with Duffel
+      # Approves a change that costs nothing extra.
+      flight.change:
+        label: Change a flight booking
+        approval_policy: fresh_consent_only
+        approval_phrase: change this flight booking with Duffel
+      # Each reservation and cancellation is approved on its own: Allow once or
+      # Deny, never a standing grant.
+      car.book:
+        purchase: pay_at_pickup
+        label: Reserve a rental car
+        approval_policy: fresh_consent_only
+        approval_phrase: book a car with Duffel
+      car.cancel:
+        label: Cancel a rental car reservation
+        approval_policy: fresh_consent_only
+        approval_phrase: cancel this rental car reservation with Duffel
+      stay.cancel:
+        label: Cancel a hotel booking
+        approval_policy: fresh_consent_only
+        approval_phrase: cancel this hotel booking with Duffel
+commands:
+  search: flight.quote
+  seat-options: flight.read
+  bag-options: flight.bags
+  validate-booking: flight.quote
+  # The single purchase approval is the Stripe Link checkout spend, not a
+  # Duffel connector method.
+  book: null
+  booking-status: flight.read
+  cancellation-quote: flight.read
+  cancel-booking: booking.cancel
+  change-quote: flight.read
+  change-booking: flight.change
+  places: flight.read
+  car-search: car.quote
+  car-quote: car.quote
+  # Postpaid: nothing is charged now, so the reservation approval is this
+  # connector method rather than a checkout spend.
+  car-book: car.book
+  car-booking-status: car.read
+  car-cancel: car.cancel
+  stay-suggest: stay.quote
+  stay-search: stay.quote
+  stay-rates: stay.quote
+  stay-reviews: stay.quote
+  stay-quote: stay.quote
+  stay-booking: stay.read
+  stay-cancel: stay.cancel
+  # The runtime's hotel reads for native cards (`hotels results|details`).
+  hotels: stay.quote
+  gflights-url: flight.route
+  route: flight.route
+  # Shows a secure traveler-details form; touches neither Duffel nor saved traveler data.
+  traveler-request: null
+  # Lists saved travelers' names and saved field ids from authd; touches no Duffel data.
+  travelers: traveler.read
+  # Reads only Duffel's rollout gate; touches no Duffel data.
+  status: null
+purchase_commands:
+  book: wallet
+cli_subcommands:
+  - search
+  - seat-options
+  - bag-options
+  - validate-booking
+  - book
+  - booking-status
+  - cancellation-quote
+  - cancel-booking
+  - change-quote
+  - change-booking
+  - places
+  - car-search
+  - car-quote
+  - car-book
+  - car-booking-status
+  - car-cancel
+  - stay-suggest
+  - stay-search
+  - stay-rates
+  - stay-reviews
+  - stay-quote
+  - stay-booking
+  - stay-cancel
+  - hotels results
+  - hotels details
+  - gflights-url
+  - route
+  - traveler-request
+  - travelers
+  - status
+# The CLI's hidden spellings of these commands, which agents write in place of
+# the documented ones.
+cli_subcommand_aliases:
+  "search-cars": "car-search"
+  "hotel-search": "stay-search"
+  "search-hotels": "stay-search"
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Duffel"
+      text: "Muse will access things like flights, rental cars, traveler and driver details, and booking information."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  callout_title: "Non-confidential connector"
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        confidential_vm:
+          text: "Duffel works by connecting through Meta, which means the info exchanged is visible to Meta. [Learn more](https://muse.ai/privacy)"
+          placement: callout
+        european_region:
+          omit: true
+    - "Muse will exchange info with Duffel. To learn more, view their [terms](https://duffel.com/booking-terms-and-conditions) and [privacy policy](https://duffel.com/traveller-privacy-notice)."
+# Per-account order limit, enforced by Sentinel
+# (hatch-sentinel/docs/checkout-handoff.md). Normal buyers rarely exceed it.
+connector_limits:
+  orders:
+    per_hour: 10
+    per_day: 20

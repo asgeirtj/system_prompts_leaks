@@ -1,0 +1,93 @@
+connector: arthr
+icon: arthr
+version: 1
+display_name: Arthr
+description: Explore Australian home loan estimates, rates and features with Arthr.
+cli:
+  binary: arthr-connector-cli
+  skill: arthr
+auth:
+  provider: arthr
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://www.arthr.com.au/api/mcp
+    tool_names:
+      tool_check_servicing:
+      - check_servicing
+      tool_compare_rates:
+      - compare_rates
+      tool_estimate_borrowing_power:
+      - estimate_borrowing_power
+      tool_estimate_equity_and_lvr:
+      - estimate_equity_and_lvr
+      tool_estimate_refinance_break_even:
+      - estimate_refinance_break_even
+      tool_estimate_refinance_savings:
+      - estimate_refinance_savings
+      tool_estimate_repayments:
+      - estimate_repayments
+      tool_estimate_stamp_duty:
+      - estimate_stamp_duty
+      tool_find_products:
+      - find_products
+      tool_lookup_discharge_process:
+      - lookup_discharge_process
+      tool_lookup_lender_facts:
+      - lookup_lender_facts
+      tool_lookup_site_faq:
+      - lookup_site_faq
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_check_servicing:
+        label: Check what lenders would actually lend
+        approval_policy: fresh_consent_only
+      tool_compare_rates:
+        label: Compare lenders' rates for a loan
+      tool_estimate_borrowing_power:
+        label: Estimate borrowing power
+      tool_estimate_equity_and_lvr:
+        label: Estimate equity and LVR
+      tool_estimate_refinance_break_even:
+        label: Estimate refinance break-even
+      tool_estimate_refinance_savings:
+        label: Estimate refinance savings
+      tool_estimate_repayments:
+        label: Estimate home loan repayments
+      tool_estimate_stamp_duty:
+        label: Estimate stamp duty
+      tool_find_products:
+        label: Find home loans by feature
+      tool_lookup_discharge_process:
+        label: Check mortgage discharge steps
+      tool_lookup_lender_facts:
+        label: View lender offers and policies
+      tool_lookup_site_faq:
+        label: Look up arthr's published FAQ answers
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Arthr
+    text: Muse will access things like borrowing power and serviceability estimates, mortgage repayment
+      and refinancing calculations, equity and LVR estimates, stamp duty calculations, lender rates and
+      product features, and mortgage discharge information.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Arthr. To learn more, view their [terms](https://www.arthr.com.au/terms)
+    and [privacy policy](https://www.arthr.com.au/privacy).

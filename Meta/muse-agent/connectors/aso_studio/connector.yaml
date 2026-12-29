@@ -1,0 +1,10 @@
+id: aso_studio
+title: "ASO Studio"
+description: "ASO Studio brings App Store and Google Play growth tools into Muse. Search the stores, size up keywords by demand and difficulty, check top charts, study competitors, and manage your store listings and Apple Ads or Google app campaigns — all without leaving your conversation."
+aliases: [aso-studio-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -4,6 +4,10 @@ Search-index entries keyed to their owning records.
 
 - Return to the [table index](/opt/muse/skills/muse_db/references/schema.md) or [query rules](/opt/muse/skills/muse_db/references/querying.md).
 
+## Read restrictions
+
+Redacted. Event-owned search documents require a parent event visible to inspection. Documents containing credential invitation fragments (pc1.) are withheld. Queries against this table run against the security-barrier view `inspection.search_documents`, which projects the columns listed below.
+
 ## Columns
 
 - `search_document_id` uses `bigint` and is required.

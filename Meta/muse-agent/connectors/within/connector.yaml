@@ -1,0 +1,9 @@
+id: within
+title: within
+description: "Live stock, prices, sizes, and delivered cost details from independent boutiques."
+aliases: [within-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

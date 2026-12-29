@@ -1,0 +1,10 @@
+id: revup
+title: "Revup"
+description: "Connect your Revup account to create and customize giveaways and other promotions, add entry fields, apply your brand colors, import your own images, and preview how your promotion looks on desktop and mobile. Duplicate an existing promotion with updated dates and prizes while keeping the original design intact. Check aggregate entry and conversion metrics for any promotion. Your existing Revup account roles and promotion restrictions apply to every action."
+aliases: [revup-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

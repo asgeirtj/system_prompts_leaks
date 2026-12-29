@@ -1,0 +1,10 @@
+id: coinbase
+title: "Coinbase"
+description: "Read Coinbase crypto balances, portfolios, prices, orders and fees, and place, change or cancel buy and sell orders when the user asks."
+aliases: [coinbase-connector-cli]
+include_in_prompt: false
+require_auth: false
+availability:
+  confidential_vm: true
+auth:
+  authorize: cli

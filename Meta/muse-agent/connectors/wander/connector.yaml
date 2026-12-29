@@ -1,0 +1,9 @@
+id: wander
+title: "Wander"
+description: "Find Wander stays and compare availability and prices."
+aliases: [wander-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

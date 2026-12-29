@@ -1,0 +1,53 @@
+connector: allergen_detector
+icon: allergen_detector
+version: 1
+display_name: Allergen Detector
+description: Check products and ingredients against supported allergens.
+cli:
+  binary: allergen-detector-connector-cli
+  skill: allergen_detector
+auth:
+  provider: allergen_detector
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://allergen-detector-mcp.onrender.com/mcp
+    tool_names:
+      tool_check_product_allergens:
+      - check_product_allergens
+      tool_list_supported_allergens:
+      - list_supported_allergens
+      tool_lookup_ingredient:
+      - lookup_ingredient
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_check_product_allergens:
+        label: Check a product for allergens
+      tool_list_supported_allergens:
+        label: List supported allergens
+      tool_lookup_ingredient:
+        label: Look up an ingredient
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Allergen Detector
+    text: Muse will access things like product ingredients and the allergies of you and your household, and
+      can share a household member's name and allergies with Allergen Detector.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - Learn more about how we use this info in our [Privacy Policy](https://muse.ai/privacy)
+    and [Health Policy](https://www.facebook.com/privacy/policies/health/).
+  - Muse will exchange info with Allergen Detector. To learn more, view their [terms](https://daniellemeng1022.github.io/allergen-mcp/)
+    and [privacy policy](https://daniellemeng1022.github.io/allergen-mcp/).

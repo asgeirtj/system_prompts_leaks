@@ -1,0 +1,261 @@
+connector: snipd
+icon: snipd
+version: 1
+display_name: Snipd
+description: Explore your Snipd podcast snips and manage what plays next.
+cli:
+  binary: snipd-connector-cli
+  skill: snipd
+auth:
+  provider: snipd
+  required: true
+  mcp:
+    endpoint: https://mcp.snipd.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://auth.snipd.com/authorize
+      token_url: https://auth.snipd.com/token
+      token_endpoint_auth_method: none
+      scope: snipd:read snipd:write
+      cimd: true
+      resource: https://mcp.snipd.com/mcp
+    tool_names:
+      tool_account_info:
+      - account_info
+      tool_custom_episode_filters_episodes:
+      - custom_episode_filters_episodes
+      tool_custom_episode_filters_list:
+      - custom_episode_filters_list
+      tool_discover_episodes:
+      - discover_episodes
+      tool_episodes_ai_summaries:
+      - episodes_ai_summaries
+      tool_episodes_details:
+      - episodes_details
+      tool_episodes_transcripts:
+      - episodes_transcripts
+      tool_favorite_episodes_add:
+      - favorite_episodes_add
+      tool_favorite_episodes_list:
+      - favorite_episodes_list
+      tool_favorite_episodes_remove:
+      - favorite_episodes_remove
+      tool_feedback_submit:
+      - feedback_submit
+      tool_followed_guests_latest_episodes:
+      - followed_guests_latest_episodes
+      tool_followed_guests_list:
+      - followed_guests_list
+      tool_followed_shows_latest_episodes:
+      - followed_shows_latest_episodes
+      tool_followed_shows_list:
+      - followed_shows_list
+      tool_guests_follow:
+      - guests_follow
+      tool_guests_unfollow:
+      - guests_unfollow
+      tool_listen_history_list:
+      - listen_history_list
+      tool_people_search:
+      - people_search
+      tool_queue_add:
+      - queue_add
+      tool_queue_list:
+      - queue_list
+      tool_queue_remove:
+      - queue_remove
+      tool_queue_set_current:
+      - queue_set_current
+      tool_show_follow:
+      - show_follow
+      tool_show_unfollow:
+      - show_unfollow
+      tool_shows_details:
+      - shows_details
+      tool_shows_episodes:
+      - shows_episodes
+      tool_snips_delete:
+      - snips_delete
+      tool_snips_details:
+      - snips_details
+      tool_snips_list:
+      - snips_list
+      tool_snips_tag:
+      - snips_tag
+      tool_snips_untag:
+      - snips_untag
+      tool_tags_create:
+      - tags_create
+      tool_tags_delete:
+      - tags_delete
+      tool_tags_list:
+      - tags_list
+      tool_transcripts_search:
+      - transcripts_search
+      tool_uploads_delete:
+      - uploads_delete
+      tool_uploads_initiate:
+      - uploads_initiate
+      tool_uploads_list:
+      - uploads_list
+      tool_uploads_text_to_speech:
+      - uploads_text_to_speech
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_account_info:
+        label: View your Snipd account and AI credits
+      tool_custom_episode_filters_episodes:
+        label: List episodes in a custom list
+        approval_policy: fresh_consent_only
+      tool_custom_episode_filters_list:
+        label: List your custom episode lists
+      tool_discover_episodes:
+        label: Browse the Discover podcast feed
+        approval_policy: fresh_consent_only
+      tool_episodes_ai_summaries:
+        label: Read AI episode summaries
+        approval_policy: fresh_consent_only
+      tool_episodes_details:
+        label: Get podcast episode details
+        approval_policy: fresh_consent_only
+      tool_favorite_episodes_list:
+        label: List favorite podcast episodes
+        approval_policy: fresh_consent_only
+      tool_followed_guests_latest_episodes:
+        label: Find new episodes with followed guests
+        approval_policy: fresh_consent_only
+      tool_followed_guests_list:
+        label: List followed guests
+      tool_followed_shows_latest_episodes:
+        label: List new episodes from your shows
+        approval_policy: fresh_consent_only
+      tool_followed_shows_list:
+        label: List followed shows
+      tool_listen_history_list:
+        label: View your listening history
+        approval_policy: fresh_consent_only
+      tool_people_search:
+        label: Search for people on podcasts
+        approval_policy: fresh_consent_only
+      tool_queue_list:
+        label: View your podcast play queue
+        approval_policy: fresh_consent_only
+      tool_shows_details:
+        label: Get show details
+      tool_shows_episodes:
+        label: List episodes of a podcast
+        approval_policy: fresh_consent_only
+      tool_snips_details:
+        label: Get snip details and transcripts
+      tool_snips_list:
+        label: List your saved snips
+        approval_policy: fresh_consent_only
+      tool_tags_list:
+        label: List your tags
+      tool_transcripts_search:
+        label: Search podcast transcripts
+        approval_policy: fresh_consent_only
+      tool_uploads_list:
+        label: List your uploads and upload quota
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_episodes_transcripts:
+        label: Unlock a transcript (uses AI credits)
+        approval_policy: fresh_consent_only
+      tool_favorite_episodes_add:
+        label: Add episodes to favorites
+        approval_policy: fresh_consent_only
+      tool_favorite_episodes_remove:
+        label: Remove episodes from favorites
+        approval_policy: fresh_consent_only
+      tool_feedback_submit:
+        label: Send feedback to the Snipd team
+        approval_policy: fresh_consent_only
+      tool_guests_follow:
+        label: Follow guests
+        approval_policy: fresh_consent_only
+      tool_guests_unfollow:
+        label: Unfollow guests
+        approval_policy: fresh_consent_only
+      tool_queue_add:
+        label: Add episodes to your play queue
+        approval_policy: fresh_consent_only
+      tool_queue_remove:
+        label: Remove episodes from your play queue
+        approval_policy: fresh_consent_only
+      tool_queue_set_current:
+        label: Set the current episode in your queue
+        approval_policy: fresh_consent_only
+      tool_show_follow:
+        label: Follow a show
+        approval_policy: fresh_consent_only
+      tool_show_unfollow:
+        label: Unfollow a show
+        approval_policy: fresh_consent_only
+      tool_snips_delete:
+        label: Delete snips
+        approval_policy: fresh_consent_only
+      tool_snips_tag:
+        label: Tag snips
+        approval_policy: fresh_consent_only
+      tool_snips_untag:
+        label: Remove tags from snips
+        approval_policy: fresh_consent_only
+      tool_tags_create:
+        label: Create a tag
+        approval_policy: fresh_consent_only
+      tool_tags_delete:
+        label: Delete a tag
+        approval_policy: fresh_consent_only
+      tool_uploads_delete:
+        label: Delete a pending upload
+        approval_policy: fresh_consent_only
+      tool_uploads_initiate:
+        label: Start a podcast upload
+        approval_policy: fresh_consent_only
+      tool_uploads_text_to_speech:
+        label: Make an episode from text (uses credits)
+        approval_policy: fresh_consent_only
+surrogation:
+  name: snipd
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - auth.snipd.com
+  - mcp.snipd.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Snipd
+    text: Muse will access things like your Snipd snips, content from snipped moments, followed podcasts,
+      listened-to episodes, and the ability to queue episodes to play next.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Snipd. To learn more, view their [terms](https://www.snipd.com/terms-of-use)
+    and [privacy policy](https://www.snipd.com/privacy-policy).

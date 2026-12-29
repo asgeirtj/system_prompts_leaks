@@ -1,0 +1,10 @@
+id: shelvio
+title: "Shelvio"
+description: "Manage your resale items in Shelvio. Muse can find your items, create listings from photos, edit listing text and prices, and give you copy to paste into other marketplaces. It can publish items to your connected eBay account (US only), change live eBay prices, end eBay listings, mark items as listed or sold, and delete items from Shelvio for good. A Shelvio account is required."
+aliases: [shelvio-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

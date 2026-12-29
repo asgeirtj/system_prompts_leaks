@@ -1,0 +1,11 @@
+id: find_a_pro
+title: "Find a Pro"
+description: "Find licensed home-service pros near a US city or ZIP code, see what was checked about each one, and check a contractor's license number against state records. You can save pros to your account. With Premium, you can also view, add and complete home maintenance reminders, and view or add events on your family calendar. Coverage is limited to the US states Find a Pro lists."
+aliases: [find-a-pro-connector-cli]
+search_terms: [plumbers, electricians, handyman]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

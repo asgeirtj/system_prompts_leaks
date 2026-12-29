@@ -1,0 +1,9 @@
+id: emos_advisor
+title: "EMOS Advisor"
+description: "EMOS Advisor helps senior executives diagnose and improve a stalled job search. Ask it what to fix first, why you keep reaching final rounds without an offer, or how Executive Momentum OS works across its four focus areas. No account, sign-in, or API key is needed—just ask your question and get a direct answer."
+aliases: [emos-advisor-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

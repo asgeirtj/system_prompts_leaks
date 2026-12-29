@@ -1,0 +1,10 @@
+id: ibotta
+title: "Ibotta"
+description: "Connect your Ibotta account to search for cash back offers by product or brand, browse offers at a specific retailer, view and clip offers to your account, check your current balance and earnings history, track bonus progress, and retrieve your personal invite link — all for registered Ibotta users in the USA."
+aliases: [ibotta-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

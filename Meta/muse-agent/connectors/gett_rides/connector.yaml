@@ -1,0 +1,12 @@
+id: gett_rides
+title: "Gett rides"
+description: "Book Gett taxi rides without leaving your conversation. Ask for a price estimate between any two addresses, compare available ride classes with live ETAs and fares, then confirm a booking in one go. You can also check on a ride in progress, view your recent trips, or cancel an active booking."
+aliases: [gett-rides-connector-cli]
+search_terms: [taxi, cab, ride booking, fare estimate]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: false
+  scopes: [internal-test, external-connectors-test, alpha, c1, canary, quail, prod, swarm]

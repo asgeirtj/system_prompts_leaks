@@ -1,0 +1,9 @@
+id: akechi
+title: "Akechi"
+description: "Shop the Akechi catalog by name, brand, category, dietary tag, or SKU; get full product details including ingredients and pack size; price a US delivery with USPS Ground Advantage shipping before committing; and create a secure Stripe Checkout link to pay by card or Link—sales tax is calculated at checkout and nothing is charged until payment succeeds. Ships to all 50 states, DC, US territories, and APO/FPO/DPO addresses."
+aliases: [akechi-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

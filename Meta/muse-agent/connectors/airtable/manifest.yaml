@@ -1,0 +1,136 @@
+version: 1
+metadata:
+  visible_in_settings: true
+connector: airtable
+category: business
+display_name: Airtable
+icon: connectorAirtable
+description: Read and manage Airtable data, structure and workflows
+cli:
+  binary: airtable
+  skill: airtable
+auth:
+  provider: airtable
+  required: true
+  client_id: "c1a889eb-b3aa-4e44-baec-8c58407ee28b"
+  mcp:
+    endpoint: https://mcp.airtable.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://airtable.com/oauth2/v1/authorize
+      token_url: https://airtable.com/oauth2/v1/token
+      resource: https://mcp.airtable.com
+      token_endpoint_auth_method: none
+      scope: data.records:read schema.bases:read data.recordComments:read workspacesAndBases:read data.records:write schema.bases:write data.recordComments:write
+    tool_names:
+      data.read: [list_bases, search_bases, get_table_schema, list_tables_for_base, list_views_for_table, list_workspaces, list_pages_for_base, list_records_for_page, get_record_for_page, list_records_for_table, search_records, search_candidate_linked_records, get_form_schema, describe_page_element, describe_page_type, get_automation, get_create_automation_instructions, list_automations, analyze_table, describe_custom_element, get_additional_instructions, get_custom_element_documentation, get_page_layout, get_skill, list_automation_runs, list_permission_sets, list_record_comments, list_skills, ping]
+      integrations.read: [list_external_accounts, fetch_automation_input_data, list_secrets]
+      workflows.manage: [create_automation, update_automation, delete_automation, test_automation_webhook_trigger, submit_form, revert_action, create_skill, update_skill]
+      data.manage: [create_records_for_table, update_records_for_table]
+      data.delete: [delete_records_for_table]
+      schema.manage: [create_base, create_table, update_table, create_field, update_field, create_interface, create_page, build_custom_element, create_custom_element, update_custom_element_config, update_page, update_view]
+      schema.delete: [delete_table, delete_interface, delete_page, delete_skill]
+      comments.create: [create_record_comment]
+      publication.publish: [publish_form, publish_interface]
+      feedback.send: [report_missing_capability]
+declarable_scopes: [data.records:read, schema.bases:read, data.recordComments:read, workspacesAndBases:read, data.records:write, schema.bases:write, data.recordComments:write]
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    response_guard: disabled
+    methods:
+      data.read:
+        label: Read data, structure, comments, skills and automation configuration
+        approval_phrase: read Airtable data
+        requires_scopes: ["data.records:read schema.bases:read data.recordComments:read workspacesAndBases:read"]
+      integrations.read:
+        default: ask
+        label: Read connected accounts, secrets and integration options
+        approval_phrase: read connected accounts, secrets and integration options in Airtable
+        requires_scopes: ["data.records:read schema.bases:read workspacesAndBases:read"]
+  write:
+    default: ask
+    label: Write permissions
+    response_guard: disabled
+    methods:
+      data.manage:
+        label: Create and update records
+        approval_phrase: modify Airtable records
+        requires_scopes: ["data.records:write"]
+      data.delete:
+        label: Delete records
+        approval_phrase: delete Airtable records
+        approval_policy: fresh_consent_only
+        requires_scopes: ["data.records:write"]
+      schema.manage:
+        label: Create and update bases, tables, fields, interfaces and custom elements
+        approval_phrase: modify Airtable structure
+        requires_scopes: ["schema.bases:write"]
+      schema.delete:
+        label: Delete tables, interfaces, pages and base skills
+        approval_phrase: delete Airtable tables, interfaces, pages or base skills
+        approval_policy: fresh_consent_only
+        requires_scopes: ["schema.bases:write"]
+      workflows.manage:
+        label: Manage workflows, base skills and undo changes
+        approval_phrase: manage workflows, base skills and undo changes in Airtable
+        requires_scopes: ["data.records:write schema.bases:write"]
+      comments.create:
+        label: Post record comments and replies
+        approval_phrase: post a record comment or reply in Airtable
+        consent_policy: [eu_approve_each_send]
+        requires_scopes: ["data.recordComments:write"]
+      publication.publish:
+        label: Publish forms and interfaces
+        approval_phrase: publish a form or interface in Airtable
+        approval_policy: fresh_consent_only
+        requires_scopes: ["schema.bases:write"]
+      feedback.send:
+        approval_policy: fresh_consent_always
+        label: Send capability feedback to Airtable
+        approval_phrase: send capability feedback to Airtable
+commands:
+  status: null
+  authorize-url: null
+  exchange-code: null
+  refresh: null
+  disconnect: null
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Airtable"
+      text: "Muse will access things like tables, forms and connected account information."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+        united_kingdom:
+          omit: true
+        country_br:
+          omit: true
+        country_au:
+          omit: true
+    - "Muse will exchange info with Airtable. To learn more, view their [terms](https://airtable.com/company/tos) and [privacy policy](https://airtable.com/company/privacy)."
+surrogation:
+  name: airtable
+  schema: oauth
+  mode: direct_oauth
+  privsep: true
+  hosts:
+    - mcp.airtable.com
+    - airtable.com
+  token_proxy:
+    - field: credentials.access_token
+      placement: bearer_header
+  stripped:
+    - credentials.refresh_token
+  token_refresh:
+    - path: /oauth2/v1/token

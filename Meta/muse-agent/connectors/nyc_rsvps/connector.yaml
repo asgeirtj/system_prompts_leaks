@@ -1,0 +1,9 @@
+id: nyc_rsvps
+title: "NYC RSVPs"
+description: "Explore NYC restaurant reservation timing with NYC RSVPs."
+aliases: [nyc-rsvps-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

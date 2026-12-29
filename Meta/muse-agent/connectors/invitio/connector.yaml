@@ -1,0 +1,10 @@
+id: invitio
+title: "Invitio"
+description: "Invitio lets you create and manage digital event invitations with RSVP tracking, guest lists, seating tables, and check-in summaries. With this connector you can create or update invitations from catalog templates or custom designs, add music, manage guests and their RSVP statuses, organize seating assignments, and review attendance counts — all from your Invitio account."
+aliases: [invitio-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

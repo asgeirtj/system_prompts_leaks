@@ -1,0 +1,10 @@
+id: clipy
+title: "Clipy"
+description: "Connect Clipy to search and read your screen recordings by topic, get AI summaries and action items, jump to specific moments with timestamped links, browse transcripts, inspect captured browser diagnostics and interactions, organize recordings into folders with tags, edit recordings by cutting filler words or unwanted segments, send recordings to Jira, Linear, or Confluence, and control sharing privacy — all from your connected Clipy account."
+aliases: [clipy-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

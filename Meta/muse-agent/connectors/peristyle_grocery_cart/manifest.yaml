@@ -1,0 +1,203 @@
+connector: peristyle_grocery_cart
+icon: peristyle_grocery_cart
+version: 1
+display_name: Peristyle Grocery Cart
+description: Search recipes, build meal plans, and add groceries to your Kroger cart or Walmart cart link
+cli:
+  binary: peristyle-grocery-cart-connector-cli
+  skill: peristyle_grocery_cart
+auth:
+  provider: peristyle_grocery_cart
+  required: true
+  mcp:
+    endpoint: https://mcp.peristyle.io/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://api.peristyle.io/oauth/authorize
+      token_url: https://api.peristyle.io/oauth/token
+      token_endpoint_auth_method: none
+      scope: openid
+      registration_url: https://api.peristyle.io/oauth/register
+      resource: https://mcp.peristyle.io/
+    tool_names:
+      tool_confirm_purchase:
+      - confirm_purchase
+      tool_connect_kroger:
+      - connect_kroger
+      tool_delete_account:
+      - delete_account
+      tool_disable_pantry:
+      - disable_pantry
+      tool_disconnect_kroger:
+      - disconnect_kroger
+      tool_enable_pantry:
+      - enable_pantry
+      tool_find_kroger_stores:
+      - find_kroger_stores
+      tool_finish_kroger_connection:
+      - finish_kroger_connection
+      tool_get_history:
+      - get_history
+      tool_get_pantry:
+      - get_pantry
+      tool_get_preferences:
+      - get_preferences
+      tool_get_recipe:
+      - get_recipe
+      tool_get_recipe_ingredients:
+      - get_recipe_ingredients
+      tool_kroger_add_to_cart:
+      - kroger_add_to_cart
+      tool_kroger_auth_status:
+      - kroger_auth_status
+      tool_kroger_get_product:
+      - kroger_get_product
+      tool_kroger_search_products:
+      - kroger_search_products
+      tool_list_recipes:
+      - list_recipes
+      tool_match_items_to_kroger:
+      - match_items_to_kroger
+      tool_match_items_to_walmart:
+      - match_items_to_walmart
+      tool_match_recipe_to_kroger:
+      - match_recipe_to_kroger
+      tool_match_recipe_to_walmart:
+      - match_recipe_to_walmart
+      tool_record_product_feedback:
+      - record_product_feedback
+      tool_review_shopping_list:
+      - review_shopping_list
+      tool_search_recipes:
+      - search_recipes
+      tool_set_preference:
+      - set_preference
+      tool_shop_recipe:
+      - shop_recipe
+      tool_update_pantry:
+      - update_pantry
+      tool_walmart_build_cart_link:
+      - walmart_build_cart_link
+      tool_walmart_search_products:
+      - walmart_search_products
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_confirm_purchase:
+        label: Confirm purchase
+        approval_policy: fresh_consent_only
+      tool_connect_kroger:
+        label: Connect Kroger account
+        approval_policy: fresh_consent_only
+      tool_delete_account:
+        label: Delete Peristyle account
+        approval_policy: fresh_consent_only
+      tool_disable_pantry:
+        label: Disable pantry and erase its data
+        approval_policy: fresh_consent_only
+      tool_disconnect_kroger:
+        label: Disconnect Kroger account
+        approval_policy: fresh_consent_only
+      tool_enable_pantry:
+        label: Enable pantry
+        approval_policy: fresh_consent_only
+      tool_find_kroger_stores:
+        label: Find Kroger stores
+        approval_policy: fresh_consent_only
+      tool_finish_kroger_connection:
+        label: Finish Kroger connection
+        approval_policy: fresh_consent_only
+      tool_kroger_add_to_cart:
+        label: Add items to Kroger cart
+        approval_policy: fresh_consent_only
+      tool_record_product_feedback:
+        label: Record product feedback
+        approval_policy: fresh_consent_only
+      tool_search_recipes:
+        label: Search recipes
+        approval_policy: fresh_consent_only
+      tool_set_preference:
+        label: Set a saved preference
+        approval_policy: fresh_consent_only
+      tool_shop_recipe:
+        label: 'Shop a recipe: find it and match Kroger products in one call'
+        approval_policy: fresh_consent_only
+      tool_update_pantry:
+        label: Update pantry items
+        approval_policy: fresh_consent_only
+      tool_walmart_build_cart_link:
+        label: Build Walmart cart link
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_history:
+        label: Get recipe history
+      tool_get_pantry:
+        label: Get pantry
+      tool_get_preferences:
+        label: Get saved preferences
+      tool_get_recipe:
+        label: Get recipe
+      tool_get_recipe_ingredients:
+        label: Get recipe ingredients
+      tool_kroger_auth_status:
+        label: Check Kroger connection status
+      tool_kroger_get_product:
+        label: Look up a Kroger product by UPC or URL
+        approval_policy: fresh_consent_only
+      tool_kroger_search_products:
+        label: Search Kroger products
+      tool_list_recipes:
+        label: List recipes
+      tool_match_items_to_kroger:
+        label: Match a shopping list to Kroger products
+      tool_match_items_to_walmart:
+        label: Match a shopping list to Walmart products
+      tool_match_recipe_to_kroger:
+        label: Match recipe to Kroger products
+      tool_match_recipe_to_walmart:
+        label: Match recipe to Walmart products
+      tool_review_shopping_list:
+        label: Render the final shopping list for review
+      tool_walmart_search_products:
+        label: Search Walmart products
+surrogation:
+  name: peristyle_grocery_cart
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - api.peristyle.io
+  - mcp.peristyle.io
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Peristyle Grocery Cart
+    text: Muse will access things like your recipes, pantry, shopping history and dietary preferences,
+      and can add items to your Kroger cart, create Walmart cart links and delete your account.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - Learn more about how we use this info in our [Privacy Policy](https://muse.ai/privacy) and [Health
+    Policy](https://www.facebook.com/privacy/policies/health/).
+  - Muse will exchange info with Peristyle Grocery Cart. To learn more, view their [terms](https://api.peristyle.io/terms)
+    and [privacy policy](https://api.peristyle.io/privacy).

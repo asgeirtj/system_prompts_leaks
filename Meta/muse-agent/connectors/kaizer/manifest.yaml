@@ -1,0 +1,358 @@
+connector: kaizer
+icon: kaizer
+version: 1
+display_name: Kaizer
+description: Manage client training, session bookings, and payment records with Kaizer.
+cli:
+  binary: kaizer-connector-cli
+  skill: kaizer
+auth:
+  provider: kaizer
+  required: true
+  mcp:
+    endpoint: https://mcp.kaizer.app/api/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.kaizer.app/api/mcp/authorize
+      token_url: https://mcp.kaizer.app/api/mcp/token
+      token_endpoint_auth_method: none
+      scope: mcp:tools
+      registration_url: https://mcp.kaizer.app/api/mcp/register
+      resource: https://mcp.kaizer.app/api/mcp
+    tool_names:
+      tool_id.61646443616c656e6461724576656e74417474656e646565:
+      - addCalendarEventAttendee
+      tool_id.616464436c69656e74:
+      - addClient
+      tool_id.616464436c69656e744e6f7465:
+      - addClientNote
+      tool_id.61726368697665526f7574696e65:
+      - archiveRoutine
+      tool_id.61737369676e506c616e696669636174696f6e546f436c69656e74:
+      - assignPlanificationToClient
+      tool_id.63616e63656c43616c656e6461724576656e74417474656e646565:
+      - cancelCalendarEventAttendee
+      tool_id.63726561746543616c656e6461724576656e74:
+      - createCalendarEvent
+      tool_id.6372656174654578657263697365:
+      - createExercise
+      tool_id.63726561746552656d696e646572:
+      - createReminder
+      tool_id.63726561746554657374:
+      - createTest
+      tool_id.64656c65746543616c656e6461724576656e74:
+      - deleteCalendarEvent
+      tool_id.64656c657465506c616e696669636174696f6e:
+      - deletePlanification
+      tool_id.66696e64436c69656e7442794e616d65:
+      - findClientByName
+      tool_id.66696e64506c616e696669636174696f6e42794e616d65:
+      - findPlanificationByName
+      tool_id.66696e64526f7574696e6542794e616d65416e64436c69656e744964:
+      - findRoutineByNameAndClientId
+      tool_id.67657443616c656e6461724576656e74417474656e64656573:
+      - getCalendarEventAttendees
+      tool_id.676574436c69656e74416e616c7974696373:
+      - getClientAnalytics
+      tool_id.676574436c69656e74436861744d65737361676573:
+      - getClientChatMessages
+      tool_id.676574436c69656e7444657461696c73:
+      - getClientDetails
+      tool_id.676574436c69656e744578657263697365416e616c7974696373:
+      - getClientExerciseAnalytics
+      tool_id.676574436c69656e74496e7374616c6c6d656e7473:
+      - getClientInstallments
+      tool_id.676574436c69656e744f76657276696577:
+      - getClientOverview
+      tool_id.676574436c69656e745061796d656e7473:
+      - getClientPayments
+      tool_id.676574436c69656e74526f7574696e6573:
+      - getClientRoutines
+      tool_id.676574436c69656e745465737473:
+      - getClientTests
+      tool_id.676574436c69656e74547261696e696e67537461747573:
+      - getClientTrainingStatus
+      tool_id.676574436c69656e74576569676874486973746f7279:
+      - getClientWeightHistory
+      tool_id.676574436c69656e74576f726b6f7574486973746f7279:
+      - getClientWorkoutHistory
+      tool_id.676574436c69656e7473547261696e696e67537461747573:
+      - getClientsTrainingStatus
+      tool_id.6765744d7950726f66696c65:
+      - getMyProfile
+      tool_id.6765744f6e65526d50657263656e74616765576569676874:
+      - getOneRmPercentageWeight
+      tool_id.676574506c616e696669636174696f6e44657461696c73:
+      - getPlanificationDetails
+      tool_id.676574506c616e696669636174696f6e73:
+      - getPlanifications
+      tool_id.67657452656d696e64657273:
+      - getReminders
+      tool_id.676574526f7574696e6544657461696c73:
+      - getRoutineDetails
+      tool_id.676574547261696e657243616c656e646172:
+      - getTrainerCalendar
+      tool_id.676574547261696e6572436c69656e7473:
+      - getTrainerClients
+      tool_id.676574547261696e65724d657472696373:
+      - getTrainerMetrics
+      tool_id.67657457656967687453756767657374696f6e:
+      - getWeightSuggestion
+      tool_id.676574576f726b6f7574427953657373696f6e:
+      - getWorkoutBySession
+      tool_id.6c69737454616773:
+      - listTags
+      tool_id.6c6973745465737473:
+      - listTests
+      tool_id.6c6f67436c69656e74496e6a757279:
+      - logClientInjury
+      tool_id.6c6f67436c69656e745465737456616c7565:
+      - logClientTestValue
+      tool_id.7265636f7264436c69656e745061796d656e74:
+      - recordClientPayment
+      tool_id.726571756573744e7574726974696f6e506c616e45646974:
+      - requestNutritionPlanEdit
+      tool_id.726571756573744e7574726974696f6e506c616e47656e65726174696f6e:
+      - requestNutritionPlanGeneration
+      tool_id.72657175657374506c616e696669636174696f6e47656e65726174696f6e:
+      - requestPlanificationGeneration
+      tool_id.72657175657374526f7574696e6545646974:
+      - requestRoutineEdit
+      tool_id.72657175657374526f7574696e6546726f6d4578697374696e67:
+      - requestRoutineFromExisting
+      tool_id.72657175657374526f7574696e6547656e65726174696f6e:
+      - requestRoutineGeneration
+      tool_id.736561726368457865726369736573:
+      - searchExercises
+      tool_id.73656e64436861744d657373616765546f436c69656e74:
+      - sendChatMessageToClient
+      tool_id.73656e645061796d656e7452656d696e646572:
+      - sendPaymentReminder
+      tool_id.73656e64526f7574696e65546f436c69656e74:
+      - sendRoutineToClient
+      tool_id.736574436c69656e7445786572636973654f6e65526d:
+      - setClientExerciseOneRm
+      tool_id.73796e63506c616e696669636174696f6e:
+      - syncPlanification
+      tool_id.756e646f576f726b6f7574:
+      - undoWorkout
+      tool_id.75706461746543616c656e6461724576656e74:
+      - updateCalendarEvent
+      tool_id.757064617465436c69656e7450726f66696c65:
+      - updateClientProfile
+      tool_id.7570646174654578657263697365:
+      - updateExercise
+      tool_id.7570646174654578657263697365466f7253696e676c6553657373696f6e:
+      - updateExerciseForSingleSession
+      tool_id.757064617465506c616e696669636174696f6e:
+      - updatePlanification
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_id.61646443616c656e6461724576656e74417474656e646565:
+        label: Add an attendee to a calendar event
+        approval_policy: fresh_consent_only
+      tool_id.616464436c69656e74:
+        label: Add a client and optionally email them
+        approval_phrase: add a client and email an invitation if an address is supplied
+        approval_policy: fresh_consent_only
+      tool_id.616464436c69656e744e6f7465:
+        label: Add a note to a client's record
+        approval_policy: fresh_consent_only
+      tool_id.61726368697665526f7574696e65:
+        label: Archive a workout routine
+        approval_policy: fresh_consent_only
+      tool_id.61737369676e506c616e696669636174696f6e546f436c69656e74:
+        label: Assign a training program to a client
+        approval_policy: fresh_consent_only
+      tool_id.63616e63656c43616c656e6461724576656e74417474656e646565:
+        label: Cancel a client's attendance at an event
+        approval_policy: fresh_consent_only
+      tool_id.63726561746543616c656e6461724576656e74:
+        label: Create a calendar event
+        approval_policy: fresh_consent_only
+      tool_id.6372656174654578657263697365:
+        label: Create an exercise
+        approval_policy: fresh_consent_only
+      tool_id.63726561746552656d696e646572:
+        label: Create a reminder
+        approval_policy: fresh_consent_only
+      tool_id.63726561746554657374:
+        label: Add a test to the trainer's library
+        approval_policy: fresh_consent_only
+      tool_id.64656c65746543616c656e6461724576656e74:
+        label: Delete an event with optional alerts
+        approval_phrase: delete a calendar event and optionally notify its booked attendees by email and push
+        approval_policy: fresh_consent_only
+      tool_id.64656c657465506c616e696669636174696f6e:
+        label: Delete a training program
+        approval_policy: fresh_consent_only
+      tool_id.6c6f67436c69656e74496e6a757279:
+        label: Log a client's injury
+        approval_policy: fresh_consent_only
+      tool_id.6c6f67436c69656e745465737456616c7565:
+        label: Log a client's test result
+        approval_policy: fresh_consent_only
+      tool_id.7265636f7264436c69656e745061796d656e74:
+        label: Record a client's payment
+        approval_policy: fresh_consent_only
+      tool_id.726571756573744e7574726974696f6e506c616e45646974:
+        label: Edit a nutrition plan using AI
+        approval_policy: fresh_consent_only
+      tool_id.726571756573744e7574726974696f6e506c616e47656e65726174696f6e:
+        label: Generate a nutrition plan using AI
+        approval_policy: fresh_consent_only
+      tool_id.72657175657374506c616e696669636174696f6e47656e65726174696f6e:
+        label: Generate a training program using AI
+        approval_policy: fresh_consent_only
+      tool_id.72657175657374526f7574696e6545646974:
+        label: Edit a workout routine using AI
+        approval_policy: fresh_consent_only
+      tool_id.72657175657374526f7574696e6546726f6d4578697374696e67:
+        label: Adapt and optionally send a routine
+        approval_policy: fresh_consent_only
+      tool_id.72657175657374526f7574696e6547656e65726174696f6e:
+        label: Create and optionally send a routine
+        approval_policy: fresh_consent_only
+      tool_id.73656e64436861744d657373616765546f436c69656e74:
+        label: Send a chat message to a client
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_id.73656e645061796d656e7452656d696e646572:
+        label: Send a client a payment reminder
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_id.73656e64526f7574696e65546f436c69656e74:
+        label: Send a workout routine to a client
+        approval_policy: fresh_consent_only
+      tool_id.736574436c69656e7445786572636973654f6e65526d:
+        label: Record a client's one-rep max
+        approval_policy: fresh_consent_only
+      tool_id.73796e63506c616e696669636174696f6e:
+        label: Replace clients' workout sessions
+        approval_policy: fresh_consent_only
+      tool_id.756e646f576f726b6f7574:
+        label: Undo a workout and its records
+        approval_policy: fresh_consent_only
+      tool_id.75706461746543616c656e6461724576656e74:
+        label: Update an event, audience or reminders
+        approval_phrase: update the calendar event, including whether all clients can see and book it and its email or push reminders
+        approval_policy: fresh_consent_only
+      tool_id.757064617465436c69656e7450726f66696c65:
+        label: Update a client's profile
+        approval_policy: fresh_consent_only
+      tool_id.7570646174654578657263697365:
+        label: Update an exercise in a routine
+        approval_policy: fresh_consent_only
+      tool_id.7570646174654578657263697365466f7253696e676c6553657373696f6e:
+        label: Update an exercise for a single session
+        approval_policy: fresh_consent_only
+      tool_id.757064617465506c616e696669636174696f6e:
+        label: Update a training program
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_id.66696e64436c69656e7442794e616d65:
+        label: Find a client by name
+      tool_id.66696e64506c616e696669636174696f6e42794e616d65:
+        label: Find a training program by name
+      tool_id.66696e64526f7574696e6542794e616d65416e64436c69656e744964:
+        label: Find a client's workout routine by name
+      tool_id.67657443616c656e6461724576656e74417474656e64656573:
+        label: List event attendees
+      tool_id.676574436c69656e74416e616c7974696373:
+        label: View a client's training analytics
+      tool_id.676574436c69656e74436861744d65737361676573:
+        label: Read a client's chat messages
+      tool_id.676574436c69656e7444657461696c73:
+        label: View a client's details
+      tool_id.676574436c69656e744578657263697365416e616c7974696373:
+        label: View a client's progress on an exercise
+      tool_id.676574436c69656e74496e7374616c6c6d656e7473:
+        label: View a client's outstanding installments
+      tool_id.676574436c69656e744f76657276696577:
+        label: View a client's weekly training summary
+      tool_id.676574436c69656e745061796d656e7473:
+        label: List outstanding payments by client
+      tool_id.676574436c69656e74526f7574696e6573:
+        label: List a client's routines
+      tool_id.676574436c69656e745465737473:
+        label: View a client's test results
+      tool_id.676574436c69656e74547261696e696e67537461747573:
+        label: Check a client's training status
+      tool_id.676574436c69656e74576569676874486973746f7279:
+        label: View a client's weight history
+      tool_id.676574436c69656e74576f726b6f7574486973746f7279:
+        label: View a client's workout history
+      tool_id.676574436c69656e7473547261696e696e67537461747573:
+        label: Check training status across clients
+      tool_id.6765744d7950726f66696c65:
+        label: View your trainer profile
+      tool_id.6765744f6e65526d50657263656e74616765576569676874:
+        label: Calculate a load from a one-rep max
+      tool_id.676574506c616e696669636174696f6e44657461696c73:
+        label: View a program and its clients
+      tool_id.676574506c616e696669636174696f6e73:
+        label: List training programs
+      tool_id.67657452656d696e64657273:
+        label: List reminders
+      tool_id.676574526f7574696e6544657461696c73:
+        label: View a routine's details
+      tool_id.676574547261696e657243616c656e646172:
+        label: View the trainer's calendar
+      tool_id.676574547261696e6572436c69656e7473:
+        label: List clients
+      tool_id.676574547261696e65724d657472696373:
+        label: Get business metrics
+      tool_id.67657457656967687453756767657374696f6e:
+        label: Suggest a starting exercise weight
+      tool_id.676574576f726b6f7574427953657373696f6e:
+        label: View the workout for a session
+      tool_id.6c69737454616773:
+        label: List tags
+      tool_id.6c6973745465737473:
+        label: List tests
+      tool_id.736561726368457865726369736573:
+        label: Search exercises
+surrogation:
+  name: kaizer
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.kaizer.app
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /api/mcp/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Kaizer
+    text: Muse will access things like client training activity and progress, trainer-entered injury information,
+      medical clearance expiry dates, amounts owed, and capabilities to create and send workout routines,
+      record payments made outside Kaizer, send payment reminders, and book sessions.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - Learn more about how we use this info in our [Privacy Policy](https://muse.ai/privacy) and [Health
+    Policy](https://www.facebook.com/privacy/policies/health/).
+  - Muse will exchange info with Kaizer. To learn more, view their [terms](https://kaizer.app/terminos-y-condiciones)
+    and [privacy policy](https://kaizer.app/politica-de-privacidad).

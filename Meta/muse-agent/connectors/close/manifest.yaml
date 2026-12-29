@@ -1,0 +1,633 @@
+connector: close
+icon: close
+version: 1
+display_name: Close
+description: Connect Muse to Close to query and manage your CRM data, sales pipeline, and revenue activity.
+cli:
+  binary: close-connector-cli
+  skill: close
+auth:
+  provider: close
+  required: true
+  mcp:
+    endpoint: https://mcp.close.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://app.close.com/oauth2/authorize/
+      token_url: https://api.close.com/oauth2/token/
+      token_endpoint_auth_method: none
+      scope: mcp.read mcp.write_destructive mcp.write_safe offline_access
+      registration_url: https://api.close.com/oauth2/register/
+      resource: https://mcp.close.com/mcp
+    tool_names:
+      tool_activity_search:
+      - activity_search
+      tool_aggregate_objects:
+      - aggregate_objects
+      tool_apply_voice_agent_update:
+      - apply_voice_agent_update
+      tool_bulk_update_tasks:
+      - bulk_update_tasks
+      tool_close_product_knowledge_search:
+      - close_product_knowledge_search
+      tool_create_address:
+      - create_address
+      tool_create_call_task:
+      - create_call_task
+      tool_create_comment:
+      - create_comment
+      tool_create_contact:
+      - create_contact
+      tool_create_custom_activity_instance:
+      - create_custom_activity_instance
+      tool_create_custom_object_instance:
+      - create_custom_object_instance
+      tool_create_draft_email:
+      - create_draft_email
+      tool_create_email_template:
+      - create_email_template
+      tool_create_lead:
+      - create_lead
+      tool_create_lead_status:
+      - create_lead_status
+      tool_create_note:
+      - create_note
+      tool_create_opportunity:
+      - create_opportunity
+      tool_create_opportunity_status_tool:
+      - create_opportunity_status_tool
+      tool_create_pipeline:
+      - create_pipeline
+      tool_create_smart_view:
+      - create_smart_view
+      tool_create_sms_template:
+      - create_sms_template
+      tool_create_task:
+      - create_task
+      tool_create_workflow:
+      - create_workflow
+      tool_customized_builtin_labels:
+      - customized_builtin_labels
+      tool_delete_address:
+      - delete_address
+      tool_delete_call_task:
+      - delete_call_task
+      tool_delete_contact:
+      - delete_contact
+      tool_delete_custom_activity_instance:
+      - delete_custom_activity_instance
+      tool_delete_custom_object_instance:
+      - delete_custom_object_instance
+      tool_delete_email_template:
+      - delete_email_template
+      tool_delete_lead:
+      - delete_lead
+      tool_delete_lead_status:
+      - delete_lead_status
+      tool_delete_note:
+      - delete_note
+      tool_delete_opportunity:
+      - delete_opportunity
+      tool_delete_opportunity_status_tool:
+      - delete_opportunity_status_tool
+      tool_delete_pipeline:
+      - delete_pipeline
+      tool_delete_smart_view:
+      - delete_smart_view
+      tool_delete_sms_template:
+      - delete_sms_template
+      tool_delete_task:
+      - delete_task
+      tool_describe_fields:
+      - describe_fields
+      tool_enrich_field:
+      - enrich_field
+      tool_fetch_call_task:
+      - fetch_call_task
+      tool_fetch_comment:
+      - fetch_comment
+      tool_fetch_custom_object_type:
+      - fetch_custom_object_type
+      tool_fetch_email:
+      - fetch_email
+      tool_fetch_invoice:
+      - fetch_invoice
+      tool_fetch_meeting_transcript:
+      - fetch_meeting_transcript
+      tool_fetch_membership:
+      - fetch_membership
+      tool_fetch_notification:
+      - fetch_notification
+      tool_fetch_objects:
+      - fetch_objects
+      tool_fetch_primary_inbox_view:
+      - fetch_primary_inbox_view
+      tool_fetch_role:
+      - fetch_role
+      tool_fetch_smart_view:
+      - fetch_smart_view
+      tool_fetch_sms:
+      - fetch_sms
+      tool_find_call_outcomes:
+      - find_call_outcomes
+      tool_find_call_tasks:
+      - find_call_tasks
+      tool_find_contact_custom_fields:
+      - find_contact_custom_fields
+      tool_find_contacts:
+      - find_contacts
+      tool_find_custom_activities:
+      - find_custom_activities
+      tool_find_custom_activity_instances:
+      - find_custom_activity_instances
+      tool_find_custom_object_instances:
+      - find_custom_object_instances
+      tool_find_custom_object_types:
+      - find_custom_object_types
+      tool_find_email_templates:
+      - find_email_templates
+      tool_find_forms:
+      - find_forms
+      tool_find_groups:
+      - find_groups
+      tool_find_invoices:
+      - find_invoices
+      tool_find_lead_custom_fields:
+      - find_lead_custom_fields
+      tool_find_lead_statuses:
+      - find_lead_statuses
+      tool_find_leads:
+      - find_leads
+      tool_find_meeting_outcomes:
+      - find_meeting_outcomes
+      tool_find_memberships:
+      - find_memberships
+      tool_find_notes:
+      - find_notes
+      tool_find_notifications:
+      - find_notifications
+      tool_find_opportunities:
+      - find_opportunities
+      tool_find_opportunity_custom_fields:
+      - find_opportunity_custom_fields
+      tool_find_phone_numbers:
+      - find_phone_numbers
+      tool_find_pipelines_and_opportunity_statuses:
+      - find_pipelines_and_opportunity_statuses
+      tool_find_rentable_phone_numbers:
+      - find_rentable_phone_numbers
+      tool_find_scheduling_links:
+      - find_scheduling_links
+      tool_find_smart_views:
+      - find_smart_views
+      tool_find_sms_templates:
+      - find_sms_templates
+      tool_find_tasks:
+      - find_tasks
+      tool_find_voice_agents:
+      - find_voice_agents
+      tool_find_workflows:
+      - find_workflows
+      tool_get_ai_credit_usage:
+      - get_ai_credit_usage
+      tool_get_billing_summary:
+      - get_billing_summary
+      tool_get_voice_agent_overview_report:
+      - get_voice_agent_overview_report
+      tool_get_voice_agent_performance_report:
+      - get_voice_agent_performance_report
+      tool_get_voice_agents:
+      - get_voice_agents
+      tool_lead_search:
+      - lead_search
+      tool_list_membership_requests:
+      - list_membership_requests
+      tool_list_objects:
+      - list_objects
+      tool_list_roles:
+      - list_roles
+      tool_mark_notifications_done:
+      - mark_notifications_done
+      tool_merge_leads:
+      - merge_leads
+      tool_org_info:
+      - org_info
+      tool_org_users:
+      - org_users
+      tool_paginate_search:
+      - paginate_search
+      tool_pin_smart_view:
+      - pin_smart_view
+      tool_propose_voice_agent_update:
+      - propose_voice_agent_update
+      tool_render_email_template:
+      - render_email_template
+      tool_schedule_voice_agent_call:
+      - schedule_voice_agent_call
+      tool_search:
+      - search
+      tool_set_pinned_smart_views:
+      - set_pinned_smart_views
+      tool_snooze_notifications:
+      - snooze_notifications
+      tool_unpin_smart_view:
+      - unpin_smart_view
+      tool_update_call_task:
+      - update_call_task
+      tool_update_contact:
+      - update_contact
+      tool_update_custom_activity_instance:
+      - update_custom_activity_instance
+      tool_update_custom_object_instance:
+      - update_custom_object_instance
+      tool_update_draft_email:
+      - update_draft_email
+      tool_update_email_template:
+      - update_email_template
+      tool_update_lead:
+      - update_lead
+      tool_update_lead_status:
+      - update_lead_status
+      tool_update_note:
+      - update_note
+      tool_update_opportunity:
+      - update_opportunity
+      tool_update_opportunity_status_tool:
+      - update_opportunity_status_tool
+      tool_update_pipeline:
+      - update_pipeline
+      tool_update_primary_inbox_view:
+      - update_primary_inbox_view
+      tool_update_smart_view:
+      - update_smart_view
+      tool_update_sms_template:
+      - update_sms_template
+      tool_update_task:
+      - update_task
+      tool_update_workflow:
+      - update_workflow
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_activity_search:
+        response_guard: verification_codes
+        label: Activity Search
+      tool_aggregate_objects:
+        label: Aggregate Objects
+      tool_close_product_knowledge_search:
+        label: Close Product Knowledge Search
+      tool_customized_builtin_labels:
+        label: Customized Builtin Labels
+      tool_describe_fields:
+        label: Describe Fields
+      tool_fetch_call_task:
+        label: Fetch Call Task
+      tool_fetch_comment:
+        label: Fetch Comment
+      tool_fetch_custom_object_type:
+        label: Fetch Custom Object Type
+      tool_fetch_email:
+        response_guard: verification_codes
+        label: Fetch Email
+      tool_fetch_invoice:
+        label: Fetch Invoice
+      tool_fetch_meeting_transcript:
+        label: Fetch Meeting Transcript
+      tool_fetch_membership:
+        label: Fetch Membership
+      tool_fetch_notification:
+        response_guard: verification_codes
+        label: Fetch Inbox Item
+      tool_fetch_objects:
+        response_guard: verification_codes
+        label: Fetch Objects
+      tool_fetch_primary_inbox_view:
+        label: Fetch Primary Inbox Tab Categories
+      tool_fetch_role:
+        label: Fetch Role
+      tool_fetch_smart_view:
+        label: Fetch Smart View
+      tool_fetch_sms:
+        response_guard: verification_codes
+        label: Fetch SMS
+      tool_find_call_outcomes:
+        label: Find Call Outcomes
+      tool_find_call_tasks:
+        label: Find Call Tasks
+      tool_find_contact_custom_fields:
+        label: List Contact Custom Fields
+      tool_find_contacts:
+        label: Find Contacts
+      tool_find_custom_activities:
+        label: Find Custom Activity Types
+      tool_find_custom_activity_instances:
+        label: Find Custom Activity Instances
+      tool_find_custom_object_instances:
+        label: Find Custom Object Instances
+      tool_find_custom_object_types:
+        label: Find Custom Object Types
+      tool_find_email_templates:
+        label: Find Email Templates
+      tool_find_forms:
+        label: Find Web Forms
+      tool_find_groups:
+        label: Find Groups
+      tool_find_invoices:
+        label: Find Invoices
+      tool_find_lead_custom_fields:
+        label: List Lead Custom Fields
+      tool_find_lead_statuses:
+        label: Find Lead Statuses
+      tool_find_leads:
+        label: Find Leads
+      tool_find_meeting_outcomes:
+        label: Find Meeting Outcomes
+      tool_find_memberships:
+        label: Find Memberships
+      tool_find_notes:
+        label: Find Notes
+      tool_find_notifications:
+        response_guard: verification_codes
+        label: Find Inbox Items
+      tool_find_opportunities:
+        label: Find Opportunities
+      tool_find_opportunity_custom_fields:
+        label: List Opportunity Custom Fields
+      tool_find_phone_numbers:
+        label: Find Phone Numbers
+      tool_find_pipelines_and_opportunity_statuses:
+        label: Find Pipelines
+      tool_find_rentable_phone_numbers:
+        label: Find Rentable Phone Numbers
+      tool_find_scheduling_links:
+        label: Find Scheduling Links
+      tool_find_smart_views:
+        label: Find Smart Views
+      tool_find_sms_templates:
+        label: Find SMS Templates
+      tool_find_tasks:
+        label: Find Tasks
+      tool_find_voice_agents:
+        label: Find Voice Agents
+      tool_find_workflows:
+        label: Find Workflows
+      tool_get_ai_credit_usage:
+        label: Get AI Credit Usage
+      tool_get_billing_summary:
+        label: Get Billing Summary
+      tool_get_voice_agent_overview_report:
+        label: Get Voice Agent Overview Report
+      tool_get_voice_agent_performance_report:
+        label: Get Voice Agent Performance Report
+      tool_get_voice_agents:
+        label: Get Voice Agents
+      tool_lead_search:
+        label: Lead Search
+      tool_list_membership_requests:
+        label: List Membership Requests
+      tool_list_objects:
+        response_guard: verification_codes
+        label: List Objects
+      tool_list_roles:
+        label: List Roles
+      tool_org_info:
+        label: Org Info
+      tool_org_users:
+        label: Org Users
+      tool_paginate_search:
+        label: Paginate Search Results
+      tool_propose_voice_agent_update:
+        label: Propose Voice Agent Update
+      tool_render_email_template:
+        label: Render Email Template
+      tool_search:
+        label: Search Objects
+  write:
+    label: Write permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_apply_voice_agent_update:
+        label: Apply Voice Agent Update
+        approval_policy: fresh_consent_only
+      tool_bulk_update_tasks:
+        label: Bulk Update Tasks
+        approval_policy: fresh_consent_only
+      tool_create_address:
+        label: Create Address
+        approval_policy: fresh_consent_only
+      tool_create_call_task:
+        label: Create Call Task
+        approval_policy: fresh_consent_only
+      tool_create_comment:
+        label: Create Comment
+        approval_policy: fresh_consent_only
+      tool_create_contact:
+        label: Create Contact
+        approval_policy: fresh_consent_only
+      tool_create_custom_activity_instance:
+        label: Create Custom Activity Instance
+        approval_policy: fresh_consent_only
+      tool_create_custom_object_instance:
+        label: Create Custom Object Instance
+        approval_policy: fresh_consent_only
+      tool_create_draft_email:
+        response_guard: verification_codes
+        label: Create Draft Email
+        approval_policy: fresh_consent_only
+      tool_create_email_template:
+        label: Create Email Template
+        approval_policy: fresh_consent_only
+      tool_create_lead:
+        label: Create Lead
+        approval_policy: fresh_consent_only
+      tool_create_lead_status:
+        label: Create Lead Status
+        approval_policy: fresh_consent_only
+      tool_create_note:
+        label: Create Note
+        approval_policy: fresh_consent_only
+      tool_create_opportunity:
+        label: Create Opportunity
+        approval_policy: fresh_consent_only
+      tool_create_opportunity_status_tool:
+        label: Create Opportunity Status
+        approval_policy: fresh_consent_only
+      tool_create_pipeline:
+        label: Create Pipeline
+        approval_policy: fresh_consent_only
+      tool_create_smart_view:
+        label: Create Smart View
+        approval_policy: fresh_consent_only
+      tool_create_sms_template:
+        label: Create SMS Template
+        approval_policy: fresh_consent_only
+      tool_create_task:
+        label: Create Task
+        approval_policy: fresh_consent_only
+      tool_create_workflow:
+        label: Create Workflow
+        approval_policy: fresh_consent_only
+      tool_delete_address:
+        label: Delete Address
+        approval_policy: fresh_consent_only
+      tool_delete_call_task:
+        label: Delete Call Task
+        approval_policy: fresh_consent_only
+      tool_delete_contact:
+        label: Delete Contact
+        approval_policy: fresh_consent_only
+      tool_delete_custom_activity_instance:
+        label: Delete Custom Activity Instance
+        approval_policy: fresh_consent_only
+      tool_delete_custom_object_instance:
+        label: Delete Custom Object Instance
+        approval_policy: fresh_consent_only
+      tool_delete_email_template:
+        label: Delete Email Template
+        approval_policy: fresh_consent_only
+      tool_delete_lead:
+        label: Delete Lead
+        approval_policy: fresh_consent_only
+      tool_delete_lead_status:
+        label: Delete Lead Status
+        approval_policy: fresh_consent_only
+      tool_delete_note:
+        label: Delete Note
+        approval_policy: fresh_consent_only
+      tool_delete_opportunity:
+        label: Delete Opportunity
+        approval_policy: fresh_consent_only
+      tool_delete_opportunity_status_tool:
+        label: Delete Opportunity Status
+        approval_policy: fresh_consent_only
+      tool_delete_pipeline:
+        label: Delete Pipeline
+        approval_policy: fresh_consent_only
+      tool_delete_smart_view:
+        label: Delete Smart View
+        approval_policy: fresh_consent_only
+      tool_delete_sms_template:
+        label: Delete SMS Template
+        approval_policy: fresh_consent_only
+      tool_delete_task:
+        label: Delete Task
+        approval_policy: fresh_consent_only
+      tool_enrich_field:
+        label: Enrich Field
+        approval_policy: fresh_consent_only
+      tool_mark_notifications_done:
+        label: Mark Inbox Items Done
+        approval_policy: fresh_consent_only
+      tool_merge_leads:
+        label: Merge Leads
+        approval_policy: fresh_consent_only
+      tool_pin_smart_view:
+        label: Pin Smart View
+        approval_policy: fresh_consent_only
+      tool_schedule_voice_agent_call:
+        label: Schedule Voice Agent Call
+        approval_policy: fresh_consent_only
+      tool_set_pinned_smart_views:
+        label: Set Pinned Smart Views
+        approval_policy: fresh_consent_only
+      tool_snooze_notifications:
+        label: Snooze Inbox Items
+        approval_policy: fresh_consent_only
+      tool_unpin_smart_view:
+        label: Unpin Smart View
+        approval_policy: fresh_consent_only
+      tool_update_call_task:
+        label: Update Call Task
+        approval_policy: fresh_consent_only
+      tool_update_contact:
+        label: Update Contact
+        approval_policy: fresh_consent_only
+      tool_update_custom_activity_instance:
+        label: Update Custom Activity Instance
+        approval_policy: fresh_consent_only
+      tool_update_custom_object_instance:
+        label: Update Custom Object Instance
+        approval_policy: fresh_consent_only
+      tool_update_draft_email:
+        response_guard: verification_codes
+        label: Update Draft Email
+        approval_policy: fresh_consent_only
+      tool_update_email_template:
+        label: Update Email Template
+        approval_policy: fresh_consent_only
+      tool_update_lead:
+        label: Update Lead
+        approval_policy: fresh_consent_only
+      tool_update_lead_status:
+        label: Update Lead Status
+        approval_policy: fresh_consent_only
+      tool_update_note:
+        label: Update Note
+        approval_policy: fresh_consent_only
+      tool_update_opportunity:
+        label: Update Opportunity
+        approval_policy: fresh_consent_only
+      tool_update_opportunity_status_tool:
+        label: Update Opportunity Status
+        approval_policy: fresh_consent_only
+      tool_update_pipeline:
+        label: Update Pipeline
+        approval_policy: fresh_consent_only
+      tool_update_primary_inbox_view:
+        label: Update Primary Inbox Tab Categories
+        approval_policy: fresh_consent_only
+      tool_update_smart_view:
+        label: Update Smart View
+        approval_policy: fresh_consent_only
+      tool_update_sms_template:
+        label: Update SMS Template
+        approval_policy: fresh_consent_only
+      tool_update_task:
+        label: Update Task
+        approval_policy: fresh_consent_only
+      tool_update_workflow:
+        label: Update Workflow
+        approval_policy: fresh_consent_only
+surrogation:
+  name: close
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - api.close.com
+  - app.close.com
+  - mcp.close.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth2/token/
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Close
+    text: Muse will access things like leads, contacts, opportunities, invoices, emails, SMS, calls and
+      pipelines in Close, and can create, update, delete and merge records and schedule calls.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Close. To learn more, view their [terms](https://close.com/tos) and [privacy
+    policy](https://close.com/privacy).

@@ -1,0 +1,85 @@
+connector: cheapestinindia
+icon: cheapestinindia
+version: 1
+display_name: CheapestInIndia
+description: Compare product prices and explore price trends across Indian retailers.
+cli:
+  binary: cheapestinindia-connector-cli
+  skill: cheapestinindia
+auth:
+  provider: cheapestinindia
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://mcp.cheapestinindia.com/mcp
+    tool_names:
+      tool_brand_price_drops:
+      - brand_price_drops
+      tool_browse_categories:
+      - browse_categories
+      tool_compare_products:
+      - compare_products
+      tool_get_price_history:
+      - get_price_history
+      tool_get_product:
+      - get_product
+      tool_lookup_product_by_url:
+      - lookup_product_by_url
+      tool_market_snapshot:
+      - market_snapshot
+      tool_render_product_results:
+      - render_product_results
+      tool_sale_events:
+      - sale_events
+      tool_search_products:
+      - search_products
+      tool_top_price_drops:
+      - top_price_drops
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_brand_price_drops:
+        label: Find recent price drops for a brand
+      tool_browse_categories:
+        label: Browse categories
+      tool_compare_products:
+        label: Compare products
+      tool_get_price_history:
+        label: Check current and past product prices
+      tool_get_product:
+        label: Get product details
+      tool_lookup_product_by_url:
+        label: Look up a product link
+      tool_market_snapshot:
+        label: Compare Indian category prices
+      tool_render_product_results:
+        label: Show product results
+      tool_sale_events:
+        label: List sale events
+      tool_search_products:
+        label: Search products
+      tool_top_price_drops:
+        label: Find the largest recent price drops
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with CheapestInIndia
+    text: Muse will access things like product search results, product details, price history, recent
+      price drops, sale events, price ranges, and comparisons across Indian retailers.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - Learn more about how we use this info in our [Privacy Policy](https://muse.ai/privacy) and [Health
+    Policy](https://www.facebook.com/privacy/policies/health/).
+  - Muse will exchange info with CheapestInIndia. To learn more, view their [terms](https://www.cheapestinindia.com/terms)
+    and [privacy policy](https://www.cheapestinindia.com/privacy-policy).

@@ -1,0 +1,13 @@
+id: nubank
+title: "Nubank"
+description: "Pay Pix charges to companies from your Nubank account, with your approval in Muse and in the Nubank app."
+aliases: [nubank-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  gk: hatch_connector_nubank_enabled
+  confidential_vm: true
+  scopes: [internal-test, external-connectors-test, alpha, alpha-cvm, c1, canary, canary-cvm, canary-cvm-2, quail, prod, prod-cvm, swarm, swarm-cvm]
+search_terms: [pix, "pix payment", "pix copia e cola", "pay pix", "pix qr code"]

@@ -22,6 +22,22 @@ Current context and event positions for each agent.
 
   Default: `now()`.
 
+- `latest_user_message_at_ms` uses `bigint` and is nullable.
+
+- `latest_user_message_event_seq` uses `bigint` and is nullable.
+
+- `client_timezone` uses `text` and is nullable.
+
+- `client_timezone_event_seq` uses `bigint` and is nullable.
+
+- `non_utc_client_timezone` uses `text` and is nullable.
+
+- `non_utc_client_timezone_event_seq` uses `bigint` and is nullable.
+
+- `latest_peer_message_at_ms` uses `bigint` and is nullable.
+
+- `latest_peer_message_event_seq` uses `bigint` and is nullable.
+
 ## Keys and relationships
 
 - FOREIGN KEY `runtime_state_last_event_seq_fkey` covers `last_event_seq`. References [runtime.events](/opt/muse/skills/muse_db/references/tables/runtime.events.md), columns `event_seq`.

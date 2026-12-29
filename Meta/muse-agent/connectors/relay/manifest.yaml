@@ -1,0 +1,95 @@
+connector: relay
+icon: relay
+version: 1
+display_name: Relay
+description: Commerce discovery and comparison for assistants
+cli:
+  binary: relay-connector-cli
+  skill: relay
+auth:
+  provider: relay
+  required: true
+  mcp:
+    endpoint: https://mcp.askrelay.io/mcp/shopping
+    oauth:
+      type: oauth
+      authorization_url: https://relay-production-mcp-703592322883.auth.us-east-1.amazoncognito.com/oauth2/authorize
+      token_url: https://relay-production-mcp-703592322883.auth.us-east-1.amazoncognito.com/oauth2/token
+      token_endpoint_auth_method: none
+      scope: https://mcp.askrelay.io/mcp/shopping/access
+      resource: https://mcp.askrelay.io/mcp/shopping
+    tool_names:
+      tool_compare_products:
+      - compare_products
+      tool_find_similar:
+      - find_similar
+      tool_get_offers:
+      - get_offers
+      tool_get_product:
+      - get_product
+      tool_get_purchase_link:
+      - get_purchase_link
+      tool_search_products:
+      - search_products
+    protocol_version: '2025-11-25'
+  client_id: 6beeiio3sn489l2e63v3du1uqt
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_compare_products:
+        label: Compare products
+      tool_find_similar:
+        label: Find similar products
+      tool_get_offers:
+        label: View product offers
+      tool_get_product:
+        label: View a product
+      tool_search_products:
+        label: Search products
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_get_purchase_link:
+        label: Get a purchase link for an offer
+        approval_policy: fresh_consent_only
+surrogation:
+  name: relay
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.askrelay.io
+  - relay-production-mcp-703592322883.auth.us-east-1.amazoncognito.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth2/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Relay
+    text: Muse will access things like product listings, prices, merchant offers, availability and shipping
+      details, and can create purchase links or merchant carts for items you choose, which Relay records
+      as referrals.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Relay. To learn more, view their [terms](https://askrelay.io/terms) and
+    [privacy policy](https://askrelay.io/privacy).

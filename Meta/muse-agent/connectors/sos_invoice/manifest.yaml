@@ -1,0 +1,265 @@
+connector: sos_invoice
+icon: sos_invoice
+version: 1
+display_name: SOS Invoice
+description: Manage invoices, customers, payments and stock with SOS Invoice.
+cli:
+  binary: sos-invoice-connector-cli
+  skill: sos_invoice
+auth:
+  provider: sos_invoice
+  required: true
+  mcp:
+    endpoint: https://api.sosinvoice.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://api.sosinvoice.com/oauth/authorize
+      token_url: https://api.sosinvoice.com/oauth/token
+      token_endpoint_auth_method: none
+      scope: read send write
+      cimd: true
+      resource: https://api.sosinvoice.com/mcp
+    tool_names:
+      tool_add_ship_to:
+      - add_ship_to
+      tool_aging_report:
+      - aging_report
+      tool_cancel_invoice:
+      - cancel_invoice
+      tool_check_inventory:
+      - check_inventory
+      tool_convert_estimate_to_invoice:
+      - convert_estimate_to_invoice
+      tool_create_customer:
+      - create_customer
+      tool_create_estimate_draft:
+      - create_estimate_draft
+      tool_create_invoice_draft:
+      - create_invoice_draft
+      tool_create_item:
+      - create_item
+      tool_expense_summary:
+      - expense_summary
+      tool_find_customers:
+      - find_customers
+      tool_find_items:
+      - find_items
+      tool_get_business_overview:
+      - get_business_overview
+      tool_get_customer:
+      - get_customer
+      tool_get_estimate:
+      - get_estimate
+      tool_get_help:
+      - get_help
+      tool_get_invoice:
+      - get_invoice
+      tool_get_invoice_setup:
+      - get_invoice_setup
+      tool_get_reference_data:
+      - get_reference_data
+      tool_issue_estimate:
+      - issue_estimate
+      tool_issue_invoice:
+      - issue_invoice
+      tool_issue_stock:
+      - issue_stock
+      tool_list_estimates:
+      - list_estimates
+      tool_list_expenses:
+      - list_expenses
+      tool_list_invoices:
+      - list_invoices
+      tool_list_payments_received:
+      - list_payments_received
+      tool_mark_estimate_sent:
+      - mark_estimate_sent
+      tool_mark_invoice_sent:
+      - mark_invoice_sent
+      tool_record_expense:
+      - record_expense
+      tool_record_payment:
+      - record_payment
+      tool_return_stock:
+      - return_stock
+      tool_sales_summary:
+      - sales_summary
+      tool_set_customer_active:
+      - set_customer_active
+      tool_set_estimate_status:
+      - set_estimate_status
+      tool_tax_summary:
+      - tax_summary
+      tool_update_customer:
+      - update_customer
+      tool_update_estimate_draft:
+      - update_estimate_draft
+      tool_update_expense:
+      - update_expense
+      tool_update_invoice_calc:
+      - update_invoice_calc
+      tool_update_invoice_draft:
+      - update_invoice_draft
+      tool_update_invoice_fields:
+      - update_invoice_fields
+      tool_update_item:
+      - update_item
+      tool_update_ship_to:
+      - update_ship_to
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_ship_to:
+        label: Add a delivery address
+        approval_policy: fresh_consent_only
+      tool_cancel_invoice:
+        label: Cancel an invoice
+        approval_policy: fresh_consent_only
+      tool_convert_estimate_to_invoice:
+        label: Create an invoice from an estimate
+        approval_policy: fresh_consent_only
+      tool_create_customer:
+        label: Add a customer
+        approval_policy: fresh_consent_only
+      tool_create_estimate_draft:
+        label: Draft an estimate
+        approval_policy: fresh_consent_only
+      tool_create_invoice_draft:
+        label: Draft an invoice
+        approval_policy: fresh_consent_only
+      tool_create_item:
+        label: Add an item
+        approval_policy: fresh_consent_only
+      tool_issue_estimate:
+        label: Issue an estimate
+        approval_policy: fresh_consent_only
+      tool_issue_invoice:
+        label: Issue an invoice
+        approval_policy: fresh_consent_only
+      tool_issue_stock:
+        label: Record stock sold or written off
+        approval_policy: fresh_consent_only
+      tool_mark_estimate_sent:
+        label: Mark an estimate as sent
+        approval_policy: fresh_consent_only
+      tool_mark_invoice_sent:
+        label: Mark an invoice as sent
+        approval_policy: fresh_consent_only
+      tool_record_expense:
+        label: Record an expense
+        approval_policy: fresh_consent_only
+      tool_record_payment:
+        label: Record a payment received
+        approval_policy: fresh_consent_only
+      tool_return_stock:
+        label: Return stock to a supplier
+        approval_policy: fresh_consent_only
+      tool_set_customer_active:
+        label: Deactivate or reactivate a customer
+        approval_policy: fresh_consent_only
+      tool_set_estimate_status:
+        label: Mark an estimate approved or rejected
+        approval_policy: fresh_consent_only
+      tool_update_customer:
+        label: Update a customer
+        approval_policy: fresh_consent_only
+      tool_update_estimate_draft:
+        label: Change a draft estimate
+        approval_policy: fresh_consent_only
+      tool_update_expense:
+        label: Change an expense
+        approval_policy: fresh_consent_only
+      tool_update_invoice_calc:
+        label: Change invoice calculation defaults
+        approval_policy: fresh_consent_only
+      tool_update_invoice_draft:
+        label: Change a draft invoice
+        approval_policy: fresh_consent_only
+      tool_update_invoice_fields:
+        label: Change invoice and estimate fields
+        approval_policy: fresh_consent_only
+      tool_update_item:
+        label: Change an item
+        approval_policy: fresh_consent_only
+      tool_update_ship_to:
+        label: Change a delivery address
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_aging_report:
+        label: View overdue balances by customer
+      tool_check_inventory:
+        label: Check inventory
+      tool_expense_summary:
+        label: Summarize expenses by category or month
+      tool_find_customers:
+        label: Find customers
+      tool_find_items:
+        label: Find items
+      tool_get_business_overview:
+        label: View the business overview
+      tool_get_customer:
+        label: View a customer’s details
+      tool_get_estimate:
+        label: View an estimate’s items and totals
+      tool_get_help:
+        label: Read SOS Invoice's guides
+      tool_get_invoice:
+        label: View an invoice and its payments
+      tool_get_invoice_setup:
+        label: View invoice setup
+      tool_get_reference_data:
+        label: View expense categories and accounts
+      tool_list_estimates:
+        label: List estimates
+      tool_list_expenses:
+        label: List expenses
+      tool_list_invoices:
+        label: List invoices
+      tool_list_payments_received:
+        label: List payments received
+      tool_sales_summary:
+        label: Summarize invoiced sales
+      tool_tax_summary:
+        label: Summarize tax collected and paid
+surrogation:
+  name: sos_invoice
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - api.sosinvoice.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with SOS Invoice
+    text: Muse will access things like customer records, estimates, invoices, expenses, payments and stock,
+      and can issue or cancel invoices, record payments and update inventory.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with SOS Invoice. To learn more, view their [terms](https://www.sosinvoice.com/terms)
+    and [privacy policy](https://www.srlatch.com/privacy).

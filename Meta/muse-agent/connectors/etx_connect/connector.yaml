@@ -1,0 +1,9 @@
+id: etx_connect
+title: "ETX Connect"
+description: "Find local information and share community updates with ETX Connect."
+aliases: [etx-connect-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

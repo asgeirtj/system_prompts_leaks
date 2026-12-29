@@ -1,0 +1,72 @@
+connector: opendoor
+icon: opendoor
+version: 1
+display_name: Opendoor
+description: Opendoor home value, selling comparisons, and mortgage estimates
+cli:
+  binary: opendoor-connector-cli
+  skill: opendoor
+auth:
+  provider: opendoor
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://ai.opendoor.com/api/mcp/muse
+    tool_names:
+      group.b58b2130634cc39e:
+      - help
+      group.5afddce4cf44d2e0:
+      - property_search_url
+      group.b7a673090a3a6ebf:
+      - home_value
+      - resolve_address
+      group.ae75de55b78e31d1:
+      - mortgage_payment
+      group.6fb6ced7f84df130:
+      - mortgage_rate
+      group.1edf149c6d27b010:
+      - compare_move
+      - compare_selling_options
+      - home_sale
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+  collapse_approval_details: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      group.b58b2130634cc39e:
+        label: Search Opendoor Help
+      group.5afddce4cf44d2e0:
+        label: Search homes for sale
+      group.b7a673090a3a6ebf:
+        label: Look up home values
+      group.ae75de55b78e31d1:
+        label: Estimate mortgage payments
+      group.6fb6ced7f84df130:
+        label: Get mortgage rate estimates
+      group.1edf149c6d27b010:
+        label: Estimate selling options
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Opendoor
+    text: Muse will access things like estimated home values, selling and moving comparisons, mortgage
+      rate and payment estimates, U.S. property addresses and property search links, and Opendoor Help
+      Center answers based on the amounts and assumptions you provide.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Opendoor. To learn more, view their [terms](https://www.opendoor.com/terms)
+    and [privacy policy](https://www.opendoor.com/privacy).

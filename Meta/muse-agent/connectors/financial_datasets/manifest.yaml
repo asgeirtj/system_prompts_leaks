@@ -1,0 +1,177 @@
+connector: financial_datasets
+icon: financial_datasets
+version: 1
+display_name: Financial Datasets
+description: Real-time and historical U.S. stock market data, financials, SEC filings, and macroeconomic
+  indicators for 27,000+ tickers.
+cli:
+  binary: financial-datasets-connector-cli
+  skill: financial_datasets
+auth:
+  provider: financial_datasets
+  required: true
+  mcp:
+    endpoint: https://mcp.financialdatasets.ai/
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.financialdatasets.ai/authorize
+      token_url: https://mcp.financialdatasets.ai/token
+      token_endpoint_auth_method: none
+      scope: stock-market-data
+      registration_url: https://mcp.financialdatasets.ai/register
+      resource: https://mcp.financialdatasets.ai
+    tool_names:
+      tool_get_balance_sheet:
+      - get_balance_sheet
+      tool_get_beneficial_owners:
+      - get_beneficial_owners
+      tool_get_beneficial_ownership:
+      - get_beneficial_ownership
+      tool_get_cash_flow_statement:
+      - get_cash_flow_statement
+      tool_get_company_facts:
+      - get_company_facts
+      tool_get_earnings:
+      - get_earnings
+      tool_get_filing_items:
+      - get_filing_items
+      tool_get_filings:
+      - get_filings
+      tool_get_financial_metrics:
+      - get_financial_metrics
+      tool_get_financial_metrics_snapshot:
+      - get_financial_metrics_snapshot
+      tool_get_income_statement:
+      - get_income_statement
+      tool_get_index_fund:
+      - get_index_fund
+      tool_get_insider_ownership:
+      - get_insider_ownership
+      tool_get_insider_trades:
+      - get_insider_trades
+      tool_get_institutional_holdings:
+      - get_institutional_holdings
+      tool_get_institutional_investors:
+      - get_institutional_investors
+      tool_get_interest_rates:
+      - get_interest_rates
+      tool_get_kpi_guidance:
+      - get_kpi_guidance
+      tool_get_kpi_metrics:
+      - get_kpi_metrics
+      tool_get_kpi_non_gaap:
+      - get_kpi_non_gaap
+      tool_get_macro_data:
+      - get_macro_data
+      tool_get_news:
+      - get_news
+      tool_get_segmented_financials:
+      - get_segmented_financials
+      tool_get_stock_price:
+      - get_stock_price
+      tool_get_stock_prices:
+      - get_stock_prices
+      tool_list_filing_item_types:
+      - list_filing_item_types
+      tool_list_stock_screener_filters:
+      - list_stock_screener_filters
+      tool_screen_stocks:
+      - screen_stocks
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_balance_sheet:
+        label: Get Balance Sheet
+      tool_get_beneficial_owners:
+        label: Get Beneficial Owners
+      tool_get_beneficial_ownership:
+        label: Get Beneficial Ownership
+      tool_get_cash_flow_statement:
+        label: Get Cash Flow Statement
+      tool_get_company_facts:
+        label: Get Company Facts
+      tool_get_earnings:
+        label: Get Earnings
+      tool_get_filing_items:
+        label: Get Filing Items
+      tool_get_filings:
+        label: Get SEC Filings
+      tool_get_financial_metrics:
+        label: Get Financial Metrics
+      tool_get_financial_metrics_snapshot:
+        label: Get Financial Metrics Snapshot
+      tool_get_income_statement:
+        label: Get Income Statement
+      tool_get_index_fund:
+        label: Get Index Fund Holdings
+      tool_get_insider_ownership:
+        label: Get Insider Ownership
+      tool_get_insider_trades:
+        label: Get Insider Trades
+      tool_get_institutional_holdings:
+        label: Get Institutional Holdings
+      tool_get_institutional_investors:
+        label: Get Institutional Investors
+      tool_get_interest_rates:
+        label: Get Interest Rates
+      tool_get_kpi_guidance:
+        label: Get KPI Guidance
+      tool_get_kpi_metrics:
+        label: Get KPI Metrics
+      tool_get_kpi_non_gaap:
+        label: Get Non-GAAP KPIs
+      tool_get_macro_data:
+        label: Get Macro Data
+      tool_get_news:
+        label: Get News
+      tool_get_segmented_financials:
+        label: Get Segmented Financials
+      tool_get_stock_price:
+        label: Get Stock Price
+      tool_get_stock_prices:
+        label: Get Historical Stock Prices
+      tool_list_filing_item_types:
+        label: List Filing Item Types
+      tool_list_stock_screener_filters:
+        label: List Stock Screener Filters
+      tool_screen_stocks:
+        label: Screen Stocks
+surrogation:
+  name: financial_datasets
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.financialdatasets.ai
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Financial Datasets
+    text: Muse will access things like financial statements, stock prices, SEC filings, insider and institutional
+      ownership, earnings, macroeconomic data and financial news, and can screen U.S. stocks.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Financial Datasets. To learn more, view their [terms](https://www.financialdatasets.ai/terms-of-use)
+    and [privacy policy](https://www.financialdatasets.ai/privacy-policy).

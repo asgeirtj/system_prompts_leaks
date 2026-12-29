@@ -1,0 +1,10 @@
+id: kukini
+title: "Kukini"
+description: "Manage household meal plans, recipes, shopping lists and calendar events."
+aliases: [kukini]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,79 @@
+connector: shopee
+icon: shopee
+version: 1
+display_name: Shopee
+description: "Shop Shopee: search products, view listings, and estimate order prices"
+cli:
+  binary: shopee-connector-cli
+  skill: shopee
+auth:
+  provider: shopee
+  required: true
+  client_id: "tzL6L9l6whlDt7XN"
+  mcp:
+    endpoint: https://mcp.shopee.com/muse/v1
+    protocol_version: '2025-06-18'
+    persistent_session: false
+    guest:
+      cagi:
+        connector: shopee
+        path: /muse/v1
+    oauth:
+      type: oauth
+      authorization_url: https://oauth2.shopee.com/connect/mcp/authorize
+      token_url: https://oauth2.shopee.com/v1/token
+      resource: https://mcp.shopee.com/muse/v1
+      scope: mcp.muse
+      token_endpoint_auth_method: none
+      cagi_broker: shopee
+    tool_names:
+      tool_estimate_order_price:
+      - estimate-order-price
+      tool_get_item:
+      - get-item
+      tool_search_items:
+      - search-items
+gating:
+  allowed_countries:
+    default: [SG, BR, TW, MX]
+    exempt_vm_channels: [prod, quail, canary, internal-test, external-connectors-test, external-muse-connector-developers]
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: allow
+    methods:
+      tool_estimate_order_price:
+        label: Estimate order price
+      tool_get_item:
+        label: Get item
+      tool_search_items:
+        label: Search items
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Shopee
+    text: Muse will access things like Shopee product listings, item details, and pricing estimates across
+      supported regions, and can search for products and retrieve order price estimates on your behalf.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve
+      AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Shopee. To learn more, view their [terms](https://help.shopee.sg/portal/4/article/77148-Shopee-Terms-of-Service)
+    and [privacy policy](https://help.shopee.sg/portal/4/article/77149-Shopee-Privacy-Policy).
+request_quota:
+  mode: shadow
+  workers:
+  - shopee-connector-cli
+  queries_per_minute: 20
+  burst: 5

@@ -1,0 +1,187 @@
+connector: forthclear
+icon: forthclear
+version: 1
+display_name: ForthClear
+description: B2B marketplace for surplus, overstock and returned goods
+cli:
+  binary: forthclear-connector-cli
+  skill: forthclear
+auth:
+  provider: forthclear
+  required: true
+  mcp:
+    endpoint: https://app.forthclear.io/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://app.forthclear.io/oauth/authorize
+      token_url: https://app.forthclear.io/oauth/token
+      token_endpoint_auth_method: none
+      scope: buyer:purchase buyer:read buyer:write seller:read seller:write
+      registration_url: https://app.forthclear.io/oauth/register
+      resource: https://app.forthclear.io/mcp
+    tool_names:
+      tool_bulk_export_orders:
+      - bulk_export_orders
+      tool_bulk_mark_shipped:
+      - bulk_mark_shipped
+      tool_bulk_update_listings:
+      - bulk_update_listings
+      tool_cancel_order:
+      - cancel_order
+      tool_confirm_order:
+      - confirm_order
+      tool_create_listing:
+      - create_listing
+      tool_get_dispute_status:
+      - get_dispute_status
+      tool_get_order_status:
+      - get_order_status
+      tool_get_pricing_recommendation:
+      - get_pricing_recommendation
+      tool_get_product_details:
+      - get_product_details
+      tool_get_quote_requests:
+      - get_quote_requests
+      tool_get_quote_status:
+      - get_quote_status
+      tool_list_my_orders:
+      - list_my_orders
+      tool_list_my_quotes:
+      - list_my_quotes
+      tool_list_seller_orders:
+      - list_seller_orders
+      tool_mark_order_received:
+      - mark_order_received
+      tool_open_dispute:
+      - open_dispute
+      tool_preview_checkout:
+      - preview_checkout
+      tool_quick_buy:
+      - quick_buy
+      tool_request_quote:
+      - request_quote
+      tool_respond_to_quote:
+      - respond_to_quote
+      tool_search_inventory:
+      - search_inventory
+      tool_search_inventory_semantic:
+      - search_inventory_semantic
+      tool_search_suppliers:
+      - search_suppliers
+      tool_seller_inbox_summarise:
+      - seller_inbox_summarise
+      tool_set_listing_shipping:
+      - set_listing_shipping
+    protocol_version: '2025-03-26'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_bulk_mark_shipped:
+        label: Mark orders shipped in bulk
+        approval_policy: fresh_consent_only
+      tool_bulk_update_listings:
+        label: Update listing prices or MOQ in bulk
+        approval_policy: fresh_consent_only
+      tool_cancel_order:
+        label: Cancel overdue unshipped order
+        approval_policy: fresh_consent_only
+      tool_confirm_order:
+        label: Confirm order
+        approval_policy: fresh_consent_only
+      tool_create_listing:
+        label: Create a listing
+        approval_policy: fresh_consent_only
+      tool_mark_order_received:
+        label: Mark order received
+        approval_policy: fresh_consent_only
+      tool_open_dispute:
+        label: Open a dispute
+        approval_policy: fresh_consent_only
+      tool_quick_buy:
+        label: Start checkout for a listing
+        approval_policy: fresh_consent_only
+      tool_request_quote:
+        label: Request a bulk quote
+        approval_policy: fresh_consent_only
+      tool_respond_to_quote:
+        label: Respond to a quote request
+        approval_policy: fresh_consent_only
+      tool_set_listing_shipping:
+        label: Set listing shipping
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_bulk_export_orders:
+        label: Export orders as CSV
+      tool_get_dispute_status:
+        label: Get dispute status
+      tool_get_order_status:
+        label: Get order status
+      tool_get_pricing_recommendation:
+        label: Get pricing recommendation
+      tool_get_product_details:
+        label: Get product details
+      tool_get_quote_requests:
+        label: Get incoming quote requests
+      tool_get_quote_status:
+        label: Get quote status
+      tool_list_my_orders:
+        label: List my orders
+      tool_list_my_quotes:
+        label: List my quotes
+      tool_list_seller_orders:
+        label: List seller orders
+      tool_preview_checkout:
+        label: Preview checkout
+        approval_policy: fresh_consent_only
+      tool_search_inventory:
+        label: Search inventory
+      tool_search_inventory_semantic:
+        label: Search inventory by meaning
+      tool_search_suppliers:
+        label: Search suppliers
+      tool_seller_inbox_summarise:
+        label: Summarise seller inbox
+surrogation:
+  name: forthclear
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - app.forthclear.io
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with ForthClear
+    text: Muse will access things like ForthClear listings, quotes, orders, disputes and shipping details,
+      and can make purchases, request and answer quotes, create and update listings, cancel orders and
+      open disputes.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with ForthClear. To learn more, view their [terms](https://app.forthclear.io/terms)
+    and [privacy policy](https://forthclear.io/privacy).

@@ -1,0 +1,92 @@
+connector: myrealtrip_inc
+icon: myrealtrip_inc
+version: 1
+gating:
+  allowed_countries:
+    default: [KR]
+    exempt_vm_channels: [internal-test, external-muse-connector-developers, external-connectors-test]
+display_name: Myrealtrip
+description: Search flights, stays, and tours on Myrealtrip
+cli:
+  binary: myrealtrip-inc-connector-cli
+  skill: myrealtrip_inc
+auth:
+  provider: myrealtrip_inc
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://mcp-servers.myrealtrip.com/mcp
+    tool_names:
+      tool_flights_fare_calendar:
+      - flightsFareCalendar
+      tool_get_category_list:
+      - getCategoryList
+      tool_get_current_time:
+      - getCurrentTime
+      tool_get_promotion_airlines:
+      - getPromotionAirlines
+      tool_get_stay_detail:
+      - getStayDetail
+      tool_get_tna_detail:
+      - getTnaDetail
+      tool_get_tna_options:
+      - getTnaOptions
+      tool_search_domestic_flights:
+      - searchDomesticFlights
+      tool_search_international_flights:
+      - searchInternationalFlights
+      tool_search_stays:
+      - searchStays
+      tool_search_tnas:
+      - searchTnas
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: allow
+    methods:
+      tool_flights_fare_calendar:
+        label: Flights Fare Calendar
+      tool_get_category_list:
+        label: Get category list
+      tool_get_current_time:
+        label: Get current time
+      tool_get_promotion_airlines:
+        label: Get Promotion Airlines
+      tool_get_stay_detail:
+        label: Get stay detail
+      tool_get_tna_detail:
+        label: Get Tour and Activities detail
+      tool_get_tna_options:
+        label: Get Tour and Activities options
+      tool_search_domestic_flights:
+        label: Search Domestic Flights
+      tool_search_international_flights:
+        label: Search International Flights
+      tool_search_stays:
+        label: Search Stays
+      tool_search_tnas:
+        label: Search Tour and Activities
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Myrealtrip
+    text: Muse will access things like domestic and international flight availability and fares, stay
+      listings and details, and tours and activities listings, options, and details on Myrealtrip.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve AI
+      at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Myrealtrip. To learn more, view their [terms](https://auth.myrealtrip.com/terms/policyAgreement)
+    and [privacy policy](https://auth.myrealtrip.com/terms/common/privacy).

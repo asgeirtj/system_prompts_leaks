@@ -1,0 +1,271 @@
+connector: opusclip
+icon: opusclip
+version: 1
+display_name: OpusClip
+description: Create and schedule social clips from your OpusClip projects.
+cli:
+  binary: opusclip-connector-cli
+  skill: opusclip
+auth:
+  provider: opusclip
+  required: true
+  mcp:
+    endpoint: https://mcp.opus.pro/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://focused-horizon-38.authkit.app/oauth2/authorize
+      token_url: https://focused-horizon-38.authkit.app/oauth2/token
+      token_endpoint_auth_method: none
+      scope: email offline_access openid profile
+      cimd: true
+      resource: https://mcp.opus.pro/mcp
+    tool_names:
+      tool_opusclip_add_clip_to_collection:
+      - opusclip_add_clip_to_collection
+      tool_opusclip_analyze_reference_media:
+      - opusclip_analyze_reference_media
+      tool_opusclip_analyze_video:
+      - opusclip_analyze_video
+      tool_opusclip_create_censor_job:
+      - opusclip_create_censor_job
+      tool_opusclip_create_collection:
+      - opusclip_create_collection
+      tool_opusclip_create_music_job:
+      - opusclip_create_music_job
+      tool_opusclip_create_post_task:
+      - opusclip_create_post_task
+      tool_opusclip_create_social_copy_job:
+      - opusclip_create_social_copy_job
+      tool_opusclip_create_speech_job:
+      - opusclip_create_speech_job
+      tool_opusclip_create_thumbnail_job:
+      - opusclip_create_thumbnail_job
+      tool_opusclip_create_video_job:
+      - opusclip_create_video_job
+      tool_opusclip_duplicate_clip:
+      - opusclip_duplicate_clip
+      tool_opusclip_edit_clip:
+      - opusclip_edit_clip
+      tool_opusclip_export_clip:
+      - opusclip_export_clip
+      tool_opusclip_export_collection:
+      - opusclip_export_collection
+      tool_opusclip_schedule_publish:
+      - opusclip_schedule_publish
+      tool_opusclip_share_project:
+      - opusclip_share_project
+      tool_opusclip_submit_project:
+      - opusclip_submit_project
+      tool_opusclip_unschedule_publish:
+      - opusclip_unschedule_publish
+      tool_opusclip_describe_clip:
+      - opusclip_describe_clip
+      tool_opusclip_get_media_generation_job:
+      - opusclip_get_media_generation_job
+      tool_opusclip_get_reference_analysis:
+      - opusclip_get_reference_analysis
+      tool_opusclip_get_social_copy_job:
+      - opusclip_get_social_copy_job
+      tool_opusclip_get_thumbnail_job:
+      - opusclip_get_thumbnail_job
+      tool_opusclip_get_transcript:
+      - opusclip_get_transcript
+      tool_opusclip_get_usage:
+      - opusclip_get_usage
+      tool_opusclip_list_brand_templates:
+      - opusclip_list_brand_templates
+      tool_opusclip_list_clips:
+      - opusclip_list_clips
+      tool_opusclip_list_clips_in_collection:
+      - opusclip_list_clips_in_collection
+      tool_opusclip_list_collections:
+      - opusclip_list_collections
+      tool_opusclip_list_pinterest_boards:
+      - opusclip_list_pinterest_boards
+      tool_opusclip_list_projects:
+      - opusclip_list_projects
+      tool_opusclip_list_scheduled_posts:
+      - opusclip_list_scheduled_posts
+      tool_opusclip_list_social_accounts:
+      - opusclip_list_social_accounts
+      tool_opusclip_preview_clips:
+      - opusclip_preview_clips
+      tool_opusclip_whoami:
+      - opusclip_whoami
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+  collapse_approval_details: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_opusclip_add_clip_to_collection:
+        label: Add a clip to a collection
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_opusclip_analyze_reference_media:
+        label: Analyze reference video or audio
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_opusclip_analyze_video:
+        label: Analyze part of a video (faces, speakers, screens)
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_opusclip_create_censor_job:
+        label: Censor profanity in a clip
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_opusclip_create_collection:
+        label: Create a clip collection
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_opusclip_create_music_job:
+        label: Generate a music track
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_opusclip_create_post_task:
+        label: Post a clip to a connected social account (immediate)
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_opusclip_create_social_copy_job:
+        label: Generate social post copy for a clip
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_opusclip_create_speech_job:
+        label: Generate a voiceover
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_opusclip_create_thumbnail_job:
+        label: Generate AI-designed YouTube thumbnails (experimental, 7 credits)
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_opusclip_create_video_job:
+        label: Generate a video clip
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_opusclip_duplicate_clip:
+        label: Duplicate a clip
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_opusclip_edit_clip:
+        label: Edit clip
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_opusclip_export_clip:
+        label: Export a clip (download URL for HD, 4K, or Premiere XML)
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_opusclip_export_collection:
+        label: Export a clip collection
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_opusclip_schedule_publish:
+        label: Schedule a clip post for a future time
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_opusclip_share_project:
+        label: Share a clip project (publicly visible)
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_opusclip_submit_project:
+        label: Submit a video for AI clipping
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+      tool_opusclip_unschedule_publish:
+        label: Cancel a scheduled clip post
+        approval_policy: fresh_consent_only
+        response_guard: disabled
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_opusclip_describe_clip:
+        label: Describe a clip (transcript, layout, render status)
+        response_guard: disabled
+      tool_opusclip_get_media_generation_job:
+        label: Get a media generation job and its output
+        response_guard: disabled
+      tool_opusclip_get_reference_analysis:
+        label: Get reference analysis and actual charged credits
+        response_guard: disabled
+      tool_opusclip_get_social_copy_job:
+        label: Get a social copy job result
+        response_guard: disabled
+      tool_opusclip_get_thumbnail_job:
+        label: Check a thumbnail-generation job
+        response_guard: disabled
+      tool_opusclip_get_transcript:
+        label: Get a project's source-video transcript
+        response_guard: disabled
+      tool_opusclip_get_usage:
+        label: Get the org's credit balance and API usage
+        response_guard: disabled
+      tool_opusclip_list_brand_templates:
+        label: List brand templates
+        response_guard: disabled
+      tool_opusclip_list_clips:
+        label: List clips
+        response_guard: disabled
+      tool_opusclip_list_clips_in_collection:
+        label: List clips in a collection
+        response_guard: disabled
+      tool_opusclip_list_collections:
+        label: List collections
+        response_guard: disabled
+      tool_opusclip_list_pinterest_boards:
+        label: List Pinterest boards
+        response_guard: disabled
+      tool_opusclip_list_projects:
+        label: List clip projects
+        response_guard: disabled
+      tool_opusclip_list_scheduled_posts:
+        label: List scheduled and recent posts
+        response_guard: disabled
+      tool_opusclip_list_social_accounts:
+        label: List connected social accounts
+        response_guard: disabled
+      tool_opusclip_preview_clips:
+        label: Preview clips
+        response_guard: disabled
+      tool_opusclip_whoami:
+        label: Show the signed-in OpusClip account
+        response_guard: disabled
+surrogation:
+  name: opusclip
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - focused-horizon-38.authkit.app
+  - mcp.opus.pro
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth2/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with OpusClip
+    text: Muse will access things like your OpusClip projects, clips, and collections; transcripts and
+      analysis of video or reference media; brand templates; connected social accounts, Pinterest boards,
+      and scheduled posts; usage information; and capabilities to create, edit, duplicate, export, and
+      schedule publishing for clips.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with OpusClip. To learn more, view their [terms](https://www.opus.pro/terms-of-service)
+    and [privacy policy](https://www.opus.pro/privacy-policy).

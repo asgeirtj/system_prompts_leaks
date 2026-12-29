@@ -1,0 +1,10 @@
+id: sentisense
+title: "SentiSense"
+description: "Research US stocks and ETFs with your SentiSense account. You can get a stock snapshot with price and sentiment, the SentiSense Rating, analyst price targets, financials, options activity, news links and earnings dates. You can also see insider, institutional and congressional trades, check the overall market mood, and screen stocks by sentiment and market data. Quotes are 15 minutes delayed."
+aliases: [sentisense-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

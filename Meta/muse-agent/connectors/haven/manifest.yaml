@@ -1,0 +1,80 @@
+connector: haven
+icon: haven
+version: 1
+display_name: Haven
+description: Household budgeting and financial insights with Haven.
+cli:
+  binary: haven-connector-cli
+  skill: haven
+auth:
+  provider: haven
+  required: true
+  mcp:
+    endpoint: https://havenwealth.au/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://havenwealth.au/oauth/authorize
+      token_url: https://havenwealth.au/oauth/token
+      token_endpoint_auth_method: none
+      scope: haven:read
+      registration_url: https://havenwealth.au/oauth/register
+      resource: https://havenwealth.au/mcp
+    tool_names:
+      tool_haven_daily_brief:
+      - haven_daily_brief
+      tool_haven_household_summary:
+      - haven_household_summary
+      tool_haven_money_plan:
+      - haven_money_plan
+      tool_haven_recent_activity:
+      - haven_recent_activity
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_haven_daily_brief:
+        label: Read the daily household check-in
+      tool_haven_household_summary:
+        label: Read the household finance summary
+      tool_haven_money_plan:
+        label: Read the shared household cash plan
+      tool_haven_recent_activity:
+        label: Read recent shared transactions
+surrogation:
+  name: haven
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - havenwealth.au
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Haven
+    text: Muse will access things like household accounts, transactions, budgets, bills, savings goals,
+      assets, liabilities, net worth and forecasts to help explain household finances.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Haven. To learn more, view their [terms](https://havenwealth.au/terms)
+    and [privacy policy](https://havenwealth.au/privacy).

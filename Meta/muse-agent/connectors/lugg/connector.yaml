@@ -1,0 +1,11 @@
+id: lugg
+title: "Lugg"
+description: "Book a move, get furniture delivered, or bring home a Facebook Marketplace find."
+aliases: [lugg]
+search_terms: [movers, moving, furniture]
+include_in_prompt: false
+availability:
+  gk: hatch_connector_lugg_enable
+  confidential_vm: true
+auth:
+  connect: managed_consent

@@ -1,0 +1,10 @@
+id: agentman_skills
+title: "Agentman Skills"
+description: "Work with your team's library of reusable skills in Agentman. Muse can find and open skills to use them, create and update skills, import them from GitHub, a link or a zip file, and compare versions. It can also publish drafts, group skills into sets, delete skills or files, and invite people to your workspace. What you can see or change depends on your plan and your access to each skill."
+aliases: [agentman-skills-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

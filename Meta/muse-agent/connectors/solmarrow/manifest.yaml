@@ -1,0 +1,121 @@
+connector: solmarrow
+icon: solmarrow
+version: 1
+display_name: SolMarrow
+description: Plan, draft, schedule, and analyze posts across your connected social accounts with SolMarrow.
+cli:
+  binary: solmarrow-connector-cli
+  skill: solmarrow
+auth:
+  provider: solmarrow
+  required: true
+  mcp:
+    endpoint: https://mcp.solmarrow.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://app.solmarrow.com/oauth/authorize
+      token_url: https://app.solmarrow.com/oauth/token
+      token_endpoint_auth_method: none
+      scope: solmarrow
+      cimd: true
+      resource: https://mcp.solmarrow.com/mcp
+    tool_names:
+      tool_create_media_upload:
+      - create_media_upload
+      tool_create_post:
+      - create_post
+      tool_delete_post:
+      - delete_post
+      tool_finish_media_upload:
+      - finish_media_upload
+      tool_get_analytics:
+      - get_analytics
+      tool_get_post:
+      - get_post
+      tool_list_accounts:
+      - list_accounts
+      tool_list_media:
+      - list_media
+      tool_list_posts:
+      - list_posts
+      tool_list_workspaces:
+      - list_workspaces
+      tool_upload_media_from_url:
+      - upload_media_from_url
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_create_media_upload:
+        label: Start a file upload
+        approval_policy: fresh_consent_only
+      tool_create_post:
+        label: Create or schedule a post
+        approval_policy: fresh_consent_only
+      tool_delete_post:
+        label: Delete a post
+        approval_policy: fresh_consent_only
+      tool_finish_media_upload:
+        label: Finish a file upload
+        approval_policy: fresh_consent_only
+      tool_upload_media_from_url:
+        label: Upload media from a link
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_get_analytics:
+        label: Get post results
+      tool_get_post:
+        label: Get a post
+      tool_list_accounts:
+        label: List social accounts
+      tool_list_media:
+        label: List media
+      tool_list_posts:
+        label: List posts
+      tool_list_workspaces:
+        label: List workspaces
+surrogation:
+  name: solmarrow
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - app.solmarrow.com
+  - mcp.solmarrow.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with SolMarrow
+    text: Muse will access things like your SolMarrow workspaces and connected social accounts, your posts
+      and media library, post analytics, and can create drafts, schedule posts, delete posts, and upload
+      media.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with SolMarrow. To learn more, view their [terms](https://solmarrow.com/terms)
+    and [privacy policy](https://solmarrow.com/privacy).

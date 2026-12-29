@@ -1,0 +1,152 @@
+version: 1
+metadata:
+  visible_in_settings: true
+connector: adobe
+category: business
+display_name: Adobe
+icon: adobe
+description: Design, combine, and edit with Adobe pro tools
+request_quota:
+  workers:
+  - adobe-connector-cli
+cli:
+  binary: adobe-connector-cli
+  skill: adobe
+auth:
+  provider: adobe
+  required: true
+  client_id: muse-third-party-prod
+  authorization_query:
+    prompt: login
+  mcp:
+    endpoint: https://adobe-aif-mfe-muse-prod.adobe.io/mcp
+    protocol_version: '2025-06-18'
+    request_timeout_seconds: 120
+    oauth:
+      type: oauth
+      authorization_url: https://ims-na1.adobelogin.com/ims/authorize/v2
+      token_url: https://ims-na1.adobelogin.com/ims/token/v3
+      resource: https://adobe-aif-mfe-muse-prod.adobe.io/mcp
+      scope: openid AdobeID offline_access llm.assets.manage llm.assets.upload
+      token_endpoint_auth_method: none
+    tool_names:
+      assets.metadata_read:
+      - asset_search
+      - image_list_presets
+      - font_recommend
+      - font_search
+      - font_details
+      - font_styles
+      - font_similar
+      - pdf_to_markdown
+      - pdf_properties
+      - boards_read
+      - search_design
+      assets.preview_read:
+      - asset_inline_preview
+      - download_design
+      - asset_get_presigned_urls
+      assets.import:
+      - asset_upload_file_from_url
+      - boards_create_new_board
+      - boards_add_items_to_board
+      - boards_edit
+      - asset_copy_assets
+      - asset_migrate_guest_storage
+      content.modify:
+      - asset_create_folders
+      - image_generate
+      - image_generative_expand
+      - image_instruct_edit
+      - image_remove_background
+      - image_select_subject
+      - image_select_by_prompt
+      - image_invert_selection
+      - image_crop_and_resize
+      - image_crop_to_bounds
+      - image_apply_adjustments
+      - image_apply_effects
+      - image_fill_area
+      - image_apply_auto_tone
+      - image_apply_lens_blur
+      - image_apply_preset
+      - image_auto_straighten
+      - image_remove_blemishes
+      - image_vectorize
+      - markdown_to_pdf
+      - pdf_compress
+      - pdf_create
+      - pdf_export
+      - pdf_ocr
+      - pdf_to_image
+      - edit_design
+      - font_activate
+      - font_create_kit
+      - font_add_to_kit
+      - font_update_kit
+      boards.delete:
+      - boards_delete
+      jobs.read:
+      - image_get_task_status
+      - pdf_operation_status
+      - get_task_status
+surrogation:
+  name: adobe
+  schema: oauth
+  mode: direct_oauth
+  privsep: true
+  hosts:
+  - adobe-aif-mfe-muse-prod.adobe.io
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  stripped:
+  - client_id
+  - client_secret
+  - credentials.refresh_token
+actions:
+  read:
+    default: ask
+    label: Read permissions
+    methods:
+      assets.metadata_read:
+        label: Search and read Adobe content
+        response_guard: disabled
+      assets.preview_read:
+        label: Preview and export Adobe files
+      jobs.read:
+        label: Check Adobe job status
+        response_guard: disabled
+  write:
+    default: ask
+    label: Write permissions
+    methods:
+      content.modify:
+        label: Create and edit Adobe content
+      assets.import:
+        label: Import or copy files and update Adobe boards
+      boards.delete:
+        approval_policy: fresh_consent_only
+        label: Delete items from an Adobe board
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Adobe
+    text: Muse will access things like photo retouching and promotional flyer creation.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Adobe. To learn more, view their [terms](https://www.adobe.com/legal/terms.html)
+    and [privacy policy](https://www.adobe.com/privacy.html).
+
+commands:
+  process-files: content.modify

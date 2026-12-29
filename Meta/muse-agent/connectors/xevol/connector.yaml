@@ -1,0 +1,10 @@
+id: xevol
+title: "Xevol"
+description: "Connect Xevol to look up companies, contacts, and deals from your Xevol workspace. You can list and filter companies by industry, owner, or research state, browse contacts with their background and associated deals, and review open or closed deals by stage and expected close date. Search across all record types by name, email, or domain to quickly pull up the details you need before a call or meeting."
+aliases: [xevol-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

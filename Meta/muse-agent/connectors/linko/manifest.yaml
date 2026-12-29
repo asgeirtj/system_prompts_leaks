@@ -1,0 +1,152 @@
+connector: linko
+icon: linko
+version: 1
+display_name: Linko
+description: Access your Linko notes and saved resources
+cli:
+  binary: linko-connector-cli
+  skill: linko
+auth:
+  provider: linko
+  required: true
+  mcp:
+    endpoint: https://mcp.linko.study/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.linko.study/oauth/authorize
+      token_url: https://mcp.linko.study/oauth/token
+      token_endpoint_auth_method: none
+      scope: user
+      registration_url: https://mcp.linko.study/oauth/register
+      resource: https://mcp.linko.study/mcp
+    tool_names:
+      tool_add_book:
+      - add_book
+      tool_add_resource:
+      - add_resource
+      tool_create_note:
+      - create_note
+      tool_draft_note:
+      - draft_note
+      tool_edit_note:
+      - edit_note
+      tool_fetch:
+      - fetch
+      tool_get_note:
+      - get_note
+      tool_get_resource:
+      - get_resource
+      tool_linko_mentions:
+      - linko_mentions
+      tool_linko_panel:
+      - linko_panel
+      tool_linko_read_note:
+      - linko_read_note
+      tool_linko_related:
+      - linko_related
+      tool_linko_save_note:
+      - linko_save_note
+      tool_linko_save_status:
+      - linko_save_status
+      tool_linko_search:
+      - linko_search
+      tool_list_tags_and_topics:
+      - list_tags_and_topics
+      tool_open_linko:
+      - open_linko
+      tool_search:
+      - search
+      tool_search_notes:
+      - search_notes
+      tool_search_resources:
+      - search_resources
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_book:
+        label: Add a book
+        approval_policy: fresh_consent_only
+      tool_add_resource:
+        label: Add a resource
+        approval_policy: fresh_consent_only
+      tool_create_note:
+        label: Create a private note
+        approval_policy: fresh_consent_only
+      tool_edit_note:
+        label: Edit a note or share it with friends
+        approval_phrase: edit a note or change whether your Linko friends can see it
+        approval_policy: fresh_consent_only
+      tool_linko_save_note:
+        label: Save a private note
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_draft_note:
+        label: Draft a note
+      tool_fetch:
+        label: Read a saved note or resource from Linko
+      tool_get_note:
+        label: Read a note
+      tool_get_resource:
+        label: Read the text of a saved resource
+      tool_linko_mentions:
+        label: Find notes and resources to mention
+      tool_linko_panel:
+        label: Open your notes and resources
+      tool_linko_read_note:
+        label: Read a selected note
+      tool_linko_related:
+        label: Find related notes
+      tool_linko_save_status:
+        label: Check how Linko organized saved items
+      tool_linko_search:
+        label: Search notes and resources
+      tool_list_tags_and_topics:
+        label: List tags and topics
+      tool_open_linko:
+        label: Open the Linko library
+      tool_search:
+        label: Search your Linko notes and resources
+      tool_search_notes:
+        label: Search notes
+      tool_search_resources:
+        label: Search resources
+surrogation:
+  name: linko
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.linko.study
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Linko
+    text: Muse will access things like your Linko notes, saved articles and books, and tags, and can create
+      and edit notes, change who can see them, and add books or links.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - Learn more about how we use this info in our [Privacy Policy](https://muse.ai/privacy) and [Health
+    Policy](https://www.facebook.com/privacy/policies/health/).
+  - Muse will exchange info with Linko. To learn more, view their [terms](https://www.linko.study/term_of_service)
+    and [privacy policy](https://www.linko.study/privacy_policy).

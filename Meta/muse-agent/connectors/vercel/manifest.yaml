@@ -1,0 +1,557 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  provider: vercel
+  required: true
+  mcp:
+    endpoint: https://mcp.vercel.com/
+    oauth:
+      type: oauth
+      authorization_url: https://vercel.com/oauth/authorize
+      token_url: https://vercel.com/api/login/oauth/token
+      registration_url: https://vercel.com/api/login/oauth/register
+      revoke_url: https://vercel.com/api/login/oauth/token/revoke
+      resource: https://mcp.vercel.com/
+      scope: openid email offline_access profile
+      token_endpoint_auth_method: none
+    # Exact historical names and permission keys from the dedicated Vercel CLI.
+    tool_names:
+      access_groups.read:
+        - list_access_group_members
+        - list_access_group_projects
+        - read_access_group
+        - read_access_group_project
+      agent_runs.read:
+        - get_agent_run
+        - get_agent_run_trace
+        - list_agent_run_projects
+        - list_agent_runs
+      ai_gateway.read:
+        - get_ai_gateway_virtual_model_config
+      analytics.read:
+        - aggregate_events
+        - aggregate_pageviews
+        - count_events
+        - count_pageviews
+        - get_web_analytics
+      billing.read:
+        - list_billing_charges
+        - list_contract_commitments
+      caching.manage:
+        - invalidate_by_src_images
+        - invalidate_by_tags
+        - record_events
+        - upload_artifact
+      caching.read:
+        - artifact_query
+        - status
+      certificates.manage:
+        - issue_cert
+        - upload_cert
+      checks.manage:
+        - create_check
+        - create_deployment_check_run
+        - rerequest_check
+        - update_check
+        - update_deployment_check_run
+        - update_project_check
+      checks.read:
+        - get_check
+        - get_deployment_check_run
+        - get_project_check
+        - list_check_runs
+      cli.execute:
+        - use_vercel_cli
+      credentials.create:
+        - create_api_keys
+        - create_sdk_key
+        - create_edge_config_token
+        - get_project_token
+      credentials.exchange:
+        - exchange_sso_token
+      deployment_files.read:
+        - get_deployment_file_contents
+      deployments.cancel:
+        - cancel_deployment
+      deployments.publish:
+        - create_deployment
+        - upload_file
+        - deploy_to_vercel
+      deployments.read:
+        - get_deployment
+        - list_deployment_files
+        - list_deployments
+      dns.manage:
+        - replace_domains_by_domain_records
+        - update_record
+      documentation.read:
+        - search_vercel_documentation
+      domains.manage:
+        - create_or_transfer_domain
+        - add_project_domain
+      domains.read:
+        - get_domain_order
+        - get_purchase_quote
+        - get_bulk_availability
+        - get_contact_info_schema
+        - get_domain_availability
+        - get_domain_contact_verification
+        - get_domain_price
+        - get_domains_records_by_record_id
+        - get_order
+        - get_tld
+        - get_tld_price
+        - list_certs
+        - list_domains
+        - list_supported_tlds
+        - list_project_domains
+        - check_domain_availability_and_price
+        - get_bulk_price
+        - search_domains
+      drains.manage:
+        - create_drain
+        - test_drain
+        - update_drain
+      drains.read:
+        - get_drain
+        - list_drains
+      environments.manage:
+        - create_project_env
+        - edit_project_env
+        - update_shared_env_variable
+      environments.read:
+        - get_custom_environment
+        - list_project_custom_environments
+      feature_flags.manage:
+        - create_flag
+        - update_flag
+        - update_flag_segment
+        - update_flag_settings
+      feature_flags.read:
+        - get_flag
+        - get_flag_segment
+        - get_flag_settings
+        - list_feature_flag_sdk_keys
+        - list_flags
+        - list_flags_v2
+      firewall.manage:
+        - put_firewall_config
+        - update_attack_challenge_mode
+        - update_firewall_config
+      firewall.read:
+        - get_active_attack_status
+        - get_bypass_ip
+        - get_firewall_config
+      global_config.manage:
+        - patch_edge_config_items
+        - patch_edge_config_schema
+        - restore_edge_config_backup
+        - update_edge_config
+      global_config.read:
+        - get_edge_config_backup
+      integrations.read:
+        - get_configuration
+        - get_webhook
+        - list_integration_billing_plans
+        - list_integration_configuration_products
+        - list_integration_configurations
+        - search_repo
+      key_management.manage:
+        - activate_kms_signing_key
+        - create_kms_issuer_policy
+        - create_kms_signing_key
+        - revoke_kms_signing_key
+        - update_kms_issuer
+        - update_kms_issuer_policy
+      key_management.read:
+        - get_kms_issuer
+      key_management.sign:
+        - sign_kms_message
+        - sign_kms_token
+      microfrontends.read:
+        - get_microfrontends_config
+        - get_microfrontends_config_for_project
+        - list_microfrontends_group_projects
+      networking.manage:
+        - create_connector
+        - update_network
+      networking.read:
+        - read_network
+      observability.read:
+        - list_deployment_events
+        - create_observability_query
+        - get_observability_schema
+        - get_project_trace
+        - get_runtime_errors
+        - get_runtime_logs
+        - get_deployment_build_logs
+      projects.create:
+        - create_git_project
+        - create_project
+      projects.import:
+        - import-claude-design-from-url
+      projects.manage:
+        - pause_project
+        - unpause_project
+      projects.read:
+        - get_git_deployment_context
+        - get_project
+        - list_projects
+        - list_teams
+        - get_project_deployment_protection
+      projects.transfer:
+        - accept_project_transfer_request
+      projects.update:
+        - update_project
+      protected_content.fetch:
+        - web_fetch_vercel_url
+      purchases.execute:
+        - buy_addon
+        - buy_credits
+        - buy_credits_endpoint
+        - buy_domain
+        - buy_pro
+        - buy_domains
+        - buy_single_domain
+      rolling_releases.manage:
+        - approve_rolling_release_stage
+        - complete_rolling_release
+        - request_promote
+        - request_rollback
+        - start_rolling_release
+        - update_rolling_release_config
+      rolling_releases.read:
+        - get_rolling_release
+        - get_rolling_release_billing_status
+        - get_rolling_release_config
+        - list_promote_aliases
+      routing.manage:
+        - add_route
+        - assign_alias
+        - edit_route
+        - generate_route
+        - stage_redirects
+        - stage_routes
+        - update_route_versions
+        - update_version
+      routing.read:
+        - list_aliases
+        - list_bulk_redirect_versions
+        - list_bulk_redirects
+        - list_deployment_aliases
+        - list_project_route_versions
+        - list_project_routes
+      sandbox_files.read:
+        - read_session_file
+      sandboxes.create:
+        - create_sandboxes_v2
+        - create_sandboxes_v3
+        - create_sandboxes_v4
+      sandboxes.execute:
+        - kill_session_command
+        - run_session_command
+      sandboxes.manage:
+        - create_sandboxes_sessions_by_session_id_snapshot_v2
+        - create_sandboxes_sessions_by_session_id_snapshot_v3
+        - create_session_directory
+        - extend_session_timeout
+        - stop_session
+        - update_sandbox
+        - update_session_network_policy
+        - write_session_files
+      sandboxes.read:
+        - get_named_sandbox
+        - get_session
+        - get_session_command
+        - get_session_command_logs
+        - get_session_snapshot
+        - list_sandboxes
+        - list_session_commands
+        - list_session_snapshots
+        - list_sessions
+      secrets.read:
+        - get_auth_token
+        - filter_project_envs
+        - get_project_env
+        - get_shared_env_var
+        - get_edge_config_token
+      security.manage:
+        - update_project_protection_bypass
+        - patch_url_protection_bypass
+        - update_project_deployment_protection
+      security.share:
+        - get_access_to_vercel_url
+      storage.manage:
+        - create_storage_stores_blob
+      storage.read:
+        - get_storage_stores_by_id
+      teams.join:
+        - join_team
+      teams.read:
+        - get_auth_user
+        - get_team
+        - get_team_access_request
+        - list_event_types
+        - list_team_members
+        - list_user_events
+      toolbar.manage:
+        - add_toolbar_reaction
+        - change_toolbar_thread_resolve_status
+        - edit_toolbar_message
+        - reply_to_toolbar_thread
+      toolbar.read:
+        - get_toolbar_thread
+        - list_toolbar_threads
+connector: vercel
+category: business
+display_name: Vercel
+description: Manage deployments for websites and web apps
+icon: vercel
+request_quota:
+  mode: shadow
+  workers: [vercel]
+  queries_per_minute: 50
+  burst: 10
+cli:
+  binary: vercel
+  skill: vercel
+  service: vercel
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    methods:
+      access_groups.read:
+        label: Read access groups
+        approval_phrase: read access groups in Vercel
+      agent_runs.read:
+        label: Read agent runs
+        approval_phrase: read agent runs in Vercel
+      ai_gateway.read:
+        label: Read AI Gateway configuration
+        approval_phrase: read AI Gateway configuration in Vercel
+      analytics.read:
+        label: Read web analytics
+        approval_phrase: read web analytics in Vercel
+      billing.read:
+        label: Read billing information
+        approval_phrase: read billing information in Vercel
+      caching.read:
+        label: Read cache and artifact status
+        approval_phrase: read cache and artifact status in Vercel
+      checks.read:
+        label: Read checks
+        approval_phrase: read checks in Vercel
+      deployment_files.read:
+        default: ask
+        label: Read deployment file contents
+        approval_phrase: read deployment file contents from Vercel
+      deployments.read:
+        label: Read deployments
+        approval_phrase: read deployments in Vercel
+      documentation.read:
+        label: Search Vercel documentation
+        approval_phrase: search Vercel documentation
+      domains.read:
+        label: Read domains, certificates, and prices
+        approval_phrase: read domains, certificates, and prices in Vercel
+      drains.read:
+        label: Read drains
+        approval_phrase: read drains in Vercel
+      environments.read:
+        label: Read environment metadata
+        approval_phrase: read environment metadata in Vercel
+      feature_flags.read:
+        label: Read feature flags
+        approval_phrase: read feature flags in Vercel
+      firewall.read:
+        label: Read firewall configuration
+        approval_phrase: read firewall configuration in Vercel
+      global_config.read:
+        label: Read Global Config
+        approval_phrase: read Global Config in Vercel
+      integrations.read:
+        label: Read integrations and repositories
+        approval_phrase: read integrations and repositories in Vercel
+      key_management.read:
+        label: Read key-management configuration
+        approval_phrase: read key-management configuration in Vercel
+      microfrontends.read:
+        label: Read microfrontend configuration
+        approval_phrase: read microfrontend configuration in Vercel
+      networking.read:
+        label: Read network configuration
+        approval_phrase: read network configuration in Vercel
+      observability.read:
+        label: Read logs, traces, and observability data
+        approval_phrase: read logs, traces, and observability data in Vercel
+      projects.read:
+        label: Read teams and projects
+        approval_phrase: read teams and projects in Vercel
+      rolling_releases.read:
+        label: Read rolling releases
+        approval_phrase: read rolling releases in Vercel
+      routing.read:
+        label: Read routes, redirects, and aliases
+        approval_phrase: read routes, redirects, and aliases in Vercel
+      sandbox_files.read:
+        default: ask
+        label: Read sandbox file contents
+        approval_phrase: read sandbox file contents from Vercel
+      sandboxes.read:
+        label: Read sandboxes and sessions
+        approval_phrase: read sandboxes and sessions in Vercel
+      secrets.read:
+        default: ask
+        label: Read decrypted secrets and tokens
+        approval_phrase: read decrypted secrets and tokens from Vercel
+      storage.read:
+        label: Read storage configuration
+        approval_phrase: read storage configuration in Vercel
+      teams.read:
+        label: Read teams and users
+        approval_phrase: read teams and users in Vercel
+      toolbar.read:
+        label: Read toolbar threads
+        approval_phrase: read toolbar threads in Vercel
+  write:
+    default: ask
+    label: Write permissions
+    methods:
+      caching.manage:
+        label: Change caches and artifacts
+        approval_phrase: change caches or artifacts in Vercel
+      certificates.manage:
+        label: Manage certificates
+        approval_phrase: issue or upload certificates in Vercel
+      checks.manage:
+        label: Create or update checks
+        approval_phrase: create or update checks in Vercel
+      cli.execute:
+        default: ask
+        label: Run Vercel CLI commands
+        approval_phrase: run a delegated Vercel CLI command
+      credentials.create:
+        label: Create credentials and API keys
+        approval_phrase: create credentials or API keys in Vercel
+      credentials.exchange:
+        label: Exchange authentication credentials
+        approval_phrase: exchange authentication credentials in Vercel
+      deployments.cancel:
+        label: Cancel deployments
+        approval_phrase: cancel a deployment in Vercel
+      deployments.publish:
+        label: Deploy to Vercel
+        approval_phrase: publish a deployment to Vercel
+      dns.manage:
+        label: Change DNS records
+        approval_phrase: change DNS records in Vercel
+      domains.manage:
+        label: Add or transfer domains
+        approval_phrase: add or transfer domains in Vercel
+      drains.manage:
+        label: Manage drains
+        approval_phrase: create, test, or update drains in Vercel
+      environments.manage:
+        label: Change environment variables
+        approval_phrase: create or change environment variables in Vercel
+      feature_flags.manage:
+        label: Manage feature flags
+        approval_phrase: create or change feature flags in Vercel
+      firewall.manage:
+        label: Change firewall configuration
+        approval_phrase: change firewall configuration in Vercel
+      global_config.manage:
+        label: Change Global Config
+        approval_phrase: change Global Config in Vercel
+      key_management.manage:
+        label: Manage signing keys and issuers
+        approval_phrase: create, activate, revoke, or update signing keys and issuers in Vercel
+      key_management.sign:
+        label: Sign messages or tokens
+        approval_phrase: sign a message or token with a Vercel-managed key
+      networking.manage:
+        label: Change network configuration
+        approval_phrase: create or change network configuration in Vercel
+      projects.create:
+        label: Create projects
+        approval_phrase: create a project in Vercel
+      projects.import:
+        label: Import designs
+        approval_phrase: import designs into Vercel
+      projects.manage:
+        label: Pause or unpause projects
+        approval_phrase: pause or unpause projects in Vercel
+      projects.transfer:
+        label: Accept project transfers
+        approval_phrase: accept a project transfer in Vercel
+      projects.update:
+        default: ask
+        label: Change project settings
+        approval_phrase: change project settings in Vercel
+      protected_content.fetch:
+        label: Fetch protected Vercel content
+        approval_phrase: fetch protected content from Vercel
+      purchases.execute:
+        purchase: merchant_saved
+        # Purchases can charge immediately and are non-refundable: approve each one.
+        approval_policy: fresh_consent_only
+        label: Make purchases
+        approval_phrase: make a purchase through Vercel
+      rolling_releases.manage:
+        label: Manage rolling releases
+        approval_phrase: start, promote, roll back, or change a rolling release in Vercel
+      routing.manage:
+        label: Change routes, redirects, and aliases
+        approval_phrase: change routes, redirects, or aliases in Vercel
+      sandboxes.create:
+        label: Create sandboxes
+        approval_phrase: create a sandbox in Vercel
+      sandboxes.execute:
+        label: Run sandbox commands
+        approval_phrase: run or stop a command in a Vercel sandbox
+      sandboxes.manage:
+        label: Change sandboxes and sessions
+        approval_phrase: change a sandbox or session in Vercel
+      security.manage:
+        label: Change deployment protection
+        approval_phrase: change deployment protection in Vercel
+      security.share:
+        label: Create protected-deployment access links
+        approval_phrase: create an access link for a protected Vercel deployment
+      storage.manage:
+        label: Create storage resources
+        approval_phrase: create storage resources in Vercel
+      teams.join:
+        label: Join teams
+        approval_phrase: join a team in Vercel
+      toolbar.manage:
+        label: Reply to or change toolbar threads
+        approval_phrase: reply to or change toolbar threads in Vercel
+commands:
+  status: null
+  authorize-url: null
+  exchange-code: null
+  refresh: null
+  disconnect: null
+  list-tools: projects.read
+  # Each reviewed provider tool selects its own method at runtime.
+  call-tool: null
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Vercel"
+      text: "Muse will access things like projects, deployments, Git repository info and domains."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Vercel. To learn more, view their [terms](https://vercel.com/legal/terms) and [privacy policy](https://vercel.com/legal/privacy-policy)."

@@ -1,0 +1,10 @@
+connector: tts
+cli:
+  binary: tts
+  skill: tts
+cli_subcommands:
+  - "speak"
+  - "synthesize-script"
+  - "voices"
+  - "voice-status"
+  - "request-class"

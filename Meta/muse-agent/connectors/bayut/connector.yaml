@@ -1,0 +1,11 @@
+id: bayut
+title: "Bayut"
+description: "Search Bayut's UAE property listings for sale, rent, and off-plan homes. Filter by location, price, bedrooms, property type, furnishing, and amenities — then open any listing on Bayut to enquire or arrange a viewing."
+aliases: [bayut-connector-cli]
+auth:
+  hidden: true
+require_auth: false
+include_in_prompt: false
+availability:
+  gk: hatch_connector_bayut_enabled
+  confidential_vm: true

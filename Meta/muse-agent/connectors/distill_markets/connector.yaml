@@ -1,0 +1,10 @@
+id: distill_markets
+title: "$Distill Markets"
+description: "Explore US SEC filings, company financials and ownership data."
+aliases: [distill-markets-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

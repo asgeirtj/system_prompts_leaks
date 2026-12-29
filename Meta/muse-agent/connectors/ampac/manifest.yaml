@@ -1,0 +1,67 @@
+connector: ampac
+icon: ampac
+version: 1
+display_name: AmPac
+description: Explore AmPac business loan options and application readiness.
+cli:
+  binary: ampac-connector-cli
+  skill: ampac
+auth:
+  provider: ampac
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://mcp.ampac.com/mcp
+    tool_names:
+      tool_check_readiness:
+      - check_readiness
+      tool_existing_application:
+      - existing_application
+      tool_find_office:
+      - find_office
+      tool_find_sba_loan:
+      - find_sba_loan
+      tool_start_application:
+      - start_application
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_check_readiness:
+        label: Check AmPac loan readiness
+      tool_existing_application:
+        label: Get an AmPac application sign-in link
+      tool_find_office:
+        label: Find an AmPac office
+      tool_find_sba_loan:
+        label: Find an AmPac SBA loan
+      tool_start_application:
+        label: Open the AmPac application
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with AmPac
+    text: Muse will access things like business loan options, SBA 504 application readiness information,
+      required-document guidance, and AmPac office locations by ZIP code.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with AmPac. To learn more, view their [terms](https://ampac.com/terms-of-service/)
+    and [privacy policy](https://mcp.ampac.com/privacy).
+gating:
+  allowed_countries:
+    default: [US]
+    exempt_vm_channels: [internal-test, external-muse-connector-developers]

@@ -1,0 +1,10 @@
+id: testbunny
+title: "TestBunny"
+description: "Run A/B tests and conversion reviews on your store or site with TestBunny. You can review pages, scan your store, run shopper audits, and read test results, heatmaps and session recordings. You can also draft and launch tests, edit live pages, ship winners, change product text, push discount offers to your Shopify store and update its returns and shipping policies. A TestBunny account with a connected store is needed."
+aliases: [testbunny-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

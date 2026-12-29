@@ -1,0 +1,10 @@
+id: financial_datasets
+title: "Financial Datasets"
+description: "Financial Datasets gives Muse company and market data for your research. Pull income statements, balance sheets and cash flows, SEC filings, insider trades and institutional holdings, stock prices, news, interest rates and macro data, or screen stocks by financial metrics."
+aliases: [financial-datasets-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

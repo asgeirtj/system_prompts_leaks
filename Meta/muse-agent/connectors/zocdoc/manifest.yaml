@@ -1,0 +1,80 @@
+version: 1
+gating:
+  allowed_countries: [US]
+metadata:
+  visible_in_settings: true
+auth:
+  client_id: "tpc_v7bQN48pzoADB4qAhEUQjG"
+  provider: zocdoc
+  required: false
+connector: zocdoc
+category: health
+display_name: Zocdoc
+icon: zocdoc
+description: Find doctors and other healthcare providers, check insurance, and book appointments on Zocdoc
+request_quota:
+  mode: shadow
+  workers: [zocdoc]
+  queries_per_minute: 50
+  burst: 10
+cli:
+  binary: zocdoc
+  skill: zocdoc
+  service: zocdoc
+declarable_scopes: []
+surrogation:
+  name: zocdoc
+  schema: oauth
+  mode: direct_oauth
+  privsep: true
+  hosts:
+    - api-developer.zocdoc.com
+  token_proxy:
+    - field: credentials.access_token
+      placement: bearer_header
+  token_refresh:
+    - path: /mcp/v2/token
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    response_guard: disabled
+    methods:
+      providers.read:
+        label: Search providers, availability and check insurance coverage
+        approval_phrase: search providers, availability and check insurance coverage on Zocdoc
+  write:
+    default: ask
+    label: Write permissions
+    response_guard: disabled
+    methods:
+      appointments.prepare:
+        default: allow
+        label: Prepare an appointment booking
+        approval_phrase: prepare an appointment booking on Zocdoc
+      appointments.book:
+        label: Confirm an appointment booking
+        approval_phrase: confirm this appointment booking on Zocdoc
+        approval_policy: fresh_consent_only
+commands:
+  status: null
+  authorize-url: null
+  refresh: null
+  disconnect: null
+  list-tools: null
+  # Each reviewed provider tool selects its own method at runtime.
+  call-tool: null
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Zocdoc"
+      text: "Muse can find US healthcare providers, check insurance coverage and deductibles, and book appointments."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - "Learn more about how we use this info in our [Privacy Policy](https://www.facebook.com/privacy/policy/) and [Health Policy](https://www.facebook.com/privacy/policies/health/)."
+    - "Muse will exchange info with Zocdoc. To learn more, view their [terms](https://www.zocdoc.com/about/terms/) and [privacy policy](https://www.zocdoc.com/about/privacypolicy/)."

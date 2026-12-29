@@ -26,7 +26,7 @@ Artifact action requests and their transport and order.
 
 - `request_id` uses `text` and is nullable.
 
-  FK → `runtime.requests.request_id`
+  Soft local reference → `runtime.requests.request_id`.
 
 - `status` uses `text` and is required.
 
@@ -63,8 +63,6 @@ Artifact action requests and their transport and order.
 - `trigger_ref` uses `text` and is nullable.
 
 ## Keys and relationships
-
-- FOREIGN KEY `action_invocations_request_id_fkey` covers `request_id`. References [runtime.requests](/opt/muse/skills/muse_db/references/tables/runtime.requests.md), columns `request_id`.
 
 - PRIMARY KEY `action_invocations_pkey` covers `invocation_id`.
 

@@ -1,0 +1,142 @@
+version: 1
+metadata:
+  visible_in_settings: true
+connector: hootsuite
+category: social
+display_name: Hootsuite
+icon: hootsuite
+description: Read content and analytics, create and edit drafts, and manage your Hootsuite inbox and advocacy content.
+request_quota:
+  workers: [hootsuite-connector-cli]
+cli:
+  binary: hootsuite-connector-cli
+  skill: hootsuite
+auth:
+  provider: hootsuite
+  required: true
+  mcp:
+    endpoint: https://mcp.hootsuite.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://platform.hootsuite.com/oauth2/auth
+      token_url: https://platform.hootsuite.com/oauth2/token
+      registration_url: https://platform.hootsuite.com/oauth2/register
+      resource: https://mcp.hootsuite.com/mcp
+      scope: offline
+      token_endpoint_auth_method: none
+    tool_names:
+      content.read:
+      - create-mcp-http-service_get_entitled_workspaces
+      - create-mcp-http-service_get_message
+      - create-mcp-http-service_get_planned_content_details
+      - create-mcp-http-service_get_recommended_times
+      - create-mcp-http-service_get_social_profiles
+      - create-mcp-http-service_list_drafts
+      - create-mcp-http-service_poll_media_upload
+      - federated-analytics-mcp-server_get_entitled_workspaces
+      - federated-analytics-mcp-server_list_providers
+      - federated-analytics-mcp-server_query_analytics
+      - federated-analytics-mcp-server_search_filter_options
+      - federated-analytics-mcp-server_search_metrics
+      - federated-analytics-mcp-server_search_sources
+      - parliament-mcp-http-service_parliament_get_admin_content_item
+      - parliament-mcp-http-service_parliament_get_content_item
+      - parliament-mcp-http-service_parliament_get_dashboard
+      - parliament-mcp-http-service_parliament_get_entitled_workspaces
+      - parliament-mcp-http-service_parliament_get_guidance
+      - parliament-mcp-http-service_parliament_get_private_profiles
+      - parliament-mcp-http-service_parliament_get_workflow
+      - parliament-mcp-http-service_parliament_list_admin_content
+      - parliament-mcp-http-service_parliament_list_content_feed
+      - parliament-mcp-http-service_parliament_list_content_topics
+      - parliament-mcp-http-service_parliament_open_content_composer
+      - parliament-mcp-http-service_parliament_poll_media_upload
+      inbox.read:
+      - inbox-mcp-http-service_hootsuite_inbox_get_conversation
+      - inbox-mcp-http-service_hootsuite_inbox_get_entitled_workspaces
+      - inbox-mcp-http-service_hootsuite_inbox_get_inbox_count
+      - inbox-mcp-http-service_hootsuite_inbox_get_post
+      - inbox-mcp-http-service_hootsuite_inbox_get_saved_reply
+      - inbox-mcp-http-service_hootsuite_inbox_list_comments_on_post
+      - inbox-mcp-http-service_hootsuite_inbox_list_conversation_assignees
+      - inbox-mcp-http-service_hootsuite_inbox_list_inbox_conversations
+      - inbox-mcp-http-service_hootsuite_inbox_list_inboxes
+      - inbox-mcp-http-service_hootsuite_inbox_list_posts
+      - inbox-mcp-http-service_hootsuite_inbox_list_saved_replies
+      - inbox-mcp-http-service_hootsuite_inbox_list_social_accounts
+      - inbox-mcp-http-service_hootsuite_inbox_list_topics
+      drafts.modify:
+      - create-mcp-http-service_create_draft
+      drafts.replace:
+      - create-mcp-http-service_update_draft
+      inbox.modify:
+      - inbox-mcp-http-service_hootsuite_inbox_add_note_to_conversation
+      - inbox-mcp-http-service_hootsuite_inbox_add_topic_to_conversation
+      - inbox-mcp-http-service_hootsuite_inbox_assign_conversation
+      - inbox-mcp-http-service_hootsuite_inbox_set_conversation_status
+      parliament.modify:
+      - parliament-mcp-http-service_parliament_create_content
+      - parliament-mcp-http-service_parliament_delete_content
+      - parliament-mcp-http-service_parliament_publish_content
+      - parliament-mcp-http-service_parliament_send_content_to_draft
+      - parliament-mcp-http-service_parliament_share_content
+      - parliament-mcp-http-service_parliament_update_content
+      uploads.modify:
+      - create-mcp-http-service_request_media_upload
+      - parliament-mcp-http-service_parliament_request_media_upload
+surrogation:
+  name: hootsuite
+  schema: oauth
+  mode: direct_oauth
+  privsep: true
+  hosts:
+  - mcp.hootsuite.com
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  stripped:
+  - credentials.refresh_token
+actions:
+  read:
+    default: ask
+    label: Read permissions
+    methods:
+      content.read:
+        label: Read content and analytics
+      inbox.read:
+        label: Read Inbox conversations
+  write:
+    default: ask
+    label: Write permissions
+    methods:
+      drafts.modify:
+        label: Create drafts
+      drafts.replace:
+        label: Replace existing drafts
+      inbox.modify:
+        label: Manage Inbox conversations
+      parliament.modify:
+        label: Manage and share advocacy content
+        approval_policy: fresh_consent_always
+      uploads.modify:
+        label: Upload media files
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Hootsuite
+    text: Muse will access things like Instagram engagement metrics, Facebook page post scheduling entries,
+      and lists of unassigned conversations in your Hootsuite inbox.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Hootsuite. To learn more, view their [terms](https://www.hootsuite.com/legal/terms)
+    and [privacy policy](https://www.hootsuite.com/legal/privacy).

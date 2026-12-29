@@ -1,0 +1,10 @@
+id: eventory
+title: "Eventory"
+description: "Eventory gives you read-only access to live ticket market data across both primary and resale channels. Search for events by artist, venue, or name, then drill into Ticketmaster primary-market stock and pricing history, viagogo resale listings with section-level detail, recent individual resale sales, and artist popularity trends drawn from social and streaming metrics. All data is read-only; nothing is purchased or changed in your account."
+aliases: [eventory-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

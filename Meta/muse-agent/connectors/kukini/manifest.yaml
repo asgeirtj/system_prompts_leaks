@@ -1,0 +1,135 @@
+connector: kukini
+version: 1
+display_name: Kukini
+icon: kukini
+description: "Manage household meal plans, recipes, shopping lists and calendar events."
+cli:
+  binary: kukini
+  skill: kukini
+auth:
+  provider: kukini
+  required: true
+  mcp:
+    endpoint: https://kukiniapp.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://kukiniapp.com/authorize
+      token_url: https://kukiniapp.com/token
+      token_endpoint_auth_method: none
+      scope: mcp:appointments:delete mcp:appointments:read mcp:appointments:write mcp:buys:delete mcp:buys:read
+        mcp:buys:write mcp:channels:read mcp:meals:delete mcp:meals:read mcp:meals:write mcp:recipes:delete
+        mcp:recipes:read mcp:recipes:write mcp:subscribedCalendars:read
+      cimd: true
+      resource: https://kukiniapp.com/mcp
+    tool_names:
+      tool_add_shopping_items:
+      - add_shopping_items
+      tool_create_or_update_calendar_event:
+      - create_or_update_calendar_event
+      tool_create_or_update_meal:
+      - create_or_update_meal
+      tool_create_or_update_recipe:
+      - create_or_update_recipe
+      tool_delete_calendar_event:
+      - delete_calendar_event
+      tool_delete_meal_from_plan:
+      - delete_meal_from_plan
+      tool_delete_recipe:
+      - delete_recipe
+      tool_delete_shopping_item:
+      - delete_shopping_item
+      tool_get_calendar_events:
+      - get_calendar_events
+      tool_get_meal_plan:
+      - get_meal_plan
+      tool_get_recipes:
+      - get_recipes
+      tool_get_shopping_lists:
+      - get_shopping_lists
+      tool_get_team_channels:
+      - get_team_channels
+      tool_toggle_shopping_item:
+      - toggle_shopping_item
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_shopping_items:
+        label: Add shopping items
+        approval_policy: fresh_consent_only
+      tool_create_or_update_calendar_event:
+        label: Create or update a calendar event
+        approval_policy: fresh_consent_only
+      tool_create_or_update_meal:
+        label: Create or update meal
+        approval_policy: fresh_consent_only
+      tool_create_or_update_recipe:
+        label: Create or update recipe
+        approval_policy: fresh_consent_only
+      tool_delete_calendar_event:
+        label: Delete a calendar event
+        approval_policy: fresh_consent_only
+      tool_delete_meal_from_plan:
+        label: Delete meal from plan
+        approval_policy: fresh_consent_only
+      tool_delete_recipe:
+        label: Delete recipe
+        approval_policy: fresh_consent_only
+      tool_delete_shopping_item:
+        label: Delete a shopping item
+        approval_policy: fresh_consent_only
+      tool_toggle_shopping_item:
+        label: Toggle a shopping item
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_calendar_events:
+        label: Get calendar events
+      tool_get_meal_plan:
+        label: Get meal plan
+      tool_get_recipes:
+        label: Get recipes
+      tool_get_shopping_lists:
+        label: Get shopping lists
+      tool_get_team_channels:
+        label: Get team channels
+surrogation:
+  name: kukini
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - kukiniapp.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: What Muse can access and do
+    text: Muse can read your household calendar, meal plans, recipes, shopping lists, and team channels
+      in Kukini. It can create, change, or delete calendar events, planned meals, recipes, and shopping
+      items.
+  - icon: info
+    title: You choose what Muse can do
+    text: Muse asks for approval before each use, including reads. Disconnect at any time in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Kukini. To learn more, view their [terms](https://kukiniapp.com/terms.html)
+    and [privacy policy](https://kukiniapp.com/privacy.html).

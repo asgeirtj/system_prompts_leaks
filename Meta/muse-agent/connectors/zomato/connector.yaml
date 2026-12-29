@@ -1,0 +1,10 @@
+id: zomato
+title: "Zomato"
+description: "Find nearby restaurants, browse menus, prepare a cart and place a UPI order using a verified bill and fresh purchase approval. View order history and track orders."
+aliases: [zomato-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

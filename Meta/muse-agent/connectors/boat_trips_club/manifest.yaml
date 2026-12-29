@@ -1,0 +1,60 @@
+connector: boat_trips_club
+icon: boat_trips_club
+version: 1
+display_name: Boat Trips Club
+description: Explore boat tours, catamarans and yacht charters with Boat Trips Club.
+cli:
+  binary: boat-trips-club-connector-cli
+  skill: boat_trips_club
+auth:
+  provider: boat_trips_club
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://mcp.boattripsclub.com/mcp
+    tool_names:
+      tool_get_booking_link:
+      - get_booking_link
+      tool_get_booking_status:
+      - get_booking_status
+      tool_get_tour:
+      - get_tour
+      tool_search_tours:
+      - search_tours
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_booking_link:
+        label: Get a booking link
+        approval_policy: fresh_consent_only
+      tool_get_booking_status:
+        label: Check a booking's status
+      tool_get_tour:
+        label: View a boat tour
+      tool_search_tours:
+        label: Search boat tours
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Boat Trips Club
+    text: Muse will access things like tour listings, prices, inclusions, durations, cancellation terms,
+      booking links and booking confirmation status.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Boat Trips Club. To learn more, view their [terms](https://boattripsclub.com/terms-and-conditions/)
+    and [privacy policy](https://boattripsclub.com/privacy-policy/).

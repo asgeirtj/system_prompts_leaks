@@ -1,0 +1,184 @@
+connector: swiggy
+icon: swiggy
+version: 1
+gating:
+  allowed_countries:
+    default:
+    - IN
+    exempt_vm_channels:
+    - internal-test
+    - prod
+    - quail
+    - canary
+    - prod-cvm
+    - canary-cvm
+    - canary-cvm-2
+    - external-connectors-test
+    - external-muse-connector-developers
+display_name: Swiggy
+description: Order food, book restaurant tables, buy groceries, and discover events through Swiggy
+cli:
+  binary: swiggy-connector-cli
+  skill: swiggy
+auth:
+  provider: swiggy
+  required: true
+  mcp:
+    endpoint: https://mcp.swiggy.com/swiggy
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.swiggy.com/auth/authorize
+      token_url: https://mcp.swiggy.com/auth/token
+      token_endpoint_auth_method: none
+      scope: checkout.read search_products.read search_restaurants.read update_cart.write
+      registration_url: https://mcp.swiggy.com/auth/register
+      resource: https://mcp.swiggy.com
+    tool_names:
+      account.update:
+      - create_address
+      - delete_address
+      support.send:
+      - report_error
+      account.read:
+      - dineout_get_booking_status
+      - dineout_get_payment_options
+      - food_fetch_food_coupons
+      - food_get_food_cart
+      - food_get_food_order_details
+      - food_get_food_orders
+      - food_get_payment_options
+      - food_track_food_order
+      - get_addresses
+      - im_get_cart
+      - im_get_orders
+      - im_get_payment_options
+      - im_track_order
+      - im_your_go_to_items
+      - scenes_get_event_booking_status
+      - scenes_get_event_cart
+      - scenes_get_payment_options
+      - scenes_get_saved_locations
+      cart.clear:
+      - food_flush_food_cart
+      - im_clear_cart
+      cart.prepare:
+      - dineout_create_cart
+      - scenes_create_event_cart
+      cart.update:
+      - food_apply_food_coupon
+      - food_update_food_cart
+      - im_add_gift_pack_to_cart
+      - im_update_cart
+      catalog.read:
+      - dineout_get_available_slots
+      - dineout_get_dineout_menu
+      - dineout_get_restaurant_details
+      - dineout_search_dineout_menu
+      - dineout_search_restaurants_dineout
+      - food_get_restaurant_menu
+      - food_search_menu
+      - food_search_restaurants
+      - im_search_products
+      - scenes_discover_events
+      - scenes_get_event_details
+      - scenes_get_event_venue_info
+      - scenes_get_events_collection
+      - scenes_list_event_shows
+      - scenes_search_events
+      orders.complete:
+      - dineout_check_payment_status
+      - dineout_confirm_order
+      - food_check_payment_status
+      - food_confirm_order
+      - im_check_payment_status
+      - im_confirm_order
+      - scenes_check_payment_status
+      - scenes_confirm_order
+      orders.submit:
+      - dineout_book_table
+      - food_place_food_order
+      - im_checkout
+      - scenes_place_event_order
+    protocol_version: '2025-11-25'
+request_quota:
+  workers: [swiggy-connector-cli]
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      cart.update:
+        default: allow
+        label: Add or change items and coupons in your Swiggy Food or Instamart carts
+        approval_phrase: change your Swiggy cart
+      cart.clear:
+        default: allow
+        label: Clear your Swiggy Food or Instamart cart
+        approval_phrase: clear your Swiggy cart
+      cart.prepare:
+        label: Prepare restaurant and event bookings in your Swiggy carts
+        approval_phrase: prepare a restaurant or event booking in your Swiggy cart
+        approval_policy: fresh_consent_always
+      orders.complete:
+        default: allow
+        label: Check payments and complete paid Swiggy orders and bookings
+        approval_phrase: check payment or complete your paid Swiggy order
+      orders.submit:
+        label: Place Swiggy orders or book restaurant tables
+        approval_phrase: place your Swiggy order or book a restaurant table
+        approval_policy: fresh_consent_always
+      account.update:
+        label: Save or delete your Swiggy delivery addresses
+        approval_phrase: change your saved Swiggy addresses
+      support.send:
+        label: Send problem reports and their details to Swiggy
+        approval_phrase: send a problem report and its details to Swiggy
+  read:
+    label: Read permissions
+    default: allow
+    methods:
+      catalog.read:
+        label: Search Swiggy restaurants, menus, Instamart products, Dineout tables and events
+        approval_phrase: search Swiggy restaurants, menus, Instamart products, Dineout tables and events
+      account.read:
+        label: View your Swiggy addresses, carts, coupons, payment options, orders and bookings
+        approval_phrase: view your Swiggy addresses, carts, coupons, payment options, orders and bookings
+surrogation:
+  name: swiggy
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.swiggy.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /auth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Swiggy
+    text: Muse will access things like your saved addresses and location, food and grocery order history,
+      restaurant menus, event listings, payment options, and cart contents, and can make purchases by
+      placing food delivery orders, grocery orders, and event ticket orders, confirming restaurant table
+      bookings, and managing your saved addresses and cart.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve AI
+      at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Swiggy. To learn more, view their [terms](https://www.swiggy.com/terms-and-conditions)
+    and [privacy policy](https://www.swiggy.com/privacy-policy).

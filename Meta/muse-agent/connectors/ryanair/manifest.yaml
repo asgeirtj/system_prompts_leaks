@@ -1,0 +1,41 @@
+version: 1
+gating:
+  allowed_countries: [AT, AX, BE, BG, CH, CY, CZ, DE, DK, EE, ES, FI, FR, GB, GF, GP, GR, HR, HU, IE, IT, LT, LU, LV, MF, MQ, MT, NL, NO, PL, PT, RE, SE, SI, SK, YT]
+  scheduled_runs: false
+metadata:
+  visible_in_settings: false
+auth: none
+connector: ryanair
+display_name: Ryanair
+icon: ryanair
+description: Search Ryanair fares, fare calendars, routes and airports
+# Counted in requests: each command sends `initialize`,
+# `notifications/initialized` and its tool call, and a `search`, one-way or
+# return, one booking-link call for each of the first 10 fares it prices.
+request_quota:
+  mode: enforce
+  workers: [ryanair]
+  queries_per_minute: 90
+  burst: 30
+  queries_per_hour: 900
+cli:
+  binary: ryanair
+  skill: ryanair
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    response_guard: disabled
+    methods:
+      flight.search:
+        label: Search Ryanair fares, routes and airports
+        approval_phrase: search Ryanair flights
+commands:
+  # Reports reachability without calling Ryanair; `--verify` lists its tools
+  # and sends no user data.
+  status: null
+  search: flight.search
+  flights: flight.search
+  calendar: flight.search
+  routes: flight.search
+  airports: flight.search

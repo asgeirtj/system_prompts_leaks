@@ -1,0 +1,10 @@
+id: forthclear
+title: "ForthClear"
+description: "Search ForthClear, a business marketplace for surplus, overstock and returned goods, and ask sellers for bulk quotes. With a buyer account, you can buy lots and pay for them, accept quotes, track or cancel orders, open disputes and get email alerts for saved searches. With a seller account, you can create listings, change prices, set shipping, answer quotes and mark orders shipped. Buying and accepting quotes charges your payment method."
+aliases: [forthclear-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

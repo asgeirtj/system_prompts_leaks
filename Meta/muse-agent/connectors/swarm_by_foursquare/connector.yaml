@@ -1,0 +1,10 @@
+id: swarm_by_foursquare
+title: "Swarm by Foursquare"
+description: "Work with your Swarm check-ins in Muse"
+aliases: [swarm-by-foursquare-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

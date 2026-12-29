@@ -1,0 +1,10 @@
+id: novade
+title: "Novade"
+description: "Connect to your Novade workspace to manage form templates, workflows, dashboards, predefined lists, tags, template categories, and asset and people profiles. You can create, edit, duplicate, copy, and publish form templates with sections, fields, automations, and multi-step workflows; build and update custom dashboards with charts, tables, and indicators; and maintain predefined lists, tags, asset types, statuses, and custom fields across projects. A Novade account in the SEA region is required."
+aliases: [novade-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

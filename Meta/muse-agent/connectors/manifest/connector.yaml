@@ -1,0 +1,10 @@
+id: manifest
+title: "Manifest"
+description: "Manifest is a home inventory connector that lets you build and manage a record of everything you own. You can add items room by room, look up purchase dates, prices, and serial numbers, check which warranties are expiring soon, see a total estimated value of your belongings broken down by category or location, and track gift-card balances. A Manifest account is required; adding or editing items needs a paid plan after the free 7-day trial."
+aliases: [manifest-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

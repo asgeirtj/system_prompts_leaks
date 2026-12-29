@@ -1,0 +1,163 @@
+connector: soclever
+icon: soclever
+version: 1
+display_name: soclever
+description: Create and build on courses in your soclever library.
+cli:
+  binary: soclever-connector-cli
+  skill: soclever
+auth:
+  provider: soclever
+  required: true
+  mcp:
+    endpoint: https://soclever.io/api/connector/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://soclever.io/api/connector/oauth/authorize
+      token_url: https://soclever.io/api/connector/oauth/token
+      token_endpoint_auth_method: none
+      scope: courses:create courses:read courses:share lessons:add
+      resource: https://soclever.io/api/connector/mcp
+    tool_names:
+      tool_add_course_text:
+      - add_course_text
+      tool_append_personal_lesson:
+      - append_personal_lesson
+      tool_complete_course_file:
+      - complete_course_file
+      tool_create_document_course:
+      - create_document_course
+      tool_get_connection_status:
+      - get_connection_status
+      tool_get_document_course_status:
+      - get_document_course_status
+      tool_get_personal_course:
+      - get_personal_course
+      tool_get_teaching_sharing_question:
+      - get_teaching_sharing_question
+      tool_list_courses:
+      - list_courses
+      tool_list_drafts:
+      - list_drafts
+      tool_plan_document_course:
+      - plan_document_course
+      tool_prepare_course_file:
+      - prepare_course_file
+      tool_prepare_personal_lesson:
+      - prepare_personal_lesson
+      tool_preview_personal_share:
+      - preview_personal_share
+      tool_preview_share_recipient:
+      - preview_share_recipient
+      tool_share_personal_course:
+      - share_personal_course
+      tool_share_teaching_course:
+      - share_teaching_course
+      tool_start_document_course:
+      - start_document_course
+    protocol_version: '2025-11-25'
+  client_id: soclever-muse
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_course_text:
+        label: Add a file as text only
+        approval_policy: fresh_consent_only
+      tool_append_personal_lesson:
+        label: Add the approved lesson to the course
+        approval_policy: fresh_consent_only
+      tool_complete_course_file:
+        label: Confirm a course file upload
+        approval_policy: fresh_consent_only
+      tool_create_document_course:
+        label: Create a personal or teaching course
+        approval_phrase: create a personal or teaching course, with eligible shared teaching lessons visible to students
+        approval_policy: fresh_consent_only
+      tool_plan_document_course:
+        label: Plan a course
+        approval_policy: fresh_consent_only
+      tool_prepare_course_file:
+        label: Get an upload address for a file
+        approval_policy: fresh_consent_only
+      tool_prepare_personal_lesson:
+        label: Propose one new lesson for a course
+        approval_policy: fresh_consent_only
+      tool_share_personal_course:
+        label: Publish a link to your course
+        approval_policy: fresh_consent_only
+      tool_share_teaching_course:
+        label: Give a student access to a course
+        approval_phrase: give a student course access and email an invitation if needed
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_start_document_course:
+        label: Start a course draft from your documents
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_connection_status:
+        label: Check the soclever connection
+      tool_get_document_course_status:
+        label: Check a course draft
+      tool_get_personal_course:
+        label: Read a course from your library
+      tool_get_teaching_sharing_question:
+        label: View the teacher's sharing question
+      tool_list_courses:
+        label: List courses in your library
+      tool_list_drafts:
+        label: List assistant-created course drafts
+      tool_preview_personal_share:
+        label: Preview what a shared course would show
+        approval_policy: fresh_consent_only
+      tool_preview_share_recipient:
+        label: Preview who will receive a course
+        approval_policy: fresh_consent_only
+surrogation:
+  name: soclever
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - soclever.io
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /api/connector/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with soclever
+    text: Muse will access things like your soclever courses and files, notes or text shared in chat to
+      list and create courses, add lessons, and share courses by link.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve
+      AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+      united_kingdom:
+        omit: true
+      country_br:
+        omit: true
+      country_au:
+        omit: true
+  - Muse will exchange info with soclever. To learn more, view their [terms](https://soclever.io/terms)
+    and [privacy policy](https://soclever.io/privacy).

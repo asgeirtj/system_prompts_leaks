@@ -1,0 +1,10 @@
+id: textforge
+title: "TextForge"
+description: "Create shirt designs and work with your TextForge design library."
+aliases: [textforge-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

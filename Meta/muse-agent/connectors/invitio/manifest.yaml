@@ -1,0 +1,156 @@
+connector: invitio
+icon: invitio
+version: 1
+display_name: Invitio
+description: Create invitations and manage guests and seating in Invitio.
+cli:
+  binary: invitio-connector-cli
+  skill: invitio
+auth:
+  provider: invitio
+  required: true
+  mcp:
+    endpoint: https://invitio.events/api/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://ovjstvkjedyscwyfnoma.supabase.co/auth/v1/oauth/authorize
+      token_url: https://ovjstvkjedyscwyfnoma.supabase.co/auth/v1/oauth/token
+      token_endpoint_auth_method: none
+      scope: email offline_access openid profile
+      registration_url: https://ovjstvkjedyscwyfnoma.supabase.co/auth/v1/oauth/clients/register
+      resource: https://invitio.events/api/mcp
+    tool_names:
+      tool_add_invitation:
+      - add_invitation
+      tool_assign_guest_to_mesa:
+      - assign_guest_to_mesa
+      tool_create_guest:
+      - create_guest
+      tool_create_mesa:
+      - create_mesa
+      tool_delete_mesa:
+      - delete_mesa
+      tool_get_checkin_summary:
+      - get_checkin_summary
+      tool_get_event_summary:
+      - get_event_summary
+      tool_get_invitation:
+      - get_invitation
+      tool_list_events:
+      - list_events
+      tool_list_guests:
+      - list_guests
+      tool_list_mesas:
+      - list_mesas
+      tool_list_templates:
+      - list_templates
+      tool_search_guests:
+      - search_guests
+      tool_set_invitation_music:
+      - set_invitation_music
+      tool_update_event:
+      - update_event
+      tool_update_guest:
+      - update_guest
+      tool_update_guest_status:
+      - update_guest_status
+      tool_update_mesa:
+      - update_mesa
+      tool_upsert_invitation:
+      - upsert_invitation
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_invitation:
+        label: Add an invitation to an event
+        approval_policy: fresh_consent_only
+      tool_assign_guest_to_mesa:
+        label: Assign a guest to a table
+        approval_policy: fresh_consent_only
+      tool_create_guest:
+        label: Add a guest
+        approval_policy: fresh_consent_only
+      tool_create_mesa:
+        label: Create a table
+        approval_policy: fresh_consent_only
+      tool_delete_mesa:
+        label: Delete a seating table permanently
+        approval_policy: fresh_consent_only
+      tool_set_invitation_music:
+        label: Set the music for an invitation
+        approval_policy: fresh_consent_only
+      tool_update_event:
+        label: Update basic event details
+        approval_policy: fresh_consent_only
+      tool_update_guest:
+        label: Update guest details
+        approval_policy: fresh_consent_only
+      tool_update_guest_status:
+        label: Update a guest's RSVP
+        approval_policy: fresh_consent_only
+      tool_update_mesa:
+        label: Update a seating table
+        approval_policy: fresh_consent_only
+      tool_upsert_invitation:
+        label: Create or replace an event invitation
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_checkin_summary:
+        label: View an event's check-in summary
+      tool_get_event_summary:
+        label: View an event's RSVP summary
+      tool_get_invitation:
+        label: View an invitation's design
+      tool_list_events:
+        label: List events
+      tool_list_guests:
+        label: List guests
+      tool_list_mesas:
+        label: List tables
+      tool_list_templates:
+        label: List invitation templates
+      tool_search_guests:
+        label: Search guests
+surrogation:
+  name: invitio
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - invitio.events
+  - ovjstvkjedyscwyfnoma.supabase.co
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /auth/v1/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Invitio
+    text: Muse will access things like your events, guest lists, RSVPs and seating, and can create and change
+      events, invitations and guests, upload photos and audio, and delete tables.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Invitio. To learn more, view their [terms](https://invitio.events/en-US/terms-and-conditions)
+    and [privacy policy](https://invitio.events/en-US/privacy-policy).

@@ -1,0 +1,7 @@
+name: groceries
+title: "Groceries"
+description: "Make grocery lists and shop for groceries and household essentials from a store, for delivery or pickup, including weekly restocking and ingredients for a meal. For grocery intent, load this skill first before any other skills or connector docs."
+category: "Shopping"
+include_in_prompt: true
+availability:
+  confidential_vm: true

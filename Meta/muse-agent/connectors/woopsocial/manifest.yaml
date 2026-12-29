@@ -1,0 +1,194 @@
+connector: woopsocial
+icon: woopsocial
+version: 1
+display_name: WoopSocial
+description: Manage social posts and view performance in WoopSocial.
+cli:
+  binary: woopsocial-connector-cli
+  skill: woopsocial
+auth:
+  provider: woopsocial
+  required: true
+  mcp:
+    endpoint: https://api.woopsocial.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://api.woopsocial.com/oauth/authorize
+      token_url: https://api.woopsocial.com/oauth/token
+      token_endpoint_auth_method: none
+      scope: offline_access openid woopsocial:read woopsocial:write
+      cimd: true
+      resource: https://api.woopsocial.com/mcp
+    tool_names:
+      tool_health_get:
+      - health_get
+      tool_me_get:
+      - me_get
+      tool_media_delete:
+      - media_delete
+      tool_media_list:
+      - media_list
+      tool_media_uploads_complete_session:
+      - media_uploads_complete_session
+      tool_media_uploads_create_session:
+      - media_uploads_create_session
+      tool_media_uploads_get_session:
+      - media_uploads_get_session
+      tool_oauth_create_authorization:
+      - oauth_create_authorization
+      tool_posts_create:
+      - posts_create
+      tool_posts_create_simple:
+      - posts_create_simple
+      tool_posts_delete:
+      - posts_delete
+      tool_posts_get:
+      - posts_get
+      tool_posts_validate:
+      - posts_validate
+      tool_posts_validate_simple:
+      - posts_validate_simple
+      tool_projects_create:
+      - projects_create
+      tool_projects_delete:
+      - projects_delete
+      tool_projects_list:
+      - projects_list
+      tool_schema_describe:
+      - schema_describe
+      tool_social_account_posts_delete:
+      - social_account_posts_delete
+      tool_social_account_posts_list:
+      - social_account_posts_list
+      tool_social_account_posts_list_analytics:
+      - social_account_posts_list_analytics
+      tool_social_accounts_delete:
+      - social_accounts_delete
+      tool_social_accounts_get_analytics:
+      - social_accounts_get_analytics
+      tool_social_accounts_get_platform_inputs:
+      - social_accounts_get_platform_inputs
+      tool_social_accounts_list:
+      - social_accounts_list
+      tool_webhooks_create_endpoint:
+      - webhooks_create_endpoint
+      tool_webhooks_delete_endpoint:
+      - webhooks_delete_endpoint
+      tool_webhooks_list_endpoints:
+      - webhooks_list_endpoints
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_health_get:
+        label: Check the WoopSocial connection
+      tool_me_get:
+        label: View the connected WoopSocial user
+      tool_media_list:
+        label: List media
+      tool_media_uploads_get_session:
+        label: Check a media upload session
+      tool_posts_get:
+        label: Get a post
+      tool_posts_validate:
+        label: Validate a post
+      tool_posts_validate_simple:
+        label: Validate a post (compatibility version)
+      tool_projects_list:
+        label: List projects
+      tool_schema_describe:
+        label: Describe a tool's input schema
+      tool_social_account_posts_list:
+        label: List social account posts
+      tool_social_account_posts_list_analytics:
+        label: List post analytics
+      tool_social_accounts_get_analytics:
+        label: Get social account analytics
+      tool_social_accounts_get_platform_inputs:
+        label: Get platform-specific post options
+      tool_social_accounts_list:
+        label: List social accounts
+      tool_webhooks_list_endpoints:
+        label: List webhook endpoints
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_media_delete:
+        label: Delete a media item
+        approval_policy: fresh_consent_only
+      tool_media_uploads_complete_session:
+        label: Complete a media upload
+        approval_policy: fresh_consent_only
+      tool_media_uploads_create_session:
+        label: Start a media upload
+        approval_policy: fresh_consent_only
+      tool_oauth_create_authorization:
+        label: Get a link to connect a social account
+        approval_policy: fresh_consent_only
+      tool_posts_create:
+        label: Draft, schedule or publish a social post
+        approval_policy: fresh_consent_only
+      tool_posts_create_simple:
+        label: Post using an alternate format
+        approval_phrase: draft, schedule or publish a post to connected social accounts using the alternate input format
+        approval_policy: fresh_consent_only
+      tool_posts_delete:
+        label: Delete a scheduled post
+        approval_policy: fresh_consent_only
+      tool_projects_create:
+        label: Create a project
+        approval_policy: fresh_consent_only
+      tool_projects_delete:
+        label: Delete a project permanently
+        approval_policy: fresh_consent_only
+      tool_social_account_posts_delete:
+        label: Delete a social account post
+        approval_policy: fresh_consent_only
+      tool_social_accounts_delete:
+        label: Disconnect a social account
+        approval_policy: fresh_consent_only
+      tool_webhooks_create_endpoint:
+        label: Register a webhook endpoint
+        approval_policy: fresh_consent_only
+      tool_webhooks_delete_endpoint:
+        label: Delete a webhook endpoint
+        approval_policy: fresh_consent_only
+surrogation:
+  name: woopsocial
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - api.woopsocial.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with WoopSocial
+    text: Muse will access things like your social accounts, media, projects, posts and analytics, and
+      can upload media, publish or delete posts, and manage webhook subscriptions.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with WoopSocial. To learn more, view their [terms](https://woopsocial.com/terms-of-service)
+    and [privacy policy](https://woopsocial.com/privacy-policy).

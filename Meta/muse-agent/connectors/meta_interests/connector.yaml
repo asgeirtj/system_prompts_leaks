@@ -1,0 +1,7 @@
+id: meta_interests
+title: "Interests"
+description: "Keep a summary of the user's interests and shopping preferences, and share it with Meta products to inform the personalization of content and ads. Personalization of ads starts no earlier than the date Settings shows."
+aliases: [interests, interests_connector, interest_connector, meta-interests]
+include_in_prompt: true
+availability:
+  confidential_vm: true

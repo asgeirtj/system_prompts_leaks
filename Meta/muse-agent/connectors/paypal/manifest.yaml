@@ -1,0 +1,83 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  provider: paypal
+  required: true
+connector: paypal
+category: wallet
+display_name: PayPal
+description: Make secure payments and purchases
+icon: paypal
+cli:
+  binary: paypal
+  skill: paypal
+request_quota:
+  workers:
+    - paypal
+actions:
+  read:
+    default: allow
+    label: Read your PayPal identity
+    response_guard: disabled
+  write:
+    default: ask
+    label: Approve a PayPal checkout
+    methods:
+      approval_token.create:
+        approval_policy: dedicated_consent
+        label: Approve a PayPal checkout
+        approval_phrase: approve a payment from your PayPal wallet
+      write:
+        label: Report checkout outcomes
+commands:
+  auth.authorize-url: null
+  auth.connect-page: null
+  auth.status: null
+  wallet.user-info: read
+  auth.inspect: read
+  auth.disconnect: null
+  disconnect: null
+  payment-options: read
+  checkout: approval_token.create
+  report: write
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Fast, flexible checkout with PayPal"
+      text: "Connect your PayPal account to complete purchases in Muse, using your linked bank account or PayPal balance. You'll review and approve each purchase before paying."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - text: "Muse will exchange info with PayPal. To learn more, view their [terms](https://www.paypal.com/us/legalhub/useragreement-full) and [privacy policy](https://www.paypal.com/us/legalhub/privacy-full)."
+      variants:
+        united_kingdom:
+          text: "Muse will exchange info with PayPal. To learn more, view their [terms](https://www.paypal.com/gb/campaign/agentic-terms) and [privacy policy](https://www.paypal.com/uk/legalhub/paypal/privacy-full)."
+        country_at:
+          text: "Muse will exchange info with PayPal. To learn more, view their [terms](https://www.paypal.com/at/campaign/agentic-terms) and [privacy policy](https://www.paypal.com/at/legalhub/paypal/privacy-full)."
+        country_be:
+          text: "Muse will exchange info with PayPal. To learn more, view their [terms](https://www.paypal.com/be/campaign/agentic-terms) and [privacy policy](https://www.paypal.com/be/legalhub/paypal/privacy-full)."
+        country_de:
+          text: "Muse will exchange info with PayPal. To learn more, view their [terms](https://www.paypal.com/de/campaign/agentic-terms) and [privacy policy](https://www.paypal.com/de/legalhub/paypal/privacy-full)."
+        country_es:
+          text: "Muse will exchange info with PayPal. To learn more, view their [terms](https://www.paypal.com/es/campaign/agentic-terms) and [privacy policy](https://www.paypal.com/es/legalhub/paypal/privacy-full)."
+        country_fi:
+          text: "Muse will exchange info with PayPal. To learn more, view their [terms](https://www.paypal.com/fi/campaign/agentic-terms) and [privacy policy](https://www.paypal.com/fi/legalhub/paypal/privacy-full)."
+        country_fr:
+          text: "Muse will exchange info with PayPal. To learn more, view their [terms](https://www.paypal.com/fr/campaign/agentic-terms) and [privacy policy](https://www.paypal.com/fr/legalhub/paypal/privacy-full)."
+        country_ie:
+          text: "Muse will exchange info with PayPal. To learn more, view their [terms](https://www.paypal.com/ie/campaign/agentic-terms) and [privacy policy](https://www.paypal.com/ie/legalhub/paypal/privacy-full)."
+        country_it:
+          text: "Muse will exchange info with PayPal. To learn more, view their [terms](https://www.paypal.com/it/campaign/agentic-terms) and [privacy policy](https://www.paypal.com/it/legalhub/paypal/privacy-full)."
+        country_nl:
+          text: "Muse will exchange info with PayPal. To learn more, view their [terms](https://www.paypal.com/nl/campaign/agentic-terms) and [privacy policy](https://www.paypal.com/nl/legalhub/paypal/privacy-full)."
+        country_pt:
+          text: "Muse will exchange info with PayPal. To learn more, view their [terms](https://www.paypal.com/pt/campaign/agentic-terms) and [privacy policy](https://www.paypal.com/pt/legalhub/paypal/privacy-full)."

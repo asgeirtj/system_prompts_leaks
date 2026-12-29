@@ -1,0 +1,6 @@
+name: proactive_work
+title: "Proactive Work"
+description: "Only for private proactive work, where a private copy of the main agent works for the user unasked and hands one result back. It holds the scaffolds for each kind of help. Do not use it for a request the user makes in a chat."
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,10 @@
+id: kaizer
+title: "Kaizer"
+description: "Kaizer connects Muse to your Kaizer personal trainer account, letting you generate and edit AI-powered training routines, track client progress and exercise history, manage your calendar and session bookings, monitor payments and outstanding balances, send routines and chat messages to clients, log injuries and test results, and get roster-wide analytics — all from a single conversation. Requires a Kaizer trainer or gym staff account."
+aliases: [kaizer-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

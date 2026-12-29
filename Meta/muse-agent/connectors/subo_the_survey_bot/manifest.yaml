@@ -1,0 +1,264 @@
+connector: subo_the_survey_bot
+icon: subo_the_survey_bot
+version: 1
+display_name: Subo the Survey Bot
+description: Create, schedule, send and delete surveys and polls for your Subo community, read results, run AI drafts that use credits, and manage member XP and settings.
+cli:
+  binary: subo-the-survey-bot-connector-cli
+  skill: subo_the_survey_bot
+auth:
+  provider: subo_the_survey_bot
+  required: true
+  mcp:
+    endpoint: https://api.subo.ai/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://app.subo.gg/authorize
+      token_url: https://app.subo.gg/token
+      token_endpoint_auth_method: none
+      scope: mcp offline_access
+      cimd: true
+      resource: https://api.subo.ai/mcp
+    tool_names:
+      tool_add_block:
+      - add_block
+      tool_clone_project:
+      - clone_project
+      tool_clone_template:
+      - clone_template
+      tool_close_project:
+      - close_project
+      tool_create_project:
+      - create_project
+      tool_delete_block:
+      - delete_block
+      tool_delete_project:
+      - delete_project
+      tool_delete_response:
+      - delete_response
+      tool_delete_responses:
+      - delete_responses
+      tool_delete_webhook:
+      - delete_webhook
+      tool_disconnect_source:
+      - disconnect_source
+      tool_generate_script:
+      - generate_script
+      tool_get_analysis:
+      - get_analysis
+      tool_get_community:
+      - get_community
+      tool_get_member:
+      - get_member
+      tool_get_project:
+      - get_project
+      tool_get_response:
+      - get_response
+      tool_get_script:
+      - get_script
+      tool_get_template:
+      - get_template
+      tool_get_webhook:
+      - get_webhook
+      tool_get_xp_history:
+      - get_xp_history
+      tool_list_interviewers:
+      - list_interviewers
+      tool_list_members:
+      - list_members
+      tool_list_projects:
+      - list_projects
+      tool_list_responses:
+      - list_responses
+      tool_list_sources:
+      - list_sources
+      tool_list_templates:
+      - list_templates
+      tool_list_themes:
+      - list_themes
+      tool_list_webhook_deliveries:
+      - list_webhook_deliveries
+      tool_list_webhooks:
+      - list_webhooks
+      tool_modify_accomplishments:
+      - modify_accomplishments
+      tool_modify_xp:
+      - modify_xp
+      tool_open_project:
+      - open_project
+      tool_plan_script:
+      - plan_script
+      tool_replace_script:
+      - replace_script
+      tool_test_webhook:
+      - test_webhook
+      tool_trigger_analysis:
+      - trigger_analysis
+      tool_update_block:
+      - update_block
+      tool_update_community:
+      - update_community
+      tool_update_project:
+      - update_project
+      tool_upload_image:
+      - upload_image
+      tool_validate_script:
+      - validate_script
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_block:
+        label: Add a block
+        approval_policy: fresh_consent_only
+      tool_clone_project:
+        label: Clone a project
+        approval_policy: fresh_consent_only
+      tool_clone_template:
+        label: Clone a template
+        approval_policy: fresh_consent_only
+      tool_close_project:
+        label: Close a project
+        approval_policy: fresh_consent_only
+      tool_create_project:
+        label: Create or schedule a survey or poll
+        approval_phrase: create a survey or poll and optionally schedule it to open and send invitations
+        approval_policy: fresh_consent_only
+      tool_delete_block:
+        label: Delete a block
+        approval_policy: fresh_consent_only
+      tool_delete_project:
+        label: Delete a survey and its responses
+        approval_policy: fresh_consent_only
+      tool_delete_response:
+        label: Delete a survey response permanently
+        approval_policy: fresh_consent_only
+      tool_delete_responses:
+        label: Erase all responses and analysis
+        approval_policy: fresh_consent_only
+      tool_delete_webhook:
+        label: Delete a webhook
+        approval_policy: fresh_consent_only
+      tool_disconnect_source:
+        label: Disconnect a source and remove its gates
+        approval_phrase: disconnect the audience source, removing its gate from any open projects that use it
+        approval_policy: fresh_consent_only
+      tool_generate_script:
+        label: Draft a survey with AI (uses credits)
+        approval_policy: fresh_consent_only
+      tool_modify_accomplishments:
+        label: Change accomplishments and Discord roles
+        approval_phrase: award or revoke the accomplishment, granting or removing any Discord role tied to it
+        approval_policy: fresh_consent_only
+      tool_modify_xp:
+        label: Change XP that may grant a Discord role
+        approval_phrase: change the member's XP, which can grant a Discord role when it crosses a threshold
+        approval_policy: fresh_consent_only
+      tool_open_project:
+        label: Open a survey and send invites
+        approval_policy: fresh_consent_only
+      tool_plan_script:
+        label: Plan an AI survey draft (uses credits)
+        approval_policy: fresh_consent_only
+      tool_replace_script:
+        label: Replace a script
+        approval_policy: fresh_consent_only
+      tool_test_webhook:
+        label: Send a test event
+        approval_policy: fresh_consent_only
+      tool_trigger_analysis:
+        label: Summarize answers with AI (uses credits)
+        approval_policy: fresh_consent_only
+      tool_update_block:
+        label: Update a block
+        approval_policy: fresh_consent_only
+      tool_update_community:
+        label: Update community settings
+        approval_policy: fresh_consent_only
+      tool_update_project:
+        label: Update a project or its schedule
+        approval_phrase: update the survey or schedule it to open and post its invitation
+        approval_policy: fresh_consent_only
+      tool_upload_image:
+        label: Upload an image
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_analysis:
+        label: Read a project’s response analysis
+      tool_get_community:
+        label: Get this community
+      tool_get_member:
+        label: Get a member
+      tool_get_project:
+        label: Get a project
+      tool_get_response:
+        label: Get a response
+      tool_get_script:
+        label: Get a script
+      tool_get_template:
+        label: Get a template
+      tool_get_webhook:
+        label: Get a webhook
+      tool_get_xp_history:
+        label: Get a member's XP history
+      tool_list_interviewers:
+        label: List interviewers
+      tool_list_members:
+        label: List members
+      tool_list_projects:
+        label: List projects
+      tool_list_responses:
+        label: List responses
+      tool_list_sources:
+        label: List audience sources
+      tool_list_templates:
+        label: List templates
+      tool_list_themes:
+        label: List themes
+      tool_list_webhook_deliveries:
+        label: List webhook deliveries
+      tool_list_webhooks:
+        label: List webhooks
+      tool_validate_script:
+        label: Validate a script
+surrogation:
+  name: subo_the_survey_bot
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - api.subo.ai
+  - app.subo.gg
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Subo the Survey Bot
+    text: Muse will access things like your community's surveys, responses, results and member profiles, and
+      can create, send, close and delete surveys and responses, change member XP and roles, and use community
+      credits.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - Learn more about how we use this info in our [Privacy Policy](https://muse.ai/privacy) and [Health
+    Policy](https://www.facebook.com/privacy/policies/health/).
+  - Muse will exchange info with Subo the Survey Bot. To learn more, view their [terms](http://subo.ai/terms)
+    and [privacy policy](https://subo.ai/privacy).

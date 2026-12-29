@@ -1,0 +1,117 @@
+connector: guidejar
+icon: guidejar
+version: 1
+display_name: Guidejar
+description: Find, create and update guides with Guidejar.
+cli:
+  binary: guidejar-connector-cli
+  skill: guidejar
+auth:
+  provider: guidejar
+  required: true
+  mcp:
+    endpoint: https://mcp.guidejar.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.guidejar.com/mcp/oauth/authorize
+      token_url: https://mcp.guidejar.com/mcp/oauth/token
+      token_endpoint_auth_method: none
+      scope: mcp
+      registration_url: https://mcp.guidejar.com/mcp/oauth/register
+      resource: https://mcp.guidejar.com
+    tool_names:
+      tool_create_article:
+      - create_article
+      tool_create_guide:
+      - create_guide
+      tool_get_guide:
+      - get_guide
+      tool_get_id_from_guide_url:
+      - get_id_from_guide_url
+      tool_get_team_folders:
+      - get_team_folders
+      tool_get_teams:
+      - get_teams
+      tool_get_upload_url:
+      - get_upload_url
+      tool_list_guides:
+      - list_guides
+      tool_search_guides:
+      - search_guides
+      tool_update_article:
+      - update_article
+      tool_update_guide:
+      - update_guide
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_create_article:
+        label: Create an article
+        approval_policy: fresh_consent_only
+      tool_create_guide:
+        label: Create a guide
+        approval_policy: fresh_consent_only
+      tool_get_upload_url:
+        label: Get an upload link for an image or video
+        approval_policy: fresh_consent_only
+      tool_update_article:
+        label: Update an article
+        approval_policy: fresh_consent_only
+      tool_update_guide:
+        label: Update a guide
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_guide:
+        label: View a guide
+      tool_get_id_from_guide_url:
+        label: Find a guide’s ID from its link
+      tool_get_team_folders:
+        label: Get Team Folders
+      tool_get_teams:
+        label: Get Teams
+      tool_list_guides:
+        label: List Guides
+      tool_search_guides:
+        label: Search Guides
+surrogation:
+  name: guidejar
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.guidejar.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /mcp/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Guidejar
+    text: Muse will access things like guides for answering how-to questions, creating new guides and
+      adding steps to existing guides.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Guidejar. To learn more, view their [terms](https://www.guidejar.com/terms)
+    and [privacy policy](https://www.guidejar.com/privacy).

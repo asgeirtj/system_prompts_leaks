@@ -1,0 +1,209 @@
+connector: distill_markets
+icon: distill_markets
+version: 1
+display_name: $Distill Markets
+description: Explore US SEC filings, company financials and ownership data.
+cli:
+  binary: distill-markets-connector-cli
+  skill: distill_markets
+auth:
+  provider: distill_markets
+  required: true
+  mcp:
+    endpoint: https://mcp.distillmarkets.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.distillmarkets.com/authorize
+      token_url: https://mcp.distillmarkets.com/oauth/token
+      token_endpoint_auth_method: none
+      scope: mcp
+      cimd: true
+      resource: https://mcp.distillmarkets.com/mcp
+    tool_names:
+      tool_compute_valuation:
+      - compute_valuation
+      tool_get_asof_fundamentals:
+      - get_asof_fundamentals
+      tool_get_blockholders:
+      - get_blockholders
+      tool_get_briefing:
+      - get_briefing
+      tool_get_capex_cycles:
+      - get_capex_cycles
+      tool_get_changes:
+      - get_changes
+      tool_get_company_profile:
+      - get_company_profile
+      tool_get_compare:
+      - get_compare
+      tool_get_daily_bars:
+      - get_daily_bars
+      tool_get_deep_history:
+      - get_deep_history
+      tool_get_earnings_releases:
+      - get_earnings_releases
+      tool_get_events:
+      - get_events
+      tool_get_fact_versions:
+      - get_fact_versions
+      tool_get_financial_health:
+      - get_financial_health
+      tool_get_fundamentals_history:
+      - get_fundamentals_history
+      tool_get_insider_activity:
+      - get_insider_activity
+      tool_get_institutional_ownership:
+      - get_institutional_ownership
+      tool_get_latest_price:
+      - get_latest_price
+      tool_get_macro:
+      - get_macro
+      tool_get_manager_portfolio:
+      - get_manager_portfolio
+      tool_get_news:
+      - get_news
+      tool_get_ownership_history:
+      - get_ownership_history
+      tool_get_recent_filings:
+      - get_recent_filings
+      tool_get_revisions:
+      - get_revisions
+      tool_get_sec_filings:
+      - get_sec_filings
+      tool_get_sec_fundamentals:
+      - get_sec_fundamentals
+      tool_get_sec_price_history:
+      - get_sec_price_history
+      tool_get_segment_revenue:
+      - get_segment_revenue
+      tool_get_server_info:
+      - get_server_info
+      tool_get_ticker_managers:
+      - get_ticker_managers
+      tool_get_upcoming_earnings:
+      - get_upcoming_earnings
+      tool_news_overview:
+      - news_overview
+      tool_screen_news:
+      - screen_news
+      tool_screen_pre2009:
+      - screen_pre2009
+      tool_screen_universe:
+      - screen_universe
+      tool_search_managers:
+      - search_managers
+    protocol_version: '2025-06-18'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_compute_valuation:
+        label: Calculate valuation multiples
+      tool_get_asof_fundamentals:
+        label: Read historical fundamentals
+      tool_get_blockholders:
+        label: Find major shareholders in filings
+      tool_get_briefing:
+        label: Read a company briefing
+      tool_get_capex_cycles:
+        label: Read sector capital spending by year
+      tool_get_changes:
+        label: Read new 8-K events and SEC filings
+      tool_get_company_profile:
+        label: Read a company's SEC profile
+      tool_get_compare:
+        label: Compare companies' filed figures
+      tool_get_daily_bars:
+        label: Read daily price history
+      tool_get_deep_history:
+        label: Read 1995–2009 annual figures
+      tool_get_earnings_releases:
+        label: View earnings dates and results
+      tool_get_events:
+        label: Read a company's 8-K events
+      tool_get_fact_versions:
+        label: Read every filed version of a figure
+      tool_get_financial_health:
+        label: Read quarterly financial ratios
+      tool_get_fundamentals_history:
+        label: Read multi-year fundamentals
+      tool_get_insider_activity:
+        label: Read insider transactions
+      tool_get_institutional_ownership:
+        label: Read 13F institutional ownership
+      tool_get_latest_price:
+        label: Read the latest closing price
+      tool_get_macro:
+        label: Read US macroeconomic indicators
+      tool_get_manager_portfolio:
+        label: Read a fund manager's 13F holdings
+      tool_get_news:
+        label: Read news coverage of a company
+      tool_get_ownership_history:
+        label: Read institutional ownership over time
+      tool_get_recent_filings:
+        label: Read today's notable market-wide filings
+      tool_get_revisions:
+        label: Find materially revised figures
+      tool_get_sec_filings:
+        label: Read a company's SEC filings
+      tool_get_sec_fundamentals:
+        label: Read the latest SEC fundamentals
+      tool_get_sec_price_history:
+        label: Read month-end and quarter-end prices
+      tool_get_segment_revenue:
+        label: View revenue by segment
+      tool_get_server_info:
+        label: List Distill Markets tools
+      tool_get_ticker_managers:
+        label: Find fund managers changing a position
+      tool_get_upcoming_earnings:
+        label: Read the upcoming earnings calendar
+      tool_news_overview:
+        label: Read a news overview for a period
+      tool_screen_news:
+        label: Screen companies for unusual news volume
+      tool_screen_pre2009:
+        label: Screen companies on 1995 to 2009 figures
+      tool_screen_universe:
+        label: Screen companies by SEC-derived metrics
+      tool_search_managers:
+        label: Search 13F fund managers
+surrogation:
+  name: distill_markets
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.distillmarkets.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with $Distill Markets
+    text: Muse will access things like SEC filings and accession numbers, reported company financials
+      and historical point-in-time values, institutional holdings, insider transactions, 8-K events and
+      government macroeconomic series.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with $Distill Markets. To learn more, view their [terms](https://www.distillmarkets.com/legal/terms)
+    and [privacy policy](https://www.distillmarkets.com/legal/privacy).

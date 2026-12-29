@@ -1,0 +1,94 @@
+connector: salesforce
+icon: salesforce
+version: 1
+display_name: Salesforce
+description: Connect Muse to your Salesforce CRM data.
+cli:
+  binary: salesforce-connector-cli
+  skill: salesforce
+auth:
+  # Consumer Key of Muse's packaged External Client App (namespace
+  # `metamuse`, Meta's Partner Business Org). One key for every org that
+  # installs the package.
+  client_id: "3MVG9FINO1nsxRuAbyfbvWk7Po2UG6oiptxJfPDzc_lKh5dShPAZ_7WBc7dKpIMLbHIgcQGx11Rf6Ci2G_ThR"
+  provider: salesforce
+  required: true
+  # Always show Salesforce's login page, so the user can pick another account
+  # or their company's custom domain instead of the browser's current session.
+  authorization_query:
+    prompt: login
+  mcp:
+    endpoint: https://api.salesforce.com/platform/mcp/v1/platform/headless-360
+    oauth:
+      type: oauth
+      authorization_url: https://login.salesforce.com/services/oauth2/authorize
+      token_url: https://login.salesforce.com/services/oauth2/token
+      # Disconnect revokes the grant at Salesforce, which needs no client secret.
+      revoke_url: https://login.salesforce.com/services/oauth2/revoke
+      revoke_on_disconnect: true
+      token_endpoint_auth_method: none
+      scope: mcp_api refresh_token
+      resource: https://api.salesforce.com/platform/mcp/v1/platform/headless-360
+    tool_names:
+      tool_describe:
+      - describe
+      tool_discover:
+      - discover
+      tool_dispatch:
+      - dispatch
+      tool_dispatch_readonly:
+      - dispatch_readonly
+    protocol_version: '2025-06-18'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: allow
+    methods:
+      tool_describe:
+        label: Get details for a Salesforce API or recipe
+      tool_discover:
+        label: Search Salesforce APIs and recipes
+      tool_dispatch_readonly:
+        label: Read Salesforce records and org setup
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_dispatch:
+        label: Create, update or delete Salesforce records and org setup
+        approval_policy: fresh_consent_only
+surrogation:
+  name: salesforce
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - api.salesforce.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Salesforce
+    text: Muse will access things like sales opportunity records, account details, contact information,
+      and engagement activity within your Salesforce org.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve
+      AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Salesforce. To learn more, view their [terms](https://www.salesforce.com/company/legal/)
+    and [privacy policy](https://www.salesforce.com/company/legal/privacy/).

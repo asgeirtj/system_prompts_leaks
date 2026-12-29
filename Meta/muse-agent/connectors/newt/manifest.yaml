@@ -1,0 +1,151 @@
+connector: newt
+icon: newt
+version: 1
+gating:
+  allowed_countries:
+    default: [JP]
+    exempt_vm_channels:
+      - prod
+      - quail
+      - canary
+      - external-connectors-test
+display_name: NEWT
+description: Search hotels and tours on NEWT and check your bookings
+cli:
+  binary: newt-connector-cli
+  skill: newt
+auth:
+  provider: newt
+  required: true
+  mcp:
+    endpoint: https://mcp.newt.net/mcp/account
+    oauth:
+      type: oauth
+      authorization_url: https://id.newt.net/auth
+      token_url: https://id.newt.net/token
+      token_endpoint_auth_method: none
+      scope: newt.read newt.write
+      registration_url: https://id.newt.net/reg
+      resource: https://mcp.newt.net/mcp/account
+    tool_names:
+      tool_airport_search:
+      - airport_search
+      tool_booking_detail:
+      - booking_detail
+      tool_booking_list:
+      - booking_list
+      tool_destination_detail:
+      - destination_detail
+      tool_destination_search:
+      - destination_search
+      tool_hotel_create_booking_quotation:
+      - hotel_create_booking_quotation
+      tool_hotel_detail:
+      - hotel_detail
+      tool_hotel_detail_compact:
+      - hotel_detail_compact
+      tool_hotel_name_search:
+      - hotel_name_search
+      tool_hotel_region_detail:
+      - hotel_region_detail
+      tool_hotel_region_search:
+      - hotel_region_search
+      tool_hotel_room_search:
+      - hotel_room_search
+      tool_hotel_search:
+      - hotel_search
+      tool_tour_detail:
+      - tour_detail
+      tool_tour_detail_calendar:
+      - tour_detail_calendar
+      tool_tour_quotation:
+      - tour_quotation
+      tool_tour_search:
+      - tour_search
+      tool_user_info:
+      - user_info
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: allow
+    methods:
+      tool_airport_search:
+        label: Search airports
+      tool_booking_detail:
+        label: View booking details
+      tool_booking_list:
+        label: List bookings
+      tool_destination_detail:
+        label: View destination details
+      tool_destination_search:
+        label: Search destinations
+      tool_hotel_detail:
+        label: View hotel details
+      tool_hotel_detail_compact:
+        label: View hotel images and description
+      tool_hotel_name_search:
+        label: Search hotels by name
+      tool_hotel_region_detail:
+        label: View hotel area details
+      tool_hotel_region_search:
+        label: Search hotel areas
+      tool_hotel_room_search:
+        label: Search hotel rooms and rates
+      tool_hotel_search:
+        label: Search hotels by dates and guests
+      tool_tour_detail:
+        label: View tour details
+      tool_tour_detail_calendar:
+        label: View tour dates and prices
+      tool_tour_quotation:
+        label: Get tour price quote
+      tool_tour_search:
+        label: Search tour packages
+      tool_user_info:
+        label: View connected NEWT account
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_hotel_create_booking_quotation:
+        label: Prepare hotel booking quotation
+surrogation:
+  name: newt
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - id.newt.net
+  - mcp.newt.net
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with NEWT
+    text: Muse will access things like your NEWT account profile, hotel and tour search results, room
+      availability and pricing, destination and airport information, booking details, and can create hotel
+      booking quotations.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve AI
+      at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with NEWT. To learn more, view their [terms](https://newt.net/terms) and [privacy
+    policy](https://newt.net/terms/muse).

@@ -1,0 +1,10 @@
+id: flow_state_endurance
+title: "Flow State Endurance"
+description: "Flow State Endurance connects your training calendar to Muse. See your planned workouts and races, review completed runs, training load and recovery, and add workouts, notes or training plans to your calendar."
+aliases: [flow-state-endurance-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

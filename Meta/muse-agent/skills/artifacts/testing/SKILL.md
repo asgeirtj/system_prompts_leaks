@@ -1,1 +1,0 @@
-../references/verification.md

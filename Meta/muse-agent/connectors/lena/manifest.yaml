@@ -1,0 +1,290 @@
+connector: lena
+icon: lena
+version: 1
+display_name: Lena
+description: Manage Meta ad campaigns and explore creative performance with Lena.
+cli:
+  binary: lena-connector-cli
+  skill: lena
+auth:
+  provider: lena
+  required: true
+  mcp:
+    endpoint: https://www.letlena.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://www.letlena.com/oauth/authorize
+      token_url: https://www.letlena.com/oauth/token
+      token_endpoint_auth_method: none
+      scope: mcp
+      registration_url: https://www.letlena.com/oauth/register
+      resource: https://www.letlena.com/mcp
+    tool_names:
+      tool_complete_upload:
+      - complete_upload
+      tool_contact_support:
+      - contact_support
+      tool_create_meta_adcreatives:
+      - create_meta_adcreatives
+      tool_create_meta_ads:
+      - create_meta_ads
+      tool_create_meta_adset:
+      - create_meta_adset
+      tool_create_meta_campaign:
+      - create_meta_campaign
+      tool_create_meta_custom_audience:
+      - create_meta_custom_audience
+      tool_create_meta_lead_forms:
+      - create_meta_lead_forms
+      tool_create_upload_batch:
+      - create_upload_batch
+      tool_create_upload_share_link:
+      - create_upload_share_link
+      tool_describe_creative:
+      - describe_creative
+      tool_estimate_meta_reach:
+      - estimate_meta_reach
+      tool_get_credit_balance:
+      - get_credit_balance
+      tool_get_meta_actions:
+      - get_meta_actions
+      tool_get_meta_ad_config:
+      - get_meta_ad_config
+      tool_get_meta_ad_config_audit:
+      - get_meta_ad_config_audit
+      tool_get_meta_ad_identities:
+      - get_meta_ad_identities
+      tool_get_meta_audience:
+      - get_meta_audience
+      tool_get_meta_insights:
+      - get_meta_insights
+      tool_get_meta_lead_form:
+      - get_meta_lead_form
+      tool_get_meta_pixel_health:
+      - get_meta_pixel_health
+      tool_get_upload_content:
+      - get_upload_content
+      tool_get_upload_share_link:
+      - get_upload_share_link
+      tool_group_aspect_ratio_variants:
+      - group_aspect_ratio_variants
+      tool_list_ad_accounts:
+      - list_ad_accounts
+      tool_list_meta_audiences:
+      - list_meta_audiences
+      tool_list_meta_lead_forms:
+      - list_meta_lead_forms
+      tool_list_meta_leads:
+      - list_meta_leads
+      tool_list_meta_objects:
+      - list_meta_objects
+      tool_list_organization_members:
+      - list_organization_members
+      tool_list_organizations:
+      - list_organizations
+      tool_list_upload_batches:
+      - list_upload_batches
+      tool_list_upload_content:
+      - list_upload_content
+      tool_revoke_upload_share_link:
+      - revoke_upload_share_link
+      tool_search_creative:
+      - search_creative
+      tool_search_meta_targeting:
+      - search_meta_targeting
+      tool_send_upload_share_link_email:
+      - send_upload_share_link_email
+      tool_send_uploads_to_meta:
+      - send_uploads_to_meta
+      tool_set_default_organization:
+      - set_default_organization
+      tool_sign_upload_parts:
+      - sign_upload_parts
+      tool_start_meta_ad_config_audit:
+      - start_meta_ad_config_audit
+      tool_update_meta_lead_form:
+      - update_meta_lead_form
+      tool_update_meta_object:
+      - update_meta_object
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_complete_upload:
+        label: Complete a multipart upload
+        approval_policy: fresh_consent_only
+      tool_contact_support:
+        label: Contact Lena support
+        approval_policy: fresh_consent_only
+      tool_create_meta_adcreatives:
+        label: Create Meta ad creatives
+        approval_policy: fresh_consent_only
+      tool_create_meta_ads:
+        label: Create Meta ads
+        approval_policy: fresh_consent_only
+      tool_create_meta_adset:
+        label: Create a Meta ad set
+        approval_policy: fresh_consent_only
+      tool_create_meta_campaign:
+        label: Create a Meta campaign
+        approval_policy: fresh_consent_only
+      tool_create_meta_custom_audience:
+        label: Create a Meta custom audience
+        approval_policy: fresh_consent_only
+      tool_create_meta_lead_forms:
+        label: Create Meta lead forms
+        approval_policy: fresh_consent_only
+      tool_create_upload_batch:
+        label: Start a Lena upload that may go to Meta
+        approval_phrase: start an upload to the shared Lena library and, by default when eligible, to the organization’s Meta ad account
+        approval_policy: fresh_consent_only
+      tool_create_upload_share_link:
+        label: Create a Lena or Meta guest upload link
+        approval_phrase: create or email a guest upload link for the shared library, with eligible uploads going to the organization’s Meta ad account by default
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_revoke_upload_share_link:
+        label: Revoke an upload share link
+        approval_policy: fresh_consent_only
+      tool_send_upload_share_link_email:
+        label: Email an upload share link
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_send_uploads_to_meta:
+        label: Send uploads to a Meta ad account
+        approval_policy: fresh_consent_only
+      tool_set_default_organization:
+        label: Set the default organization
+        approval_policy: fresh_consent_only
+      tool_sign_upload_parts:
+        label: Sign upload parts
+        approval_policy: fresh_consent_only
+      tool_start_meta_ad_config_audit:
+        label: Start a Meta ad configuration audit
+        approval_policy: fresh_consent_only
+      tool_update_meta_lead_form:
+        label: Archive or restore a Meta lead form
+        approval_policy: fresh_consent_only
+      tool_update_meta_object:
+        label: Edit Meta ads, budgets or delivery
+        approval_phrase: change Meta ad content, targeting or budgets, or turn ad delivery on or off
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_describe_creative:
+        label: Describe an ad creative
+        approval_policy: fresh_consent_only
+      tool_estimate_meta_reach:
+        label: Estimate Meta reach
+        approval_policy: fresh_consent_only
+      tool_get_credit_balance:
+        label: View the account’s credit balance
+      tool_get_meta_actions:
+        label: Get Meta actions
+      tool_get_meta_ad_config:
+        label: Get Meta campaign, ad set or ad settings
+        approval_policy: fresh_consent_only
+      tool_get_meta_ad_config_audit:
+        label: Get a Meta ad configuration audit
+      tool_get_meta_ad_identities:
+        label: View Meta ad account identities
+        approval_policy: fresh_consent_only
+      tool_get_meta_audience:
+        label: View a Meta audience
+        approval_policy: fresh_consent_only
+      tool_get_meta_insights:
+        label: Get Meta ad insights
+        approval_policy: fresh_consent_only
+      tool_get_meta_lead_form:
+        label: View a Meta lead form
+        approval_policy: fresh_consent_only
+      tool_get_meta_pixel_health:
+        label: Check a Meta pixel’s health
+        approval_policy: fresh_consent_only
+      tool_get_upload_content:
+        label: View an uploaded file
+        approval_policy: fresh_consent_only
+      tool_get_upload_share_link:
+        label: Check an upload share link’s status
+      tool_group_aspect_ratio_variants:
+        label: Group aspect-ratio variants
+        approval_policy: fresh_consent_only
+      tool_list_ad_accounts:
+        label: List ad accounts
+        approval_policy: fresh_consent_only
+      tool_list_meta_audiences:
+        label: List Meta audiences
+        approval_policy: fresh_consent_only
+      tool_list_meta_lead_forms:
+        label: List Meta lead forms
+        approval_policy: fresh_consent_only
+      tool_list_meta_leads:
+        label: List Meta leads
+        approval_policy: fresh_consent_only
+      tool_list_meta_objects:
+        label: List Meta campaigns, ads and creatives
+        approval_policy: fresh_consent_only
+      tool_list_organization_members:
+        label: List organization members
+      tool_list_organizations:
+        label: List organizations
+      tool_list_upload_batches:
+        label: List upload batches
+      tool_list_upload_content:
+        label: List uploaded files
+        approval_policy: fresh_consent_only
+      tool_search_creative:
+        label: Search the creative library
+        approval_policy: fresh_consent_only
+      tool_search_meta_targeting:
+        label: Search Meta targeting
+        approval_policy: fresh_consent_only
+surrogation:
+  name: lena
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - www.letlena.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Lena
+    text: Muse will access things like your Meta ad campaigns, audiences, spend, performance and media libraries,
+      and can upload creative, build campaigns, change targeting and turn ads on or off.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve
+      AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+      united_kingdom:
+        omit: true
+      country_br:
+        omit: true
+      country_au:
+        omit: true
+  - Muse will exchange info with Lena. To learn more, view their [terms](https://www.letlena.com/terms)
+    and [privacy policy](https://www.letlena.com/privacy).

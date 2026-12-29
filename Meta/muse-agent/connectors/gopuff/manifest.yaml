@@ -1,0 +1,178 @@
+version: 1
+gating:
+  allowed_countries:
+    default: [US]
+    exempt_vm_channels: [prod, quail, canary]
+metadata:
+  visible_in_settings: true
+connector: gopuff
+display_name: "Gopuff"
+icon: gopuff
+description: "Order groceries, snacks and drinks for delivery from Gopuff"
+shopping:
+  website: https://www.gopuff.com
+  cart: true
+  checkout: agentic
+  cart_checkout: true
+  add_to_cart_quantity: true
+  edit_cart: true
+  direct_cart_updates: true
+# Names the worker Sentinel admits the place-order approval card from.
+request_quota:
+  workers: [gopuff-connector-cli]
+cli:
+  binary: gopuff-connector-cli
+  skill: gopuff
+auth:
+  provider: gopuff
+  required: true
+  client_id: "mcp-muse"
+  mcp:
+    endpoint: "https://mcp.gopuff.com/mcp"
+    oauth:
+      type: "oauth"
+      authorization_url: "https://goauth.gopuff.com/authenticate"
+      token_url: "https://goauth.gopuff.com/token"
+      revoke_url: "https://goauth.gopuff.com/revoke"
+      revoke_on_disconnect: true
+      scope: "customer"
+      token_endpoint_auth_method: "none"
+    tool_names:
+      gopuff.read:
+        - get_account
+        - list_payment_methods
+        - get_add_payment_link
+        - get_gocash_balance
+        - get_app_link
+        - list_addresses
+        - find_address
+        - check_delivery
+        - search_products
+        - get_products
+        - get_customization_options
+        - get_recommendations
+        - get_cart
+        - list_delivery_options
+        - get_quote
+        - list_orders
+        - get_order_status
+        - get_cancel_options
+      cart.prepare:
+        - update_cart
+        - set_delivery_address
+        - set_delivery_option
+        - set_tip
+        - set_gocash
+      addresses.manage: [add_address, update_address, delete_address, set_delivery_instructions]
+      payment_methods.manage: [remove_payment_method]
+      promo_codes.apply: [apply_promo_code]
+      orders.place: [place_order]
+      orders.cancel: [cancel_order]
+surrogation:
+  name: gopuff
+  schema: oauth
+  mode: direct_oauth
+  privsep: true
+  hosts:
+    - mcp.gopuff.com
+    - goauth.gopuff.com
+  token_proxy:
+    - field: credentials.access_token
+      placement: bearer_header
+  stripped:
+    - credentials.refresh_token
+  token_refresh:
+    - path: /token
+actions:
+  read:
+    default: allow
+    label: "Read permissions"
+    methods:
+      gopuff.read:
+        label: "Access Gopuff account info"
+  write:
+    default: ask
+    label: "Write permissions"
+    methods:
+      cart.prepare:
+        default: allow
+        label: "Manage cart and delivery options"
+        approval_phrase: "change this Gopuff cart or delivery setting without placing an order"
+        approval_buttons:
+          allow_once: "Update cart"
+          deny: "Don't update"
+          deny.task: "Don't update"
+      addresses.manage:
+        default: allow
+        label: "Manage saved delivery addresses"
+        approval_phrase: "change the saved Gopuff delivery address below"
+        approval_buttons:
+          allow_once: "Save change"
+          deny: "Don't change"
+          deny.task: "Don't change"
+      payment_methods.manage:
+        label: "Remove saved payment methods"
+        approval_phrase: "remove the saved Gopuff payment method below"
+        approval_buttons:
+          allow_once: "Remove"
+          deny: "Don't remove"
+          deny.task: "Don't remove"
+      promo_codes.apply:
+        label: "Apply promo codes"
+        approval_phrase: "add the promo or referral code below to your Gopuff account"
+        approval_buttons:
+          allow_once: "Apply code"
+          deny: "Don't apply"
+          deny.task: "Don't apply"
+      orders.place:
+        purchase: merchant_saved
+        # Charges the user's saved payment method; each order needs its own approval.
+        approval_policy: fresh_consent_only
+        label: "Place order"
+        approval_phrase: "place the Gopuff order below, charging the confirmed total"
+      orders.cancel:
+        # Can charge a cancellation fee and can't be undone; each cancel needs its own approval.
+        approval_policy: fresh_consent_only
+        label: "Cancel order"
+        approval_phrase: "cancel the Gopuff order below"
+commands:
+  status: null
+  authorize-url: null
+  exchange-code: null
+  refresh: null
+  disconnect: null
+  list-tools: null
+  call-tool: null
+  # The runtime runs Add to cart through this command, under the lock the
+  # agent's own cart writes take.
+  cart-snapshot: gopuff.read
+  add-to-cart: cart.prepare
+  # The runtime applies the cart panel's quantity edits through this command,
+  # under the same lock.
+  update-cart: cart.prepare
+  # The runtime runs Checkout through this command: the cart and, when it has
+  # items, the quote.
+  cart-quote: gopuff.read
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Gopuff"
+      text: "Muse will access things like your account information, saved addresses, cart, past orders and saved payment methods."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Gopuff. To learn more, view their [terms](https://www.gopuff.com/e/terms-and-conditions) and [privacy policy](https://legal.gopuff.com/policies/en/)."
+# Per-account order limit, enforced by Sentinel
+# (hatch-sentinel/docs/checkout-handoff.md). Normal buyers rarely exceed it.
+connector_limits:
+  orders:
+    per_hour: 10
+    per_day: 20

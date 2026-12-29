@@ -1,0 +1,875 @@
+connector: circle
+icon: circle
+version: 1
+display_name: Circle
+description: Manage your Circle community, members, courses, events, and paywalls from Muse.
+cli:
+  binary: circle-connector-cli
+  skill: circle
+auth:
+  provider: circle
+  required: true
+  mcp:
+    endpoint: https://app.circle.so/api/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://app.circle.so/oauth/authorize
+      token_url: https://app.circle.so/oauth/token
+      token_endpoint_auth_method: none
+      scope: read write
+      registration_url: https://app.circle.so/oauth/register
+      resource: https://app.circle.so/api/mcp
+    tool_names:
+      tool_activate_workflow:
+      - activate_workflow
+      tool_archive_paywall:
+      - archive_paywall
+      tool_archive_profile_field:
+      - archive_profile_field
+      tool_ban_member_community_member:
+      - ban_member_community_member
+      tool_cancel_community_member_subscription:
+      - cancel_community_member_subscription
+      tool_change_billing_date_or_extend_trial_community_member_subscription:
+      - change_billing_date_or_extend_trial_community_member_subscription
+      tool_create_access_group:
+      - create_access_group
+      tool_create_access_group_community_member:
+      - create_access_group_community_member
+      tool_create_chat_room_message_import:
+      - create_chat_room_message_import
+      tool_create_comment:
+      - create_comment
+      tool_create_community_lead:
+      - create_community_lead
+      tool_create_community_member:
+      - create_community_member
+      tool_create_community_segment:
+      - create_community_segment
+      tool_create_contact_note:
+      - create_contact_note
+      tool_create_course_lesson:
+      - create_course_lesson
+      tool_create_course_section:
+      - create_course_section
+      tool_create_direct_upload:
+      - create_direct_upload
+      tool_create_embed:
+      - create_embed
+      tool_create_event:
+      - create_event
+      tool_create_event_attendee:
+      - create_event_attendee
+      tool_create_filter_kit_control:
+      - create_filter_kit_control
+      tool_create_flagged_content:
+      - create_flagged_content
+      tool_create_form_submission:
+      - create_form_submission
+      tool_create_invitation_link:
+      - create_invitation_link
+      tool_create_member_tag:
+      - create_member_tag
+      tool_create_message:
+      - create_message
+      tool_create_paywall_group:
+      - create_paywall_group
+      tool_create_paywall_member_access_sync:
+      - create_paywall_member_access_sync
+      tool_create_post:
+      - create_post
+      tool_create_profile_field:
+      - create_profile_field
+      tool_create_space:
+      - create_space
+      tool_create_space_group:
+      - create_space_group
+      tool_create_space_group_member:
+      - create_space_group_member
+      tool_create_space_image_post:
+      - create_space_image_post
+      tool_create_space_member:
+      - create_space_member
+      tool_create_tagged_member:
+      - create_tagged_member
+      tool_create_topic:
+      - create_topic
+      tool_deactivate_workflow:
+      - deactivate_workflow
+      tool_delete_member_community_member:
+      - delete_member_community_member
+      tool_destroy_access_group:
+      - destroy_access_group
+      tool_destroy_access_group_community_member:
+      - destroy_access_group_community_member
+      tool_destroy_comment:
+      - destroy_comment
+      tool_destroy_community_lead:
+      - destroy_community_lead
+      tool_destroy_community_member:
+      - destroy_community_member
+      tool_destroy_community_segment:
+      - destroy_community_segment
+      tool_destroy_course_lesson:
+      - destroy_course_lesson
+      tool_destroy_course_section:
+      - destroy_course_section
+      tool_destroy_event:
+      - destroy_event
+      tool_destroy_event_attendee:
+      - destroy_event_attendee
+      tool_destroy_filter_kit_control:
+      - destroy_filter_kit_control
+      tool_destroy_form:
+      - destroy_form
+      tool_destroy_invitation_link:
+      - destroy_invitation_link
+      tool_destroy_member_tag:
+      - destroy_member_tag
+      tool_destroy_paywall:
+      - destroy_paywall
+      tool_destroy_paywall_coupon:
+      - destroy_paywall_coupon
+      tool_destroy_post:
+      - destroy_post
+      tool_destroy_post_post_follower:
+      - destroy_post_post_follower
+      tool_destroy_profile_field:
+      - destroy_profile_field
+      tool_destroy_space:
+      - destroy_space
+      tool_destroy_space_group:
+      - destroy_space_group
+      tool_destroy_space_group_member:
+      - destroy_space_group_member
+      tool_destroy_space_image_post:
+      - destroy_space_image_post
+      tool_destroy_space_member:
+      - destroy_space_member
+      tool_destroy_tagged_member:
+      - destroy_tagged_member
+      tool_destroy_topic:
+      - destroy_topic
+      tool_duplicate_community_segment:
+      - duplicate_community_segment
+      tool_duplicate_form:
+      - duplicate_form
+      tool_duplicate_space_event:
+      - duplicate_space_event
+      tool_duplicate_space_image_post:
+      - duplicate_space_image_post
+      tool_duplicate_workflow:
+      - duplicate_workflow
+      tool_export_community_member_charge:
+      - export_community_member_charge
+      tool_export_community_member_subscription:
+      - export_community_member_subscription
+      tool_export_paywall_affiliate_payout:
+      - export_paywall_affiliate_payout
+      tool_get_access_group_community_member:
+      - get_access_group_community_member
+      tool_get_advanced_search:
+      - get_advanced_search
+      tool_get_comment:
+      - get_comment
+      tool_get_community:
+      - get_community
+      tool_get_community_member:
+      - get_community_member
+      tool_get_community_review:
+      - get_community_review
+      tool_get_community_review_summary:
+      - get_community_review_summary
+      tool_get_course_lesson:
+      - get_course_lesson
+      tool_get_course_section:
+      - get_course_section
+      tool_get_embed:
+      - get_embed
+      tool_get_event:
+      - get_event
+      tool_get_filter_kit_configuration:
+      - get_filter_kit_configuration
+      tool_get_filter_kit_control:
+      - get_filter_kit_control
+      tool_get_form:
+      - get_form
+      tool_get_gamification_leaderboard:
+      - get_gamification_leaderboard
+      tool_get_member_tag:
+      - get_member_tag
+      tool_get_payment_method_setting:
+      - get_payment_method_setting
+      tool_get_post:
+      - get_post
+      tool_get_post_summary:
+      - get_post_summary
+      tool_get_setting_connect:
+      - get_setting_connect
+      tool_get_space:
+      - get_space
+      tool_get_space_group:
+      - get_space_group
+      tool_get_space_group_member:
+      - get_space_group_member
+      tool_get_space_image_post:
+      - get_space_image_post
+      tool_get_space_member:
+      - get_space_member
+      tool_get_tagged_member:
+      - get_tagged_member
+      tool_get_tax_setting:
+      - get_tax_setting
+      tool_get_topic:
+      - get_topic
+      tool_get_workflow:
+      - get_workflow
+      tool_invite_paywall_affiliate:
+      - invite_paywall_affiliate
+      tool_list_access_group_community_members:
+      - list_access_group_community_members
+      tool_list_access_groups:
+      - list_access_groups
+      tool_list_comments:
+      - list_comments
+      tool_list_community_member_access_groups:
+      - list_community_member_access_groups
+      tool_list_community_member_charges:
+      - list_community_member_charges
+      tool_list_community_member_spaces:
+      - list_community_member_spaces
+      tool_list_community_member_subscriptions:
+      - list_community_member_subscriptions
+      tool_list_community_members:
+      - list_community_members
+      tool_list_community_reviews:
+      - list_community_reviews
+      tool_list_community_segments:
+      - list_community_segments
+      tool_list_contact_notes:
+      - list_contact_notes
+      tool_list_course_lessons:
+      - list_course_lessons
+      tool_list_course_sections:
+      - list_course_sections
+      tool_list_event_attendees:
+      - list_event_attendees
+      tool_list_events:
+      - list_events
+      tool_list_filter_kit_controls:
+      - list_filter_kit_controls
+      tool_list_flagged_contents:
+      - list_flagged_contents
+      tool_list_form_submissions:
+      - list_form_submissions
+      tool_list_forms:
+      - list_forms
+      tool_list_invitation_links:
+      - list_invitation_links
+      tool_list_live_room_transcripts:
+      - list_live_room_transcripts
+      tool_list_live_rooms:
+      - list_live_rooms
+      tool_list_member_tags:
+      - list_member_tags
+      tool_list_page_profile_fields:
+      - list_page_profile_fields
+      tool_list_paywall_affiliates:
+      - list_paywall_affiliates
+      tool_list_posts:
+      - list_posts
+      tool_list_profile_fields:
+      - list_profile_fields
+      tool_list_space_ai_summaries:
+      - list_space_ai_summaries
+      tool_list_space_group_members:
+      - list_space_group_members
+      tool_list_space_groups:
+      - list_space_groups
+      tool_list_space_image_posts:
+      - list_space_image_posts
+      tool_list_space_members:
+      - list_space_members
+      tool_list_spaces:
+      - list_spaces
+      tool_list_tagged_members:
+      - list_tagged_members
+      tool_list_topics:
+      - list_topics
+      tool_list_workflows:
+      - list_workflows
+      tool_mark_paid_paywall_affiliate_payout:
+      - mark_paid_paywall_affiliate_payout
+      tool_publish_paywall:
+      - publish_paywall
+      tool_refund_community_member_charge:
+      - refund_community_member_charge
+      tool_resume_community_member_subscription:
+      - resume_community_member_subscription
+      tool_revoke_invitation_link:
+      - revoke_invitation_link
+      tool_search_community_member:
+      - search_community_member
+      tool_search_location:
+      - search_location
+      tool_search_paywall:
+      - search_paywall
+      tool_start_paywall_affiliate_payout:
+      - start_paywall_affiliate_payout
+      tool_unarchive_access_group:
+      - unarchive_access_group
+      tool_unarchive_paywall:
+      - unarchive_paywall
+      tool_unarchive_profile_field:
+      - unarchive_profile_field
+      tool_update_access_group:
+      - update_access_group
+      tool_update_access_group_content:
+      - update_access_group_content
+      tool_update_chat_preference:
+      - update_chat_preference
+      tool_update_community:
+      - update_community
+      tool_update_community_member:
+      - update_community_member
+      tool_update_community_segment:
+      - update_community_segment
+      tool_update_course_lesson:
+      - update_course_lesson
+      tool_update_course_lesson_progress:
+      - update_course_lesson_progress
+      tool_update_course_lesson_reorder:
+      - update_course_lesson_reorder
+      tool_update_course_section:
+      - update_course_section
+      tool_update_event:
+      - update_event
+      tool_update_filter_kit_control:
+      - update_filter_kit_control
+      tool_update_form:
+      - update_form
+      tool_update_invitation_link:
+      - update_invitation_link
+      tool_update_member_tag:
+      - update_member_tag
+      tool_update_paywall_affiliate:
+      - update_paywall_affiliate
+      tool_update_paywall_group:
+      - update_paywall_group
+      tool_update_post:
+      - update_post
+      tool_update_profile_field:
+      - update_profile_field
+      tool_update_setting_connect:
+      - update_setting_connect
+      tool_update_space:
+      - update_space
+      tool_update_space_group:
+      - update_space_group
+      tool_update_tax_setting:
+      - update_tax_setting
+      tool_update_topic:
+      - update_topic
+    protocol_version: '2025-06-18'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_activate_workflow:
+        label: Activate Workflow
+        approval_policy: fresh_consent_only
+      tool_archive_paywall:
+        label: Archive Paywall
+        approval_policy: fresh_consent_only
+      tool_archive_profile_field:
+        label: Archive Profile Field
+        approval_policy: fresh_consent_only
+      tool_ban_member_community_member:
+        label: Ban Member Community Member
+        approval_policy: fresh_consent_only
+      tool_cancel_community_member_subscription:
+        label: Cancel Community Member Subscription
+        approval_policy: fresh_consent_only
+      tool_change_billing_date_or_extend_trial_community_member_subscription:
+        label: Change Billing Date Or Extend Trial Community Member Subscription
+        approval_policy: fresh_consent_only
+      tool_create_access_group:
+        label: Create Access Group
+        approval_policy: fresh_consent_only
+      tool_create_access_group_community_member:
+        label: Create Access Group Community Member
+        approval_policy: fresh_consent_only
+      tool_create_chat_room_message_import:
+        label: Create Chat Room Message Import
+        approval_policy: fresh_consent_only
+      tool_create_comment:
+        label: Create Comment
+        approval_policy: fresh_consent_only
+      tool_create_community_lead:
+        label: Create Community Lead
+        approval_policy: fresh_consent_only
+      tool_create_community_member:
+        label: Create Community Member
+        approval_policy: fresh_consent_only
+      tool_create_community_segment:
+        label: Create Community Segment
+        approval_policy: fresh_consent_only
+      tool_create_contact_note:
+        label: Create Contact Note
+        approval_policy: fresh_consent_only
+      tool_create_course_lesson:
+        label: Create Course Lesson
+        approval_policy: fresh_consent_only
+      tool_create_course_section:
+        label: Create Course Section
+        approval_policy: fresh_consent_only
+      tool_create_direct_upload:
+        label: Create Direct Upload
+        approval_policy: fresh_consent_only
+      tool_create_embed:
+        label: Create Embed
+        approval_policy: fresh_consent_only
+      tool_create_event:
+        label: Create Event
+        approval_policy: fresh_consent_only
+      tool_create_event_attendee:
+        label: Create Event Attendee
+        approval_policy: fresh_consent_only
+      tool_create_filter_kit_control:
+        label: Create Filter Kit Control
+        approval_policy: fresh_consent_only
+      tool_create_flagged_content:
+        label: Create Flagged Content
+        approval_policy: fresh_consent_only
+      tool_create_form_submission:
+        label: Create Form Submission
+        approval_policy: fresh_consent_only
+      tool_create_invitation_link:
+        label: Create Invitation Link
+        approval_policy: fresh_consent_only
+      tool_create_member_tag:
+        label: Create Member Tag
+        approval_policy: fresh_consent_only
+      tool_create_message:
+        label: Create Message
+        approval_policy: fresh_consent_only
+      tool_create_paywall_group:
+        label: Create Paywall Group
+        approval_policy: fresh_consent_only
+      tool_create_paywall_member_access_sync:
+        label: Create Paywall Member Access Sync
+        approval_policy: fresh_consent_only
+      tool_create_post:
+        label: Create Post
+        approval_policy: fresh_consent_only
+      tool_create_profile_field:
+        label: Create Profile Field
+        approval_policy: fresh_consent_only
+      tool_create_space:
+        label: Create Space
+        approval_policy: fresh_consent_only
+      tool_create_space_group:
+        label: Create Space Group
+        approval_policy: fresh_consent_only
+      tool_create_space_group_member:
+        label: Create Space Group Member
+        approval_policy: fresh_consent_only
+      tool_create_space_image_post:
+        label: Create Space Image Post
+        approval_policy: fresh_consent_only
+      tool_create_space_member:
+        label: Create Space Member
+        approval_policy: fresh_consent_only
+      tool_create_tagged_member:
+        label: Create Tagged Member
+        approval_policy: fresh_consent_only
+      tool_create_topic:
+        label: Create Topic
+        approval_policy: fresh_consent_only
+      tool_deactivate_workflow:
+        label: Deactivate Workflow
+        approval_policy: fresh_consent_only
+      tool_delete_member_community_member:
+        label: Delete Member Community Member
+        approval_policy: fresh_consent_only
+      tool_destroy_access_group:
+        label: Destroy Access Group
+        approval_policy: fresh_consent_only
+      tool_destroy_access_group_community_member:
+        label: Destroy Access Group Community Member
+        approval_policy: fresh_consent_only
+      tool_destroy_comment:
+        label: Destroy Comment
+        approval_policy: fresh_consent_only
+      tool_destroy_community_lead:
+        label: Destroy Community Lead
+        approval_policy: fresh_consent_only
+      tool_destroy_community_member:
+        label: Destroy Community Member
+        approval_policy: fresh_consent_only
+      tool_destroy_community_segment:
+        label: Destroy Community Segment
+        approval_policy: fresh_consent_only
+      tool_destroy_course_lesson:
+        label: Destroy Course Lesson
+        approval_policy: fresh_consent_only
+      tool_destroy_course_section:
+        label: Destroy Course Section
+        approval_policy: fresh_consent_only
+      tool_destroy_event:
+        label: Destroy Event
+        approval_policy: fresh_consent_only
+      tool_destroy_event_attendee:
+        label: Destroy Event Attendee
+        approval_policy: fresh_consent_only
+      tool_destroy_filter_kit_control:
+        label: Destroy Filter Kit Control
+        approval_policy: fresh_consent_only
+      tool_destroy_form:
+        label: Destroy Form
+        approval_policy: fresh_consent_only
+      tool_destroy_invitation_link:
+        label: Destroy Invitation Link
+        approval_policy: fresh_consent_only
+      tool_destroy_member_tag:
+        label: Destroy Member Tag
+        approval_policy: fresh_consent_only
+      tool_destroy_paywall:
+        label: Destroy Paywall
+        approval_policy: fresh_consent_only
+      tool_destroy_paywall_coupon:
+        label: Destroy Paywall Coupon
+        approval_policy: fresh_consent_only
+      tool_destroy_post:
+        label: Destroy Post
+        approval_policy: fresh_consent_only
+      tool_destroy_post_post_follower:
+        label: Destroy Post Post Follower
+        approval_policy: fresh_consent_only
+      tool_destroy_profile_field:
+        label: Destroy Profile Field
+        approval_policy: fresh_consent_only
+      tool_destroy_space:
+        label: Destroy Space
+        approval_policy: fresh_consent_only
+      tool_destroy_space_group:
+        label: Destroy Space Group
+        approval_policy: fresh_consent_only
+      tool_destroy_space_group_member:
+        label: Destroy Space Group Member
+        approval_policy: fresh_consent_only
+      tool_destroy_space_image_post:
+        label: Destroy Space Image Post
+        approval_policy: fresh_consent_only
+      tool_destroy_space_member:
+        label: Destroy Space Member
+        approval_policy: fresh_consent_only
+      tool_destroy_tagged_member:
+        label: Destroy Tagged Member
+        approval_policy: fresh_consent_only
+      tool_destroy_topic:
+        label: Destroy Topic
+        approval_policy: fresh_consent_only
+      tool_duplicate_community_segment:
+        label: Duplicate Community Segment
+        approval_policy: fresh_consent_only
+      tool_duplicate_form:
+        label: Duplicate Form
+        approval_policy: fresh_consent_only
+      tool_duplicate_space_event:
+        label: Duplicate Space Event
+        approval_policy: fresh_consent_only
+      tool_duplicate_space_image_post:
+        label: Duplicate Space Image Post
+        approval_policy: fresh_consent_only
+      tool_duplicate_workflow:
+        label: Duplicate Workflow
+        approval_policy: fresh_consent_only
+      tool_export_community_member_charge:
+        label: Export Community Member Charge
+        approval_policy: fresh_consent_only
+      tool_export_community_member_subscription:
+        label: Export Community Member Subscription
+        approval_policy: fresh_consent_only
+      tool_export_paywall_affiliate_payout:
+        label: Export Paywall Affiliate Payout
+        approval_policy: fresh_consent_only
+      tool_invite_paywall_affiliate:
+        label: Invite Paywall Affiliate
+        approval_policy: fresh_consent_only
+      tool_mark_paid_paywall_affiliate_payout:
+        label: Mark Paid Paywall Affiliate Payout
+        approval_policy: fresh_consent_only
+      tool_publish_paywall:
+        label: Publish Paywall
+        approval_policy: fresh_consent_only
+      tool_refund_community_member_charge:
+        label: Refund Community Member Charge
+        approval_policy: fresh_consent_only
+      tool_resume_community_member_subscription:
+        label: Resume Community Member Subscription
+        approval_policy: fresh_consent_only
+      tool_revoke_invitation_link:
+        label: Revoke Invitation Link
+        approval_policy: fresh_consent_only
+      tool_start_paywall_affiliate_payout:
+        label: Start Paywall Affiliate Payout
+        approval_policy: fresh_consent_only
+      tool_unarchive_access_group:
+        label: Unarchive Access Group
+        approval_policy: fresh_consent_only
+      tool_unarchive_paywall:
+        label: Unarchive Paywall
+        approval_policy: fresh_consent_only
+      tool_unarchive_profile_field:
+        label: Unarchive Profile Field
+        approval_policy: fresh_consent_only
+      tool_update_access_group:
+        label: Update Access Group
+        approval_policy: fresh_consent_only
+      tool_update_access_group_content:
+        label: Update Access Group Content
+        approval_policy: fresh_consent_only
+      tool_update_chat_preference:
+        label: Update Chat Preference
+        approval_policy: fresh_consent_only
+      tool_update_community:
+        label: Update Community
+        approval_policy: fresh_consent_only
+      tool_update_community_member:
+        label: Update Community Member
+        approval_policy: fresh_consent_only
+      tool_update_community_segment:
+        label: Update Community Segment
+        approval_policy: fresh_consent_only
+      tool_update_course_lesson:
+        label: Update Course Lesson
+        approval_policy: fresh_consent_only
+      tool_update_course_lesson_progress:
+        label: Update Course Lesson Progress
+        approval_policy: fresh_consent_only
+      tool_update_course_lesson_reorder:
+        label: Update Course Lesson Reorder
+        approval_policy: fresh_consent_only
+      tool_update_course_section:
+        label: Update Course Section
+        approval_policy: fresh_consent_only
+      tool_update_event:
+        label: Update Event
+        approval_policy: fresh_consent_only
+      tool_update_filter_kit_control:
+        label: Update Filter Kit Control
+        approval_policy: fresh_consent_only
+      tool_update_form:
+        label: Update Form
+        approval_policy: fresh_consent_only
+      tool_update_invitation_link:
+        label: Update Invitation Link
+        approval_policy: fresh_consent_only
+      tool_update_member_tag:
+        label: Update Member Tag
+        approval_policy: fresh_consent_only
+      tool_update_paywall_affiliate:
+        label: Update Paywall Affiliate
+        approval_policy: fresh_consent_only
+      tool_update_paywall_group:
+        label: Update Paywall Group
+        approval_policy: fresh_consent_only
+      tool_update_post:
+        label: Update Post
+        approval_policy: fresh_consent_only
+      tool_update_profile_field:
+        label: Update Profile Field
+        approval_policy: fresh_consent_only
+      tool_update_setting_connect:
+        label: Update Setting Connect
+        approval_policy: fresh_consent_only
+      tool_update_space:
+        label: Update Space
+        approval_policy: fresh_consent_only
+      tool_update_space_group:
+        label: Update Space Group
+        approval_policy: fresh_consent_only
+      tool_update_tax_setting:
+        label: Update Tax Setting
+        approval_policy: fresh_consent_only
+      tool_update_topic:
+        label: Update Topic
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_access_group_community_member:
+        label: Get Access Group Community Member
+      tool_get_advanced_search:
+        label: Get Advanced Search
+      tool_get_comment:
+        label: Get Comment
+      tool_get_community:
+        label: Get Community
+      tool_get_community_member:
+        label: Get Community Member
+      tool_get_community_review:
+        label: Get Community Review
+      tool_get_community_review_summary:
+        label: Get Community Review Summary
+      tool_get_course_lesson:
+        label: Get Course Lesson
+      tool_get_course_section:
+        label: Get Course Section
+      tool_get_embed:
+        label: Get Embed
+      tool_get_event:
+        label: Get Event
+      tool_get_filter_kit_configuration:
+        label: Get Filter Kit Configuration
+      tool_get_filter_kit_control:
+        label: Get Filter Kit Control
+      tool_get_form:
+        label: Get Form
+      tool_get_gamification_leaderboard:
+        label: Get Gamification Leaderboard
+      tool_get_member_tag:
+        label: Get Member Tag
+      tool_get_payment_method_setting:
+        label: Get Payment Method Setting
+      tool_get_post:
+        label: Get Post
+      tool_get_post_summary:
+        label: Get Post Summary
+      tool_get_setting_connect:
+        label: Get Setting Connect
+      tool_get_space:
+        label: Get Space
+      tool_get_space_group:
+        label: Get Space Group
+      tool_get_space_group_member:
+        label: Get Space Group Member
+      tool_get_space_image_post:
+        label: Get Space Image Post
+      tool_get_space_member:
+        label: Get Space Member
+      tool_get_tagged_member:
+        label: Get Tagged Member
+      tool_get_tax_setting:
+        label: Get Tax Setting
+      tool_get_topic:
+        label: Get Topic
+      tool_get_workflow:
+        label: Get Workflow
+      tool_list_access_group_community_members:
+        label: List Access Group Community Members
+      tool_list_access_groups:
+        label: List Access Groups
+      tool_list_comments:
+        label: List Comments
+      tool_list_community_member_access_groups:
+        label: List Community Member Access Groups
+      tool_list_community_member_charges:
+        label: List Community Member Charges
+      tool_list_community_member_spaces:
+        label: List Community Member Spaces
+      tool_list_community_member_subscriptions:
+        label: List Community Member Subscriptions
+      tool_list_community_members:
+        label: List Community Members
+      tool_list_community_reviews:
+        label: List Community Reviews
+      tool_list_community_segments:
+        label: List Community Segments
+      tool_list_contact_notes:
+        label: List Contact Notes
+      tool_list_course_lessons:
+        label: List Course Lessons
+      tool_list_course_sections:
+        label: List Course Sections
+      tool_list_event_attendees:
+        label: List Event Attendees
+      tool_list_events:
+        label: List Events
+      tool_list_filter_kit_controls:
+        label: List Filter Kit Controls
+      tool_list_flagged_contents:
+        label: List Flagged Contents
+      tool_list_form_submissions:
+        label: List Form Submissions
+      tool_list_forms:
+        label: List Forms
+      tool_list_invitation_links:
+        label: List Invitation Links
+      tool_list_live_room_transcripts:
+        label: List Live Room Transcripts
+      tool_list_live_rooms:
+        label: List Live Rooms
+      tool_list_member_tags:
+        label: List Member Tags
+      tool_list_page_profile_fields:
+        label: List Page Profile Fields
+      tool_list_paywall_affiliates:
+        label: List Paywall Affiliates
+      tool_list_posts:
+        label: List Posts
+      tool_list_profile_fields:
+        label: List Profile Fields
+      tool_list_space_ai_summaries:
+        label: List Space Ai Summaries
+      tool_list_space_group_members:
+        label: List Space Group Members
+      tool_list_space_groups:
+        label: List Space Groups
+      tool_list_space_image_posts:
+        label: List Space Image Posts
+      tool_list_space_members:
+        label: List Space Members
+      tool_list_spaces:
+        label: List Spaces
+      tool_list_tagged_members:
+        label: List Tagged Members
+      tool_list_topics:
+        label: List Topics
+      tool_list_workflows:
+        label: List Workflows
+      tool_search_community_member:
+        label: Search Community Member
+      tool_search_location:
+        label: Search Location
+      tool_search_paywall:
+        label: Search Paywall
+surrogation:
+  name: circle
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - app.circle.so
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Circle
+    text: Muse will access things like members, subscriptions, charges, courses, posts and events in Circle,
+      and can publish, send messages, cancel subscriptions, issue refunds and change billing settings.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Circle. To learn more, view their [terms](https://circle.so/terms) and
+    [privacy policy](https://circle.so/privacy).

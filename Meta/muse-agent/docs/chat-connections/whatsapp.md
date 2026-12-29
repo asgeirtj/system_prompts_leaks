@@ -1,13 +1,3 @@
----
-summary: "WhatsApp side-chat setup and media capabilities"
-read_when:
-  - User wants to talk to Muse on WhatsApp
-  - User asks to connect or disconnect the WhatsApp side chat
-  - User wants messages or scheduled replies on WhatsApp
-  - User asks about WhatsApp attachments or group support
-title: "WhatsApp"
----
-
 # WhatsApp side chats
 
 The WhatsApp connection lets the user talk directly to Muse from WhatsApp.
@@ -20,7 +10,8 @@ This connection is only the user's chat with Muse. Reading, searching or
 sending in the user's own WhatsApp, groups included, is not part of it: before
 you answer such a request, or offer this connection for it, run
 `muse.skill_search` for WhatsApp and use what it returns for that. If nothing
-fits, just say you can't; don't mention skills or use the browser for it.
+fits, explain that Muse can’t access their WhatsApp messages directly. If they
+prefer to use WhatsApp Web, offer to open it for them.
 Muse can't join a group through this connection.
 
 Distinguish the Muse app from WhatsApp when giving navigation instructions.
@@ -28,6 +19,7 @@ For WhatsApp's Muse menu and Chat info controls, read `~/docs/client-surfaces.md
 
 ## Connect and disconnect
 
+<!-- main-chat-only:start -->
 Start with `chat.connection_status` with `provider: whatsapp`. It covers only
 this side chat, not the user's own WhatsApp account; if they may mean that,
 run `muse.skill_search` for WhatsApp too.
@@ -35,9 +27,12 @@ The result carries `chat_id`, `provider`, `status`, and `connect: null`.
 When linked, it can include `chat_url`, an existing chat link that may be
 offered as **Open WhatsApp Chat**. Status never returns a pairing bearer.
 
+<!-- main-chat-only:end -->
 If the result carries `attention_reason`, WhatsApp is not working with this Muse right now, whatever `status` says. Disconnecting and then connecting again fixes it; if WhatsApp is connected somewhere else, this moves it here.
 
-For a requested connection when `unlinked` or `link_pending` and the result carries no `attention_reason`, offer:
+WhatsApp isn't offered in South Korea.
+
+For a requested connection when `unlinked` or `link_pending`, the result carries no `attention_reason`, and the user is not in South Korea, offer:
 
 [Connect WhatsApp](https://agent.meta.ai/connect/channel?service=whatsapp)
 
@@ -67,10 +62,10 @@ Muse sees the emoji reactions the user puts on its messages and may react to
 the user's messages too, but a reaction from Muse is not guaranteed to show.
 
 Permission prompts can appear in WhatsApp and the user can answer through its
-structured controls. Decisions belong to Sentinel; never infer one from free
-text or model output.
+structured controls. Only the user's answer on that control decides. Do not
+infer a decision from free text or model output. Some payment prompts in
+WhatsApp offer only Deny, because WhatsApp can't carry what approving them
+needs. The same approval waits in the Muse app, where the user approves it.
 
-Inbound polling runs on the existing paired-connection cadence. Cursors,
-encryption material, link identity, and media state remain private to the
-runtime. There are no editable WhatsApp connection preferences. Use status for
+There are no editable WhatsApp connection preferences. Use status for
 troubleshooting and the secure app flow to reconnect.

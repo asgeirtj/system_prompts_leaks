@@ -1,0 +1,10 @@
+id: stocklens
+title: "StockLens"
+description: "Company scores and analyses from StockLens."
+aliases: [stocklens-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,12 @@
+id: fitxr
+title: "FitXR"
+description: "Personalized fitness classes you can play in your browser."
+aliases: [fitxr-connector-cli]
+search_terms: [fitness, workout, exercise, training, workout videos, strength, cardio, HIIT, core, mobility, stretching]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  gk: hatch_connector_fitxr_enabled
+  confidential_vm: true

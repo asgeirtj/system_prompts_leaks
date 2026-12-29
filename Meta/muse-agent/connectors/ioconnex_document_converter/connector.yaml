@@ -1,0 +1,9 @@
+id: ioconnex_document_converter
+title: "IOConnex Document Converter"
+description: "IOConnex Document Converter lets you extract and convert content from a variety of sources: fetch any public webpage as clean plain text, convert PDFs to structured Markdown page by page, run OCR on scanned images to pull out recognized text, and parse CSV or XLSX spreadsheets into Markdown tables. No account or API key is needed to get started; 50 free credits are included per IP per month, with additional calls available via pay-per-use or subscription."
+aliases: [ioconnex-document-conve-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

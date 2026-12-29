@@ -20,7 +20,7 @@ Durable work items and their parent, request and session relationships.
 
 - `request_id` uses `text` and is nullable.
 
-  FK → `runtime.requests.request_id`
+  Soft local reference → `runtime.requests.request_id`.
 
 - `root_session_id` uses `text` and is nullable.
 
@@ -95,8 +95,6 @@ Durable work items and their parent, request and session relationships.
 ## Keys and relationships
 
 - FOREIGN KEY `work_items_parent_work_id_fkey` covers `parent_work_id`. References [runtime.work_items](/opt/muse/skills/muse_db/references/tables/runtime.work_items.md), columns `work_id`.
-
-- FOREIGN KEY `work_items_request_id_fkey` covers `request_id`. References [runtime.requests](/opt/muse/skills/muse_db/references/tables/runtime.requests.md), columns `request_id`.
 
 - FOREIGN KEY `work_items_root_work_id_fkey` covers `root_work_id`. References [runtime.work_items](/opt/muse/skills/muse_db/references/tables/runtime.work_items.md), columns `work_id`.
 

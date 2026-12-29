@@ -1,0 +1,10 @@
+id: dmi_tools
+title: "DMI Tools"
+description: "DMI Tools lets you search the dmitools.com diamond core drill bit catalog, find the right bit by diameter, thread, and material, check availability and retail pricing in USD, and build a ready-to-checkout cart link. Link your DMI portal account to view contracted pricing, browse order history, check invoice status, and submit orders or re-tip pickup requests through the Core Recovery program. Pro pricing setup is also available for contractors and businesses."
+aliases: [dmi-tools-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

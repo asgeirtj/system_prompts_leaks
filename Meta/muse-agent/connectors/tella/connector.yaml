@@ -1,0 +1,10 @@
+id: tella
+title: "Tella"
+description: "Tella lets you manage and edit your screen recordings from Muse. List your videos and get transcripts, organize them with playlists and tags, change sharing settings, and make edits such as trims, layouts, overlays and subtitles."
+aliases: [tella-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,149 @@
+connector: onsa
+icon: onsa
+version: 1
+display_name: Onsa
+description: Prospecting and outreach insights
+cli:
+  binary: onsa-connector-cli
+  skill: onsa
+auth:
+  provider: onsa
+  required: true
+  mcp:
+    endpoint: https://api.onsa.ai/api/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://api.onsa.ai/api/mcp/oauth/authorize
+      token_url: https://api.onsa.ai/api/mcp/oauth/token
+      token_endpoint_auth_method: none
+      scope: mcp
+      registration_url: https://api.onsa.ai/api/mcp/oauth/register
+      resource: https://api.onsa.ai/api/mcp
+    tool_names:
+      tool_continue_campaign:
+      - continue_campaign
+      tool_create_shortlist:
+      - create_shortlist
+      tool_fetch_leads:
+      - fetch_leads
+      tool_find_leads:
+      - find_leads
+      tool_get_campaign:
+      - get_campaign
+      tool_get_campaign_leads:
+      - get_campaign_leads
+      tool_get_campaign_stats:
+      - get_campaign_stats
+      tool_get_lead_memo:
+      - get_lead_memo
+      tool_list_campaigns:
+      - list_campaigns
+      tool_list_next_steps:
+      - list_next_steps
+      tool_list_pending_outreach:
+      - list_pending_outreach
+      tool_list_replies:
+      - list_replies
+      tool_preview_shortlist:
+      - preview_shortlist
+      tool_revoke_shortlist:
+      - revoke_shortlist
+      tool_rewrite_outreach:
+      - rewrite_outreach
+      tool_send_outreach:
+      - send_outreach
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_continue_campaign:
+        label: Refine a campaign's lead search
+        approval_policy: fresh_consent_only
+      tool_create_shortlist:
+        label: Publish a list as a public link
+        approval_policy: fresh_consent_only
+      tool_find_leads:
+        label: Start a lead search campaign
+        approval_policy: fresh_consent_only
+      tool_revoke_shortlist:
+        label: Revoke a list link
+        approval_policy: fresh_consent_only
+      tool_rewrite_outreach:
+        label: Rewrite an outreach draft
+        approval_policy: fresh_consent_only
+      tool_send_outreach:
+        label: Send approved outreach on LinkedIn
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_fetch_leads:
+        label: Check a lead search and its results
+      tool_get_campaign:
+        label: View a campaign
+      tool_get_campaign_leads:
+        label: View a campaign's leads
+      tool_get_campaign_stats:
+        label: View a campaign's sales funnel
+      tool_get_lead_memo:
+        label: Read the research memo for a lead
+      tool_list_campaigns:
+        label: List campaigns
+      tool_list_next_steps:
+        label: View recommended next steps
+      tool_list_pending_outreach:
+        label: List pending outreach
+      tool_list_replies:
+        label: Read prospect replies
+        response_guard: disabled
+      tool_preview_shortlist:
+        label: Preview a shareable list
+surrogation:
+  name: onsa
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - api.onsa.ai
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /api/mcp/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Onsa
+    text: Muse will access things like lead search results, prospects scored against your ICP, campaign
+      funnel metrics (invites accepted, messages sent, replies by sentiment), outreach drafts awaiting
+      approval and rewritten drafts, and replies with pitch performance.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve
+      AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+      united_kingdom:
+        omit: true
+      country_br:
+        omit: true
+      country_au:
+        omit: true
+  - Muse will exchange info with Onsa. To learn more, view their [terms](https://app.onsa.ai/terms-and-conditions.html)
+    and [privacy policy](https://onsa.ai/privacy).

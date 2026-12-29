@@ -1,0 +1,23 @@
+id: klook
+title: "Klook"
+description: "Search Klook for attraction and theme park tickets, day tours and experiences, rail passes and transport, travel eSIMs and Wi-Fi, dining and wellness vouchers, and hotels. Check package details, prices and availability, book for the dates you choose, get a Klook payment link to complete checkout, and check your orders and payment status."
+aliases: [klook-connector-cli]
+search_terms: [activities, tours, things to do, attraction tickets, theme parks, rail passes, travel eSIM, hotels]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true
+experiences:
+  guest_search: false
+  image_hosts: [klook.com]
+  site_hosts: [klook.com]
+  booking: in_chat
+  details: true
+  merge_rank: 40
+foreground_waits:
+  # `experiences availability` makes up to six Klook reads one after another,
+  # about 2 seconds each when measured, so the default 10-second yield would
+  # detach it before the card's file is written.
+  experiences: 30

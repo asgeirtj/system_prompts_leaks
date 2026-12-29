@@ -1,0 +1,38 @@
+id: doordash_mcp
+title: "DoorDash"
+description: "Browse restaurant menus and order food from restaurants, and groceries, snacks and household items from nearby stores, for delivery or pickup, and book restaurant reservations."
+aliases: [doordash, doordash-mcp]
+search_terms: [takeout, carryout, breakfast, lunch, dinner]
+sites: [doordash.com]
+include_in_prompt: true
+require_auth: true
+features:
+  doordash-reservations:
+    gk: hatch_doordash_reservations_enabled
+    description_phrase: ", and book restaurant reservations"
+    # DoorDash's reservation tools: find a table, hold it to read its terms, then
+    # book, change or cancel it. The worker checks the gate at each of those methods.
+    files: [references/reservations.md]
+    methods:
+      - reservations.read
+      - reservations.hold
+      - reservations.book
+      - reservations.modify
+      - reservations.cancel
+  doordash-offer:
+    gk: hatch_doordash_muse_offer
+    # DoorDash's offer: the worker asks WWW once for the user's code with the
+    # cart's subtotal and keeps it for later previews, so a confidential VM,
+    # which sends WWW no cart data, goes without the offer.
+    confidential_vm: false
+  doordash-reservations-guest:
+    gk: hatch_doordash_reservations_enabled
+    # Table search before the user connects goes out under Meta's partner key,
+    # so a confidential VM keeps DoorDash to the user's own sign-in.
+    confidential_vm: false
+    methods:
+      - reservations.search
+availability:
+  confidential_vm: true
+auth:
+  authorize: cli

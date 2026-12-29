@@ -1,0 +1,10 @@
+id: wendy
+title: "Wendy"
+description: "Get technical and options analysis for stocks and indexes from Wendy. You can see dealer gamma exposure, support and resistance levels, expected price ranges, market regime and price structure for a symbol. You can also calculate indicators such as RSI, MACD, moving averages and Bollinger Bands, compare an option strike to the market, and save your indicator settings. Wendy costs $10 per month after a 7-day trial."
+aliases: [wendy-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

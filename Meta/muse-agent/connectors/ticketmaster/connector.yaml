@@ -1,0 +1,13 @@
+id: ticketmaster
+title: "Ticketmaster"
+description: "Find Ticketmaster events, compare available tickets, seats and prices, and get the matching checkout link."
+aliases: [ticketmaster]
+include_in_prompt: true
+proactivity_reads: false
+non_confidential: true
+features:
+  ticketmaster-feed-index:
+    gk: hatch_ticketmaster_feed_index_enabled
+    confidential_vm: false
+availability:
+  confidential_vm: true

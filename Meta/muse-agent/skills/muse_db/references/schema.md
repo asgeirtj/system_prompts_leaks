@@ -6,7 +6,7 @@
 
 - `muse.db` accepts one bounded, read-only `SELECT` for diagnosis. Use the purpose-built chat, goal, artifact and connector tools for ordinary tasks.
 
-Generated from migration set `5ad39d1d5a73c31cfbeacfe6e576df4626d913a3c488434f75da6bd1437c617a`.
+Generated from migration set `2b3897cd10468bdda7d057e122a794db821cda42285055f0647f4bb428e9ae0e`.
 
 ## Tables
 
@@ -66,6 +66,8 @@ Generated from migration set `5ad39d1d5a73c31cfbeacfe6e576df4626d913a3c488434f75
 
 - [agent.sessions](/opt/muse/skills/muse_db/references/tables/agent.sessions.md). Session identity, root request and archival timestamps.
 
+- [agent.subagent_items](/opt/muse/skills/muse_db/references/tables/agent.subagent_items.md). Each subagent's ordered transcript items, including the parent history it inherited, with private reasoning withheld.
+
 - [agent.subagent_monitor_decisions](/opt/muse/skills/muse_db/references/tables/agent.subagent_monitor_decisions.md). Coordinator decisions about a child agent and the event prompting them.
 
 - [agent.subagent_progress](/opt/muse/skills/muse_db/references/tables/agent.subagent_progress.md). Recorded child-agent progress updates and status.
@@ -105,10 +107,6 @@ Generated from migration set `5ad39d1d5a73c31cfbeacfe6e576df4626d913a3c488434f75
 - [device.contacts](/opt/muse/skills/muse_db/references/tables/device.contacts.md). Contacts synchronized from a device, with source identity and names.
 
 - [device.data_sync_state](/opt/muse/skills/muse_db/references/tables/device.data_sync_state.md). Per-device synchronization state, cursor and full-sync range.
-
-- [device.media_upload_batches](/opt/muse/skills/muse_db/references/tables/device.media_upload_batches.md). Claimed batches and pending counts for media-upload processing.
-
-- [device.media_upload_events](/opt/muse/skills/muse_db/references/tables/device.media_upload_events.md). Ordered media-upload events and their device and processing lane.
 
 - [device.nodes](/opt/muse/skills/muse_db/references/tables/device.nodes.md). Paired devices, advertised commands and enabled permissions.
 
@@ -161,10 +159,6 @@ Generated from migration set `5ad39d1d5a73c31cfbeacfe6e576df4626d913a3c488434f75
 - [goals.engagement_events](/opt/muse/skills/muse_db/references/tables/goals.engagement_events.md). User engagement events associated with a goal and surface.
 
 - [goals.goals](/opt/muse/skills/muse_db/references/tables/goals.goals.md). User goals, their descriptions and lifecycle state.
-
-- [goals.learning_state](/opt/muse/skills/muse_db/references/tables/goals.learning_state.md). Learning-goal prerequisites, mastery evidence and misconceptions.
-
-- [goals.momentum_history](/opt/muse/skills/muse_db/references/tables/goals.momentum_history.md). Recorded goal progress assessments and adjustment recommendations.
 
 - [goals.sessions](/opt/muse/skills/muse_db/references/tables/goals.sessions.md). Sessions and root agents associated with a goal.
 
@@ -240,6 +234,10 @@ Generated from migration set `5ad39d1d5a73c31cfbeacfe6e576df4626d913a3c488434f75
 
 - [ideas.ideas](/opt/muse/skills/muse_db/references/tables/ideas.ideas.md). Idea cards, descriptions, rationale and categories.
 
+- [ideas.pipeline_leases](/opt/muse/skills/muse_db/references/tables/ideas.pipeline_leases.md). Leases for improvement work and their current ownership.
+
+- [ideas.pipeline_runs](/opt/muse/skills/muse_db/references/tables/ideas.pipeline_runs.md). Improvement runs, objective identity and processing phase.
+
 ### ingest
 
 - [ingest.data_source_events](/opt/muse/skills/muse_db/references/tables/ingest.data_source_events.md). Ordered events received from data sources and their origin.
@@ -292,10 +290,6 @@ Generated from migration set `5ad39d1d5a73c31cfbeacfe6e576df4626d913a3c488434f75
 
 - [runtime.client_rendering_capabilities](/opt/muse/skills/muse_db/references/tables/runtime.client_rendering_capabilities.md). The client's declared support for presentation types.
 
-- [runtime.context_snapshots](/opt/muse/skills/muse_db/references/tables/runtime.context_snapshots.md). Versioned context snapshots and their source watermarks.
-
-- [runtime.dev_notice_watermark](/opt/muse/skills/muse_db/references/tables/runtime.dev_notice_watermark.md). The last developer notice version observed by the runtime.
-
 - [runtime.event_hook_space_owners](/opt/muse/skills/muse_db/references/tables/runtime.event_hook_space_owners.md). Associations between event hooks and owning artifacts.
 
 - [runtime.event_payload_fields](/opt/muse/skills/muse_db/references/tables/runtime.event_payload_fields.md). Flattened fields from recorded runtime events.
@@ -330,7 +324,7 @@ Generated from migration set `5ad39d1d5a73c31cfbeacfe6e576df4626d913a3c488434f75
 
 - [runtime.skill_invalidation_state](/opt/muse/skills/muse_db/references/tables/runtime.skill_invalidation_state.md). Skill use and pending or delivered instruction-update revisions.
 
-- [runtime.stripe_link_spend_requests](/opt/muse/skills/muse_db/references/tables/runtime.stripe_link_spend_requests.md). Non-secret Stripe Link spend-request state and approved totals.
+- [runtime.stripe_link_spend_requests](/opt/muse/skills/muse_db/references/tables/runtime.stripe_link_spend_requests.md). Non-secret wallet spend-request state and approved totals for Stripe Link, Shop Pay and PayPal.
 
 - [runtime.summaries](/opt/muse/skills/muse_db/references/tables/runtime.summaries.md). Saved runtime summaries keyed by purpose.
 
@@ -353,12 +347,6 @@ Generated from migration set `5ad39d1d5a73c31cfbeacfe6e576df4626d913a3c488434f75
 - [runtime.workflow_runs](/opt/muse/skills/muse_db/references/tables/runtime.workflow_runs.md). Workflow run identity, launch attribution and execution state.
 
 - [runtime.writer_epoch](/opt/muse/skills/muse_db/references/tables/runtime.writer_epoch.md). The active reliable-volume writer epoch.
-
-### saved
-
-- [saved.item_links](/opt/muse/skills/muse_db/references/tables/saved.item_links.md). Relations from a saved item to other records: the widget, citation or chat message it was saved from, and its attached images, videos and files.
-
-- [saved.items](/opt/muse/skills/muse_db/references/tables/saved.items.md). Anything the user saved (a product, link, post, chat message or note), each once, with notes saying what it was saved for, its status and the agent, chat and turn that saved it.
 
 ### scheduler
 
@@ -388,31 +376,13 @@ Generated from migration set `5ad39d1d5a73c31cfbeacfe6e576df4626d913a3c488434f75
 
 ### self_improvement
 
-- [self_improvement.backfill_day_runs](/opt/muse/skills/muse_db/references/tables/self_improvement.backfill_day_runs.md). Per-day historical processing runs for an improvement objective.
-
-- [self_improvement.calculation_records](/opt/muse/skills/muse_db/references/tables/self_improvement.calculation_records.md). Saved improvement calculations and their evidence handles.
-
-- [self_improvement.calibration_records](/opt/muse/skills/muse_db/references/tables/self_improvement.calibration_records.md). Recorded calibration assessments over an evidence window.
-
-- [self_improvement.connector_read_audit](/opt/muse/skills/muse_db/references/tables/self_improvement.connector_read_audit.md). Connector reads, their stated purpose and request attribution.
-
 - [self_improvement.conversation_follow_up_attempts](/opt/muse/skills/muse_db/references/tables/self_improvement.conversation_follow_up_attempts.md). Conversation follow-up decisions and delivery submissions.
-
-- [self_improvement.handoff_dedupe](/opt/muse/skills/muse_db/references/tables/self_improvement.handoff_dedupe.md). Previously emitted improvement handoffs used to avoid duplicates.
-
-- [self_improvement.learning_adoption_events](/opt/muse/skills/muse_db/references/tables/self_improvement.learning_adoption_events.md). Recorded adoption outcomes for learned guidance.
-
-- [self_improvement.leases](/opt/muse/skills/muse_db/references/tables/self_improvement.leases.md). Leases for improvement work and their current ownership.
 
 - [self_improvement.objective_markers](/opt/muse/skills/muse_db/references/tables/self_improvement.objective_markers.md). Named progress markers for improvement objectives.
 
 - [self_improvement.objective_state](/opt/muse/skills/muse_db/references/tables/self_improvement.objective_state.md). Current improvement objective state and source revisions.
 
 - [self_improvement.proactivity_changes](/opt/muse/skills/muse_db/references/tables/self_improvement.proactivity_changes.md). Brief agent-reported completed changes. Delivery acknowledges the ledger without making its entries selection candidates.
-
-- [self_improvement.relationship_briefs](/opt/muse/skills/muse_db/references/tables/self_improvement.relationship_briefs.md). Saved relationship briefings and their linked ideas.
-
-- [self_improvement.runs](/opt/muse/skills/muse_db/references/tables/self_improvement.runs.md). Improvement runs, objective identity and processing phase.
 
 ### shell
 

@@ -1,0 +1,97 @@
+connector: glassnode
+icon: glassnode
+version: 1
+display_name: Glassnode
+description: Explore cryptocurrency market data, on-chain metrics, and Glassnode research.
+cli:
+  binary: glassnode-connector-cli
+  skill: glassnode
+auth:
+  provider: glassnode
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://mcp.glassnode.com/
+    tool_names:
+      tool_fetch_bulk_metrics:
+      - fetch_bulk_metrics
+      tool_fetch_metric:
+      - fetch_metric
+      tool_get_article:
+      - get_article
+      tool_get_articles:
+      - get_articles
+      tool_get_asset_blockchains:
+      - get_asset_blockchains
+      tool_get_asset_categories:
+      - get_asset_categories
+      tool_get_asset_metrics:
+      - get_asset_metrics
+      tool_get_asset_tags:
+      - get_asset_tags
+      tool_get_assets_list:
+      - get_assets_list
+      tool_get_metric_metadata:
+      - get_metric_metadata
+      tool_get_metric_tags:
+      - get_metric_tags
+      tool_get_metrics_list:
+      - get_metrics_list
+      tool_path_to_metric_code:
+      - path_to_metric_code
+    protocol_version: '2025-06-18'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_fetch_bulk_metrics:
+        label: Fetch a metric for several assets
+        approval_policy: fresh_consent_only
+      tool_fetch_metric:
+        label: Fetch a metric
+        approval_policy: fresh_consent_only
+      tool_get_article:
+        label: Get an Insights article
+      tool_get_articles:
+        label: List Insights articles
+      tool_get_asset_blockchains:
+        label: List asset blockchains
+      tool_get_asset_categories:
+        label: List asset categories
+      tool_get_asset_metrics:
+        label: List an asset's metrics
+      tool_get_asset_tags:
+        label: List asset tags
+      tool_get_assets_list:
+        label: List supported assets
+      tool_get_metric_metadata:
+        label: Get metric metadata
+      tool_get_metric_tags:
+        label: List metric tags
+      tool_get_metrics_list:
+        label: List metrics
+      tool_path_to_metric_code:
+        label: Convert a metric path to a Studio code
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Glassnode
+    text: Muse will access things like cryptocurrency prices and market capitalization, on-chain metrics,
+      asset and metric catalog information, and published Glassnode Insights research.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Glassnode. To learn more, view their [terms](https://studio.glassnode.com/terms-and-conditions)
+    and [privacy policy](https://studio.glassnode.com/privacy-notice).

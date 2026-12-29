@@ -1,0 +1,352 @@
+id: duffel
+title: "Duffel"
+description: "Search, book and cancel complete flight itineraries and hotel stays through Duffel, reserve and cancel pay-at-pickup rental cars, and recheck the fare of a booked trip."
+aliases: [duffel]
+search_terms: [flights, airline tickets, hotels, stays, car rental, rental cars, travel]
+include_in_prompt: true
+features:
+  flight-search-command:
+    gk: hatch_flight_search_command
+    # Flight Booking's one-command connector search: the comparison guide runs
+    # `flights search` for a trip instead of each flight connector's doc and
+    # a hand-written exec. The skill's and the docs' blocks of this name carry
+    # both wordings; `flights search` itself reads no gate. Declared here
+    # because a skill feature carries no gate; the gate is read per owner,
+    # whatever connectors the session has.
+  cards-and-points:
+    gk: hatch_cards_and_points
+    # Cards and points on a flight: the Cards and Points skill learns which
+    # credit cards, loyalty programs and points the traveler holds, from what
+    # Muse already knows and their connected accounts, with no question,
+    # and reads card benefits and points prices live from the web.
+    # The Flight Booking skill's cards-and-points block links it. Skill text
+    # only: no connector and no command of its own.
+  flight-points-advisor:
+    gk: hatch_flight_points_advisor
+    # Award seats for a points or miles request: Flight Booking's "Award
+    # seats" guide searches seats.aero and sets the award seats beside the
+    # trip's cash fare with `flights awards`. The blocks of this name are in
+    # Flight Booking and Cards and Points.
+    # Text only: `flights awards` reads no Gatekeeper.
+  flight-loyalty-sign-in:
+    gk: hatch_flight_loyalty_sign_in
+    # The one-line question in the trip message when the traveler has an
+    # account with the airline whose number the booking would not carry:
+    # book signed in on the airline's website, or, for a Duffel trip, add the
+    # number in the traveler card. The Flight Booking skill's and this guide's
+    # flight-loyalty-sign-in blocks switch on it. No command of its own.
+  airline-site-start-at-pick:
+    gk: hatch_flight_airline_site_start_at_pick
+    # A flight booked on the airline's website starts its browser task at the
+    # pick once every traveler's legal name is known, with each saved
+    # traveler's reference; a birth date or gender that is not saved goes onto
+    # the airline's own form during a takeover, with no secure traveler card
+    # first. The Flight Booking skill's airline-site-start-at-pick blocks
+    # switch on it. No command of its own.
+  trip-plan-flow:
+    gk: hatch_trip_plan_flow
+    # The trip plan flow: the travel skills' trip-plan-flow blocks (Trip
+    # Planning, Flight Booking, Hotel Booking, Trip Transport for a rental
+    # car the user asks for) switch on it. The plan's state is a table in the
+    # reply, kept by the skill text alone: no widget, no tool, no command of
+    # its own.
+  trip-plan-card:
+    gk: hatch_trip_plan_card
+    # The trip plan card: the travel skills' trip-plan-card blocks, nested in
+    # the trip-plan-flow blocks, switch on it and post the flow's trip table
+    # as an HTML card through widget.create_html_widget. Skill text only, no
+    # command of its own, nothing without trip-plan-flow.
+  duffel-order-changes:
+    gk: hatch_duffel_order_changes
+    # Confirming a change is gated. change-quote is a flight.read that changes
+    # nothing, so it stays callable; its guide is in the gated block.
+    methods: [flight.change]
+  traveler-profiles:
+    gk: hatch_traveler_profiles
+    methods: [traveler.read]
+    # Saved traveler details and `traveler-request`, which asks for missing ones in a secure
+    # chat form. Duffel's docs describe the flow in their traveler-profiles blocks, and the
+    # Flight Booking and Trip Transport skills switch their own ask-in-chat lines on it.
+  traveler-details-in-chat:
+    gk: hatch_traveler_details_in_chat
+    # Inside traveler-profiles: a traveler who is not saved yet gives the
+    # details chat may carry (names, birth date, gender, email, phone) in
+    # chat, `traveler-request` asks for no card, the booking states them, and
+    # a card to save them follows the booking. The request offers the Link
+    # setup as a card's request does. A document, a traveler-security number
+    # and a saved traveler's missing detail keep the card. The Flight Booking
+    # skill's traveler-details-in-chat blocks switch on it. No command of its
+    # own.
+    # While it or traveler-profiles is closed, `car-book` takes its driver
+    # only from a saved traveler: `traveler_profiles::stated_driver_allowed`
+    # gates the `saved_driver_required` and
+    # `inline_driver_details_unsupported` refusals. Remove that closed arm
+    # when this gate is retired: the predicate, the two refusals, the cars
+    # guide's traveler-details-in-chat-off-only bullet, `saved-travelers`'
+    # `--purpose car` next step, and the saved-travelers-off texts that send
+    # the reservation to the rental company's site (the cars guide, Trip
+    # Transport's rental-car guide and `car-quote`'s missing account-holder
+    # step).
+  duffel-stays:
+    gk: hatch_duffel_stays
+    description_phrase: "and hotel stays"
+    # stay-suggest, stay-search, stay-rates and stay-quote call stay.quote, as
+    # car.quote covers searching cars as well as quoting them. `book --quote-id`
+    # checks this feature in the worker, since `book` has no connector method.
+    files: [references/stays.md]
+    methods: [stay.quote]
+  united-cloud-booking:
+    gk: hatch_flight_united_cloud_booking
+    # A United trip from the merged flight list books on united.com in the
+    # cloud browser when no device browser is listed, instead of the hand-off
+    # link: the airline booking policy's UA routes for this feature. The
+    # `flights` and `duffel route` CLIs read the gate themselves, so no text
+    # switches on it. No command of its own.
+  fare-watch:
+    gk: hatch_flight_fare_watch
+    # Route fare watches run through `flights fare-watch`, which reads a plan
+    # file and has the job read one or two of its trips from Google Flights in
+    # the browser, whose runtime reader takes the marked address, on a cadence
+    # set by the departure distance. The `flights` CLI reads the gate itself:
+    # while it is closed the command reads nothing, records in the plan that
+    # the watch is paused and has the job tell the user once. That reader
+    # never runs on a confidential VM, so the feature stays closed there and
+    # the first held run ends the watch instead. No command of its own.
+    confidential_vm: false
+  flight-best-fare:
+    gk: hatch_flight_best_fare_wins
+    # The best fare wins the merged flight list: a Duffel offer on a trip's
+    # flights books it only when it ties the source's price, under one unit of
+    # the currency above it, instead of up to the larger of $25 or 5% above
+    # it. Against a source that books in chat too (Jinko), the cheaper fare to
+    # the cent books, and a fare the same to the cent is a tie Duffel books. The `flights` and `duffel route` CLIs read the gate themselves, so no
+    # text switches on it. No command of its own.
+  google-booking-page:
+    gk: hatch_flight_google_booking_page
+    # A booking of a Google Flights trip on the airline's site starts on
+    # Google's booking options page for the trip, whose Continue button opens
+    # the airline's site with the flights and the fare chosen, instead of the
+    # airline's search or home page; a hand-off takes that page in place of
+    # the airline's home page. The `flights` and `duffel route` CLIs read the
+    # gate themselves, so no text switches on it. No command of its own.
+  duffel-link-at-approval:
+    gk: hatch_travel_link_at_approval
+    # A flight or stay asks for Link only when `book` stops before the
+    # approval, with why it's needed and the same trip or stay for a seller's
+    # website when the user would rather not connect it; validate-booking and
+    # stay-quote then ask for no Link setup, though once Link is ready their
+    # `link_payment` still names the card. Checked
+    # in the worker, since
+    # `book` has no connector method. Expedia's `expedia-link-at-approval`
+    # has its own gate, so the two ramp apart.
+non_confidential: true
+availability:
+  confidential_vm: true
+hotels:
+  # Duffel Stays: the shared hotel output, booked in chat. Most users don't
+  # know Duffel's name, so its cards name no provider. Every photo in sampled
+  # searches came from Hotelbeds.
+  output: shared
+  cards: hotel_results_v2
+  named_on_cards: false
+  image_hosts: [photos.hotelbeds.com]
+  booking: in_chat
+  reads: cli
+  merge_rank: 10
+  search_feature: duffel-stays
+  cards_feature: duffel-stays
+  # Details offer Ask about rooms: the follow-up lists the hotel's other rooms
+  # and rates for the stay from the search's `rate_options`; `stay-rates`
+  # details the one rate the user picks.
+  room_options: true
+  short_room_names: true
+  search:
+    # How `hotels search` runs Duffel's stay search
+    # (hatch-skills/docs/hotel-connectors.md, "The `search` block"). Duffel
+    # searches around a point and spends at most 60 seconds of its own time.
+    # A named hotel is looked up with stay-suggest and its matches priced by
+    # id around the hotel's own point, as references/stays.md describes.
+    command: [stay-search]
+    timeout_seconds: 75
+    max_nights: 99
+    # CAGI limits each user's Duffel requests; a turn's sixth and later runs
+    # came back rate-limited or with a failed lookup three times as often as
+    # its first five.
+    runs_per_turn: 5
+    fixed: [--budget-seconds, "60"]
+    requires: [point]
+    args:
+      area: --location
+      latitude: --latitude
+      longitude: --longitude
+      check_in: --check-in
+      check_out: --check-out
+      room: --room
+      free_cancellation: --free-cancellation
+      min_stars:
+        to: --min-star-rating
+        stars: half
+      min_rating:
+        to: --min-review-score
+        out_of: 10
+        at_least: 1
+      amenity:
+        to: --amenity
+        values:
+          wifi: wifi
+          parking: parking
+          pool: pool
+          gym: gym
+          spa: spa
+          restaurant: restaurant
+          pets: pets_allowed
+          accessible: accessibility_mobility
+          room_service: room_service
+      sort:
+        to: --sort-type
+        values:
+          price: price
+          distance: distance
+          rating: guestrating
+      loyalty_programme:
+        to: --loyalty-programme
+        values:
+          - accor_live_limitless
+          - best_western_rewards
+          - choice_privileges
+          - duffel_hotel_group_rewards
+          - global_hotel_alliance_discovery
+          - hilton_honors
+          - i_prefer
+          - ihg_one_rewards
+          - jumeirah_one
+          - leaders_club
+          - marriott_bonvoy
+          - my_6
+          - omni_select_guest
+          - stash_rewards
+          - wyndham_rewards
+          - world_of_hyatt
+    named_hotel:
+      lookup:
+        command: [stay-suggest]
+        query: --query
+        results: hotels
+        id: hotel_id
+        latitude: latitude
+        longitude: longitude
+        max: 3
+        id_flag: --hotel-id
+flights:
+  # Duffel's own offers file, which `flights merge` reads as its Duffel
+  # source; a matched trip books in chat with Muse.
+  output: duffel
+  booking: in_chat
+  search:
+    # How `flights search` runs `duffel search` for a trip: up to three
+    # airports each way, the party, the cabin, the stop and time limits, and
+    # the broad list the merge ranks.
+    command: [search]
+    timeout_seconds: 60
+    fixed: [--limit, "300"]
+    coverage: search_coverage.complete
+    notes: [airport_filter_note]
+    args:
+      origins:
+        to: --origin
+        max: 3
+        list: comma
+      destinations:
+        to: --destination
+        max: 3
+        list: comma
+      departure_date: --departure-date
+      return_date: --return-date
+      adults: --adults
+      child_ages:
+        to: --child-age
+        list: repeat
+      infants: --lap-infants
+      travelers:
+        to: --traveler
+        list: repeat
+      cabin: --cabin
+      max_stops: --max-connections
+      depart_window: --depart-window
+      return_window: --return-window
+    # Live fares on up to three dates spread over the window, for `flights
+    # dates`, run only when no cached source listed a fare; each search
+    # counts against CAGI's per-user limit.
+    dates:
+      command: [search]
+      timeout_seconds: 60
+      fixed: [--limit, "20"]
+      fallback: true
+      live: true
+      args:
+        origins:
+          to: --origin
+          list: first
+        destinations:
+          to: --destination
+          list: first
+        departure_dates:
+          to: --departure-dates
+          max: 3
+          list: comma
+        stay_days: --stay-days
+        cabin: --cabin
+        currency: --currency
+      answer:
+        rows: searches
+        departure_date: search.departure_date
+        return_date: search.return_date
+        price: result.offers.0.price
+        currency: result.offers.0.currency
+        airline: result.offers.0.airline
+        row_ok: result.ok
+    # Live fares to up to three named destinations on the window's first
+    # date, for `flights destinations`, run only when no cached source listed
+    # a fare.
+    destinations:
+      command: [search]
+      timeout_seconds: 60
+      fixed: [--limit, "20"]
+      fallback: true
+      live: true
+      needs_destinations: true
+      args:
+        origins:
+          to: --origin
+          list: first
+        destinations:
+          to: --destination
+          max: 3
+          list: comma
+        departure_dates:
+          to: --departure-dates
+          max: 1
+          list: comma
+        stay_days: --stay-days
+        cabin: --cabin
+        currency: --currency
+      answer:
+        rows: searches
+        destination: search.destination
+        departure_date: search.departure_date
+        return_date: search.return_date
+        price: result.offers.0.price
+        currency: result.offers.0.currency
+        airline: result.offers.0.airline
+        row_ok: result.ok
+cars:
+  # Rental cars: the shared car output, reserved in chat and paid at pickup.
+  output: shared
+  booking: reservation
+  merge_rank: 10
+foreground_waits:
+  # `duffel search` waits on airlines for up to 12 seconds per search and runs
+  # up to 12 searches three at a time, so the default 10-second yield would
+  # detach it and end the turn before its offers arrive.
+  search: 90
+  book: 120

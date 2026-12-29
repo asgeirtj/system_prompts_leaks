@@ -1,0 +1,87 @@
+connector: total_parks
+icon: total_parks
+version: 1
+display_name: Total Parks
+description: Find Australian holiday parks with live availability, pricing and stay details
+cli:
+  binary: total-parks-connector-cli
+  skill: total_parks
+auth:
+  provider: total_parks
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://mcp.totalparks.com.au/mcp
+    tool_names:
+      tool_tp_assess_stay:
+      - tp_assess_stay
+      tool_tp_check_equipment_fit:
+      - tp_check_equipment_fit
+      tool_tp_get_availability_calendar:
+      - tp_get_availability_calendar
+      tool_tp_get_park_capabilities:
+      - tp_get_park_capabilities
+      tool_tp_get_pet_blockouts:
+      - tp_get_pet_blockouts
+      tool_tp_get_room_type_details:
+      - tp_get_room_type_details
+      tool_tp_render_result_cards:
+      - tp_render_result_cards
+      tool_tp_resolve_property:
+      - tp_resolve_property
+      tool_tp_search_filter_options:
+      - tp_search_filter_options
+      tool_tp_search_parks:
+      - tp_search_parks
+      tool_tp_search_stays:
+      - tp_search_stays
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_tp_assess_stay:
+        label: Assess a stay
+      tool_tp_check_equipment_fit:
+        label: Check rig fit
+      tool_tp_get_availability_calendar:
+        label: Get availability calendar
+      tool_tp_get_park_capabilities:
+        label: Get park capabilities
+      tool_tp_get_pet_blockouts:
+        label: Get pet blackout dates
+      tool_tp_get_room_type_details:
+        label: Get room or site details
+      tool_tp_render_result_cards:
+        label: Show Total Parks result cards
+      tool_tp_resolve_property:
+        label: Find a Total Parks property
+      tool_tp_search_filter_options:
+        label: Discover Total Parks search filters
+      tool_tp_search_parks:
+        label: Search Total Parks properties
+      tool_tp_search_stays:
+        label: Search Total Parks stays
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Total Parks
+    text: Muse will access things like Australian holiday park and campground listings, availability, prices,
+      pet policies, site details and booking links on Total Parks.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Total Parks. To learn more, view their [terms](https://totalparks.com.au/terms)
+    and [privacy policy](https://totalparks.com.au/privacy).

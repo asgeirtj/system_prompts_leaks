@@ -1,0 +1,10 @@
+id: ifttt
+title: "IFTTT"
+description: "Connect IFTTT to Muse to create, manage, and automate your Applets through conversation. Browse and enable published Applets, build new ones from scratch by connecting triggers and actions across your favorite services, edit or disable existing Applets, and check your activity feed to see what ran and why. You can also run one-off actions and queries, manage your DataStore, and get suggestions for automations based on the services you already use. A free IFTTT account is required."
+aliases: [ifttt-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

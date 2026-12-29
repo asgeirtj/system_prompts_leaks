@@ -1,0 +1,16 @@
+name: hotel_booking
+title: "Hotel Booking"
+description: "Compare places to stay across hotel sites, booking platforms and rentals by full-stay price, location, room and terms, then book the chosen rate. Covers every lodging request: an area or a named hotel, a chain's member or points rate, a package, a rental, a regional booking site, or an existing hotel booking to look up, change or cancel."
+category: "Travel and local plans"
+include_in_prompt: true
+availability:
+  confidential_vm: true
+cli:
+  binary: hotels
+foreground_waits:
+  # `hotels search` runs every lodging connector of a stay at once and stops
+  # whatever is still running at 80 seconds (hotel-sources'
+  # `SEARCH_DEADLINE`), so it waits that long and a moment more for the
+  # merge, rather than detaching at the default yield before the cards'
+  # lists arrive.
+  search: 85

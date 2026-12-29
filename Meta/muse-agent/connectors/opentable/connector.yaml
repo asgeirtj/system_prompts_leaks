@@ -1,0 +1,12 @@
+id: opentable
+title: "OpenTable"
+description: "Find OpenTable availability and book, read, change or cancel reservations at OpenTable restaurants."
+aliases: [opentable]
+search_terms: [restaurant reservations, table reservations]
+include_in_prompt: false
+non_confidential: true
+sites: [opentable.com]
+availability:
+  # A confidential VM asks for the user's consent before the first command
+  # (CVM_CONSENT_CONNECTORS in hatch-tool-sdk); an ordinary VM needs none.
+  confidential_vm: true

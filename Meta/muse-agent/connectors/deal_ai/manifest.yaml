@@ -1,0 +1,121 @@
+connector: deal_ai
+icon: deal_ai
+version: 1
+display_name: Deal.ai
+description: Find the best US price on any product, track price drops, and get shopping recommendations
+  powered by Deal.ai.
+cli:
+  binary: deal-ai-connector-cli
+  skill: deal_ai
+auth:
+  provider: deal_ai
+  required: true
+  mcp:
+    endpoint: https://deal.ai/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://deal.ai/oauth/authorize
+      token_url: https://deal.ai/api/oauth/token
+      token_endpoint_auth_method: none
+      scope: offline_access shopping
+      cimd: true
+      resource: https://deal.ai/mcp
+    tool_names:
+      tool_ask_deal_ai:
+      - ask_deal_ai
+      tool_check_deal:
+      - check_deal
+      tool_compare_products:
+      - compare_products
+      tool_get_deal_ai_answer:
+      - get_deal_ai_answer
+      tool_get_deal_check:
+      - get_deal_check
+      tool_get_deals:
+      - get_deals
+      tool_get_product_details:
+      - get_product_details
+      tool_get_product_prices:
+      - get_product_prices
+      tool_list_watched:
+      - list_watched
+      tool_search_products:
+      - search_products
+      tool_stop_watching:
+      - stop_watching
+      tool_watch_price:
+      - watch_price
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_ask_deal_ai:
+        label: Ask Deal.ai's shopping agent
+        approval_policy: fresh_consent_only
+      tool_check_deal:
+        label: Check a deal
+        approval_policy: fresh_consent_only
+      tool_stop_watching:
+        label: Stop watching a product
+        approval_policy: fresh_consent_only
+      tool_watch_price:
+        label: Watch a product's price
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_compare_products:
+        label: Compare products side by side
+      tool_get_deal_ai_answer:
+        label: Get Deal.ai's answer
+      tool_get_deal_check:
+        label: Get a deal check's result
+      tool_get_deals:
+        label: Get live deals
+      tool_get_product_details:
+        label: Get a product's details
+      tool_get_product_prices:
+        label: Get a product's prices at every store
+      tool_list_watched:
+        label: List watched products
+      tool_search_products:
+        label: Search products and deals
+surrogation:
+  name: deal_ai
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - deal.ai
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /api/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Deal.ai
+    text: Muse will access things like product listings, prices, price history and live deals across US
+      stores, and can compare prices, check deals and manage your Deal.ai watch list.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Deal.ai. To learn more, view their [terms](https://home.deal.ai/tos)
+    and [privacy policy](https://home.deal.ai/privacy-policy).

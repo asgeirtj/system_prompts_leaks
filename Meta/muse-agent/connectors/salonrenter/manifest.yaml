@@ -1,0 +1,116 @@
+connector: salonrenter
+icon: salonrenter
+version: 1
+display_name: SalonRenter for Muse
+description: Find salon workspaces by location, budget, and tour availability.
+cli:
+  binary: salonrenter-for-muse-connector-cli
+  skill: salonrenter
+auth:
+  provider: salonrenter
+  required: true
+  mcp:
+    endpoint: https://salonrenter.com/api/mcp/mcp/
+    oauth:
+      type: oauth
+      authorization_url: https://salonrenter.com/api/oauth/authorize
+      token_url: https://salonrenter.com/api/oauth/token
+      token_endpoint_auth_method: none
+      scope: activity:read alerts:write inquiries:write tours:write
+      registration_url: https://salonrenter.com/api/oauth/register
+      resource: https://salonrenter.com/api/mcp/mcp/
+    tool_names:
+      tool_city_rents:
+      - city_rents
+      tool_get_listing:
+      - get_listing
+      tool_get_tour_availability:
+      - get_tour_availability
+      tool_my_activity:
+      - my_activity
+      tool_request_tour:
+      - request_tour
+      tool_save_search_alert:
+      - save_search_alert
+      tool_search_listings:
+      - search_listings
+      tool_send_inquiry:
+      - send_inquiry
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_city_rents:
+        label: Compare salon rents by city
+        approval_policy: fresh_consent_only
+      tool_get_listing:
+        label: Read a salon listing
+        approval_policy: fresh_consent_only
+      tool_get_tour_availability:
+        label: Check a listing's tour availability
+        approval_policy: fresh_consent_only
+      tool_my_activity:
+        label: List your inquiries, tours and alerts
+        approval_policy: fresh_consent_only
+      tool_request_tour:
+        label: Request a tour of a listing
+        approval_policy: fresh_consent_only
+      tool_save_search_alert:
+        label: Save a search alert
+        approval_policy: fresh_consent_only
+      tool_search_listings:
+        label: Search salon space listings
+        approval_policy: fresh_consent_only
+      tool_send_inquiry:
+        label: Send an inquiry to a listing owner
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+surrogation:
+  name: salonrenter
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - salonrenter.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /api/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with SalonRenter for Muse
+    text: Muse will access things like salon workspace listings, rental prices, and tour availability.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve
+      AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+      united_kingdom:
+        omit: true
+      country_br:
+        omit: true
+      country_au:
+        omit: true
+  - Muse will exchange info with SalonRenter for Muse. To learn more, view their [terms](https://salonrenter.com/terms-of-service/)
+    and [privacy policy](https://salonrenter.com/privacy/).
+gating:
+  allowed_countries:
+    default: [US]
+    exempt_vm_channels: [internal-test, external-muse-connector-developers]

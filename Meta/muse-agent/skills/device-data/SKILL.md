@@ -26,7 +26,10 @@ device-data calendar --delete-all
 ```
 
 Both searches default to every eligible paired device. Use `--device` to scope
-to one and omit `--query` to list.
+to one and omit `--query` to list. A contact search on glasses can still read
+every paired Muse phone's contacts: it then reports `scope: "all_devices"`.
+Say where a contact is saved from each result's `device_id` and
+`device_display_name`, never from the device you searched.
 
 For calendar results, pass `next_cursor` unchanged as `--cursor` to continue,
 keeping the same device, query and dates. An absent cursor ends pagination;
@@ -41,19 +44,26 @@ four characters against the cleaned full name and canonical indexed name
 tokens, including simplified name variants, allows one edit, and returns at
 most three fuzzy candidates per source device. Explicit non-English locales
 retain the existing bounded Unicode full-name edit-distance fallback.
-Ranked name evidence feeds the downstream call-authorization policy. Fuzzy,
-partial, and phonetic evidence must pass bounded token revalidation before a
-complete singleton autodials; literal matches never autodial. Nickname
-singletons rely on the explicit locale-selected nickname map. Weak, ambiguous,
-incomplete, or unanchored matches still require confirmation.
+Ranked name evidence feeds the downstream call-authorization policy. A
+singleton `exact_full`, `exact_tokens`, `nickname`, or `phonetic` match may
+autodial when `selection_evidence.plausible_matches_complete` is true.
+Nickname singletons rely on the explicit locale-selected nickname map.
+Literal, partial, fuzzy, role, or ambiguous matches require confirmation, and
+searches where `selection_evidence.plausible_matches_complete` is false require
+narrowing.
+A query that is just a role, such as `dentist` or `my lawyer`, returns `role`
+matches under the English default. A `role` match is a contact whose saved name
+marks them as the occupation or kind of business the caller named, such as
+"Dr. Maya Okafor DDS" for "my dentist". Confirm a `role` match with the user
+before calling or texting.
 
 Ranked results also include `selection_evidence`. Its
-`spoken_name_collision_pairs` identifies differently spelled plausible matches
-whose full names have strong phonetic coverage in both directions; a nonempty
-list sets `requires_spoken_name_clarification`, because spoken input has not
-selected between them. Collision entries carry a comma-separated
-`spoken_spelling` suitable for distinct TTS pronunciation in either a call or
-message clarification.
+`spoken_name_collision_pairs` identifies differently spelled plausible or
+`role` matches whose full names have strong phonetic coverage in both
+directions; a nonempty list sets `requires_spoken_name_clarification`, because
+spoken input has not selected between them. Collision entries carry a
+comma-separated `spoken_spelling` suitable for distinct TTS pronunciation in
+either a call or message clarification.
 Each contact includes `phone_selection`, which groups safely equivalent
 formatting variants into one destination and reports
 `distinct_usable_phone_count` and
@@ -88,13 +98,13 @@ labels. Results report `phone_label_matched`; a label miss does not exclude the
 contact.
 Organization and job title are included when available. Ranked results can be
 paged by advancing `offset` by the returned `count` while `has_more` is true.
-`search_complete` is false when the scoped contact corpus, bounded
-preprocessing, or a ranked result bound overflows, independently from
-pagination; inspect
-`corpus_overflow`, `preprocessing_overflow`, and `result_overflow` for the
-cause. `fuzzy_overflow` separately reports that English fuzzy recovery hit its
-non-pageable, per-source confirmation cap; it does not make an otherwise exact
-result incomplete.
+`search_complete` is false when the scoped contact corpus or a ranked result
+bound overflows, independently from pagination. Inspect `corpus_overflow` and
+`result_overflow` for the cause. `preprocessing_overflow` and `fuzzy_overflow`
+are diagnostic flags when a stored name or fuzzy recovery hit its bound and do
+not mark a search incomplete. `selection_evidence.plausible_matches_complete`
+reports whether every plausible spoken-name or role match is present on the
+page and governs whether a lone plausible match may settle.
 
 ## Operating Rules
 
@@ -115,7 +125,13 @@ result incomplete.
    ranked result sets, not source freshness; consult contacts status when
    freshness matters and report partial or truncated results.
 5. If no record exists, say so. A device calendar is only that phone's view;
-   check other connected calendars when relevant.
+   check other connected calendars when relevant. An empty contacts result from
+   a device with no stored contacts (`sync_status: never` in `device-data
+   contacts status`, or `contacts_never_synced: true` from a `--device` search)
+   is not a missing contact: say the phone contacts haven't synced yet, not
+   that the person isn't saved. For a request from glasses, follow "Contacts
+   have not synced" in
+   [recovery](/opt/muse/skills/wearables-comms/references/recovery.md).
 6. When the user asks to delete contacts or calendar events without naming the
    target, do not infer the target. Confirm that the user means Muse's locally
    stored copy before deleting anything.

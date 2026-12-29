@@ -1,0 +1,111 @@
+connector: seller_profit_doctor
+icon: seller_profit_doctor
+version: 1
+display_name: Seller Profit Doctor
+description: Seller Profit Doctor by Gomorra Labs LLC
+cli:
+  binary: seller-profit-doctor-connector-cli
+  skill: seller_profit_doctor
+auth:
+  provider: seller_profit_doctor
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://sellerprofitdoctor.com/api/mcp
+    tool_names:
+      tool_sellerprofit_ads_breakeven:
+      - sellerprofit_ads_breakeven
+      tool_sellerprofit_ads_roas_breakeven:
+      - sellerprofit_ads_roas_breakeven
+      tool_sellerprofit_amazon_ads_breakeven:
+      - sellerprofit_amazon_ads_breakeven
+      tool_sellerprofit_amazon_fees:
+      - sellerprofit_amazon_fees
+      tool_sellerprofit_box_billing:
+      - sellerprofit_box_billing
+      tool_sellerprofit_checkup:
+      - sellerprofit_checkup
+      tool_sellerprofit_compare_fees:
+      - sellerprofit_compare_fees
+      tool_sellerprofit_etsy_fees:
+      - sellerprofit_etsy_fees
+      tool_sellerprofit_etsy_profit:
+      - sellerprofit_etsy_profit
+      tool_sellerprofit_offsite_ads:
+      - sellerprofit_offsite_ads
+      tool_sellerprofit_price_for_margin:
+      - sellerprofit_price_for_margin
+      tool_sellerprofit_rates:
+      - sellerprofit_rates
+      tool_sellerprofit_sale_breakeven:
+      - sellerprofit_sale_breakeven
+      tool_sellerprofit_shipping_gap:
+      - sellerprofit_shipping_gap
+      tool_sellerprofit_shopify_order_fees:
+      - sellerprofit_shopify_order_fees
+      tool_sellerprofit_shopify_plan_fit:
+      - sellerprofit_shopify_plan_fit
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_sellerprofit_ads_breakeven:
+        label: Find the break-even return on Etsy ads
+      tool_sellerprofit_ads_roas_breakeven:
+        label: Find Meta and Google break-even ROAS
+      tool_sellerprofit_amazon_ads_breakeven:
+        label: Find break-even Amazon ad cost of sales
+      tool_sellerprofit_amazon_fees:
+        label: Calculate Amazon fees on a sale
+      tool_sellerprofit_box_billing:
+        label: Find billable shipping weight
+      tool_sellerprofit_checkup:
+        label: Check Etsy, Shopify or Amazon profit
+      tool_sellerprofit_compare_fees:
+        label: Compare fees on Etsy, Shopify and Amazon
+      tool_sellerprofit_etsy_fees:
+        label: Calculate Etsy fees on a sale
+      tool_sellerprofit_etsy_profit:
+        label: Calculate profit on an Etsy sale
+      tool_sellerprofit_offsite_ads:
+        label: Price items to cover Etsy Offsite Ads
+      tool_sellerprofit_price_for_margin:
+        label: Set an Etsy price for a target profit
+      tool_sellerprofit_rates:
+        label: View Etsy, Shopify or Amazon fee rates
+      tool_sellerprofit_sale_breakeven:
+        label: Find how many orders offset a discount
+      tool_sellerprofit_shipping_gap:
+        label: Price Etsy items to cover shipping gaps
+      tool_sellerprofit_shopify_order_fees:
+        label: Calculate fees on a Shopify order
+      tool_sellerprofit_shopify_plan_fit:
+        label: Compare Shopify plan costs
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Seller Profit Doctor
+    text: Muse will access things like Seller Profit Doctor's public, read-only MCP server and the numbers
+      and fixed choices you provide to estimate fees and profitability.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Seller Profit Doctor. To learn more, view their [terms](https://sellerprofitdoctor.com/terms)
+    and [privacy policy](https://sellerprofitdoctor.com/privacy).
+gating:
+  allowed_countries:
+    default: [CA, US]
+    exempt_vm_channels: [prod, quail, canary, internal-test, external-muse-connector-developers]

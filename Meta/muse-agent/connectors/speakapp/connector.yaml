@@ -1,0 +1,10 @@
+id: speakapp
+title: "SpeakApp"
+description: "Connect SpeakApp to access your meeting recordings directly in chat. You can ask for a recap of recent meetings, pull out action items and decisions from a specific call, or use a transcript to draft follow-up emails — all without leaving your conversation. Requires a SpeakApp account with an active paid subscription."
+aliases: [speakapp-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

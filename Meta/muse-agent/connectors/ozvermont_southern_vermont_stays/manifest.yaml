@@ -1,0 +1,171 @@
+connector: ozvermont_southern_vermont_stays
+icon: ozvermont_southern_vermont_stays
+version: 1
+display_name: Ozvermont Southern Vermont Stays
+description: Find and book stays with Ozvermont Southern Vermont Stays.
+cli:
+  binary: ozvermont-southern-verm-connector-cli
+  skill: ozvermont_southern_vermont_stays
+auth:
+  provider: ozvermont_southern_vermont_stays
+  required: true
+  mcp:
+    endpoint: https://api.deerfieldvalleyinn.com/mcp/signed-in
+    oauth:
+      type: oauth
+      authorization_url: https://api.deerfieldvalleyinn.com/oauth/authorize
+      token_url: https://api.deerfieldvalleyinn.com/oauth/token
+      token_endpoint_auth_method: none
+      scope: browse client
+      cimd: true
+      resource: https://api.deerfieldvalleyinn.com/mcp/signed-in
+    tool_names:
+      tool_cancel_booking:
+      - cancel_booking
+      tool_check_availability:
+      - check_availability
+      tool_find_nearest_dates:
+      - find_nearest_dates
+      tool_get_accommodations:
+      - get_accommodations
+      tool_get_bank_transfer_details:
+      - get_bank_transfer_details
+      tool_get_booking:
+      - get_booking
+      tool_get_breakfast:
+      - get_breakfast
+      tool_get_common_questions:
+      - get_common_questions
+      tool_get_location:
+      - get_location
+      tool_get_policies:
+      - get_policies
+      tool_get_property:
+      - get_property
+      tool_get_quote:
+      - get_quote
+      tool_get_request:
+      - get_request
+      tool_get_stay_rules:
+      - get_stay_rules
+      tool_list_my_bookings:
+      - list_my_bookings
+      tool_list_open_dates:
+      - list_open_dates
+      tool_list_properties:
+      - list_properties
+      tool_open_card_payment:
+      - open_card_payment
+      tool_report_bank_transfer_sent:
+      - report_bank_transfer_sent
+      tool_send_request:
+      - send_request
+      tool_start_booking:
+      - start_booking
+      tool_who_am_i:
+      - who_am_i
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_cancel_booking:
+        label: Cancel a booking
+        approval_policy: fresh_consent_only
+      tool_open_card_payment:
+        label: Get a booking's card payment link
+        approval_policy: fresh_consent_only
+      tool_report_bank_transfer_sent:
+        label: Report a bank transfer to the owner
+        approval_policy: fresh_consent_only
+      tool_send_request:
+        label: Send a booking request to the owner
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_start_booking:
+        label: Book a stay at the approved quote
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_check_availability:
+        label: Check availability for a stay
+      tool_find_nearest_dates:
+        label: Find the nearest available stay dates
+      tool_get_accommodations:
+        label: View room and bed configurations
+      tool_get_bank_transfer_details:
+        label: Get bank transfer instructions
+      tool_get_booking:
+        label: Check a booking’s status and amount due
+      tool_get_breakfast:
+        label: View the inn’s breakfast menu
+      tool_get_common_questions:
+        label: Read answers to common guest questions
+      tool_get_location:
+        label: Find a property’s location
+      tool_get_policies:
+        label: Read the booking policies
+      tool_get_property:
+        label: View a property’s details
+      tool_get_quote:
+        label: Get an itemized quote for a stay
+        approval_policy: fresh_consent_only
+      tool_get_request:
+        label: View a guest request and owner's reply
+      tool_get_stay_rules:
+        label: View the rules for a stay
+      tool_list_my_bookings:
+        label: List your bookings
+      tool_list_open_dates:
+        label: List available stay dates and prices
+      tool_list_properties:
+        label: List the properties
+      tool_who_am_i:
+        label: View your guest contact details
+surrogation:
+  name: ozvermont_southern_vermont_stays
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - api.deerfieldvalleyinn.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Ozvermont Southern Vermont Stays
+    text: Muse will access things like properties, available dates, prices, reservations and payment instructions,
+      and can request, book or cancel stays and start a card payment.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve
+      AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+      united_kingdom:
+        omit: true
+      country_br:
+        omit: true
+      country_au:
+        omit: true
+  - Muse will exchange info with Ozvermont Southern Vermont Stays. To learn more, view their [terms](https://www.deerfieldvalleyinn.com/terms)
+    and [privacy policy](https://www.deerfieldvalleyinn.com/privacy).

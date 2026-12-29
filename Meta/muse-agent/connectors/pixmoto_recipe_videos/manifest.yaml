@@ -1,0 +1,55 @@
+connector: pixmoto_recipe_videos
+icon: pixmoto_recipe_videos
+version: 1
+display_name: Pixmoto Recipe Videos
+description: Recipe inspiration and original cooking videos from Pixmoto.
+cli:
+  binary: pixmoto-recipe-videos-connector-cli
+  skill: pixmoto_recipe_videos
+auth:
+  provider: pixmoto_recipe_videos
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://arcs-api.pixmoto.com/mcp/
+    tool_names:
+      tool_get_recipe:
+      - get_recipe
+      tool_search_recipes:
+      - search_recipes
+      tool_show_recipes:
+      - show_recipes
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_recipe:
+        label: View a recipe
+      tool_search_recipes:
+        label: Search recipes
+      tool_show_recipes:
+        label: Show recipes in a browsable grid
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Pixmoto Recipe Videos
+    text: Muse will access things like licensed recipes and original cooking videos for dinner inspiration
+      and meal planning.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Pixmoto Recipe Videos. To learn more, view their [terms](https://www.pixmoto.com/pix-arcs-terms-of-service/)
+    and [privacy policy](https://www.pixmoto.com/privacy-policy/).

@@ -1,0 +1,894 @@
+connector: tella
+icon: tella
+version: 1
+display_name: Tella
+description: Edit, organize, and publish your Tella videos with Muse
+cli:
+  binary: tella-connector-cli
+  skill: tella
+auth:
+  provider: tella
+  required: true
+  mcp:
+    endpoint: https://api.tella.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://authkit.tella.tv/oauth2/authorize
+      token_url: https://authkit.tella.tv/oauth2/token
+      token_endpoint_auth_method: none
+      scope: email offline_access openid profile
+      cimd: true
+      resource: https://api.tella.com
+    tool_names:
+      tool_add_blur:
+      - add_blur
+      tool_add_collaborator_to_video:
+      - add_collaborator_to_video
+      tool_add_highlight:
+      - add_highlight
+      tool_add_layout:
+      - add_layout
+      tool_add_library_item:
+      - add_library_item
+      tool_add_overlay:
+      - add_overlay
+      tool_add_shape_overlay:
+      - add_shape_overlay
+      tool_add_sound_effect:
+      - add_sound_effect
+      tool_add_speed_section:
+      - add_speed_section
+      tool_add_subtitle_language:
+      - add_subtitle_language
+      tool_add_text_overlay:
+      - add_text_overlay
+      tool_add_video_tag:
+      - add_video_tag
+      tool_add_video_to_playlist:
+      - add_video_to_playlist
+      tool_add_zoom:
+      - add_zoom
+      tool_apply_motion_editor_commands:
+      - apply_motion_editor_commands
+      tool_apply_saved_layout:
+      - apply_saved_layout
+      tool_apply_subtitle_preset:
+      - apply_subtitle_preset
+      tool_apply_video_edits:
+      - apply_video_edits
+      tool_auto_crop:
+      - auto_crop
+      tool_cancel_auto_capture:
+      - cancel_auto_capture
+      tool_cancel_scheduled_publication:
+      - cancel_scheduled_publication
+      tool_check_auto_capture_logins:
+      - check_auto_capture_logins
+      tool_create_agent_skill:
+      - create_agent_skill
+      tool_create_auto_capture:
+      - create_auto_capture
+      tool_create_checkout_link:
+      - create_checkout_link
+      tool_create_clip:
+      - create_clip
+      tool_create_motion_document:
+      - create_motion_document
+      tool_create_playlist:
+      - create_playlist
+      tool_create_playlist_group:
+      - create_playlist_group
+      tool_create_source:
+      - create_source
+      tool_create_tag:
+      - create_tag
+      tool_create_video:
+      - create_video
+      tool_cut_clip:
+      - cut_clip
+      tool_cut_clip_by_transcript:
+      - cut_clip_by_transcript
+      tool_decompose_image:
+      - decompose_image
+      tool_delete_agent_skill:
+      - delete_agent_skill
+      tool_delete_clip:
+      - delete_clip
+      tool_delete_playlist:
+      - delete_playlist
+      tool_delete_playlist_group:
+      - delete_playlist_group
+      tool_delete_tag:
+      - delete_tag
+      tool_delete_text_preset:
+      - delete_text_preset
+      tool_delete_video:
+      - delete_video
+      tool_download_motion_document:
+      - download_motion_document
+      tool_duplicate_clip:
+      - duplicate_clip
+      tool_duplicate_motion_document:
+      - duplicate_motion_document
+      tool_duplicate_video:
+      - duplicate_video
+      tool_export_video:
+      - export_video
+      tool_generate_auto_zooms:
+      - generate_auto_zooms
+      tool_generate_image:
+      - generate_image
+      tool_generate_sound_effect:
+      - generate_sound_effect
+      tool_generate_video:
+      - generate_video
+      tool_get_account:
+      - get_account
+      tool_get_audio_effects:
+      - get_audio_effects
+      tool_get_audio_levels:
+      - get_audio_levels
+      tool_get_auto_capture:
+      - get_auto_capture
+      tool_get_camera_faces:
+      - get_camera_faces
+      tool_get_captions_file:
+      - get_captions_file
+      tool_get_chapters:
+      - get_chapters
+      tool_get_clip:
+      - get_clip
+      tool_get_clip_filters:
+      - get_clip_filters
+      tool_get_clip_frame:
+      - get_clip_frame
+      tool_get_clip_preview:
+      - get_clip_preview
+      tool_get_export_status:
+      - get_export_status
+      tool_get_filmstrip:
+      - get_filmstrip
+      tool_get_generation_status:
+      - get_generation_status
+      tool_get_import_status:
+      - get_import_status
+      tool_get_key_events:
+      - get_key_events
+      tool_get_live_preview_link:
+      - get_live_preview_link
+      tool_get_map_data:
+      - get_map_data
+      tool_get_motion_document:
+      - get_motion_document
+      tool_get_motion_frame:
+      - get_motion_frame
+      tool_get_motion_preview:
+      - get_motion_preview
+      tool_get_motion_schema:
+      - get_motion_schema
+      tool_get_mouse_events:
+      - get_mouse_events
+      tool_get_music_beats:
+      - get_music_beats
+      tool_get_playlist:
+      - get_playlist
+      tool_get_recording_link:
+      - get_recording_link
+      tool_get_silences:
+      - get_silences
+      tool_get_source:
+      - get_source
+      tool_get_source_thumbnail:
+      - get_source_thumbnail
+      tool_get_source_waveform:
+      - get_source_waveform
+      tool_get_storyboard:
+      - get_storyboard
+      tool_get_timeline:
+      - get_timeline
+      tool_get_transcript:
+      - get_transcript
+      tool_get_video:
+      - get_video
+      tool_get_video_analytics:
+      - get_video_analytics
+      tool_get_video_frame:
+      - get_video_frame
+      tool_get_video_preview:
+      - get_video_preview
+      tool_get_workspace_analytics:
+      - get_workspace_analytics
+      tool_import_from_url:
+      - import_from_url
+      tool_inspect_motion_composition:
+      - inspect_motion_composition
+      tool_inspect_motion_node:
+      - inspect_motion_node
+      tool_inspect_motion_node_properties:
+      - inspect_motion_node_properties
+      tool_list_agent_chats:
+      - list_agent_chats
+      tool_list_agent_skills:
+      - list_agent_skills
+      tool_list_backgrounds:
+      - list_backgrounds
+      tool_list_blurs:
+      - list_blurs
+      tool_list_clips:
+      - list_clips
+      tool_list_highlights:
+      - list_highlights
+      tool_list_layouts:
+      - list_layouts
+      tool_list_library:
+      - list_library
+      tool_list_motion_documents:
+      - list_motion_documents
+      tool_list_motion_effects:
+      - list_motion_effects
+      tool_list_motion_fonts:
+      - list_motion_fonts
+      tool_list_motion_media:
+      - list_motion_media
+      tool_list_overlays:
+      - list_overlays
+      tool_list_playlist_groups:
+      - list_playlist_groups
+      tool_list_playlists:
+      - list_playlists
+      tool_list_saved_layouts:
+      - list_saved_layouts
+      tool_list_shape_overlays:
+      - list_shape_overlays
+      tool_list_social_accounts:
+      - list_social_accounts
+      tool_list_social_publications:
+      - list_social_publications
+      tool_list_sound_effects:
+      - list_sound_effects
+      tool_list_sources:
+      - list_sources
+      tool_list_speed_sections:
+      - list_speed_sections
+      tool_list_subtitle_languages:
+      - list_subtitle_languages
+      tool_list_subtitle_presets:
+      - list_subtitle_presets
+      tool_list_tags:
+      - list_tags
+      tool_list_text_overlays:
+      - list_text_overlays
+      tool_list_text_presets:
+      - list_text_presets
+      tool_list_video_tags:
+      - list_video_tags
+      tool_list_videos:
+      - list_videos
+      tool_list_webhooks:
+      - list_webhooks
+      tool_list_zooms:
+      - list_zooms
+      tool_move_playlist_to_group:
+      - move_playlist_to_group
+      tool_publish_agent_skill:
+      - publish_agent_skill
+      tool_publish_to_social:
+      - publish_to_social
+      tool_remove_background_music:
+      - remove_background_music
+      tool_remove_blur:
+      - remove_blur
+      tool_remove_collaborator_from_video:
+      - remove_collaborator_from_video
+      tool_remove_fillers:
+      - remove_fillers
+      tool_remove_highlight:
+      - remove_highlight
+      tool_remove_layout:
+      - remove_layout
+      tool_remove_library_item:
+      - remove_library_item
+      tool_remove_overlay:
+      - remove_overlay
+      tool_remove_shape_overlay:
+      - remove_shape_overlay
+      tool_remove_silences:
+      - remove_silences
+      tool_remove_sound_effect:
+      - remove_sound_effect
+      tool_remove_speed_section:
+      - remove_speed_section
+      tool_remove_subtitle_language:
+      - remove_subtitle_language
+      tool_remove_text_overlay:
+      - remove_text_overlay
+      tool_remove_video_from_playlist:
+      - remove_video_from_playlist
+      tool_remove_video_tag:
+      - remove_video_tag
+      tool_remove_video_thumbnail:
+      - remove_video_thumbnail
+      tool_remove_zoom:
+      - remove_zoom
+      tool_reorder_clip:
+      - reorder_clip
+      tool_revise_auto_capture:
+      - revise_auto_capture
+      tool_save_layout:
+      - save_layout
+      tool_save_subtitle_preset:
+      - save_subtitle_preset
+      tool_save_text_preset:
+      - save_text_preset
+      tool_search_community_skills:
+      - search_community_skills
+      tool_search_videos:
+      - search_videos
+      tool_set_audio_effects:
+      - set_audio_effects
+      tool_set_background_music:
+      - set_background_music
+      tool_set_chapters:
+      - set_chapters
+      tool_set_clip_filters:
+      - set_clip_filters
+      tool_set_video_thumbnail:
+      - set_video_thumbnail
+      tool_split_clip:
+      - split_clip
+      tool_start_agent_chat:
+      - start_agent_chat
+      tool_trace_puppet_outline:
+      - trace_puppet_outline
+      tool_unpublish_agent_skill:
+      - unpublish_agent_skill
+      tool_update_agent_skill:
+      - update_agent_skill
+      tool_update_blur:
+      - update_blur
+      tool_update_clip:
+      - update_clip
+      tool_update_collaborator_on_video:
+      - update_collaborator_on_video
+      tool_update_highlight:
+      - update_highlight
+      tool_update_layout:
+      - update_layout
+      tool_update_overlay:
+      - update_overlay
+      tool_update_playlist:
+      - update_playlist
+      tool_update_playlist_group:
+      - update_playlist_group
+      tool_update_shape_overlay:
+      - update_shape_overlay
+      tool_update_sound_effect:
+      - update_sound_effect
+      tool_update_speed_section:
+      - update_speed_section
+      tool_update_tag:
+      - update_tag
+      tool_update_text_overlay:
+      - update_text_overlay
+      tool_update_transcript_words:
+      - update_transcript_words
+      tool_update_video:
+      - update_video
+      tool_update_webhook:
+      - update_webhook
+      tool_update_zoom:
+      - update_zoom
+      tool_upload_clip:
+      - upload_clip
+    protocol_version: '2025-06-18'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_blur:
+        label: Add Blur
+        approval_policy: fresh_consent_only
+      tool_add_collaborator_to_video:
+        label: Add Video Collaborator
+        approval_policy: fresh_consent_only
+      tool_add_highlight:
+        label: Add Highlight
+        approval_policy: fresh_consent_only
+      tool_add_layout:
+        label: Add Layout
+        approval_policy: fresh_consent_only
+      tool_add_library_item:
+        label: Add Library Item
+        approval_policy: fresh_consent_only
+      tool_add_overlay:
+        label: Add Overlay
+        approval_policy: fresh_consent_only
+      tool_add_shape_overlay:
+        label: Add Shape Overlay
+        approval_policy: fresh_consent_only
+      tool_add_sound_effect:
+        label: Add Sound Effect
+        approval_policy: fresh_consent_only
+      tool_add_speed_section:
+        label: Add Speed Section
+        approval_policy: fresh_consent_only
+      tool_add_subtitle_language:
+        label: Add Subtitle Language
+        approval_policy: fresh_consent_only
+      tool_add_text_overlay:
+        label: Add Text Overlay
+        approval_policy: fresh_consent_only
+      tool_add_video_tag:
+        label: Add Tag to Video
+        approval_policy: fresh_consent_only
+      tool_add_video_to_playlist:
+        label: Add Video to Playlist
+        approval_policy: fresh_consent_only
+      tool_add_zoom:
+        label: Add Zoom
+        approval_policy: fresh_consent_only
+      tool_apply_motion_editor_commands:
+        label: Apply motion editor commands
+        approval_policy: fresh_consent_only
+      tool_apply_saved_layout:
+        label: Apply Saved Layout
+        approval_policy: fresh_consent_only
+      tool_apply_subtitle_preset:
+        label: Apply Subtitle Preset
+        approval_policy: fresh_consent_only
+      tool_apply_video_edits:
+        label: Apply Video Edits
+        approval_policy: fresh_consent_only
+      tool_auto_crop:
+        label: Auto Crop
+        approval_policy: fresh_consent_only
+      tool_cancel_auto_capture:
+        label: Cancel Auto Capture
+        approval_policy: fresh_consent_only
+      tool_cancel_scheduled_publication:
+        label: Cancel Scheduled Publication
+        approval_policy: fresh_consent_only
+      tool_create_agent_skill:
+        label: Create Agent Skill
+        approval_policy: fresh_consent_only
+      tool_create_auto_capture:
+        label: Create Auto Capture
+        approval_policy: fresh_consent_only
+      tool_create_checkout_link:
+        label: Create Checkout Link
+        approval_policy: fresh_consent_only
+      tool_create_clip:
+        label: Create clip
+        approval_policy: fresh_consent_only
+      tool_create_motion_document:
+        label: Create motion document
+        approval_policy: fresh_consent_only
+      tool_create_playlist:
+        label: Create Playlist
+        approval_policy: fresh_consent_only
+      tool_create_playlist_group:
+        label: Create Playlist Group
+        approval_policy: fresh_consent_only
+      tool_create_source:
+        label: Create Source Upload
+        approval_policy: fresh_consent_only
+      tool_create_tag:
+        label: Create Tag
+        approval_policy: fresh_consent_only
+      tool_create_video:
+        label: Create Video
+        approval_policy: fresh_consent_only
+      tool_cut_clip:
+        label: Cut Clip
+        approval_policy: fresh_consent_only
+      tool_cut_clip_by_transcript:
+        label: Cut Clip by Transcript
+        approval_policy: fresh_consent_only
+      tool_decompose_image:
+        label: Decompose Image into Layers
+        approval_policy: fresh_consent_only
+      tool_delete_agent_skill:
+        label: Delete Agent Skill
+        approval_policy: fresh_consent_only
+      tool_delete_clip:
+        label: Delete Clip
+        approval_policy: fresh_consent_only
+      tool_delete_playlist:
+        label: Delete Playlist
+        approval_policy: fresh_consent_only
+      tool_delete_playlist_group:
+        label: Delete Playlist Group
+        approval_policy: fresh_consent_only
+      tool_delete_tag:
+        label: Delete Tag
+        approval_policy: fresh_consent_only
+      tool_delete_text_preset:
+        label: Delete Text Preset
+        approval_policy: fresh_consent_only
+      tool_delete_video:
+        label: Delete Video
+        approval_policy: fresh_consent_only
+      tool_duplicate_clip:
+        label: Duplicate Clip
+        approval_policy: fresh_consent_only
+      tool_duplicate_motion_document:
+        label: Duplicate motion document
+        approval_policy: fresh_consent_only
+      tool_duplicate_video:
+        label: Duplicate Video
+        approval_policy: fresh_consent_only
+      tool_export_video:
+        label: Export Video
+        approval_policy: fresh_consent_only
+      tool_generate_auto_zooms:
+        label: Generate Auto Zooms
+        approval_policy: fresh_consent_only
+      tool_generate_image:
+        label: Generate Image
+        approval_policy: fresh_consent_only
+      tool_generate_sound_effect:
+        label: Generate Sound Effect
+        approval_policy: fresh_consent_only
+      tool_generate_video:
+        label: Generate Video
+        approval_policy: fresh_consent_only
+      tool_import_from_url:
+        label: Import From URL
+        approval_policy: fresh_consent_only
+      tool_move_playlist_to_group:
+        label: Move Playlist to Group
+        approval_policy: fresh_consent_only
+      tool_publish_agent_skill:
+        label: Publish Agent Skill
+        approval_policy: fresh_consent_only
+      tool_publish_to_social:
+        label: Publish to Social
+        approval_policy: fresh_consent_only
+      tool_remove_background_music:
+        label: Remove Background Music
+        approval_policy: fresh_consent_only
+      tool_remove_blur:
+        label: Remove Blur
+        approval_policy: fresh_consent_only
+      tool_remove_collaborator_from_video:
+        label: Remove Video Collaborator
+        approval_policy: fresh_consent_only
+      tool_remove_fillers:
+        label: Remove Fillers from Clip
+        approval_policy: fresh_consent_only
+      tool_remove_highlight:
+        label: Remove Highlight
+        approval_policy: fresh_consent_only
+      tool_remove_layout:
+        label: Remove Layout
+        approval_policy: fresh_consent_only
+      tool_remove_library_item:
+        label: Remove Library Item
+        approval_policy: fresh_consent_only
+      tool_remove_overlay:
+        label: Remove Overlay
+        approval_policy: fresh_consent_only
+      tool_remove_shape_overlay:
+        label: Remove Shape Overlay
+        approval_policy: fresh_consent_only
+      tool_remove_silences:
+        label: Remove Silences from Clip
+        approval_policy: fresh_consent_only
+      tool_remove_sound_effect:
+        label: Remove Sound Effect
+        approval_policy: fresh_consent_only
+      tool_remove_speed_section:
+        label: Remove Speed Section
+        approval_policy: fresh_consent_only
+      tool_remove_subtitle_language:
+        label: Remove Subtitle Language
+        approval_policy: fresh_consent_only
+      tool_remove_text_overlay:
+        label: Remove Text Overlay
+        approval_policy: fresh_consent_only
+      tool_remove_video_from_playlist:
+        label: Remove Video from Playlist
+        approval_policy: fresh_consent_only
+      tool_remove_video_tag:
+        label: Remove Tag from Video
+        approval_policy: fresh_consent_only
+      tool_remove_video_thumbnail:
+        label: Remove Video Thumbnail
+        approval_policy: fresh_consent_only
+      tool_remove_zoom:
+        label: Remove Zoom
+        approval_policy: fresh_consent_only
+      tool_reorder_clip:
+        label: Reorder Clip
+        approval_policy: fresh_consent_only
+      tool_revise_auto_capture:
+        label: Revise Auto Capture
+        approval_policy: fresh_consent_only
+      tool_save_layout:
+        label: Save Layout as Favorite
+        approval_policy: fresh_consent_only
+      tool_save_subtitle_preset:
+        label: Save Subtitle Preset
+        approval_policy: fresh_consent_only
+      tool_save_text_preset:
+        label: Save Text Preset
+        approval_policy: fresh_consent_only
+      tool_set_audio_effects:
+        label: Set Audio Effects
+        approval_policy: fresh_consent_only
+      tool_set_background_music:
+        label: Set Background Music
+        approval_policy: fresh_consent_only
+      tool_set_chapters:
+        label: Set Chapters
+        approval_policy: fresh_consent_only
+      tool_set_clip_filters:
+        label: Set Clip Filters
+        approval_policy: fresh_consent_only
+      tool_set_video_thumbnail:
+        label: Set Video Thumbnail
+        approval_policy: fresh_consent_only
+      tool_split_clip:
+        label: Split Clip
+        approval_policy: fresh_consent_only
+      tool_start_agent_chat:
+        label: Start Agent Chat
+        approval_policy: fresh_consent_only
+      tool_trace_puppet_outline:
+        label: Trace puppet outline
+        approval_policy: fresh_consent_only
+      tool_unpublish_agent_skill:
+        label: Unpublish Agent Skill
+        approval_policy: fresh_consent_only
+      tool_update_agent_skill:
+        label: Update Agent Skill
+        approval_policy: fresh_consent_only
+      tool_update_blur:
+        label: Update Blur
+        approval_policy: fresh_consent_only
+      tool_update_clip:
+        label: Update Clip
+        approval_policy: fresh_consent_only
+      tool_update_collaborator_on_video:
+        label: Update Video Collaborator
+        approval_policy: fresh_consent_only
+      tool_update_highlight:
+        label: Update Highlight
+        approval_policy: fresh_consent_only
+      tool_update_layout:
+        label: Update Layout
+        approval_policy: fresh_consent_only
+      tool_update_overlay:
+        label: Update Overlay
+        approval_policy: fresh_consent_only
+      tool_update_playlist:
+        label: Update Playlist
+        approval_policy: fresh_consent_only
+      tool_update_playlist_group:
+        label: Update Playlist Group
+        approval_policy: fresh_consent_only
+      tool_update_shape_overlay:
+        label: Update Shape Overlay
+        approval_policy: fresh_consent_only
+      tool_update_sound_effect:
+        label: Update Sound Effect
+        approval_policy: fresh_consent_only
+      tool_update_speed_section:
+        label: Update Speed Section
+        approval_policy: fresh_consent_only
+      tool_update_tag:
+        label: Update Tag
+        approval_policy: fresh_consent_only
+      tool_update_text_overlay:
+        label: Update Text Overlay
+        approval_policy: fresh_consent_only
+      tool_update_transcript_words:
+        label: Update Transcript Words
+        approval_policy: fresh_consent_only
+      tool_update_video:
+        label: Update Video
+        approval_policy: fresh_consent_only
+      tool_update_webhook:
+        label: Update Webhook
+        approval_policy: fresh_consent_only
+      tool_update_zoom:
+        label: Update Zoom
+        approval_policy: fresh_consent_only
+      tool_upload_clip:
+        label: Upload Clip
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_check_auto_capture_logins:
+        label: Check Auto Capture Logins
+      tool_download_motion_document:
+        label: Download motion document
+      tool_get_account:
+        label: Get Account
+      tool_get_audio_effects:
+        label: Get Audio Effects
+      tool_get_audio_levels:
+        label: Get Audio Levels
+      tool_get_auto_capture:
+        label: Get Auto Capture
+      tool_get_camera_faces:
+        label: Get Camera Faces
+      tool_get_captions_file:
+        label: Get Captions File
+      tool_get_chapters:
+        label: Get Chapters
+      tool_get_clip:
+        label: Get Clip
+      tool_get_clip_filters:
+        label: Get Clip Filters
+      tool_get_clip_frame:
+        label: Get Clip Frame
+      tool_get_clip_preview:
+        label: Get Clip Preview
+      tool_get_export_status:
+        label: Get Export Status
+      tool_get_filmstrip:
+        label: Get Filmstrip
+      tool_get_generation_status:
+        label: Get Generation Status
+      tool_get_import_status:
+        label: Get Import Status
+      tool_get_key_events:
+        label: Get Key Events
+      tool_get_live_preview_link:
+        label: Get Live Preview Link
+        approval_policy: fresh_consent_only
+      tool_get_map_data:
+        label: Get map data
+      tool_get_motion_document:
+        label: Get motion document
+      tool_get_motion_frame:
+        label: Get motion frame
+      tool_get_motion_preview:
+        label: Get motion preview
+      tool_get_motion_schema:
+        label: Get motion schema
+      tool_get_mouse_events:
+        label: Get Mouse Events
+      tool_get_music_beats:
+        label: Get Music Beats
+      tool_get_playlist:
+        label: Get Playlist Details
+      tool_get_recording_link:
+        label: Get Recording Link
+      tool_get_silences:
+        label: Get Clip Silences
+      tool_get_source:
+        label: Get Source Status
+      tool_get_source_thumbnail:
+        label: Get Source Thumbnail
+      tool_get_source_waveform:
+        label: Get Source Waveform
+      tool_get_storyboard:
+        label: Get Storyboard
+      tool_get_timeline:
+        label: Get Timeline
+      tool_get_transcript:
+        label: Get Transcript
+      tool_get_video:
+        label: Get Video Details
+      tool_get_video_analytics:
+        label: Get Video Analytics
+      tool_get_video_frame:
+        label: Get Video Frame
+      tool_get_video_preview:
+        label: Get Video Preview
+      tool_get_workspace_analytics:
+        label: Get Workspace Analytics
+      tool_inspect_motion_composition:
+        label: Inspect motion composition
+      tool_inspect_motion_node:
+        label: Inspect motion node
+      tool_inspect_motion_node_properties:
+        label: Inspect motion node properties
+      tool_list_agent_chats:
+        label: List Agent Chats
+      tool_list_agent_skills:
+        label: List Agent Skills
+      tool_list_backgrounds:
+        label: List Backgrounds
+      tool_list_blurs:
+        label: List Blurs
+      tool_list_clips:
+        label: List Clips
+      tool_list_highlights:
+        label: List Highlights
+      tool_list_layouts:
+        label: List Layouts
+      tool_list_library:
+        label: List Library Items
+      tool_list_motion_documents:
+        label: List motion documents
+      tool_list_motion_effects:
+        label: List motion effects
+      tool_list_motion_fonts:
+        label: List motion fonts
+      tool_list_motion_media:
+        label: List motion media
+      tool_list_overlays:
+        label: List Overlays
+      tool_list_playlist_groups:
+        label: List Playlist Groups
+      tool_list_playlists:
+        label: List Playlists
+      tool_list_saved_layouts:
+        label: List Saved Layouts
+      tool_list_shape_overlays:
+        label: List Shape Overlays
+      tool_list_social_accounts:
+        label: List Social Accounts
+      tool_list_social_publications:
+        label: List Social Publications
+      tool_list_sound_effects:
+        label: List Sound Effects
+      tool_list_sources:
+        label: List Sources
+      tool_list_speed_sections:
+        label: List Speed Sections
+      tool_list_subtitle_languages:
+        label: List Subtitle Languages
+      tool_list_subtitle_presets:
+        label: List Subtitle Presets
+      tool_list_tags:
+        label: List Tags
+      tool_list_text_overlays:
+        label: List Text Overlays
+      tool_list_text_presets:
+        label: List Text Presets
+      tool_list_video_tags:
+        label: List Video Tags
+      tool_list_videos:
+        label: List Videos
+      tool_list_webhooks:
+        label: List Webhooks
+      tool_list_zooms:
+        label: List Zooms
+      tool_search_community_skills:
+        label: Search Community Skills
+      tool_search_videos:
+        label: Search Videos
+surrogation:
+  name: tella
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - api.tella.com
+  - authkit.tella.tv
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth2/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Tella
+    text: Muse will access things like your Tella videos, transcripts, playlists and analytics, and can
+      edit, delete and publish videos and clips, change sharing settings and post to social accounts.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Tella. To learn more, view their [terms](https://tella.com/legal/terms-of-service)
+    and [privacy policy](https://www.tella.com/legal/privacy-policy).

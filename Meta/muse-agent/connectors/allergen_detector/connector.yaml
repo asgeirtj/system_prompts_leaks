@@ -1,0 +1,9 @@
+id: allergen_detector
+title: "Allergen Detector"
+description: "Allergen Detector helps you check food and cosmetic ingredient lists against the allergies of everyone in your household. It recognises allergens hidden under scientific names, alternative names, and label synonyms—such as \"arachis oil\" for peanut or \"sodium caseinate\" for milk—and will not let \"free from\" claims mask a real ingredient. You can look up what any single ingredient is, or see the full list of supported allergens. Results are informational only, not medical advice."
+aliases: [allergen-detector-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

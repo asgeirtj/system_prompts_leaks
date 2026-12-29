@@ -1,0 +1,10 @@
+id: soclever
+title: soclever
+description: "Connect Soclever to turn documents, news, and other material into structured courses saved in your Soclever library. You can start a course draft, add files or pasted text, plan lessons from your material, create the course once you approve the plan, add individual lessons to an existing course, share a course link, and—for teachers—send a course to students. A free Soclever account is required; Premium and teacher accounts have higher daily limits for courses created through an assistant."
+aliases: [soclever-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

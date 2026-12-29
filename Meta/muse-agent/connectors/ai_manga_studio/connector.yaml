@@ -1,0 +1,10 @@
+id: ai_manga_studio
+title: "AI Manga Studio"
+description: "Create and edit manga in your AI Manga Studio account. You can start a new work, write the storyboard, and add, change, move or delete pages, panels, speech bubbles, text, effects, characters, locations and props. Muse can get a drawing brief for a page and put a finished page image into its panels. You can also plan a series with characters, relationships and episodes, and turn an episode into a work."
+aliases: [ai-manga-studio-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

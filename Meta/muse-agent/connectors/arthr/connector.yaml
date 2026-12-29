@@ -1,0 +1,9 @@
+id: arthr
+title: "Arthr"
+description: "Arthr answers Australian home loan questions using live lender data — no account needed. Ask how much you could borrow, whether a specific purchase is serviceable across a panel of lenders, what stamp duty you'd pay in any state, how a refinance stacks up including break-even, which products include an offset account or free extra repayments, what current variable rates look like for your loan size, and how to discharge a mortgage with a named lender."
+aliases: [arthr-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

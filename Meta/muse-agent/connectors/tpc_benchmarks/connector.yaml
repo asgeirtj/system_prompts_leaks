@@ -1,0 +1,9 @@
+id: tpc_benchmarks
+title: "TPC Benchmarks"
+description: "TPC Benchmarks lets you look up measured agent-integration results for developer APIs and tools across categories including Search, Email, Browser Automation, Deploy and hosting, Managed database, GTM Data, and Weather API. You can compare products by overall score, experience score, and agent readiness; view weekly score trends over the past 26 weeks; and request benchmarks for products not yet covered. No account or credentials are required."
+aliases: [tpc-benchmarks-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

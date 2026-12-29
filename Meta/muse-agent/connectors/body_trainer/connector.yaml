@@ -1,0 +1,10 @@
+id: body_trainer
+title: "Body Trainer"
+description: "Body Trainer connects your Body Trainer account so you can track calories, macros, and micronutrients; log food by typing a description or scanning a barcode; get AI-powered nutrition estimates from text or photos; view and search your food log by day or date range; check daily and weekly totals against your targets; log and review your weight history; browse workouts; save and reuse meals; and get a daily or weekly coach briefing summarizing your progress."
+aliases: [body-trainer-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,3110 @@
+#!/usr/bin/env python3
+"""Podcast generation helper — deterministic orchestration for podcast creation.
+
+Primary entrypoint: `generate` — takes a script file, synthesizes audio,
+manages the podcast catalog, optionally publishes to a feed.
+
+Utility sub-commands (manifest, publish, update-cover, generate-slug) are
+available for edge cases.
+"""
+
+import argparse
+import contextlib
+import hashlib
+import fcntl
+import http.client
+import json
+import math
+import os
+import re
+import shutil
+import signal
+import socket
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+import unicodedata
+import urllib.parse
+import uuid
+from collections.abc import Callable
+from datetime import datetime, timezone
+from pathlib import Path
+
+from podcast_cast import (
+    REFUSED_FILENAME,
+    add_cast_parser,
+    cmd_cast,
+    default_paths,
+    record_refused,
+    refused_voice_from_error,
+    speaker_styles,
+)
+from podcast_feed_notice import append_legacy_feed_notice, notice_voice_is_distinct
+from podcast_telemetry import (
+    GenerationTelemetry,
+    SynthesisFailed,
+    generation_error_code,
+    trace_context,
+    tts_failure_code,
+)
+from podcast_script_check import ScriptRefused, check_script, telemetry_fields
+
+
+SPOTIFY_NO_EXTERNAL_ATTEMPT_MARKER = (
+    "HATCH_SAVE_TO_SPOTIFY_NO_EXTERNAL_ATTEMPT"
+)
+
+# Filename of the per-episode provenance sidecar. It carries the trusted
+# media-artifact handles (TTS audio, media-generation cover) that a later,
+# separate `publish` invocation needs. The daemon podcast catalog is a fixed
+# typed schema and silently drops unknown fields, so these handles cannot live
+# on the episode row; they live next to the episode audio instead. A companion
+# `<cover-file>.provenance.json` records a series cover's handle so later
+# episodes that reuse the cover file also reuse its handle.
+EPISODE_PROVENANCE_FILENAME = "provenance.json"
+COVER_PROVENANCE_SUFFIX = ".provenance.json"
+
+# Schedules created before series IDs were persisted pass `--series-id` with a
+# schedule key (such as the job ID) rather than a UUID. Each such key keeps one
+# generated series ID here, so those shows stay one series without hashing the
+# key into an identifier.
+LEGACY_SERIES_IDS_FILENAME = "series_ids.json"
+UUID_SHAPE = re.compile(r"[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}")
+LEGACY_SERIES_KEY = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}")
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog="podcast-helper",
+        description="Podcast generation and management helper.",
+    )
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    # ── generate ────────────────────────────────────────────────────
+    sp_gen = subparsers.add_parser(
+        "generate", help="Generate a podcast episode end-to-end"
+    )
+    sp_gen.add_argument("--script", required=True, help="Path to script file")
+    sp_gen.add_argument("--title", required=True, help="Episode title")
+    sp_gen.add_argument("--description", default="", help="Episode description")
+    sp_gen.add_argument("--generation-id", help="Stable prepared-<sha256> identity for private preparation; reuses completed audio and cannot publish")
+    sp_gen.add_argument(
+        "--retry-generation", type=uuid.UUID,
+        help="generation_trace_id returned by a failed attempt; links this retry's telemetry",
+    )
+    sp_gen.add_argument(
+        "--language",
+        help="Language code for synthesis (e.g. en, es, pt, pt_BR). Defaults to "
+        "the current request locale. Write the script in the target language. "
+        "Quality varies by language and voice; see /opt/muse/skills/spoken-audio/references/speech.md.",
+    )
+    sp_gen.add_argument(
+        "--speaker",
+        action="append",
+        required=True,
+        metavar="Name=voice_id",
+        help="Speaker-to-voice mapping (repeat for each speaker)",
+    )
+    sp_gen.add_argument(
+        "--no-style",
+        action="append",
+        metavar="NAME",
+        help="A speaker to leave without the native-speech style: each name in the cast plan's no_style",
+    )
+    sp_gen.add_argument(
+        "--publish", action="store_true", help="Publish to podcast feed"
+    )
+    sp_gen.add_argument("--feed-title", help="Feed title (required with --publish)")
+    sp_gen.add_argument("--feed-description", default="", help="Feed description")
+    sp_gen.add_argument(
+        "--cover-image",
+        help="UNAVAILABLE: publishing takes only generated or default cover art, "
+        "so an episode published with this fails. Use --cover-prompt. Still "
+        "parsed so it can be reconnected later.",
+    )
+    sp_gen.add_argument(
+        "--cover-prompt",
+        help="Prompt for generating cover art via media-generation",
+    )
+    sp_gen.add_argument(
+        "--series-id",
+        type=series_id_argument,
+        help="The series ID (a UUIDv4) from an earlier episode or its "
+        "schedule. Without it, a new series ID is generated. Episodes with the "
+        "same series-id share cover art. Older schedules pass a schedule key "
+        "instead, which keeps mapping to one series ID.",
+    )
+    sp_gen.add_argument(
+        "--minutes",
+        help='Target length in minutes: the length the user asked for, such as "6", or the default '
+        'range "5-15" when they named none. The script is checked against it before rendering, and a '
+        "script far off the target isn't rendered",
+    )
+    sp_gen.add_argument(
+        "--topics-file",
+        help="Path to a short markdown/bulleted summary of the major topics and "
+        "key points this episode covered. Persisted alongside the episode so a "
+        "future generation can read prior coverage and avoid repeating it.",
+    )
+
+    # ── catalog ─────────────────────────────────────────────────────
+    sp_manifest = subparsers.add_parser("manifest", help="Podcast catalog operations")
+    sp_manifest_sub = sp_manifest.add_subparsers(dest="action", required=True)
+
+    sp_manifest_sub.add_parser("read", help="Read the podcast catalog")
+
+    sp_add = sp_manifest_sub.add_parser("add-episode", help="Add episode to catalog")
+    sp_add.add_argument("--slug", required=True)
+    sp_add.add_argument("--title", required=True)
+    sp_add.add_argument("--description", default="")
+    sp_add.add_argument("--duration-secs", type=int, required=True)
+    sp_add.add_argument("--path", required=True)
+    sp_add.add_argument("--chunk-count", type=int, required=True)
+
+    sp_update = sp_manifest_sub.add_parser(
+        "update-episode", help="Update episode in catalog"
+    )
+    sp_update.add_argument("--slug", required=True)
+    sp_update.add_argument("--episode-url")
+    sp_update.add_argument("--feed-url")
+    sp_update.add_argument("--feed-title")
+    sp_update.add_argument("--feed-id")
+
+    # ── publish ─────────────────────────────────────────────────────
+    sp_pub = subparsers.add_parser("publish", help="Publish episode to feed")
+    sp_pub.add_argument("--slug", required=True)
+    sp_pub.add_argument("--feed-title", required=True)
+    sp_pub.add_argument("--feed-description", default="")
+    sp_pub.add_argument(
+        "--cover-image",
+        help="UNAVAILABLE: publishing takes only generated or default cover art, "
+        "so passing this fails the publish. Still parsed so it can be "
+        "reconnected later.",
+    )
+
+    # ── unpublish ───────────────────────────────────────────────────
+    sp_unpub = subparsers.add_parser(
+        "unpublish",
+        help="Remove an episode from its public feed, keeping the private episode",
+    )
+    sp_unpub.add_argument("--slug", required=True)
+
+    # ── migrate-feed ────────────────────────────────────────────────
+    sp_migrate = subparsers.add_parser(
+        "migrate-feed",
+        help="Move a show to a new feed, starting it with the latest episode; "
+        "the old feed becomes a read-only archive",
+    )
+    sp_migrate.add_argument("--feed-title", required=True)
+
+    # ── save-to-spotify ─────────────────────────────────────────────
+    sp_spotify = subparsers.add_parser(
+        "save-to-spotify",
+        help="Save a generated episode to the user's personal Spotify show",
+    )
+    sp_spotify.add_argument("--slug", required=True)
+    sp_spotify.add_argument(
+        "--show-id", help="Existing Spotify show id to add the episode to"
+    )
+    sp_spotify.add_argument(
+        "--new-show", help="Create a new Spotify show with this title"
+    )
+    sp_spotify.add_argument("--title", help="Episode title (defaults to catalog)")
+    sp_spotify.add_argument(
+        "--summary", help="Episode summary (defaults to catalog description)"
+    )
+    sp_spotify.add_argument("--image", help="Cover image path (JPEG/PNG <= 1MB)")
+
+    # ── update-cover ──────────────────────────────────────────────
+    sp_cover = subparsers.add_parser(
+        "update-cover", help="Replace an episode's cover with newly generated art"
+    )
+    sp_cover.add_argument("--slug", required=True)
+    sp_cover.add_argument(
+        "--cover-prompt",
+        required=True,
+        help="Prompt for generating the new cover art via media-generation",
+    )
+
+    # ── generate-slug ───────────────────────────────────────────────
+    sp_slug = subparsers.add_parser("generate-slug", help="Generate a slug from title")
+    sp_slug.add_argument("--title", required=True)
+
+    # ── cast ────────────────────────────────────────────────────────
+    add_cast_parser(subparsers)
+
+    args = parser.parse_args()
+    if args.command == "generate" and args.language is None:
+        args.language = os.environ.get("JARVIS_PRESENTATION_LOCALE", "en-US").replace(
+            "-", "_"
+        )
+
+    try:
+        if args.command == "generate":
+            cmd_generate(args)
+        elif args.command == "manifest":
+            cmd_manifest(args)
+        elif args.command == "publish":
+            cmd_publish(args)
+        elif args.command == "unpublish":
+            cmd_unpublish(args)
+        elif args.command == "migrate-feed":
+            cmd_migrate_feed(args)
+        elif args.command == "save-to-spotify":
+            cmd_save_to_spotify(args)
+        elif args.command == "update-cover":
+            cmd_update_cover(args)
+        elif args.command == "generate-slug":
+            cmd_generate_slug(args)
+        elif args.command == "cast":
+            if not cmd_cast(args).get("ok"):
+                sys.exit(1)
+    except Exception as e:
+        print(json.dumps({"ok": False, "error": str(e)}, separators=(",", ":")), file=sys.stdout)
+        sys.exit(1)
+
+
+# ── Paths ───────────────────────────────────────────────────────────
+
+
+def jarvis_home():
+    return Path(os.environ.get("JARVIS_HOME", os.path.expanduser("~")))
+
+
+def podcasts_dir():
+    return Path(os.environ["JARVIS_WRITABLE_WORKSPACE_DIR"]) / "podcasts"
+
+
+def covers_dir():
+    return podcasts_dir() / "covers"
+
+
+def skills_dir():
+    return Path("/opt/muse/skills/generate_podcast")
+
+
+# Existing manifest.json and .db-sync-state.json files are intentionally left
+# untouched as rollback snapshots. Catalog operations neither read nor rewrite
+# them; Postgres remains the only active metadata authority.
+
+
+# ── Daemon metadata API (Postgres-backed catalog) ───────────────────
+# The /podcasts/* handlers we call are the unauthenticated sandbox-API twins,
+# which are served ONLY on the sandbox UDS. JARVIS_SANDBOX_API_SOCK is the
+# canonical var injected into tool subprocesses for that socket. Do NOT fall
+# back to JARVIS_HTTP_API_SOCKET / HATCH_API_SOCKET: those point at the
+# authenticated daemon HTTP listener, which rejects these no-auth POSTs.
+JARVIS_SANDBOX_API_SOCK_ENV = "JARVIS_SANDBOX_API_SOCK"
+JARVIS_PRESENTATION_LOCALE_ENV = "JARVIS_PRESENTATION_LOCALE"
+DAEMON_API_TIMEOUT_SECS = 10
+
+
+def daemon_api_socket():
+    """Resolve the sandbox API UDS path injected into tool subprocesses."""
+    value = os.environ.get(JARVIS_SANDBOX_API_SOCK_ENV)
+    if value and value.strip():
+        return value.strip()
+    return None
+
+
+class _UnixSocketHTTPConnection(http.client.HTTPConnection):
+    def __init__(self, socket_path, timeout):
+        super().__init__("localhost", timeout=timeout)
+        self._socket_path = socket_path
+
+    def connect(self):
+        self.sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        self.sock.settimeout(self.timeout)
+        self.sock.connect(self._socket_path)
+
+
+def daemon_api_request(method, path, payload=None, *, timeout=DAEMON_API_TIMEOUT_SECS, request_id=None):
+    """Request the required daemon metadata API over the sandbox UDS."""
+    socket_path = daemon_api_socket()
+    if not socket_path:
+        raise RuntimeError(
+            f"podcast catalog unavailable: {JARVIS_SANDBOX_API_SOCK_ENV} is not set"
+        )
+    body = None
+    headers = {"Accept": "application/json"}
+    if request_id:
+        headers["X-Request-Id"] = request_id
+    presentation_locale = os.environ.get(JARVIS_PRESENTATION_LOCALE_ENV)
+    if presentation_locale and presentation_locale.strip():
+        headers["Accept-Language"] = presentation_locale.strip()
+    if payload is not None:
+        body = json.dumps(payload).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    connection = _UnixSocketHTTPConnection(socket_path, timeout)
+    try:
+        connection.request(method, path, body=body, headers=headers)
+        response = connection.getresponse()
+        status = response.status
+        raw = response.read()
+    except (OSError, http.client.HTTPException) as error:
+        raise RuntimeError(
+            f"podcast catalog API {method} {path} failed: {error}"
+        ) from error
+    finally:
+        connection.close()
+    if status < 200 or status >= 300:
+        raise RuntimeError(
+            f"podcast catalog API {method} {path} returned HTTP {status}"
+        )
+    text = raw.decode("utf-8", errors="replace").strip()
+    if not text:
+        raise RuntimeError(
+            f"podcast catalog API {method} {path} returned an empty response"
+        )
+    try:
+        envelope = json.loads(text)
+    except json.JSONDecodeError as error:
+        raise RuntimeError(
+            f"podcast catalog API {method} {path} returned invalid JSON"
+        ) from error
+    if (
+        not isinstance(envelope, dict)
+        or envelope.get("ok") is not True
+        or "result" not in envelope
+    ):
+        raise RuntimeError(
+            f"podcast catalog API {method} {path} returned an invalid response envelope"
+        )
+    return envelope["result"]
+
+
+def catalog_episode_id(record):
+    value = record.get("episode_id") if isinstance(record, dict) else None
+    try:
+        episode_id = uuid.UUID(value) if isinstance(value, str) else None
+    except ValueError:
+        episode_id = None
+    if episode_id is None or episode_id.version != 4:
+        raise RuntimeError("podcast catalog returned an invalid episode_id")
+    return str(episode_id)
+
+
+def canonical_uuid4(value):
+    """The lowercase form of a hyphenated UUIDv4 string, else None."""
+    if not isinstance(value, str) or not UUID_SHAPE.fullmatch(value):
+        return None
+    parsed = uuid.UUID(value)
+    return str(parsed) if parsed.version == 4 else None
+
+
+def series_id_argument(value):
+    if UUID_SHAPE.fullmatch(value):
+        series_id = canonical_uuid4(value)
+        if series_id is None:
+            raise argparse.ArgumentTypeError("series ID must be a UUIDv4")
+        return series_id
+    if LEGACY_SERIES_KEY.fullmatch(value) and not re.fullmatch(r"[0-9a-fA-F]{32}", value):
+        return value
+    raise argparse.ArgumentTypeError("series ID must be a UUIDv4")
+
+
+def legacy_series_id(series_key):
+    path = podcasts_dir() / LEGACY_SERIES_IDS_FILENAME
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with (podcasts_dir() / ".series_ids.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        mapping = _read_json_dict(path)
+        series_id = canonical_uuid4(mapping.get(series_key))
+        if series_id is None:
+            series_id = str(uuid.uuid4())
+            mapping[series_key] = series_id
+            _atomic_write_json(path, mapping)
+        return series_id
+
+
+def stored_series_id(slug):
+    try:
+        episodes = daemon_api_request("GET", "/podcasts/episodes").get("episodes") or []
+    except Exception:
+        return None
+    return next(
+        (canonical_uuid4(episode.get("series_id")) for episode in episodes
+         if episode.get("slug") == slug and canonical_uuid4(episode.get("series_id"))),
+        None,
+    )
+
+
+def resolve_series_id(args):
+    """The series this generation joins, decided before it starts.
+
+    A passed UUIDv4 is used as-is and a legacy schedule key maps to its recorded
+    series ID. Otherwise a retry or regeneration of the same slug keeps the
+    stored series ID. None means a new series, whose ID is minted only when the
+    episode is first written to the catalog, so a failed attempt never reports
+    an ID that its retry would replace.
+    """
+    requested = getattr(args, "series_id", None)
+    if requested:
+        return canonical_uuid4(requested) or legacy_series_id(requested)
+    slug = getattr(args, "generation_id", None) or make_slug(args.title)
+    return stored_series_id(slug)
+
+
+def series_cover_keys(passed, series_id):
+    """Cover-name keys for a series: the passed value, its series ID, then any
+    legacy schedule keys mapped to that ID. A legacy schedule's covers carry its
+    key, so they stay findable even if the key's mapping is lost."""
+    mapping = _read_json_dict(podcasts_dir() / LEGACY_SERIES_IDS_FILENAME)
+    legacy = sorted(key for key, value in mapping.items() if canonical_uuid4(value) == series_id)
+    return list(dict.fromkeys([passed, series_id, *legacy]))
+
+
+def catalog_series_id(record):
+    value = record.get("series_id") if isinstance(record, dict) else None
+    if value is None:
+        return None
+    series_id = canonical_uuid4(value)
+    if series_id is None:
+        raise RuntimeError("podcast catalog returned an invalid series_id")
+    return series_id
+
+
+def upsert_catalog_episode(episode):
+    result = daemon_api_request("POST", "/podcasts/episodes", episode)
+    return catalog_episode_id(result)
+
+
+def upsert_generated_episode(episode):
+    """Upsert a generated episode, returning its persisted (episode_id, series_id)."""
+    result = daemon_api_request("POST", "/podcasts/episodes", episode)
+    episode_id = catalog_episode_id(result)
+    series_id = catalog_series_id(result)
+    if series_id != episode["series_id"]:
+        raise RuntimeError("podcast catalog did not persist the episode's series_id")
+    return episode_id, series_id
+
+
+def upsert_catalog_feed(feed):
+    daemon_api_request("POST", "/podcasts/feed", feed)
+
+
+def review_episode_script_for_publish(audio_artifact_id):
+    """Judge the script an episode's audio was synthesized from, before a public
+    RSS/Manifold publish.
+
+    This call passes no script text. It names the trusted TTS audio handle, and
+    the daemon reviews the script the TTS worker bound to those exact bytes at
+    synthesis time -- so the reviewed script is provably the one that produced
+    the audio, and rewriting the episode row's `script` column beforehand
+    changes nothing. Returns {"allowed": bool, "message": str|None,
+    "retryable": bool}.
+
+    The daemon records its verdict against the artifact and Sentinel refuses to
+    release the audio to remote-storage without an allow, so this is the gate
+    itself rather than advice about it. When the judge is disabled the daemon
+    records an allow without judging, keeping today's behavior while the
+    structural requirement stays in force.
+
+    Fail-closed: a daemon/API error propagates as a RuntimeError and aborts the
+    publish rather than shipping unreviewed content to a public feed.
+    """
+    result = daemon_api_request(
+        "POST",
+        "/podcasts/publish-review",
+        {"audio_artifact_id": audio_artifact_id},
+    )
+    if not isinstance(result, dict):
+        raise RuntimeError("publish-review returned an invalid response")
+    return result
+
+
+# ── Artifact provenance sidecars ────────────────────────────────────
+# Publishing is provenance-bound: `remote-storage publish-episode` accepts a
+# trusted `--audio-artifact`/`--cover-artifact` handle (minted by TTS and
+# media-generation and resolved by Sentinel) or the root-owned `--default-cover`,
+# never an arbitrary caller-selected path. These sidecars carry the handles from
+# generation to a later publish. A missing/expired handle is not fatal here: the
+# legacy `--path`/`--cover-image` inputs still work until they are removed, so
+# publish degrades to them rather than failing.
+
+
+def _normalize_artifact_id(value):
+    return value if isinstance(value, str) and value else None
+
+
+def _atomic_write_json(path, record):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = path.with_suffix(f".{os.getpid()}.tmp")
+    try:
+        with open(temporary, "w") as handle:
+            json.dump(record, handle)
+            handle.write("\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+        os.replace(temporary, path)
+    finally:
+        try:
+            temporary.unlink()
+        except FileNotFoundError:
+            pass
+
+
+def _read_json_dict(path):
+    try:
+        with open(path) as handle:
+            value = json.load(handle)
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
+        return {}
+    return value if isinstance(value, dict) else {}
+
+
+def _episode_provenance_path(slug):
+    return podcasts_dir() / slug / EPISODE_PROVENANCE_FILENAME
+
+
+def write_episode_provenance(
+    slug, audio_artifact_id, cover_artifact_id, cover_edited=False, legacy_feed_notice=None
+):
+    """Record an episode's trusted artifact handles for a later publish."""
+    path = _episode_provenance_path(slug)
+    record = {}
+    if _normalize_artifact_id(audio_artifact_id):
+        record["audio_artifact_id"] = audio_artifact_id
+        if legacy_feed_notice is None:
+            previous = _read_json_dict(path)
+            legacy_feed_notice = (
+                previous.get("audio_artifact_id") == audio_artifact_id
+                and previous.get("legacy_feed_notice") is True
+            )
+        if legacy_feed_notice:
+            record["legacy_feed_notice"] = True
+    if _normalize_artifact_id(cover_artifact_id):
+        record["cover_artifact_id"] = cover_artifact_id
+        if cover_edited:
+            record["cover_edited"] = True
+    if not record:
+        # Nothing trusted to record (e.g. a legacy, non-mp3, or handle-less
+        # generation). Leave no stale sidecar that a later publish would trust.
+        try:
+            path.unlink()
+        except FileNotFoundError:
+            pass
+        return
+    _atomic_write_json(path, record)
+
+
+def read_episode_provenance(slug):
+    record = _read_json_dict(_episode_provenance_path(slug))
+    return (
+        _normalize_artifact_id(record.get("audio_artifact_id")),
+        _normalize_artifact_id(record.get("cover_artifact_id")),
+    )
+
+
+def episode_cover_edited(slug):
+    """True when the episode's current cover was set by `update-cover`."""
+    return _read_json_dict(_episode_provenance_path(slug)).get("cover_edited") is True
+
+
+def _cover_provenance_path(cover_path):
+    return Path(str(cover_path) + COVER_PROVENANCE_SUFFIX)
+
+
+def read_cover_artifact_id(cover_path):
+    if not cover_path:
+        return None
+    record = _read_json_dict(_cover_provenance_path(cover_path))
+    return _normalize_artifact_id(record.get("cover_artifact_id"))
+
+
+def write_cover_artifact_id(cover_path, cover_artifact_id):
+    if not cover_path:
+        return
+    path = _cover_provenance_path(cover_path)
+    if not _normalize_artifact_id(cover_artifact_id):
+        # A cover regenerated at this same path with no trusted handle must not
+        # inherit a prior cover's handle, or a later episode would publish
+        # --cover-artifact pointing at the previous image. Mirror the stale
+        # cleanup in write_episode_provenance.
+        try:
+            path.unlink()
+        except FileNotFoundError:
+            pass
+        return
+    _atomic_write_json(path, {"cover_artifact_id": cover_artifact_id})
+
+
+# ── Cover art generation ────────────────────────────────────────────
+
+
+IMAGE_EXTENSIONS = {"jpg", "jpeg", "png", "webp"}
+COVER_REQUEST_TIMEOUT_SECS = 60
+COVER_GENERATION_TIMEOUT_SECS = 65
+COVER_CLEANUP_TIMEOUT_SECS = 1
+
+
+def cover_generation_available():
+    """Generate art only when both boot signals identify an ordinary VM."""
+    try:
+        cmdline = Path("/proc/cmdline").read_text()
+        if "jarvis_cvm=true" in cmdline.split():
+            return False
+        try:
+            os.stat("/sys/devices/virtual/misc/sev-guest")
+        except FileNotFoundError:
+            return True
+    except OSError:
+        pass
+    return False
+
+
+def default_cover_image():
+    fallback = skills_dir() / "default-cover.jpg"
+    return str(fallback) if fallback.is_file() else None
+
+
+def run_cover_command(cmd):
+    process = subprocess.Popen(
+        cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        start_new_session=True,
+    )
+    try:
+        stdout, stderr = process.communicate(timeout=COVER_GENERATION_TIMEOUT_SECS)
+        return subprocess.CompletedProcess(cmd, process.returncode, stdout, stderr)
+    except BaseException:
+        # A descendant can inherit the pipes after its parent exits. Kill the
+        # whole command group and never wait indefinitely for those pipes.
+        try:
+            os.killpg(process.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+        try:
+            process.communicate(timeout=COVER_CLEANUP_TIMEOUT_SECS)
+        except subprocess.TimeoutExpired:
+            pass
+        process.poll()
+        raise
+    finally:
+        process.stdout.close()
+        process.stderr.close()
+
+
+def generate_cover_image(prompt, output_dir, output_name):
+    """Generate cover art by shelling out to media-generation.
+
+    Returns (path, artifact_id). `artifact_id` is media-generation's trusted
+    provenance handle for the image, used to publish it without a raw path; it
+    is None when the handle can't be determined (e.g. the path was recovered
+    from the on-disk file diff rather than the JSON summary).
+    """
+    if not cover_generation_available():
+        return None, None
+
+    root = Path(output_dir)
+    root.mkdir(parents=True, exist_ok=True)
+    out = Path(tempfile.mkdtemp(prefix="cover-", dir=root))
+    try:
+        cover, artifact_id = _generate_cover_image_attempt(prompt, out, output_name)
+    except BaseException:
+        shutil.rmtree(out, ignore_errors=True)
+        raise
+    if not cover:
+        shutil.rmtree(out, ignore_errors=True)
+    return cover, artifact_id
+
+
+def _generate_cover_image_attempt(prompt, out, output_name):
+    before = _image_files_in(out)
+
+    cover_prompt = (
+        f"Square podcast icon artwork. Centered simple recognizable symbol, "
+        f"clean graphic composition, high contrast, readable at small sizes. "
+        f"No text unless explicitly requested. User request: {prompt}"
+    )
+
+    # The unified `media_subagent` contract. The prompt travels as a one-entry
+    # conversation instead of a positional argument, and `--orientation` is the
+    # one legacy flag v2 still expresses: it reaches the server as
+    # `aspect_ratio`, which is what keeps the cover square. No `--num-images`,
+    # because v2 has no count field and this only ever wanted one image. No
+    # `--task-type`, because the server validates it against a closed set
+    # holding `space_icon` alone and a podcast cover asks for no server-side
+    # convention its prompt and aspect do not already state.
+    cmd = [
+        "media-generation",
+        "--caller", "podcast_cover",
+        "--media-subagent-output-type", "image",
+        "--conversation-json", json.dumps([{"text": cover_prompt}]),
+        "--orientation", "square",
+        "--output-dir", str(out),
+        "--output-name", output_name,
+        "--timeout-secs", str(COVER_REQUEST_TIMEOUT_SECS),
+    ]
+    user_id = os.environ.get("JARVIS_USER_ID")
+    if user_id:
+        cmd.extend(["--user-id", user_id])
+
+    try:
+        result = run_cover_command(cmd)
+    except (OSError, subprocess.TimeoutExpired):
+        return None, None
+    if result.returncode != 0:
+        return None, None
+
+    # media-generation emits dense top-level `media_paths` and `artifact_ids`
+    # arrays regardless of wire contract. `media_subagent` returns exactly one
+    # image, so the cover's handle is artifact_ids[0].
+    artifact_id = None
+    try:
+        output = json.loads(result.stdout)
+    except json.JSONDecodeError:
+        output = None
+    if isinstance(output, dict):
+        artifact_ids = output.get("artifact_ids")
+        if isinstance(artifact_ids, list) and artifact_ids:
+            artifact_id = _normalize_artifact_id(artifact_ids[0])
+        media_paths = output.get("media_paths")
+        if isinstance(media_paths, list):
+            for candidate in media_paths:
+                if (isinstance(candidate, str) and os.path.isfile(candidate)
+                        and Path(candidate).resolve().is_relative_to(out.resolve())):
+                    return candidate, artifact_id
+
+    # Fall back to the newly created image file (diff before/after). The handle
+    # parsed above (if any) still describes that single generated image.
+    after = _image_files_in(out)
+    new_files = sorted(after - before)
+    if new_files:
+        return str(new_files[0]), artifact_id
+
+    return None, None
+
+
+def _image_files_in(directory):
+    """Return a set of image file paths in a directory."""
+    d = Path(directory)
+    if not d.is_dir():
+        return set()
+    return {
+        f
+        for f in d.iterdir()
+        if f.is_file() and f.suffix.lstrip(".").lower() in IMAGE_EXTENSIONS
+    }
+
+
+def resolve_episode_cover(args, slug, episode_dir):
+    """Resolve cover art for an episode during generation.
+
+    Returns (path, artifact_id, source). `artifact_id` is the trusted
+    media-generation handle when the cover was generated here (or reused from a
+    series cover generated earlier); it is None for an explicit or fallback
+    cover, which carry no provenance. `source` is "generated" for a fresh
+    render, "reused" for an existing series cover, "default" for the bundled
+    default and "existing" for any other image file.
+
+    On CVMs (or unreadable VM signals), use only the bundled default.
+    Otherwise the priority is:
+    1. Explicit --cover-image path
+    2. Series cover (shared across episodes with same --series-id)
+    3. Generated from --cover-prompt
+    4. Bundled default after a failed render, or avatar/default without a prompt
+    """
+    if not cover_generation_available():
+        return default_cover_image(), None, "default"
+
+    # 1. Explicit path (user-supplied; not a trusted artifact)
+    if args.cover_image and os.path.isfile(args.cover_image):
+        return args.cover_image, None, "existing"
+
+    # 2. Series cover — reuse (with its recorded handle) or generate once.
+    # A cover is named by the passed value: a legacy schedule's key, as before
+    # series IDs were persisted, or the show's UUID. Lookup tries both, so a run
+    # that passes the show's UUID still finds a cover named by its schedule key.
+    if args.series_id:
+        keys = series_cover_keys(args.series_id, args.resolved_series_id)
+        series_cover = find_series_cover(keys)
+        if series_cover:
+            return series_cover, read_cover_artifact_id(series_cover), "reused"
+        if args.cover_prompt:
+            cover, artifact_id = generate_cover_image(
+                args.cover_prompt,
+                str(covers_dir()),
+                f"series-{args.series_id}",
+            )
+            if cover:
+                write_cover_artifact_id(cover, artifact_id)
+                return cover, artifact_id, "generated"
+
+    # 3. One-off generation from prompt
+    if args.cover_prompt and not args.series_id:
+        cover, artifact_id = generate_cover_image(
+            args.cover_prompt,
+            str(episode_dir),
+            f"{slug}-cover",
+        )
+        if cover:
+            return cover, artifact_id, "generated"
+
+    # Failed optional art must not keep a completed audio render waiting.
+    cover = default_cover_image() if args.cover_prompt else resolve_cover_image(None)
+    return cover, None, "default" if cover == default_cover_image() else "existing"
+
+
+def find_series_cover(series_keys):
+    """Find an existing cover for a series under any of its keys, in order."""
+    cdir = covers_dir()
+    if not cdir.is_dir():
+        return None
+    directories = [cdir, *(p for p in sorted(cdir.iterdir())
+                           if p.is_dir() and p.name.startswith("cover-"))]
+    for series_key in series_keys:
+        prefix = f"series-{series_key}"
+        for directory in directories:
+            for f in sorted(directory.iterdir()):
+                if (f.is_file() and f.suffix.lstrip(".").lower() in IMAGE_EXTENSIONS
+                        and prefix in f.name and read_cover_artifact_id(str(f))):
+                    return str(f)
+    return None
+
+
+# ── generate ────────────────────────────────────────────────────────
+
+
+# Overloaded failures per generation, so each retry tells tts which attempt it
+# is and tts can space the next retry out further, then stop. Keyed by the
+# prepared generation's slug or the generation_trace_id that every retry of a
+# generation passes back.
+OVERLOAD_FILENAME = ".overload_retries.json"
+# A count is forgotten after this long, so a request that failed one evening
+# starts over the next day.
+OVERLOAD_TTL_SECONDS = 12 * 3600
+# A retry is held back at most this long after the overload that set its time, whatever the counts file says:
+# any process in the cell can write it, and tts never names a wait this long.
+OVERLOAD_HOLD_MAX_SECONDS = 90 * 60
+
+
+class TtsOverloaded(SynthesisFailed):
+    """tts failed because the voice service was over capacity. `result_fields` says when
+    the same generation may be retried, or that its retries are spent. Not `retryable`: in a
+    podcast-helper result that field is about publishing. `code` is tts's `failure_reason`,
+    or `ctts_overloaded` when it gave none."""
+
+    def __init__(self, message, report, code):
+        super().__init__(message, "ctts_overloaded" if code == "unknown" else code)
+        spent = bool(report.get("final"))
+        self.result_fields = {"retries_spent": spent}
+        if not spent:
+            self.result_fields["retry_after_secs"] = report.get("retry_after_secs")
+            self.result_fields["retry_not_before"] = report.get("not_before")
+
+
+def overload_retry_from_error(text):
+    """The `overload_retry` object of the JSON line tts writes on stderr after an overloaded
+    failure, or None. A field, not the error's wording, so a reworded message can't break it."""
+    for line in (text or "").splitlines():
+        line = line.strip()
+        if not (line.startswith("{") and "overload_retry" in line):
+            continue
+        try:
+            report = json.loads(line).get("overload_retry")
+        except (ValueError, AttributeError):
+            continue
+        if isinstance(report, dict) and isinstance(report.get("attempt"), int):
+            return report
+    return None
+
+
+# The most bytes a counts file may hold.
+SMALL_STATE_MAX_BYTES = 64 * 1024
+
+
+def read_small_state(path):
+    """The text of the state file at `path`, or None. The file is opened without following a link or blocking
+    on a FIFO, and read only when it is a regular file of at most SMALL_STATE_MAX_BYTES: any process in the cell
+    can write this directory."""
+    try:
+        fd = os.open(str(path), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+    except OSError:
+        return None
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_size > SMALL_STATE_MAX_BYTES:
+            return None
+        data = os.read(fd, SMALL_STATE_MAX_BYTES + 1)
+    except OSError:
+        return None
+    finally:
+        os.close(fd)
+    if len(data) > SMALL_STATE_MAX_BYTES:
+        return None
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
+
+
+def read_overload_counts(path, now):
+    """The unexpired counts in `path`, {key: {"count": n, "at": unix seconds, "not_before": unix seconds or
+    None, "final": bool}}."""
+    try:
+        counts = json.loads(read_small_state(path) or "")
+    except ValueError:
+        return {}
+    if not isinstance(counts, dict):
+        return {}
+    # Any process in the cell can write the file, so an entry from the future (beyond a minute of clock skew),
+    # or with a time that is not a finite number, is ignored rather than trusted.
+    return {
+        key: entry for key, entry in counts.items()
+        if isinstance(entry, dict) and isinstance(entry.get("count"), int)
+        and _finite_time(entry.get("at")) and -60 <= now - entry["at"] < OVERLOAD_TTL_SECONDS
+    }
+
+
+def _finite_time(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+
+
+def write_overload_counts(path, counts):
+    """Best effort: a count that can't be saved only makes the next retry a first attempt. Returns whether it
+    was saved."""
+    path = Path(path)
+    staged = None
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.NamedTemporaryFile(
+            "w", encoding="utf-8", dir=path.parent, prefix=f"{path.name}.", delete=False,
+        ) as handle:
+            staged = handle.name
+            json.dump(counts, handle, separators=(",", ":"))
+        os.replace(staged, path)
+        return True
+    except OSError:
+        if staged:
+            with contextlib.suppress(OSError):
+                os.unlink(staged)
+        return False
+
+
+def next_overload_attempt(path, key, now):
+    """Which overloaded failure of generation `key` a failure now would be, from 1."""
+    return read_overload_counts(path, now).get(key, {}).get("count", 0) + 1
+
+
+# The longest a count waits for another render's update of the counts file. Past it the count is not saved,
+# which only makes the next retry a first attempt.
+OVERLOAD_LOCK_WAIT_SECONDS = 5
+
+
+@contextlib.contextmanager
+def overload_counts_locked(path):
+    """Hold `.overload_retries.lock` beside the counts file at `path` for one read-modify-write, as
+    `legacy_series_id` holds `.series_ids.lock`, so two renders at once on one VM can't drop each other's count
+    or mark. Yields whether the lock is held. Any process in the cell can write this directory, so the lock
+    file is opened without following a link or blocking on a FIFO, and the wait is bounded."""
+    lock_path = Path(path).parent / ".overload_retries.lock"
+    fd = None
+    try:
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        fd = os.open(str(lock_path), os.O_WRONLY | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
+                     0o600)
+        if not stat.S_ISREG(os.fstat(fd).st_mode):
+            raise OSError("the lock is not a regular file")
+        deadline = time.monotonic() + OVERLOAD_LOCK_WAIT_SECONDS
+        while True:
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.monotonic() >= deadline:
+                    raise
+                time.sleep(0.05)
+    except OSError:
+        if fd is not None:
+            os.close(fd)
+        yield False
+        return
+    try:
+        yield True
+    finally:
+        os.close(fd)
+
+
+def record_overload(path, key, report, now):
+    """Remember generation `key`'s overloaded failure from tts's `overload_retry` report: its attempt, the
+    not-before time tts named and whether the retries are spent."""
+    try:
+        not_before = datetime.fromisoformat(str(report.get("not_before")).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        not_before = None
+    with overload_counts_locked(path) as locked:
+        if not locked:
+            return
+        counts = read_overload_counts(path, now)
+        counts[key] = {"count": report["attempt"], "at": now, "not_before": not_before,
+                       "final": bool(report.get("final"))}
+        write_overload_counts(path, counts)
+
+
+def held_retry(path, key, now):
+    """Why a retry of generation `key` must not reach tts now, as (message, result fields), or None: tts named
+    a not-before time at the generation's last overload that has not come yet, or spent its retries. An
+    earlier retry would meet the same overload and add to it, and nothing else holds it back."""
+    entry = read_overload_counts(path, now).get(key)
+    if not entry:
+        return None
+    if entry.get("final") is True:
+        return (f"tts not run: this generation has failed {entry['count']} times because the voice service was "
+                "over capacity, so its retries are spent: do not retry it again today. Tell the user it couldn't "
+                "be made right now.", {"retries_spent": True})
+    not_before = entry.get("not_before")
+    if not _finite_time(not_before):
+        return None
+    not_before = min(not_before, entry["at"] + OVERLOAD_HOLD_MAX_SECONDS, now + OVERLOAD_HOLD_MAX_SECONDS)
+    # The messages name the minute (HH:MM), so a retry from the start of that minute runs.
+    not_before = math.floor(not_before / 60) * 60
+    if now >= not_before:
+        return None
+    wait = int(not_before - now) + 1
+    at = datetime.fromtimestamp(not_before, timezone.utc)
+    return (f"tts not run: the voice service was over capacity at this generation's last render, so do not retry "
+            f"it before {at:%H:%M} UTC (in {-(-wait // 60)} min). Schedule the retry for then or later.",
+            {"retries_spent": False, "retry_after_secs": wait,
+             "retry_not_before": at.strftime("%Y-%m-%dT%H:%M:%SZ")})
+
+
+def tts_plans_background(tts):
+    """Whether tts would plan this run's overloaded render as background work. `tts request-class` answers from
+    the same trace with the same test as the retry plan (`overload_backoff::background_render`), so the helper
+    keeps no copy of that rule. No answer counts as not background: a retry then goes ahead, and tts plans it
+    as it would any other run."""
+    try:
+        result = subprocess.run([str(tts), "request-class"], capture_output=True, text=True, timeout=30)
+        answer = json.loads(result.stdout or "null") if result.returncode == 0 else None
+    except (OSError, subprocess.SubprocessError, ValueError):
+        return False
+    return isinstance(answer, dict) and answer.get("background") is True
+
+
+def clear_overload(path, key, now):
+    with overload_counts_locked(path) as locked:
+        if not locked:
+            return
+        counts = read_overload_counts(path, now)
+        if counts.pop(key, None) is not None:
+            write_overload_counts(path, counts)
+
+
+def overload_key(args, generation_trace_id):
+    """The key a generation's overload counts and hold live under: the prepared generation's slug, else the
+    generation_trace_id that every retry of the generation passes back with `--retry-generation`. On a retry
+    that is the `--retry-generation` value, the same as the telemetry's `generation_id`; before a first attempt
+    has telemetry there is none, so nothing can hold it."""
+    return getattr(args, "generation_id", None) or generation_trace_id
+
+
+def cmd_generate(args):
+    # A background retry before the time tts named at the generation's last overload, or after its retries
+    # are spent, stops here, before any render or observation.
+    retry = getattr(args, "retry_generation", None)
+    key = overload_key(args, str(retry) if retry else None)
+    held = held_retry(podcasts_dir() / OVERLOAD_FILENAME, key, time.time()) if key else None
+    # Only background work is held to its plan; tts says which this run is, asked only when a hold applies.
+    if held and tts_plans_background(default_paths()["tts"]):
+        message, fields = held
+        if retry:
+            fields["generation_trace_id"] = str(retry)
+        print(json.dumps({"ok": False, "error": message, **fields}, separators=(",", ":")))
+        sys.exit(1)
+    try:
+        args.resolved_series_id = resolve_series_id(args)
+    except OSError as error:
+        print(json.dumps(
+            {"ok": False, "error": f"could not record the series ID: {error}"},
+            separators=(",", ":"),
+        ))
+        sys.exit(1)
+    telemetry = GenerationTelemetry(
+        getattr(args, "retry_generation", None),
+        lambda payload, request_id: daemon_api_request(
+            "POST", "/podcasts/generation/observe", payload,
+            timeout=0.25, request_id=request_id,
+        ),
+        series_id=args.resolved_series_id,
+        request_trace=generation_request_trace,
+    )
+    try:
+        output = generate_attempt(args, telemetry)
+    except KeyboardInterrupt:
+        telemetry.finish("cancelled")
+        raise
+    except Exception as error:
+        if isinstance(error, ScriptRefused):
+            telemetry.finish("refused")
+        else:
+            telemetry.finish("error", error_code=generation_error_code(error, telemetry.stage))
+        print(json.dumps(
+            {
+                "ok": False, "error": str(error),
+                **getattr(error, "result_fields", {}),
+                **telemetry.result_fields(),
+            },
+            separators=(",", ":"),
+        ))
+        sys.exit(1)
+    output.update(telemetry.result_fields())
+    print(json.dumps(output, separators=(",", ":")))
+
+
+ORIGIN_TRACES_DIR = ("hidden_files", "generation_origins")
+ORIGIN_TRACE_TTL_SECONDS = 7 * 24 * 3600
+ORIGIN_TRACE_FIELDS = (
+    "request_origin",
+    "root_request_origin",
+    "proactivity_run_id",
+    "product_surface",
+    "product_flow",
+    "inference_workload_class",
+    "schedule_id",
+)
+
+
+def origin_trace(trace):
+    """The fields of a trace the daemon reads a generation's origin from, or None."""
+    fields = {
+        key: trace[key] for key in ORIGIN_TRACE_FIELDS
+        if isinstance(trace, dict) and isinstance(trace.get(key), str) and trace[key].strip()
+    }
+    return fields or None
+
+
+def generation_request_trace(generation_id, retry):
+    """The origin fields the daemon reads this attempt's origin from.
+
+    A first attempt forwards the origin fields of its own
+    `JARVIS_TRACE_CONTEXT` and records just those in one file named for its
+    generation UUID, so concurrent first attempts never touch the same file. A
+    retry forwards that record instead, because a scheduled retry runs as a
+    cron turn whose own trace would name the schedule. It reads the record
+    with `read_small_state`, since any process in the cell can write it. A record last written
+    more than seven days ago is deleted and gives no trace, so the daemon logs
+    `unknown`; first attempts also delete records past that age. A record that
+    holds more than the origin fields is rewritten with only them.
+    """
+    directory = podcasts_dir().joinpath(*ORIGIN_TRACES_DIR)
+    path = directory / f"{uuid.UUID(generation_id)}.json"
+    now = time.time()
+    if retry:
+        try:
+            if now - path.stat().st_mtime > ORIGIN_TRACE_TTL_SECONDS:
+                path.unlink(missing_ok=True)
+                return None
+        except OSError:
+            return None
+        text = read_small_state(path)
+        try:
+            record = json.loads(text) if text is not None else None
+        except (ValueError, RecursionError):
+            record = None
+        trace = origin_trace(record)
+        if trace != record:
+            try:
+                if trace is None:
+                    path.unlink(missing_ok=True)
+                else:
+                    _atomic_write_json(path, trace)
+            except OSError:
+                pass
+        return trace
+    trace = origin_trace(trace_context())
+    if trace is None:
+        return None
+    try:
+        _atomic_write_json(path, trace)
+        for record in directory.glob("*.json"):
+            if now - record.stat().st_mtime > ORIGIN_TRACE_TTL_SECONDS:
+                record.unlink(missing_ok=True)
+    except OSError:
+        pass
+    return trace
+
+
+def generate_attempt(args, telemetry):
+    generation_id = getattr(args, "generation_id", None)
+    if generation_id is None:
+        return _generate(args, telemetry)
+    if not re.fullmatch(r"prepared-[a-f0-9]{64}", generation_id) or args.publish:
+        raise ValueError("A prepared generation requires its stable identity and cannot publish")
+    directory = podcasts_dir() / generation_id
+    directory.mkdir(parents=True, exist_ok=True)
+    with (directory / ".generation.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        telemetry.stage = "catalog_read"
+        episode = next((entry for entry in read_manifest().get("episodes", [])
+                        if entry.get("slug") == generation_id), None)
+        audio = Path(episode.get("path", "")) if episode else None
+        if (audio and audio.is_file() and audio.stat().st_size > 0
+                and (episode.get("duration_secs") or 0) > 0):
+            episode_id = catalog_episode_id(episode)
+            series_id = catalog_series_id(episode)
+            telemetry.stage = "reused"
+            telemetry.finish("success", episode_id=episode_id, series_id=series_id)
+            return {"ok": True, "slug": generation_id,
+                    "episode_id": episode_id,
+                    "series_id": series_id,
+                    "title": episode.get("title"),
+                    "path": episode["path"], "duration_secs": episode.get("duration_secs"),
+                    "published": False, "reused": True}
+        return _generate(args, telemetry)
+
+
+def _generate(args, telemetry):
+    telemetry.stage = "prepare"
+    if args.publish and not args.feed_title:
+        raise ValueError("--feed-title required with --publish")
+
+    telemetry.stage = "catalog_read"
+    catalog = read_manifest()
+    slug = getattr(args, "generation_id", None) or make_slug(args.title)
+    published_collision = next(
+        (
+            episode
+            for episode in catalog.get("episodes", [])
+            if episode.get("slug") == slug
+            and (episode.get("episode_url") or episode.get("feed_url"))
+        ),
+        None,
+    )
+    if published_collision:
+        # A title can be regenerated more than once in one UTC day, but a
+        # published episode's identity is immutable: reusing its slug would
+        # overwrite the local catalog row and the publish guard would then
+        # refuse the corrected take. Mint a new local/feed identity before
+        # synthesis so both the original and the corrected episode survive.
+        slug = f"{slug}-{uuid.uuid4().hex[:8]}"
+    telemetry.stage = "script"
+    episode_dir = podcasts_dir() / slug
+    episode_dir.mkdir(parents=True, exist_ok=True)
+
+    script_src = Path(args.script)
+    if not script_src.is_file():
+        raise ValueError(f"script file not found: {args.script}")
+
+    script_dst = episode_dir / "script.txt"
+    if not (script_dst.exists() and script_src.samefile(script_dst)):
+        shutil.copy2(str(script_src), str(script_dst))
+
+    # The speaker-labeled source script is persisted alongside the audio so the
+    # episode record round-trips its own transcript.
+    script_text = script_src.read_text(encoding="utf-8")
+
+    # Length and format, before any synthesis: a problem comes back as one line
+    # and nothing renders, so the agent fixes only what it reports.
+    telemetry.stage = "script_check"
+    script_check = check_script(
+        script_text, args.speaker, args.language, getattr(args, "minutes", None)
+    )
+    telemetry.script_check = telemetry_fields(script_check, args.language)
+    if not script_check["ok"]:
+        raise ScriptRefused(script_check["line"])
+    telemetry.stage = "script"
+
+    # Optional topics summary: the major topics/key points this episode covered,
+    # for future-episode dedup. Passed by path so multi-line bullets need no
+    # shell escaping. A named-but-missing file is a caller error, not a silent
+    # drop.
+    topics_text = None
+    if args.topics_file:
+        topics_src = Path(args.topics_file)
+        if not topics_src.is_file():
+            raise ValueError(f"topics file not found: {args.topics_file}")
+        topics_text = topics_src.read_text(encoding="utf-8").strip() or None
+
+    output_path = episode_dir / f"{slug}.mp3"
+
+    paths = default_paths()
+    render_script = script_dst
+    speakers = args.speaker
+    notice_speaker = None
+    if (
+        args.publish
+        and is_legacy_feed_id(resolve_publish_feed_id(catalog, catalog.get("feed", {}), args.feed_title))
+        and not _pending_migrations_for(args.feed_title)
+        and not publishing_unavailable()
+    ):
+        spoken, speakers = append_legacy_feed_notice(script_text, speakers, args.language)
+        if spoken != script_text:
+            render_script = episode_dir / "script.with-feed-notice.txt"
+            render_script.write_text(spoken, encoding="utf-8")
+            notice_speaker = speakers[-1].partition("=")[0]
+    styles = speaker_styles(args.language, args.speaker, getattr(args, "no_style", None), paths)
+    overload_path = podcasts_dir() / OVERLOAD_FILENAME
+    key = overload_key(args, telemetry.generation_id)
+    overload_attempt = str(next_overload_attempt(overload_path, key, time.time()))
+
+    def synthesize(path, cast):
+        cmd = [
+            str(paths["tts"]), "synthesize-script", "--script", str(path),
+            "--output", str(output_path), "--language", args.language, "--podcast",
+            "--overload-attempt", overload_attempt,
+            "--podcast-generation-id", telemetry.generation_id,
+            "--podcast-attempt-id", telemetry.attempt_id,
+        ]
+        for mapping in cast:
+            cmd.extend(["--speaker", mapping])
+        for description in styles:
+            cmd.extend(["--speaker-description", description])
+        result = subprocess.run(cmd, capture_output=True, text=True)
+        if result.returncode != 0:
+            stderr = result.stderr.strip() or "unknown error"
+            refused = refused_voice_from_error(stderr)
+            if refused:
+                record_refused(podcasts_dir() / REFUSED_FILENAME, refused, paths["saved"])
+            overload = overload_retry_from_error(stderr)
+            if overload:
+                record_overload(overload_path, key, overload, time.time())
+                raise TtsOverloaded(f"tts failed: {stderr}", overload, tts_failure_code(stderr))
+            raise SynthesisFailed(f"tts failed: {stderr}", tts_failure_code(stderr))
+        tts_output = json.loads(result.stdout)
+        if not isinstance(tts_output, dict):
+            raise ValueError("tts output is not a JSON object")
+        return result, tts_output
+
+    telemetry.stage = "synthesis"
+    result, tts_output = synthesize(render_script, speakers)
+    if notice_speaker is not None:
+        rendered = tts_output.get("speakers", [])
+        if notice_voice_is_distinct(rendered, notice_speaker):
+            script_text = spoken
+            tts_output["speakers"] = [mapping for mapping in rendered if mapping["name"] != notice_speaker]
+        else:
+            result, tts_output = synthesize(script_dst, args.speaker)
+            notice_speaker = None
+    clear_overload(overload_path, key, time.time())
+    duration_secs = tts_output.get("duration_secs", 0)
+    chunk_count = tts_output.get("chunk_count", 0)
+    audio_bytes = tts_output.get("bytes", 0)
+    audio_artifact_id = _normalize_artifact_id(tts_output.get("artifact_id"))
+
+    # Resolve cover art for this episode
+    telemetry.stage = "cover"
+    cover_path, cover_artifact_id, cover_source = resolve_episode_cover(args, slug, episode_dir)
+
+    # Persist the trusted handles so a later, separate `publish` can resolve the
+    # provenance-bound audio/cover instead of a raw path.
+    telemetry.stage = "provenance"
+    write_episode_provenance(
+        slug, audio_artifact_id, cover_artifact_id,
+        legacy_feed_notice=notice_speaker is not None,
+    )
+
+    episode_entry = {
+        "slug": slug,
+        "series_id": args.resolved_series_id or str(uuid.uuid4()),
+        "title": args.title,
+        "description": args.description,
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "duration_secs": duration_secs,
+        "path": str(output_path),
+        "chunk_count": chunk_count,
+        "script": script_text,
+    }
+    if cover_path:
+        episode_entry["cover"] = cover_path
+    if topics_text:
+        episode_entry["topics"] = topics_text
+
+    catalog.setdefault("episodes", [])
+
+    existing = [e for e in catalog["episodes"] if e.get("slug") == slug]
+    if existing:
+        existing[0].update(episode_entry)
+    else:
+        catalog["episodes"].append(episode_entry)
+
+    telemetry.stage = "catalog_write"
+    episode_id, series_id = upsert_generated_episode(episode_entry)
+    episode_entry["episode_id"] = episode_id
+    telemetry.finish("success", episode_id=episode_id, series_id=series_id)
+
+    output = {
+        "ok": True,
+        "slug": slug,
+        "episode_id": episode_id,
+        "series_id": series_id,
+        "title": args.title,
+        "path": str(output_path),
+        "duration_secs": duration_secs,
+        "chunk_count": chunk_count,
+        "bytes": audio_bytes,
+        "published": False,
+        "script_check": script_check["line"],
+    }
+    if "speakers" in tts_output:
+        output["speakers"] = tts_output["speakers"]
+    for key in ("backend", "described_turns", "description_dropped"):
+        if key in tts_output:
+            output[key] = tts_output[key]
+    if result.stderr.strip():
+        output["tts_diagnostics"] = result.stderr.strip()
+    if cover_path:
+        output["cover"] = cover_path
+        output["cover_source"] = cover_source
+
+    if args.publish:
+        retry_pending_legacy_deletes()
+        # The catalog is read again under the show's lock, so a migration that
+        # finished while this one waited sends the episode to the new feed.
+        with show_lock(args.feed_title):
+            pub_result = publish_finishing_moves(
+                slug,
+                args.feed_title,
+                args.feed_description,
+                args.cover_image,
+                audio_artifact_id=audio_artifact_id,
+                cover_artifact_id=cover_artifact_id,
+            )
+        if pub_result.get("feed_move_completed"):
+            output["feed_move_completed"] = True
+            output["moved_feed"] = pub_result.get("moved_feed")
+        if pub_result.get("ok"):
+            output["published"] = True
+            output["feed_url"] = pub_result.get("feed_url")
+            output["episode_url"] = pub_result.get("episode_url")
+            output["subscription_links"] = pub_result.get("subscription_links")
+            if pub_result.get("legacy_feed"):
+                output["legacy_feed"] = True
+                output["feed_title"] = pub_result["feed_title"]
+        else:
+            output["publish_error"] = pub_result.get("error") or "publish failed"
+            if "blocked" in pub_result:
+                output["blocked"] = bool(pub_result["blocked"])
+            if "retryable" in pub_result:
+                output["retryable"] = bool(pub_result["retryable"])
+
+    return output
+
+
+# ── update-cover ────────────────────────────────────────────────────
+
+
+def cmd_update_cover(args):
+    """Replace an episode's cover art with a newly generated image.
+
+    The new artwork is generated to a fresh unique path and the episode's
+    catalog `cover` reference is updated to it. The previous cover file is
+    never overwritten, moved, or deleted: already-delivered chat previews and
+    library rows reference it by path, and clients cache by path, so rewriting
+    its bytes would silently change what was already shown. For a series
+    episode this diverges only that episode; the shared series cover and the
+    other episodes keep pointing at the previous file.
+    """
+    if not cover_generation_available():
+        print(json.dumps({
+            "ok": False, "blocked": True, "retryable": False,
+            "error": "cover regeneration is unavailable on this VM; "
+                     "leaving the current cover unchanged",
+        }, separators=(",", ":")))
+        sys.exit(1)
+
+    catalog = read_manifest()
+    episode = next(
+        (e for e in catalog.get("episodes", []) if e.get("slug") == args.slug),
+        None,
+    )
+    if not episode:
+        print(
+            json.dumps(
+                {"ok": False, "error": f"episode '{args.slug}' not found"},
+                separators=(",", ":"),
+            )
+        )
+        sys.exit(1)
+
+    already_published = bool(episode.get("episode_url") or episode.get("feed_url"))
+
+    episode_dir = podcasts_dir() / args.slug
+    episode_dir.mkdir(parents=True, exist_ok=True)
+
+    # A fresh output name per edit: reusing the generation-time
+    # `<slug>-cover` would land the new art on the already-presented file.
+    cover, artifact_id = generate_cover_image(
+        args.cover_prompt,
+        str(episode_dir),
+        f"{args.slug}-cover-{uuid.uuid4().hex[:8]}",
+    )
+    if not cover:
+        print(json.dumps({"ok": False, "error": "cover generation failed"}, separators=(",", ":")))
+        sys.exit(1)
+    if artifact_id is None:
+        # A handle-less cover cannot travel the trusted publish path: the next
+        # publish would ignore the new art and ship fallback art instead, while
+        # the catalog claimed the change. Abort before touching either state so
+        # the current cover and its handle stay intact, removing the orphan
+        # file this generation just created.
+        try:
+            Path(cover).unlink(missing_ok=True)
+        except OSError:
+            pass
+        print(
+            json.dumps(
+                {
+                    "ok": False,
+                    "error": "cover generation returned no trusted handle; "
+                    "leaving the current cover unchanged",
+                },
+                separators=(",", ":"),
+            )
+        )
+        sys.exit(1)
+
+    previous_cover = episode.get("cover")
+    if previous_cover and Path(cover) == Path(previous_cover):
+        # The generator reused the presented path despite the uniquified
+        # output name. Abort before touching either store, and do not
+        # unlink: this file may be the original, not an orphan.
+        print(
+            json.dumps(
+                {
+                    "ok": False,
+                    "error": "cover generation reused the presented path; "
+                    "leaving the current cover unchanged",
+                },
+                separators=(",", ":"),
+            )
+        )
+        sys.exit(1)
+
+    # Sidecar first, catalog second: the two stores share no transaction, so a
+    # failed catalog write restores the old sidecar. A crash between the two
+    # writes is not covered and leaves the new handle paired with the old
+    # reference (the reverse order would have the mirror-image window).
+    old_audio_artifact_id, old_cover_artifact_id = read_episode_provenance(
+        args.slug
+    )
+    old_cover_edited = episode_cover_edited(args.slug)
+    write_episode_provenance(
+        args.slug, old_audio_artifact_id, artifact_id, cover_edited=True
+    )
+    try:
+        episode["cover"] = cover
+        upsert_catalog_episode(episode)
+    except Exception as catalog_error:
+        # The POST can commit before its response times out. Re-read before
+        # deleting anything: leaving an orphan is recoverable, while deleting
+        # a file the committed catalog now references leaves broken artwork.
+        try:
+            fresh_catalog = read_manifest()
+        except Exception as read_error:
+            raise RuntimeError(
+                f"catalog update failed ({catalog_error}) and its outcome "
+                f"could not be verified ({read_error}); leaving the generated "
+                "cover and provenance in place"
+            ) from catalog_error
+        stored_episode = next(
+            (
+                item
+                for item in fresh_catalog.get("episodes", [])
+                if item.get("slug") == args.slug
+            ),
+            None,
+        )
+        if stored_episode is None:
+            raise RuntimeError(
+                f"catalog update response failed ({catalog_error}), and the "
+                "episode was absent on re-read; leaving the generated cover "
+                "and provenance in place"
+            ) from catalog_error
+        stored_cover = stored_episode.get("cover")
+        if stored_cover != previous_cover:
+            state = "committed" if stored_cover == cover else "changed concurrently"
+            raise RuntimeError(
+                f"catalog update response failed ({catalog_error}), but the "
+                f"stored cover is {state}; leaving the generated cover and "
+                "provenance in place"
+            ) from catalog_error
+
+        # A successful re-read confirmed that the catalog still points at the
+        # previous cover, so rolling back the sidecar and new file is safe.
+        try:
+            Path(cover).unlink(missing_ok=True)
+        except OSError:
+            pass
+        try:
+            write_episode_provenance(
+                args.slug,
+                old_audio_artifact_id,
+                old_cover_artifact_id,
+                cover_edited=old_cover_edited,
+            )
+        except Exception as restore_error:
+            raise RuntimeError(
+                f"catalog update failed ({catalog_error}) and provenance "
+                f"restore failed ({restore_error}): stores diverged: the "
+                "sidecar points at the new cover handle while the catalog "
+                "keeps the old reference; manual repair required"
+            ) from restore_error
+        raise
+
+    result = {"ok": True, "slug": args.slug, "cover": cover}
+    if already_published:
+        result["already_published"] = True
+        result["note"] = (
+            "episode is already published; the public feed keeps the previous "
+            "art (no cover-only refresh exists)"
+        )
+    print(json.dumps(result, separators=(",", ":")))
+
+
+# ── catalog commands ────────────────────────────────────────────────
+
+
+def cmd_manifest(args):
+    if args.action == "read":
+        print(json.dumps(read_manifest(), separators=(",", ":")))
+
+    elif args.action == "add-episode":
+        catalog = read_manifest()
+        catalog.setdefault("episodes", [])
+
+        if any(e.get("slug") == args.slug for e in catalog["episodes"]):
+            print(
+                json.dumps(
+                    {"ok": False, "error": f"episode '{args.slug}' already exists"},
+                    separators=(",", ":"),
+                )
+            )
+            sys.exit(1)
+
+        episode = {
+            "slug": args.slug,
+            "title": args.title,
+            "description": args.description,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "duration_secs": args.duration_secs,
+            "path": args.path,
+            "chunk_count": args.chunk_count,
+        }
+        episode_id = upsert_catalog_episode(episode)
+        print(json.dumps(
+            {"ok": True, "slug": args.slug, "episode_id": episode_id},
+            separators=(",", ":"),
+        ))
+
+    elif args.action == "update-episode":
+        catalog = read_manifest()
+        episode = next(
+            (e for e in catalog.get("episodes", []) if e.get("slug") == args.slug),
+            None,
+        )
+        if not episode:
+            print(
+                json.dumps(
+                    {"ok": False, "error": f"episode '{args.slug}' not found"},
+                    separators=(",", ":"),
+                )
+            )
+            sys.exit(1)
+
+        if args.episode_url:
+            episode["episode_url"] = args.episode_url
+        if args.feed_url:
+            episode["feed_url"] = args.feed_url
+
+        episode_id = upsert_catalog_episode(episode)
+
+        if args.feed_title or args.feed_id or args.feed_url:
+            feed = catalog.get("feed", {})
+            # A feed write carrying `cover` restamps every episode of that
+            # feed, so re-sending the stored show cover would undo
+            # `update-cover`. An absent cover leaves the stored one as is.
+            feed.pop("cover", None)
+            if args.feed_title:
+                feed["feed_title"] = args.feed_title
+            if args.feed_id:
+                feed["feed_id"] = args.feed_id
+            if args.feed_url:
+                feed["feed_url"] = args.feed_url
+            if feed.get("feed_title"):
+                upsert_catalog_feed(feed)
+
+        print(json.dumps(
+            {"ok": True, "slug": args.slug, "episode_id": episode_id},
+            separators=(",", ":"),
+        ))
+
+
+def read_catalog_from_db():
+    """Return the daemon-owned podcast catalog.
+
+    `feed` is the show published most recently; `feeds` is every show this VM
+    publishes into, keyed by feed id. The two are separate because `feed` is a
+    retained single-feed surface that older daemons are the only writers of,
+    and a user with two shows has two live RSS feeds it can only name one of.
+    """
+    episodes_response = daemon_api_request("GET", "/podcasts/episodes")
+    feed_response = daemon_api_request("GET", "/podcasts/feed")
+    if not isinstance(episodes_response, dict) or not isinstance(feed_response, dict):
+        raise RuntimeError("podcast catalog API returned an invalid response")
+
+    episodes = episodes_response.get("episodes")
+    if not isinstance(episodes, list) or "feed" not in feed_response:
+        raise RuntimeError("podcast catalog API returned an invalid response")
+    feed = feed_response["feed"]
+    if feed is not None and not isinstance(feed, dict):
+        raise RuntimeError("podcast catalog API returned an invalid feed")
+
+    catalog = {"episodes": episodes}
+    if feed is not None:
+        catalog["feed"] = feed
+    catalog["feeds"] = read_feeds_from_db()
+    return catalog
+
+
+def read_feeds_from_db():
+    """Return every feed in the catalog, or [] when the daemon predates them.
+
+    Degrades rather than fails: a daemon without the route leaves publishing on
+    the single-feed behavior it has always had, which is correct for the one
+    show that daemon can name.
+    """
+    try:
+        response = daemon_api_request("GET", "/podcasts/feeds")
+    except Exception:
+        return []
+    if not isinstance(response, dict):
+        return []
+    feeds = response.get("feeds")
+    if not isinstance(feeds, list):
+        return []
+    return [feed for feed in feeds if isinstance(feed, dict)]
+
+
+def read_manifest():
+    return read_catalog_from_db()
+
+
+# ── publish ─────────────────────────────────────────────────────────
+
+
+def cmd_publish(args):
+    retry_pending_legacy_deletes()
+    with show_lock(args.feed_title):
+        result = publish_finishing_moves(
+            args.slug, args.feed_title, args.feed_description, args.cover_image
+        )
+    print(json.dumps(result, separators=(",", ":")))
+
+
+def cmd_unpublish(args):
+    """Take an episode off its public feed and clear its library links.
+
+    The daemon removes the public copy and the catalog's published URLs
+    together, so the library never keeps links to audio that is gone.
+    """
+    daemon_api_request(
+        "POST",
+        f"/podcasts/episodes/{urllib.parse.quote(args.slug, safe='')}/unpublish",
+    )
+    print(json.dumps({"ok": True, "slug": args.slug, "unpublished": True}, separators=(",", ":")))
+
+
+# Host-independent feed path prefix, matched the same way the Rust side matches
+# the media path: a feed URL recorded before a podcast-domain migration carries
+# its original host but the same path.
+FEED_URL_PATH = "/podcasts/feed/"
+
+
+def feed_id_from_feed_url(feed_url):
+    """Recover a feed's id from its public RSS URL, or "" if it is not one.
+
+    Feed URLs are `.../podcasts/feed/{user_id}/{feed_id}`; anything with a
+    different shape yields "" rather than a guess.
+    """
+    if not isinstance(feed_url, str) or FEED_URL_PATH not in feed_url:
+        return ""
+    segments = feed_url.split(FEED_URL_PATH, 1)[1].split("/")
+    if len(segments) != 2:
+        return ""
+    return segments[1].strip()
+
+
+def resolve_publish_feed_id(catalog, existing_feed, feed_title):
+    """Recover THIS SHOW's feed id from already-known state, or "" if unknown.
+
+    A feed id is random and persisted, not derived from the feed title, so it
+    has to be carried forward explicitly: publishing without it into a feed that
+    already exists would land the episode in a second, freshly minted feed and
+    strand every existing subscriber.
+
+    The title is what identifies the show. It is matched against every feed in
+    the catalog, not only the most recently published one: a user who alternates
+    between two shows publishes into a feed the single-feed view has since been
+    overwritten past, and matching only that view returned "" for a show that
+    demonstrably exists -- minting a second feed under the same title and
+    splitting its episodes away from its subscribers, once per alternation.
+
+    Matching on title is also what keeps the carry-forward from becoming a
+    merge. An id belongs to one show, so inheriting it for a different
+    `feed_title` publishes the new show into the old show's feed: subscribers
+    receive an episode of a podcast they never subscribed to, and the published
+    RSS keeps the old title, since the manifest title is only set when the feed
+    is created. A different title is a different show, so return "" and let
+    `remote-storage` resolve it from scratch.
+
+    This never mints one. A second source of randomness is a second way to fork
+    the feed, so when nothing here knows the id, `remote-storage` decides — it
+    adopts a pre-existing legacy feed if it finds one and otherwise mints.
+    """
+    wanted_title = str(feed_title or "").strip()
+    if not wanted_title:
+        return ""
+
+    # Every feed the catalog knows, most recent first, so a title that somehow
+    # names two feeds resolves to the one in current use rather than at random.
+    # A random-id feed outranks a legacy one under the same title: migration
+    # moves a show off its legacy feed, which is read-only from then on.
+    known_feeds = list(catalog.get("feeds") or [])
+    if existing_feed:
+        known_feeds.append(existing_feed)
+    known_feeds.sort(
+        key=lambda known: isinstance(known, dict)
+        and is_legacy_feed_id(
+            known.get("feed_id") or feed_id_from_feed_url(known.get("feed_url"))
+        )
+    )
+
+    for known in known_feeds:
+        if not isinstance(known, dict):
+            continue
+        stored_title = str(known.get("feed_title") or "").strip()
+        if not stored_title or stored_title.casefold() != wanted_title.casefold():
+            continue
+        feed_id = str(known.get("feed_id") or "").strip()
+        if feed_id:
+            return feed_id
+        feed_id = feed_id_from_feed_url(known.get("feed_url"))
+        if feed_id:
+            return feed_id
+
+    stored_title = str(existing_feed.get("feed_title") or "").strip()
+    if not stored_title or stored_title.casefold() != wanted_title.casefold():
+        return ""
+
+    # A feed row written before the id was recorded still carries it inside the
+    # feed URL stamped on every episode this user has published.
+    #
+    # Only trust that when the episodes agree. The title gate above proves the
+    # feed ROW names this show; it proves nothing about any individual episode,
+    # which carries no show of its own -- and one catalog can hold episodes from
+    # several feeds. Taking the first match would hand back whichever show was
+    # published most recently (episodes arrive newest-first), letting a new show
+    # inherit an old show's feed: the same cross-show merge the title gate
+    # exists to prevent, and one the CLI cannot catch, since its existence check
+    # passes for any feed that is real. On disagreement return "" and let
+    # remote-storage resolve from scratch instead of guessing.
+    candidates = set()
+    for episode in catalog.get("episodes") or []:
+        if not isinstance(episode, dict):
+            continue
+        candidate = feed_id_from_feed_url(episode.get("feed_url"))
+        if candidate:
+            candidates.add(candidate)
+    if len(candidates) == 1:
+        return candidates.pop()
+
+    return ""
+
+
+def publish_finishing_moves(slug, feed_title, feed_description, cover_image, **kwargs):
+    """Publish, first finishing an interrupted move of this show to a new feed.
+
+    A move that died part-way may already have retired the old feed while the
+    catalog still names it, and publishing then would start yet another feed.
+    The user agreed to the move when it started, so complete it; if it cannot
+    be completed, refuse rather than fork the show. Call with the show's lock
+    held.
+    """
+    unavailable = publishing_unavailable()
+    if unavailable:
+        return unavailable
+    moved = None
+    if _pending_migrations_for(feed_title):
+        moved = do_migrate_feed(feed_title)
+        if not moved.get("ok"):
+            return {
+                "ok": False,
+                "error": (
+                    "Not published: an earlier move of this show to a new feed is "
+                    f"unfinished and could not be completed ({moved.get('error')}). "
+                    "Run migrate-feed again, then publish."
+                ),
+            }
+    result = do_publish(slug, feed_title, feed_description, cover_image, **kwargs)
+    if moved is not None:
+        # Reported whether or not the episode published: the move is done and
+        # its record gone, so this is the only time the user hears about it.
+        result["feed_move_completed"] = True
+        result["moved_feed"] = {
+            key: moved.get(key)
+            for key in ("feed_url", "subscription_links", "seed_episode_title")
+        }
+    return result
+
+
+def do_publish(
+    slug,
+    feed_title,
+    feed_description,
+    cover_image,
+    catalog=None,
+    audio_artifact_id=None,
+    cover_artifact_id=None,
+):
+    if catalog is None:
+        catalog = read_manifest()
+    episode = next(
+        (e for e in catalog.get("episodes", []) if e.get("slug") == slug), None
+    )
+    if not episode:
+        return {"ok": False, "error": f"episode '{slug}' not found in catalog"}
+
+    # Publishing is append-only at the feed layer: remote-storage mints a
+    # fresh episode id per call, so republishing would duplicate the episode
+    # in every subscriber's feed while the catalog row (keyed by slug) forgot
+    # the original. Refuse rather than rely on callers remembering that.
+    if episode.get("episode_url") or episode.get("feed_url"):
+        return {
+            "ok": False,
+            "error": (
+                f"episode '{slug}' is already published; publish appends a "
+                "new feed entry and would duplicate it. There is no "
+                "cover-only refresh yet; cover edits stay local."
+            ),
+        }
+
+    audio_path = episode.get("path")
+    if not audio_path:
+        return {"ok": False, "error": f"episode '{slug}' has no audio path"}
+
+    # A standalone publish (separate invocation from generate) has no in-process
+    # handles; recover them from the sidecar the generate step recorded.
+    #
+    # This runs BEFORE the content review, because the review is keyed on the
+    # audio handle: what gets judged is the script bound to those exact bytes,
+    # not a separately-stored copy.
+    sidecar_audio, sidecar_cover = read_episode_provenance(slug)
+    audio_artifact_id = _normalize_artifact_id(audio_artifact_id) or sidecar_audio
+    cover_artifact_id = _normalize_artifact_id(cover_artifact_id) or sidecar_cover
+
+    if not audio_artifact_id:
+        # No trusted handle, so there is nothing publishable and nothing to
+        # review. Say so here rather than shelling out: remote-storage takes
+        # only --audio-artifact, so the alternative is an argument-parsing
+        # failure that reads like a bug.
+        return {
+            "ok": False,
+            "error": (
+                f"episode '{slug}' has no trusted audio handle, so it cannot be "
+                "published to the public feed. Generate the episode again and "
+                "publish that."
+            ),
+        }
+
+    # Content review gate. Only the remote-storage RSS/Manifold publish path is
+    # judged; save-to-spotify (a personal Spotify show, on the user's own
+    # authenticated account) is intentionally not.
+    #
+    # This is authoritative, not advisory: Sentinel will not release the audio
+    # to remote-storage without the allow this call records, so skipping it
+    # fails the publish rather than bypassing the judge.
+    review = review_episode_script_for_publish(audio_artifact_id)
+    if not review.get("allowed", False):
+        return {
+            "ok": False,
+            # `retryable` distinguishes "the judge said no" from "the judge
+            # could not run"; the latter leaves the episode unreviewed and a
+            # later publish can still succeed.
+            "blocked": not review.get("retryable", False),
+            "retryable": bool(review.get("retryable", False)),
+            "error": review.get("message") or "This episode can't be published.",
+        }
+
+    existing_feed = catalog.get("feed", {})
+
+    cmd = [
+        "remote-storage",
+        "publish-episode",
+        "--title",
+        episode.get("title") or slug,
+        "--description",
+        episode.get("description", ""),
+        "--feed-title",
+        feed_title,
+        "--feed-description",
+        feed_description,
+    ]
+
+    feed_id = resolve_publish_feed_id(catalog, existing_feed, feed_title)
+    if feed_id:
+        cmd.extend(["--feed-id", feed_id])
+    provenance = _read_json_dict(_episode_provenance_path(slug))
+    if (
+        provenance.get("legacy_feed_notice") is True
+        and provenance.get("audio_artifact_id") == audio_artifact_id
+    ):
+        cmd.append("--legacy-feed-notice")
+
+    # Audio: a trusted TTS handle when we have one, else the raw path (legacy,
+    # still accepted until it is removed). There is no trusted-audio fallback, so
+    # a handle-less episode necessarily rides the legacy path.
+    if audio_artifact_id:
+        cmd.extend(["--audio-artifact", audio_artifact_id])
+    else:
+        cmd.extend(["--path", audio_path])
+
+    duration = episode.get("duration_secs")
+    if duration:
+        cmd.extend(["--duration-secs", str(duration)])
+
+    # Cover selection preserves the prior fallback chain (explicit override,
+    # then user avatar, then bundled default) while routing each source through
+    # a provenance-safe transport where one exists. Priority: explicit user
+    # override > trusted generated cover > user avatar > bundled default. The
+    # explicit override and the avatar are raw paths sent via the legacy
+    # --cover-image input, still accepted until it is removed; the generated
+    # cover uses its trusted handle and the bundled default uses --default-cover.
+    # `feed_cover` is the local path recorded for the library UI, mirroring the
+    # cover just published.
+    default_cover = str(skills_dir() / "default-cover.jpg")
+    explicit_cover = cover_image if (cover_image and os.path.isfile(cover_image)) else None
+    episode_cover = episode.get("cover")
+    # The cover this show already records, matched by feed id or, for a row
+    # written before ids were recorded, by the id inside its feed URL.
+    stored_cover = next(
+        (
+            known["cover"]
+            for known in [*(catalog.get("feeds") or []), existing_feed]
+            if isinstance(known, dict)
+            and known.get("cover")
+            and feed_id
+            and (known.get("feed_id") or feed_id_from_feed_url(known.get("feed_url")))
+            == feed_id
+        ),
+        None,
+    )
+    # A series show keeps its series art, and an episode whose cover
+    # `update-cover` set never replaces an existing show's art (a feed has one
+    # cover). Such an episode publishes with no cover flag, so the feed keeps
+    # its art, and no episode is restamped.
+    keep_show_cover = (
+        not explicit_cover
+        and bool(stored_cover)
+        and bool(episode_cover)
+        and os.path.isfile(episode_cover)
+        and episode_cover != stored_cover
+        and (Path(stored_cover).parent == covers_dir()
+             or (Path(stored_cover).parent.parent == covers_dir()
+                 and Path(stored_cover).parent.name.startswith("cover-"))
+             or episode_cover_edited(slug) or episode_cover == default_cover)
+    )
+    if explicit_cover:
+        cmd.extend(["--cover-image", explicit_cover])
+        feed_cover = explicit_cover
+    elif keep_show_cover:
+        feed_cover = stored_cover
+    elif episode_cover == default_cover and os.path.isfile(default_cover):
+        cmd.append("--default-cover")
+        feed_cover = default_cover
+    elif cover_artifact_id:
+        cmd.extend(["--cover-artifact", cover_artifact_id])
+        if episode_cover and os.path.isfile(episode_cover):
+            feed_cover = episode_cover
+        else:
+            existing_cover = existing_feed.get("cover")
+            feed_cover = (
+                existing_cover
+                if existing_cover and os.path.isfile(existing_cover)
+                else None
+            )
+    else:
+        # Handle-less cover (a legacy episode, or one generated without a
+        # prompt): keep the prior avatar -> bundled-default fallback.
+        fallback = resolve_cover_image(None)
+        if fallback and fallback != default_cover:
+            cmd.extend(["--cover-image", fallback])  # user avatar (legacy)
+            feed_cover = fallback
+        elif os.path.isfile(default_cover):
+            cmd.append("--default-cover")
+            feed_cover = default_cover
+        else:
+            feed_cover = None
+
+    result = subprocess.run(cmd, capture_output=True, text=True)
+    if result.returncode != 0:
+        stderr = result.stderr.strip() if result.stderr else "unknown error"
+        return {"ok": False, "error": f"remote-storage failed: {stderr}"}
+
+    response = json.loads(result.stdout)
+
+    episode["episode_url"] = response.get("episode_url")
+    episode["feed_url"] = response.get("feed_url")
+
+    feed = {
+        "feed_title": feed_title,
+        "feed_id": response.get("feed_id", ""),
+        "feed_url": response.get("feed_url", ""),
+    }
+    # Preserve a Spotify show link recorded by `save-to-spotify` so a later RSS
+    # publish (which rebuilds the feed object) does not wipe it.
+    for key in ("spotify_show_url", "spotify_show_id"):
+        if existing_feed.get(key):
+            feed[key] = existing_feed[key]
+    # A feed write carrying `cover` restamps every episode of that feed. Unify
+    # only to a NEW show cover: re-sending the stored one would undo any
+    # `update-cover` since that cover was published.
+    restamp = bool(feed_cover) and feed_cover != stored_cover
+    if restamp:
+        feed["cover"] = feed_cover
+    elif feed_cover and not keep_show_cover:
+        # Restamping would have covered the episode being published.
+        episode["cover"] = feed_cover
+
+    upsert_catalog_episode(episode)
+    upsert_catalog_feed(feed)
+    if feed_cover and not restamp:
+        # Record the show's cover without `feed_url`, which the daemon scopes
+        # restamping by, so every catalog view of this feed carries it.
+        upsert_catalog_feed(
+            {
+                "feed_title": feed_title,
+                "feed_id": feed["feed_id"] or feed_id,
+                "cover": feed_cover,
+            }
+        )
+
+    feed_url = response.get("feed_url", "")
+    subscription_links = build_subscription_links(
+        feed_url, feed.get("spotify_show_url")
+    )
+
+    result = {
+        "ok": True,
+        **{k: v for k, v in response.items() if k != "ok"},
+        "subscription_links": subscription_links,
+    }
+    if is_legacy_feed_id(response.get("feed_id")):
+        result.update(legacy_feed=True, feed_title=feed_title)
+    return result
+
+
+# ── migrate-feed ────────────────────────────────────────────────────
+
+
+def is_legacy_feed_id(feed_id):
+    """True for a feed id derived from the feed title, before ids were random.
+
+    Those are UUIDv5, whose version is the first character of the third group.
+    """
+    parts = str(feed_id or "").split("-")
+    return len(parts) == 5 and parts[2][:1] == "5"
+
+
+def cmd_migrate_feed(args):
+    result = publishing_unavailable()
+    if not result:
+        retry_pending_legacy_deletes()
+        with show_lock(args.feed_title):
+            result = do_migrate_feed(args.feed_title)
+    print(json.dumps(result, separators=(",", ":")))
+
+
+def publishing_unavailable():
+    """The refusal to return when this VM cannot publish, or None when it can.
+
+    Confidential VMs also refuse in the trusted worker and in publish-review,
+    but those refusals arrive as generic errors after the episode is
+    synthesized and cataloged. Checking first keeps the outcome a terminal
+    `blocked` refusal instead of a failure the agent would retry.
+    """
+    response, stderr = _remote_storage_json("publishing-status")
+    available = response.get("available")
+    if available is True:
+        return None
+    if available is False:
+        return {
+            "ok": False,
+            "blocked": True,
+            "retryable": False,
+            "error": (
+                "Podcast publishing is unavailable on this VM. The episode stays "
+                "private; share its local listen link instead."
+            ),
+        }
+    return {
+        "ok": False,
+        "blocked": False,
+        "retryable": True,
+        "error": f"Not published: could not check publishing availability ({stderr}).",
+    }
+
+
+def do_migrate_feed(feed_title):
+    catalog = read_manifest()
+    existing_feed = catalog.get("feed", {})
+    feed_id = resolve_publish_feed_id(catalog, existing_feed, feed_title)
+
+    # A move this VM started but did not finish takes precedence over the title
+    # lookup: its catalog may already be half-updated, so the title can resolve
+    # to nothing or to the new feed while the move still owes catalog writes.
+    pending = _pending_migrations_for(feed_title)
+    if len(pending) > 1:
+        return {
+            "ok": False,
+            "error": "more than one unfinished move matches this show; not guessing",
+        }
+    if pending:
+        legacy_id, record = pending[0]
+        if feed_id and not is_legacy_feed_id(feed_id) and feed_id != record.get("feed_id"):
+            return {
+                "ok": False,
+                "error": "an unfinished move for this show conflicts with its current feed",
+            }
+        feed_id = legacy_id
+    elif not feed_id:
+        return {"ok": False, "error": f"no published feed titled '{feed_title}'"}
+    elif not is_legacy_feed_id(feed_id):
+        return {
+            "ok": False,
+            "error": "this show already uses the current feed format; nothing to migrate",
+        }
+
+    # Phase one creates the new feed and touches nothing legacy. Its record is
+    # written durably before phase two retires the old feed, so a move can
+    # always be finished: a retry reuses the recorded feed rather than minting
+    # another copy of the episode.
+    moved = _read_json_dict(_migration_record_path(feed_id))
+    if not moved:
+        response, stderr = _remote_storage_json("migrate-feed", "--feed-id", feed_id, "--prepare")
+        if response.get("reason") == "already_retired":
+            return {"ok": False, "error": "this show's old feed was already retired"}
+        if not response.get("ok"):
+            return {"ok": False, "error": f"remote-storage failed: {response.get('error') or stderr}"}
+        moved = response["feed"]
+        _write_durably(_migration_record_path(feed_id), moved)
+
+    response, stderr = _remote_storage_json(
+        "migrate-feed", "--feed-id", feed_id, "--retire-into", moved["feed_id"]
+    )
+    reason = response.get("reason")
+    if response.get("ok"):
+        if response.get("legacy_audio_pending_delete"):
+            _add_pending_legacy_delete(response["legacy_audio_pending_delete"])
+        return finish_migration(catalog, existing_feed, feed_id, moved)
+    if reason == "already_retired":
+        # An earlier retire committed but its result was lost. Whether it also
+        # deleted the moved episode's legacy audio is unknown, and that URL was
+        # published in the legacy RSS; the delete is idempotent and the retired
+        # feed no longer lists the episode, so queue it.
+        _add_pending_legacy_delete({"feed_id": feed_id, "episode_id": _seed_episode_id(moved)})
+        return finish_migration(catalog, existing_feed, feed_id, moved)
+    if reason == "target_invalid":
+        # The recorded feed can no longer receive this move (the old feed
+        # gained an episode since, or the copy is gone). Its copy of the
+        # episode is tracked by nothing else, so remove it now, or queue the
+        # removal durably if that fails, before forgetting the record and
+        # starting over on the next run.
+        copy = {"feed_id": moved["feed_id"], "episode_id": _seed_episode_id(moved)}
+        cleanup, _ = _remote_storage_json(
+            "unpublish-episode", "--feed-id", copy["feed_id"], "--episode-id", copy["episode_id"]
+        )
+        if not cleanup.get("ok"):
+            _add_pending_legacy_delete(copy)
+        _migration_record_path(feed_id).unlink(missing_ok=True)
+        return {
+            "ok": False,
+            "error": "The show changed while it was being moved. Run migrate-feed again.",
+        }
+    return {
+        "ok": False,
+        "error": (
+            "The show's new feed is ready but switching over did not complete "
+            f"({response.get('error') or stderr}). Run migrate-feed again to finish."
+        ),
+    }
+
+
+def _remote_storage_json(*args):
+    """Run remote-storage and return (its last JSON line, stderr)."""
+    result = subprocess.run(
+        ["/opt/hatch/bin/remote-storage", *args], capture_output=True, text=True
+    )
+    lines = _json_lines(result.stdout)
+    stderr = result.stderr.strip() if result.stderr else "unknown error"
+    return (lines[-1] if lines else {}), stderr
+
+
+def _write_durably(path, record):
+    """Write a record and fsync its directory, so it survives a crash or
+    restart that follows immediately."""
+    _atomic_write_json(path, record)
+    _fsync_directory(path.parent)
+
+
+def finish_migration(catalog, existing_feed, feed_id, moved):
+    """Record a completed move in the catalog and clear its migration record."""
+    known = next(
+        (
+            row
+            for row in [*(catalog.get("feeds") or []), existing_feed]
+            if isinstance(row, dict)
+            and (row.get("feed_id") or feed_id_from_feed_url(row.get("feed_url")))
+            == feed_id
+        ),
+        {},
+    )
+    links = build_subscription_links(moved["feed_url"], known.get("spotify_show_url"))
+    # The legacy row keeps its id and URL but takes the archive title, so the
+    # show's own title names only the new feed. Written first because each
+    # feed write also updates the "most recently published" row, which must
+    # end on the new feed.
+    archived = {"feed_title": moved["archived_title"], "feed_id": feed_id}
+    if known.get("feed_url"):
+        archived["feed_url"] = known["feed_url"]
+    feed = {
+        "feed_title": moved["feed_title"],
+        "feed_id": moved["feed_id"],
+        "feed_url": moved["feed_url"],
+    }
+    for key in ("cover", "spotify_show_url", "spotify_show_id"):
+        if known.get(key):
+            feed[key] = known[key]
+    # The moved episode's catalog row follows it, so deleting the episode later
+    # removes the only public copy.
+    seed = next(
+        (
+            episode
+            for episode in catalog.get("episodes") or []
+            if isinstance(episode, dict)
+            and media_path(episode.get("episode_url"))
+            == media_path(moved["seed_legacy_episode_url"])
+        ),
+        None,
+    )
+    writes: list[Callable[[], object]] = [
+        lambda: upsert_catalog_feed(archived), lambda: upsert_catalog_feed(feed)
+    ]
+    if seed is not None:
+        seed = {
+            **seed,
+            "episode_url": moved["seed_episode_url"],
+            "feed_url": moved["feed_url"],
+        }
+        writes.append(lambda: upsert_catalog_episode(seed))
+    try:
+        for write in writes:
+            with_retries(write)
+    except RuntimeError as error:
+        # The legacy feed is already retired while the catalog still names it.
+        # Hand back the new link so the user can still switch; the migration
+        # record stays, so migrate-feed or the show's next publish (which
+        # finishes pending moves first) completes the catalog update.
+        return {
+            "ok": False,
+            "catalog_update_failed": True,
+            "feed_url": moved["feed_url"],
+            "subscription_links": links,
+            "error": (
+                "The show moved to a new feed, but recording that failed "
+                f"({error}). Run migrate-feed again to finish. The show's next "
+                "publish also tries to finish it first, and is refused until it can."
+            ),
+        }
+    _migration_record_path(feed_id).unlink(missing_ok=True)
+
+    return {
+        "ok": True,
+        "feed_title": moved["feed_title"],
+        "feed_url": moved["feed_url"],
+        "archived_title": moved["archived_title"],
+        "seed_episode_title": moved["seed_episode_title"],
+        "subscription_links": links,
+    }
+
+
+def _feed_state_dir():
+    """Private, VM-local state for feed moves. Never published: the files name
+    new feed ids, which must stay unguessable."""
+    return podcasts_dir() / ".feed-migrations"
+
+
+def _migration_record_path(legacy_feed_id):
+    return _feed_state_dir() / f"{legacy_feed_id}.json"
+
+
+def _pending_migrations_for(feed_title):
+    """Unfinished moves of the show titled `feed_title`, as (legacy id, record)."""
+    wanted = str(feed_title or "").strip().casefold()
+    found = []
+    for path in sorted(_feed_state_dir().glob("*.json")):
+        if path == _pending_deletes_path() or not is_legacy_feed_id(path.stem):
+            continue
+        record = _read_json_dict(path)
+        if str(record.get("feed_title") or "").strip().casefold() == wanted:
+            found.append((path.stem, record))
+    return found
+
+
+def _seed_episode_id(record):
+    """The moved episode's id; records written before it was stored carry it
+    only in the legacy episode URL."""
+    if record.get("seed_episode_id"):
+        return record["seed_episode_id"]
+    filename = media_path(record.get("seed_legacy_episode_url")).rsplit("/", 1)[-1]
+    return filename[: -len(".mp3")] if filename.endswith(".mp3") else filename
+
+
+def _pending_deletes_path():
+    return _feed_state_dir() / "pending-legacy-deletes.json"
+
+
+@contextlib.contextmanager
+def _pending_deletes_lock():
+    """Guard the shared pending-delete list, which every show's moves use."""
+    path = _feed_state_dir() / "locks" / "pending-legacy-deletes.lock"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def _add_pending_legacy_delete(entry):
+    with _pending_deletes_lock():
+        pending = _read_json_dict(_pending_deletes_path()).get("pending") or []
+        if entry not in pending:
+            pending.append(entry)
+            # Durable before returning: callers drop the only other reference
+            # to this copy (a migration record) right after.
+            _write_durably(_pending_deletes_path(), {"pending": pending})
+
+
+def retry_pending_legacy_deletes():
+    """Retry unpublishing episode copies a move left behind until each succeeds.
+
+    Mostly the moved episode's legacy audio, whose URL was published in the
+    legacy RSS; also the copy in a prepared feed a move had to abandon. Each is
+    retried before every later publish or move. Best-effort: a failure here
+    never blocks the caller.
+    """
+    path = _pending_deletes_path()
+    with _pending_deletes_lock():
+        pending = _read_json_dict(path).get("pending") or []
+    if not pending:
+        return
+    # The deletes run outside the lock; afterwards only the entries completed
+    # here are removed, so ones another move added meanwhile survive.
+    completed = []
+    for entry in pending:
+        result = subprocess.run(
+            [
+                "/opt/hatch/bin/remote-storage",
+                "unpublish-episode",
+                "--feed-id",
+                str(entry.get("feed_id", "")),
+                "--episode-id",
+                str(entry.get("episode_id", "")),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        if result.returncode == 0:
+            completed.append(entry)
+    if not completed:
+        return
+    with _pending_deletes_lock():
+        current = _read_json_dict(path).get("pending") or []
+        _atomic_write_json(
+            path, {"pending": [entry for entry in current if entry not in completed]}
+        )
+
+
+@contextlib.contextmanager
+def show_lock(feed_title):
+    """Serialize publish and migrate-feed for one show on this VM.
+
+    A publish that read the feed before a concurrent move retired it would
+    otherwise write it back and undo the retirement.
+    """
+    key = hashlib.sha256(str(feed_title or "").strip().casefold().encode()).hexdigest()
+    path = _feed_state_dir() / "locks" / f"{key[:32]}.lock"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def _json_lines(stdout):
+    """Every JSON object line remote-storage printed, in order."""
+    lines = []
+    for line in (stdout or "").strip().splitlines():
+        try:
+            value = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(value, dict):
+            lines.append(value)
+    return lines
+
+
+def media_path(url):
+    """The host-independent media path of a published episode URL, or ""."""
+    if not isinstance(url, str) or "/podcasts/media/" not in url:
+        return ""
+    return url.split("/podcasts/media/", 1)[1]
+
+
+def with_retries(write, attempts=3, delay_secs=2):
+    """Run a catalog write, retrying transient daemon failures."""
+    for attempt in range(attempts):
+        try:
+            return write()
+        except RuntimeError:
+            if attempt == attempts - 1:
+                raise
+            time.sleep(delay_secs)
+
+
+def resolve_cover_image(explicit_path):
+    if explicit_path and os.path.isfile(explicit_path):
+        return explicit_path
+
+    avatar_state = jarvis_home() / "workspace" / "avatars" / "avatar-state.json"
+    if avatar_state.is_file():
+        try:
+            with open(avatar_state) as f:
+                state = json.load(f)
+            img = state.get("image_path", "")
+            if img and os.path.isfile(img):
+                return img
+        except (json.JSONDecodeError, OSError):
+            pass
+
+    fallback = skills_dir() / "default-cover.jpg"
+    if fallback.is_file():
+        return str(fallback)
+
+    return None
+
+
+def build_subscription_links(feed_url, spotify=None):
+    """Build the subscription-link set for a feed.
+
+    RSS-derived players (Apple/Overcast/Pocket Casts) are synthesized from the
+    feed URL. Spotify cannot be derived — it is a personal-show link minted by
+    `save-to-spotify` — so it is only included when explicitly provided.
+    """
+    links = {}
+    if feed_url:
+        no_scheme = feed_url.replace("https://", "").replace("http://", "")
+        encoded = urllib.parse.quote(feed_url, safe="")
+        links = {
+            "rss": feed_url,
+            "apple_podcasts": f"podcast://{no_scheme}",
+            "overcast": f"overcast://x-callback-url/add?url={encoded}",
+            "pocket_casts": f"pktc://subscribe/{no_scheme}",
+        }
+    if spotify:
+        links["spotify"] = spotify
+    return links
+
+
+# ── save-to-spotify ─────────────────────────────────────────────────
+#
+# Personal Spotify save: uploads a generated episode to the user's OWN Spotify
+# show via the bundled `save-to-spotify` CLI (privsep wrapper; shared Spotify
+# auth). Unlike RSS publishing this does not touch remote-storage/Manifold, but
+# it DOES record the resulting public show link in the Postgres catalog so the
+# library UI can offer a Spotify subscribe link. See references/save-to-spotify.md
+# for the CLI flow.
+
+SPOTIFY_COVER_MAX_BYTES = 1024 * 1024
+SPOTIFY_UPLOAD_RECEIPTS_DIR = ".spotify-upload-receipts"
+
+
+def _spotify_upload_receipt_path(slug):
+    digest = hashlib.sha256(slug.encode("utf-8")).hexdigest()
+    return podcasts_dir() / SPOTIFY_UPLOAD_RECEIPTS_DIR / f"{digest}.json"
+
+
+def _fsync_directory(path):
+    flags = os.O_RDONLY | getattr(os, "O_DIRECTORY", 0)
+    directory_fd = os.open(path, flags)
+    try:
+        os.fsync(directory_fd)
+    finally:
+        os.close(directory_fd)
+
+
+def _read_spotify_upload_receipt(slug):
+    path = _spotify_upload_receipt_path(slug)
+    if not path.exists():
+        return None
+    try:
+        with open(path) as receipt_file:
+            receipt = json.load(receipt_file)
+    except (json.JSONDecodeError, OSError) as error:
+        raise RuntimeError(
+            f"Spotify upload receipt for '{slug}' is unreadable; refusing to retry"
+        ) from error
+    if not isinstance(receipt, dict) or receipt.get("slug") != slug:
+        raise RuntimeError(
+            f"Spotify upload receipt for '{slug}' is invalid; refusing to retry"
+        )
+    return receipt
+
+
+def _create_spotify_upload_receipt(slug, receipt):
+    path = _spotify_upload_receipt_path(slug)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    record = {**receipt, "slug": slug}
+    try:
+        descriptor = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    except FileExistsError:
+        return False
+    try:
+        with os.fdopen(descriptor, "w") as receipt_file:
+            json.dump(record, receipt_file)
+            receipt_file.write("\n")
+            receipt_file.flush()
+            os.fsync(receipt_file.fileno())
+        _fsync_directory(path.parent)
+    except Exception:
+        try:
+            path.unlink()
+        except OSError:
+            pass
+        raise
+    return True
+
+
+def _write_spotify_upload_receipt(slug, receipt):
+    path = _spotify_upload_receipt_path(slug)
+    record = {**receipt, "slug": slug}
+    temporary = path.with_suffix(f".{os.getpid()}.tmp")
+    try:
+        with open(temporary, "w") as receipt_file:
+            json.dump(record, receipt_file)
+            receipt_file.write("\n")
+            receipt_file.flush()
+            os.fsync(receipt_file.fileno())
+        os.replace(temporary, path)
+        _fsync_directory(path.parent)
+    finally:
+        try:
+            temporary.unlink()
+        except FileNotFoundError:
+            pass
+
+
+def _clear_spotify_upload_receipt(slug):
+    path = _spotify_upload_receipt_path(slug)
+    try:
+        path.unlink()
+    except FileNotFoundError:
+        return
+    _fsync_directory(path.parent)
+
+
+def cmd_save_to_spotify(args):
+    result = do_save_to_spotify(
+        args.slug, args.show_id, args.new_show, args.title, args.summary, args.image
+    )
+    print(json.dumps(result, separators=(",", ":")))
+
+
+def do_save_to_spotify(slug, show_id, new_show, title, summary, image):
+    if not show_id and not new_show:
+        return {"ok": False, "error": "one of --show-id or --new-show is required"}
+
+    catalog = read_manifest()
+    episode = next(
+        (e for e in catalog.get("episodes", []) if e.get("slug") == slug), None
+    )
+    if not episode:
+        return {"ok": False, "error": f"episode '{slug}' not found in catalog"}
+
+    audio_path = episode.get("path")
+    if not audio_path:
+        return {"ok": False, "error": f"episode '{slug}' has no audio path"}
+
+    receipt = _read_spotify_upload_receipt(slug)
+    existing_episode_uri = episode.get("spotify_episode_uri")
+    if receipt is None and existing_episode_uri:
+        feed = catalog.get("feed") or {}
+        return {
+            "ok": True,
+            "slug": slug,
+            "episode_id": existing_episode_uri.rsplit(":", 1)[-1],
+            "episode_uri": existing_episode_uri,
+            "spotify_show_id": feed.get("spotify_show_id"),
+            "spotify_show_url": feed.get("spotify_show_url"),
+        }
+
+    if receipt is not None:
+        if receipt.get("state") != "uploaded":
+            return {
+                "ok": False,
+                "error": (
+                    f"a previous Spotify upload for '{slug}' has an uncertain "
+                    "outcome; refusing to retry and create a duplicate. Check "
+                    "Spotify before clearing the upload receipt at "
+                    f"{_spotify_upload_receipt_path(slug)}"
+                ),
+            }
+        upload = receipt.get("upload")
+        show_id = receipt.get("show_id")
+        new_show = receipt.get("new_show")
+        upload_title = receipt.get("upload_title")
+        if (
+            not isinstance(upload, dict)
+            or not isinstance(upload_title, str)
+            or not upload_title
+            or not (show_id or new_show)
+        ):
+            raise RuntimeError(
+                f"Spotify upload receipt for '{slug}' is invalid; refusing to retry"
+            )
+    else:
+        # Guardrail beyond the skill guidance: resolve the user's shows up front
+        # so we fail before streaming the upload. The read remains best-effort;
+        # the upload command surfaces connection errors itself.
+        existing_shows = _list_spotify_shows()
+        if existing_shows is not None:
+            if show_id and not any(_show_id(s) == show_id for s in existing_shows):
+                return {
+                    "ok": False,
+                    "error": (
+                        f"Spotify show '{show_id}' not found in your shows. Run "
+                        "`save-to-spotify --json shows` to list them, or pass "
+                        "--new-show to create one."
+                    ),
+                }
+            if new_show:
+                duplicate = next(
+                    (
+                        show
+                        for show in existing_shows
+                        if isinstance(show, dict)
+                        and new_show in (show.get("title"), show.get("name"))
+                    ),
+                    None,
+                )
+                if duplicate is not None:
+                    return {
+                        "ok": False,
+                        "error": (
+                            f"A Spotify show titled '{new_show}' already exists. "
+                            f"Reuse it with --show-id {_show_id(duplicate)}, or "
+                            "choose a different --new-show title."
+                        ),
+                    }
+
+        upload_title = title or episode.get("title") or slug
+        upload_summary = (
+            summary if summary is not None else episode.get("description", "")
+        )
+        cover = resolve_cover_image(image if image else episode.get("cover"))
+
+        cmd = [
+            "save-to-spotify",
+            "--json",
+            "upload",
+            audio_path,
+            "--title",
+            upload_title,
+        ]
+        if upload_summary:
+            cmd.extend(["--summary", upload_summary])
+        # Spotify rejects covers that are not JPEG/PNG <= 1MB; skip a bad cover
+        # rather than fail the whole upload (the show can be saved without art).
+        if cover and _spotify_cover_ok(cover):
+            cmd.extend(["--image", cover])
+        if show_id:
+            cmd.extend(["--show-id", show_id])
+        else:
+            cmd.extend(["--new-show", new_show])
+
+        intent = {
+            "state": "uploading",
+            "show_id": show_id,
+            "new_show": new_show,
+            "upload_title": upload_title,
+            "started_at": datetime.now(timezone.utc).isoformat(),
+        }
+        if not _create_spotify_upload_receipt(slug, intent):
+            return {
+                "ok": False,
+                "error": (
+                    f"a Spotify upload for '{slug}' is already in progress or "
+                    "awaiting reconciliation; refusing to create a duplicate"
+                ),
+            }
+
+        # The wrapper rejects raw uploads without this already-fsynced receipt.
+        # It is consumed only by the Hatch wrapper and never forwarded to the
+        # vendored Spotify CLI.
+        cmd.extend(["--hatch-upload-receipt", str(_spotify_upload_receipt_path(slug))])
+
+        try:
+            result = subprocess.run(cmd, capture_output=True, text=True)
+        except OSError:
+            _clear_spotify_upload_receipt(slug)
+            raise
+        if result.returncode != 0:
+            stderr = result.stderr or ""
+            no_external_attempt = SPOTIFY_NO_EXTERNAL_ATTEMPT_MARKER in stderr
+            stderr = stderr.replace(
+                SPOTIFY_NO_EXTERNAL_ATTEMPT_MARKER, ""
+            ).strip()
+            if no_external_attempt:
+                _clear_spotify_upload_receipt(slug)
+                outcome = " before the external upload started"
+                retry_guidance = ""
+            else:
+                _write_spotify_upload_receipt(
+                    slug, {**intent, "state": "uncertain"}
+                )
+                outcome = " with an uncertain external outcome"
+                retry_guidance = ". Check Spotify before retrying"
+            return {
+                "ok": False,
+                "error": (
+                    f"save-to-spotify upload failed{outcome}: "
+                    f"{stderr or 'unknown error'}{retry_guidance}"
+                ),
+            }
+
+        upload = _parse_json_output(result.stdout) or {}
+        episode_uri = upload.get("episode_uri") or upload.get("uri")
+        if not episode_uri:
+            _write_spotify_upload_receipt(slug, {**intent, "state": "uncertain"})
+            return {
+                "ok": False,
+                "error": (
+                    "save-to-spotify accepted the upload without returning an "
+                    "episode URI; refusing to retry and create a duplicate"
+                ),
+            }
+        _write_spotify_upload_receipt(
+            slug, {**intent, "state": "uploaded", "upload": upload}
+        )
+
+    episode_id = upload.get("episode_id") or upload.get("id")
+    episode_uri = upload.get("episode_uri") or upload.get("uri")
+
+    resolved_show_id, show_url = _resolve_spotify_show(show_id, new_show, upload)
+
+    if episode_uri:
+        episode["spotify_episode_uri"] = episode_uri
+
+    feed = catalog.get("feed") or {}
+    # Never re-send the stored show cover: it would restamp every episode of
+    # the feed and undo `update-cover`.
+    feed.pop("cover", None)
+    if not feed.get("feed_title"):
+        # Ensure a feed object exists so the library subscribe panel renders
+        # even when the user has not RSS-published.
+        feed["feed_title"] = new_show or upload_title
+    if show_url:
+        feed["spotify_show_url"] = show_url
+    if resolved_show_id:
+        feed["spotify_show_id"] = resolved_show_id
+    upsert_catalog_episode(episode)
+    upsert_catalog_feed(feed)
+    _clear_spotify_upload_receipt(slug)
+
+    return {
+        "ok": True,
+        "slug": slug,
+        "episode_id": episode_id,
+        "episode_uri": episode_uri,
+        "spotify_show_id": resolved_show_id,
+        "spotify_show_url": show_url,
+    }
+
+
+def _spotify_cover_ok(path):
+    ext = os.path.splitext(path)[1].lstrip(".").lower()
+    if ext not in ("jpg", "jpeg", "png"):
+        return False
+    try:
+        return os.path.getsize(path) <= SPOTIFY_COVER_MAX_BYTES
+    except OSError:
+        return False
+
+
+def _parse_json_output(text):
+    if not text or not text.strip():
+        return None
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        return None
+
+
+def _list_spotify_shows():
+    """Return the user's Spotify shows as a list, or None if unavailable.
+
+    Best-effort: a not-connected/token error, non-zero exit, or unparseable
+    output yields None so callers fall back rather than hard-failing on a read.
+    """
+    listing = subprocess.run(
+        ["save-to-spotify", "--json", "shows"], capture_output=True, text=True
+    )
+    if listing.returncode != 0:
+        return None
+    data = _parse_json_output(listing.stdout)
+    shows = data.get("shows") if isinstance(data, dict) else data
+    return shows if isinstance(shows, list) else None
+
+
+def _show_id(show):
+    if not isinstance(show, dict):
+        return None
+    for key in ("id", "show_id", "showId"):
+        value = show.get(key)
+        if isinstance(value, str) and value:
+            return value
+    # The `save-to-spotify --json shows` shape is {"show_uri":"spotify:show:<id>",
+    # "title":...}; accept show_uri/uri and strip the URI prefix.
+    for key in ("show_uri", "uri"):
+        value = show.get(key)
+        if isinstance(value, str) and value.startswith("spotify:show:"):
+            return value.rsplit(":", 1)[-1]
+    return None
+
+
+def _show_url(show):
+    if not isinstance(show, dict):
+        return None
+    for key in ("show_url", "url", "external_url"):
+        value = show.get(key)
+        if isinstance(value, str) and value:
+            return value
+    external = show.get("external_urls")
+    if isinstance(external, dict) and isinstance(external.get("spotify"), str):
+        return external["spotify"]
+    return None
+
+
+def _resolve_spotify_show(show_id, new_show, upload):
+    """Resolve (show_id, public_show_url) for the show the episode landed in.
+
+    The exact field names emitted by the vendored `save-to-spotify` CLI are not
+    guaranteed, so parse defensively: prefer ids/urls in the upload response,
+    fall back to the authoritative `shows` listing, and finally construct the
+    canonical open.spotify.com URL from the id.
+    """
+    show_obj = upload.get("show") if isinstance(upload.get("show"), dict) else upload
+    sid = show_id or _show_id(show_obj)
+    url = _show_url(show_obj)
+
+    if not (sid and url):
+        # Fetch the shows list fresh here (post-upload) so a just-created
+        # --new-show is present.
+        shows = _list_spotify_shows()
+        if shows is not None:
+            match = None
+            if sid:
+                match = next((s for s in shows if _show_id(s) == sid), None)
+            if match is None and new_show:
+                match = next(
+                    (
+                        s
+                        for s in shows
+                        if isinstance(s, dict)
+                        and new_show in (s.get("title"), s.get("name"))
+                    ),
+                    None,
+                )
+            if match is None and len(shows) == 1:
+                match = shows[0]
+            if match:
+                sid = sid or _show_id(match)
+                url = url or _show_url(match)
+
+    if sid and not url:
+        url = f"https://open.spotify.com/show/{sid}"
+    return sid, url
+
+
+# ── generate-slug ──────────────────────────────────────────────────
+
+
+def cmd_generate_slug(args):
+    slug = make_slug(args.title)
+    print(json.dumps({"ok": True, "slug": slug}, separators=(",", ":")))
+
+
+# Room for the date, a collision suffix and the cover file names inside a
+# 255-byte file name.
+SLUG_TITLE_MAX_BYTES = 150
+# Hex digits of the title's SHA-256 in a hashed slug.
+SLUG_HASH_CHARS = 8
+
+
+def _title_hash(title):
+    return hashlib.sha256(title.encode("utf-8")).hexdigest()[:SLUG_HASH_CHARS]
+
+
+def _ascii_letters(c):
+    """The ASCII a non-ASCII letter or decimal digit folds to (é -> e,
+    full-width Ｔ -> T, full-width ３ -> 3), or "" when it has none (灯, ß, ٣)."""
+    return "".join(
+        part
+        for part in unicodedata.normalize("NFKD", c)
+        if part.isascii() and part.isalnum()
+    )
+
+
+def make_slug(title):
+    # Slugs stay ASCII: Aura Android percent-encodes the slug path segment and
+    # compares it still encoded, so a non-ASCII slug loses its cover art and
+    # feed title there. ASCII titles come out exactly as before. Accented and
+    # full-width letters fold to their base letters (Música -> musica). Other
+    # letters and digits (灯台の話) are dropped, and the slug then ends in a
+    # hash of the whole title, so titles that differ only in them stay apart.
+    # Symbols, emoji, marks and other numbers (①, ½) go, as they always did.
+    folded = []
+    dropped = False
+    for c in title:
+        category = unicodedata.category(c)
+        if c.isascii():
+            folded.append(c)
+        elif category[0] == "L" or category == "Nd":
+            ascii_form = _ascii_letters(c)
+            folded.append(ascii_form)
+            dropped = dropped or not ascii_form
+        elif c.isspace():
+            folded.append(" ")
+    slug = "".join(folded).lower().strip()
+    slug = re.sub(r"[^a-z0-9\s-]", "", slug)
+    slug = re.sub(r"[\s]+", "-", slug)
+    slug = re.sub(r"-+", "-", slug)
+    slug = slug.strip("-")
+    cut = len(slug) > SLUG_TITLE_MAX_BYTES
+    if cut:
+        # Leave room for "-<hash>" inside the same budget.
+        slug = slug[: SLUG_TITLE_MAX_BYTES - SLUG_HASH_CHARS - 1].rstrip("-")
+    if not slug:
+        # Nothing ASCII left (an emoji-only or all-Japanese title, say).
+        slug = "episode-" + _title_hash(title)
+    elif cut or dropped:
+        # Two titles that share their first bytes, or their ASCII, would
+        # otherwise share a slug, and the second unpublished episode of the day
+        # would overwrite the first. A hash of the whole title keeps them apart,
+        # and one title still gets the same slug each time it is regenerated.
+        slug = f"{slug}-{_title_hash(title)}"
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    return f"{slug}-{today}"
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,10 @@
+id: relay
+title: "Relay"
+description: "Relay Shopping lets you search for products across live commerce sources, filter by price, condition, brand, or category, and view current merchant offers with pricing and availability. You can compare up to five products side by side, explore similar alternatives, and get a handoff link to continue directly to a merchant — no payment is processed here."
+aliases: [relay-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

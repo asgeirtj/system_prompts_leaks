@@ -1,0 +1,10 @@
+id: testerswap
+title: "TesterSwap"
+description: "Manage app testing and earned credits with TesterSwap."
+aliases: [testerswap-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

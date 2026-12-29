@@ -12,7 +12,7 @@ Session identity, root request and archival timestamps.
 
 - `root_request_id` uses `text` and is nullable.
 
-  FK → `runtime.requests.request_id`
+  Soft local reference → `runtime.requests.request_id`.
 
 - `created_at` uses `timestamp with time zone` and is required.
 
@@ -25,7 +25,5 @@ Session identity, root request and archival timestamps.
 - `archived_at` uses `timestamp with time zone` and is nullable.
 
 ## Keys and relationships
-
-- FOREIGN KEY `sessions_root_request_id_fkey` covers `root_request_id`. References [runtime.requests](/opt/muse/skills/muse_db/references/tables/runtime.requests.md), columns `request_id`.
 
 - PRIMARY KEY `sessions_pkey` covers `session_id`.

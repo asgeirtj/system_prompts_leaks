@@ -1,0 +1,10 @@
+id: salonrenter
+title: "SalonRenter for Muse"
+description: "SalonRenter for Muse helps beauty and barber professionals find salon suites, chairs, booths, and entire salons across the US. Search listings by location and budget with no account required, check real tour availability, and request tours or send inquiries with a free SalonRenter account. You can also save search alerts so you hear about new matches automatically."
+aliases: [salonrenter-for-muse-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,10 @@
+id: thetravelclub_ai
+title: "TheTravelClub.ai"
+description: "Discover hotels and villas and compare member and public rates."
+aliases: [thetravelclub-ai-connector-cli]
+search_terms: [hotels, villas, stays]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

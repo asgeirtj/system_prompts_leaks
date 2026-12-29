@@ -18,7 +18,7 @@ Token usage recorded for an agent and request.
 
 - `request_id` uses `text` and is nullable.
 
-  FK → `runtime.requests.request_id`
+  Soft local reference → `runtime.requests.request_id`.
 
 - `input_tokens` uses `integer` and is required.
 
@@ -41,7 +41,5 @@ Token usage recorded for an agent and request.
   Default: `now()`.
 
 ## Keys and relationships
-
-- FOREIGN KEY `token_usage_request_id_fkey` covers `request_id`. References [runtime.requests](/opt/muse/skills/muse_db/references/tables/runtime.requests.md), columns `request_id`.
 
 - PRIMARY KEY `token_usage_pkey` covers `token_usage_id`.

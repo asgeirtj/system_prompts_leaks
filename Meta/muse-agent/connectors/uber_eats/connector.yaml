@@ -1,0 +1,10 @@
+id: uber_eats
+title: "Uber Eats"
+description: "Find restaurants and meals for delivery and pickup, manage your cart, and place food orders you approve with your linked Uber Eats account."
+aliases: [uber-eats, ubereats]
+search_terms: [food delivery, takeout, carryout, breakfast, lunch, dinner]
+include_in_prompt: true
+availability:
+  confidential_vm: false
+auth:
+  authorize: cli

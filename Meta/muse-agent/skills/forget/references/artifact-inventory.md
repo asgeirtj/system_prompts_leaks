@@ -65,6 +65,14 @@
     user-editable, excluded from memory ingest, and read directly by travel
     turns
 
+  - remembered product lists under `~/memory/products/`: `INDEX.md` and one
+    JSON file per list. Memory search skips the JSON files, so search their
+    contents and list names for the subject
+
+  - the travel booking history at `~/memory/travel/HISTORY.md`, written by the
+    travel job from a year of the user's mail and kept up to date by its later
+    runs, user-editable, and read directly by travel turns
+
   - `~/HEARTBEAT.md`, `~/AGENTS.md`, and `~/TOOLS.md` when the information
     became an instruction, standing check, or environment note
 
@@ -78,8 +86,13 @@
   the workspace is a repository. Removing the working copy does not erase those
   histories.
 
-- Do not use recoverable trash for approved cleanup. Permanently remove an exact
-  standalone file with `rm -- <exact-path>` after revalidating the target.
+- For approved generated media, stage the selected publication ID or the verified
+  home-relative filename, SHA-256 and byte length in the confirmed cleanup
+  manifest described in SKILL.md. The runtime removes the matching workspace
+  file and publication, then checks the catalog before reporting success.
+
+- Do not use recoverable trash for approved cleanup. Permanently remove other exact
+  standalone files with `rm -- <exact-path>` after revalidating the target.
 
 - Never use `rm -r`, another recursive shell deletion, globs, or home/root paths.
   Edit mixed-content files in place and use the owning product action for
@@ -92,8 +105,8 @@
 - If only a directory archive remains and no owning permanent-delete action
   exists, report that limitation instead of deleting it recursively.
 
-- Preserve unrelated content in a mixed file. Daily logs are historical sources,
-  not disposable scratch space. Removing or redacting one claim must also
+- Preserve unrelated content in a mixed file. Daily memory files are historical
+  sources, not disposable scratch space. Removing or redacting one claim must also
   reconcile their search rows and every downstream projection.
 
 ## 3. Memory retrieval and derived projections
@@ -102,13 +115,18 @@
   `runtime.search_documents`, and `memory.embeddings`.
 
 - Beside the index sits the claim spine, the `memory.claims` table. It holds one row per
-  verified claim, carrying its id, the quote and conversation handles that
-  grounded it, its status, and the supersession links between an older belief
-  and the claim that replaced it.
+  verified claim, carrying its id, the quote and the sources that grounded it, its
+  status, and the supersession links between an older belief and the claim that
+  replaced it. A source is a conversation message, an email thread, a calendar event,
+  a tracked item, a chat, or a few words naming where the claim came from.
 
 - `muse.memory_explain` shows the row behind a claim id, a `memory://` uri, or a
   `path#L<line>` citation, and `muse.memory_search` results carry the claim id in
   their metadata.
+
+- Each claim's `sources:` line in a daily memory file names its sources, a message as
+  `message:<id>` and a record with its IDs. Search those lines for a source's ID to
+  find every claim that rests on it.
 
 - Retracting a claim must reach every claim linked to it on that chain, so
   record the ids and exact line locators of what you remove. The executor stages
@@ -116,8 +134,6 @@
   chain before the reindex.
 
 - Derived memory also includes:
-
-  - `~/memory/bank/{world,experience,opinions}.md`
 
   - person and group pages and indexes
 
@@ -146,34 +162,43 @@
 
 ## 4. Self-improvement outputs
 
-- Leave `~/workspace/self_improvement/migrations/` intact, including
-  `copy_first_objective_workspace_v1.json`. These files are platform migration
-  bookkeeping, not personal memory or objective output. Sharing a parent
-  directory with personal content does not make them cleanup targets.
+- Review each place below that a self-improvement job keeps, and any queued or
+  running job that could write the subject back to it.
 
-- Review both finished and in-flight runs whose evidence window included the
-  subject:
+  - The memory job's facts in the daily memory files and their claims,
+    `~/MEMORY.md`, `~/USER.md` or `~/GROUP.md`, and the topic files in
+    `~/memory/topics/`
 
-  - Memory claims, reconciliation staging, demotions, receipts, run/step state,
-    and files under `~/workspace/memory/`
+  - The relationships job's person and group pages and any detail folder
+    beside a page. Code renders each folder's `INDEX.md` again from the pages,
+    so edit the pages and leave the index to it
 
-  - Relationships pages, rankings, and relationship run records
+  - The alignment job's synthesis at
+    `~/dreams/alignment/derived/ALIGNMENT_SYNTHESIS.md`, its `## Open repairs`
+    section included, and its detail files in `~/dreams/alignment/topics/`
 
-  - Alignment state, synthesis, progression history, repair threads, evidence,
-    archive, and daily dreams under `~/dreams/`
+  - The goals job's tracked items and their entries
 
-  - Goals bookkeeping proposals and applied tracking changes
+  - The shopping job's `~/memory/shopping/PROFILE.md` and the detail files in
+    `~/memory/shopping/`
 
-  - Shopping-profile runs, staged `shopping/PROFILE.md` files, receipts, queued
-    or running profile writers, and the durable profile at
-    `~/memory/shopping/PROFILE.md`
+  - The travel job's `~/memory/travel/PROFILE.md`,
+    `~/memory/travel/HISTORY.md` and the detail files in `~/memory/travel/`
 
-  - Travel-profile runs, staged `travel/PROFILE.md` files, receipts, queued or
-    running profile writers, and the durable profile at
-    `~/memory/travel/PROFILE.md`
+  - The skill improvement job's learned skills and connector docs in
+    `~/workspace/custom-skills/` and `~/workspace/custom-connectors/`
 
-  - Studying plans, goal briefs, suggestions, momentum, and
-    `~/workspace/objectives/goals/STUDYING.md`
+  - The interests job's entries in
+    `~/workspace/self_improvement/interests/entries.json`, the judged entries `~/workspace/self_improvement/interests/judged_entries.json` and the
+    `~/memory/interests/interests.md` file rendered from them. Stage each matching
+    entry's `entry_id` under `interests_entries`.
+
+  - Each job's `~/workspace/self_improvement/<job>/NOTES.md`, which may name
+    the subject. Edit the lines that do
+
+  - Each job's input snapshots in `~/workspace/self_improvement/hidden_files/`,
+    copies of conversations, mail and other sources kept for 24 hours. The
+    runtime deletes them after a confirmed forget, so leave them to it
 
   - Ideas, idea sources, embeddings, cards, accepted builds, and Feed prompts or
     units derived from them
@@ -184,15 +209,12 @@
   - Discovery Pool or other community cards and previews published from those
     Ideas
 
-  - Skill-improvement proposals, staged artifacts, installed user skill changes,
-    learnings, and follow-ups
-
   - Conversational-follow-up attempts, persisted selector decisions and
     `feedback_note` values, and selected candidates derived from recent public
     chat or `~/FEEDBACK.md`
 
-  - fleet-learning and Feed publication outboxes, centrally published lessons,
-    receipts, and unconsumed remote records derived from the information
+  - fleet-learning and Feed publication outboxes, receipts, and unconsumed
+    remote records derived from the information
 
 - Feed concludes its derived claims about the user from repeated connector
   evidence rather than from anything the user said. The per-run signal
@@ -215,14 +237,23 @@
   resets the interests your feed learned from your email and calendar, and they
   rebuild only as new mail arrives." The final report says it happened.
 
-- Removing only a final projection is insufficient when an objective run or its
-  staging artifact can reapply it.
+- Removing only a final projection is insufficient when a queued or running job
+  can write it back.
+
+- Claim retraction plus reindex does not reach the remembered product lists
+  under `~/memory/products/`. Clean them with their owning CLI,
+  `/opt/hatch/bin/product-lists`. Run
+  `remove --list "<list>" <ID>...` with each matching entry's `product_id` or
+  `result_id`, and `delete --list "<list>"` for a list whose name refers to the
+  subject. Verify the list files and `INDEX.md` from fresh state.
 
 - Claim retraction plus reindex is not enough for
   `~/memory/shopping/PROFILE.md` or `~/memory/travel/PROFILE.md`. Edit or
   remove matching profile entries directly, verify the file from fresh state,
   and prove no queued, running, staged, or scheduled shopping-profile or
   travel-profile run can restore them. Quiesce an in-flight writer first.
+  Past bookings in `~/memory/travel/HISTORY.md` are edited the same way and
+  verified from fresh state.
 
 - A retained run receipt may keep content-free provenance, but any model-readable
   evidence or generated proposal containing the subject needs an explicit
@@ -306,6 +337,21 @@
   a source-scoped exclusion or an explicit limitation. Do not keep rediscovering
   the subject from external services during verification.
 
+- When information came from a Meta AI chat, list that chat as a remaining
+  copy: it stays in Meta AI until the user deletes it there, and in Muse's
+  synced copy until the next sync after that or until the user disconnects Meta
+  AI in Settings. Do not search Meta AI for the subject.
+
+- Muse keeps a file it opened from a Meta AI chat in memory for up to two
+  days. Report any file opened in the last two days as retained.
+
+- Files Muse opened from Meta AI chats are ordinary files in
+  `~/workspace/meta_ai/saved/` or, for a peer chat,
+  `~/workspace/side-chats/<chat_id>/.home/workspace/meta_ai/saved/` or
+  `~/workspace/side-chats/<chat_id>/meta_ai/saved/`, and stay after the chat
+  leaves Muse's copy. Handle one about the subject like any other workspace
+  file.
+
 ## 8. Operational and retained copies
 
 - Account for runtime events, inference/provider traces, Pariscope or Scuba
@@ -317,6 +363,9 @@
 - State whether each known class is deleted, replaced, excluded from active
   model use, or retained until an external policy expires. Never claim physical
   erasure of backups or service telemetry without authoritative confirmation.
+
+- VM snapshots can hold a Meta AI chat for up to 7 days after it leaves Muse's
+  copy. Report them as a retained copy.
 
 ## 9. Verification closure
 

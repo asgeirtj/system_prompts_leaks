@@ -1,0 +1,908 @@
+connector: lemlist
+icon: lemlist
+version: 1
+display_name: lemlist
+description: Connect lemlist for campaign insights, outreach, and sending-domain purchases.
+cli:
+  binary: lemlist-connector-cli
+  skill: lemlist
+auth:
+  provider: lemlist
+  required: true
+  mcp:
+    endpoint: https://app.lemlist.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://app.lemlist.com/oauth/authorize
+      token_url: https://app.lemlist.com/oauth/token
+      token_endpoint_auth_method: none
+      scope: full_access
+      registration_url: https://app.lemlist.com/oauth/register
+      resource: https://app.lemlist.com/mcp
+    tool_names:
+      tool_add_campaign_senders:
+      - add_campaign_senders
+      tool_add_companies_to_list:
+      - add_companies_to_list
+      tool_add_contacts_to_list:
+      - add_contacts_to_list
+      tool_add_unsubscribe:
+      - add_unsubscribe
+      tool_add_watch_list_trigger_to_campaign:
+      - add_watch_list_trigger_to_campaign
+      tool_associate_crm_list_to_watch_list:
+      - associate_crm_list_to_watch_list
+      tool_calculate_infrastructure:
+      - calculate_infrastructure
+      tool_check_domain_health:
+      - check_domain_health
+      tool_clear_sequence_step_sender:
+      - clear_sequence_step_sender
+      tool_configure_domain_dns:
+      - configure_domain_dns
+      tool_copy_campaign_leads:
+      - copy_campaign_leads
+      tool_create_ai_variable_prompt:
+      - create_ai_variable_prompt
+      tool_create_campaign_folder:
+      - create_campaign_folder
+      tool_create_campaign_with_sequence:
+      - create_campaign_with_sequence
+      tool_create_company_list:
+      - create_company_list
+      tool_create_contact_list:
+      - create_contact_list
+      tool_create_enrichment_waterfalls:
+      - create_enrichment_waterfalls
+      tool_create_in_crm:
+      - create_in_crm
+      tool_create_or_update_company:
+      - create_or_update_company
+      tool_create_or_update_contact:
+      - create_or_update_contact
+      tool_create_people_database_persona:
+      - create_people_database_persona
+      tool_create_tasks:
+      - create_tasks
+      tool_create_upload_url:
+      - create_upload_url
+      tool_create_view:
+      - create_view
+      tool_create_watch_list:
+      - create_watch_list
+      tool_create_webhook:
+      - create_webhook
+      tool_crm_search_and_connect:
+      - crm_search_and_connect
+      tool_delete_campaign_folder:
+      - delete_campaign_folder
+      tool_delete_campaign_leads:
+      - delete_campaign_leads
+      tool_delete_company:
+      - delete_company
+      tool_delete_contact:
+      - delete_contact
+      tool_delete_enrichment_waterfalls:
+      - delete_enrichment_waterfalls
+      tool_delete_memory:
+      - delete_memory
+      tool_delete_people_database_persona:
+      - delete_people_database_persona
+      tool_delete_saved_search:
+      - delete_saved_search
+      tool_delete_sequence_step:
+      - delete_sequence_step
+      tool_delete_unsubscribe:
+      - delete_unsubscribe
+      tool_delete_view:
+      - delete_view
+      tool_delete_watch_list:
+      - delete_watch_list
+      tool_delete_webhook:
+      - delete_webhook
+      tool_disable_campaign_sender_channels:
+      - disable_campaign_sender_channels
+      tool_disconnect_email_account:
+      - disconnect_email_account
+      tool_disconnect_enrichment_provider:
+      - disconnect_enrichment_provider
+      tool_duplicate_campaign:
+      - duplicate_campaign
+      tool_duplicate_view:
+      - duplicate_view
+      tool_enable_campaign_sender_channels:
+      - enable_campaign_sender_channels
+      tool_find_watch_list_linkedin_urls:
+      - find_watch_list_linkedin_urls
+      tool_get_ai_variable_prompts:
+      - get_ai_variable_prompts
+      tool_get_business_context:
+      - get_business_context
+      tool_get_call_activities:
+      - get_call_activities
+      tool_get_call_details:
+      - get_call_details
+      tool_get_call_statuses:
+      - get_call_statuses
+      tool_get_campaign_details:
+      - get_campaign_details
+      tool_get_campaign_senders:
+      - get_campaign_senders
+      tool_get_campaign_sequences:
+      - get_campaign_sequences
+      tool_get_campaigns:
+      - get_campaigns
+      tool_get_campaigns_reports:
+      - get_campaigns_reports
+      tool_get_campaigns_stats:
+      - get_campaigns_stats
+      tool_get_company_contact_suggestions:
+      - get_company_contact_suggestions
+      tool_get_company_lists:
+      - get_company_lists
+      tool_get_condition_field_options:
+      - get_condition_field_options
+      tool_get_contact_fields_schema:
+      - get_contact_fields_schema
+      tool_get_contact_lists:
+      - get_contact_lists
+      tool_get_crm_import_filters:
+      - get_crm_import_filters
+      tool_get_deliverability_incidents:
+      - get_deliverability_incidents
+      tool_get_domain_dns:
+      - get_domain_dns
+      tool_get_dynamic_sender_exclusions:
+      - get_dynamic_sender_exclusions
+      tool_get_inbox_conversation:
+      - get_inbox_conversation
+      tool_get_inbox_conversations:
+      - get_inbox_conversations
+      tool_get_inbox_placement_result:
+      - get_inbox_placement_result
+      tool_get_lemleads_filters:
+      - get_lemleads_filters
+      tool_get_message_template:
+      - get_message_template
+      tool_get_self_recovery_config:
+      - get_self_recovery_config
+      tool_get_self_recovery_history:
+      - get_self_recovery_history
+      tool_get_sender_picture_status:
+      - get_sender_picture_status
+      tool_get_senders:
+      - get_senders
+      tool_get_sequence_step_sender:
+      - get_sequence_step_sender
+      tool_get_settings:
+      - get_settings
+      tool_get_snippet:
+      - get_snippet
+      tool_get_statistics:
+      - get_statistics
+      tool_get_task_content:
+      - get_task_content
+      tool_get_tasks:
+      - get_tasks
+      tool_get_team_exclusion_lists:
+      - get_team_exclusion_lists
+      tool_get_team_info:
+      - get_team_info
+      tool_get_team_overview:
+      - get_team_overview
+      tool_get_team_rules_of_engagement:
+      - get_team_rules_of_engagement
+      tool_get_unsubscribes:
+      - get_unsubscribes
+      tool_get_user_channels:
+      - get_user_channels
+      tool_get_users:
+      - get_users
+      tool_get_view_fields:
+      - get_view_fields
+      tool_get_views:
+      - get_views
+      tool_get_warmup_errors:
+      - get_warmup_errors
+      tool_get_watch_list_filter_value:
+      - get_watch_list_filter_value
+      tool_get_webhooks:
+      - get_webhooks
+      tool_import_companies_from_csv:
+      - import_companies_from_csv
+      tool_import_contacts_from_csv:
+      - import_contacts_from_csv
+      tool_launch_campaign:
+      - launch_campaign
+      tool_list_campaign_folders:
+      - list_campaign_folders
+      tool_list_domains:
+      - list_domains
+      tool_list_enrichment_providers:
+      - list_enrichment_providers
+      tool_list_enrichment_waterfalls:
+      - list_enrichment_waterfalls
+      tool_list_linkedin_profile_views_members:
+      - list_linkedin_profile_views_members
+      tool_list_mailboxes:
+      - list_mailboxes
+      tool_list_message_template_tags:
+      - list_message_template_tags
+      tool_list_message_templates:
+      - list_message_templates
+      tool_list_people_database_personas:
+      - list_people_database_personas
+      tool_list_saved_searches:
+      - list_saved_searches
+      tool_list_snippets:
+      - list_snippets
+      tool_list_voice_profiles:
+      - list_voice_profiles
+      tool_list_watch_list_filters:
+      - list_watch_list_filters
+      tool_list_watch_list_library:
+      - list_watch_list_library
+      tool_list_watch_list_signals:
+      - list_watch_list_signals
+      tool_list_watch_lists:
+      - list_watch_lists
+      tool_load_saved_search:
+      - load_saved_search
+      tool_load_skill:
+      - load_skill
+      tool_merge_companies:
+      - merge_companies
+      tool_merge_contacts:
+      - merge_contacts
+      tool_move_campaign_folder:
+      - move_campaign_folder
+      tool_move_campaigns_to_folder:
+      - move_campaigns_to_folder
+      tool_optimize_watch_lists:
+      - optimize_watch_lists
+      tool_people_database_search_count:
+      - people_database_search_count
+      tool_personalize_step_for_lead:
+      - personalize_step_for_lead
+      tool_preview_email:
+      - preview_email
+      tool_preview_sequence_update:
+      - preview_sequence_update
+      tool_propose_sequence:
+      - propose_sequence
+      tool_provision_mailboxes:
+      - provision_mailboxes
+      tool_purchase_domain:
+      - purchase_domain
+      tool_push_companies_from_people_database:
+      - push_companies_from_people_database
+      tool_read_help_center_article:
+      - read_help_center_article
+      tool_recall_memory:
+      - recall_memory
+      tool_remove_campaign_senders:
+      - remove_campaign_senders
+      tool_remove_companies_from_list:
+      - remove_companies_from_list
+      tool_remove_contacts_from_list:
+      - remove_contacts_from_list
+      tool_remove_watch_list_trigger_from_campaign:
+      - remove_watch_list_trigger_from_campaign
+      tool_rename_campaign_folder:
+      - rename_campaign_folder
+      tool_replace_campaign_senders:
+      - replace_campaign_senders
+      tool_report_unsupported_case:
+      - report_unsupported_case
+      tool_reset_enrichment_waterfalls:
+      - reset_enrichment_waterfalls
+      tool_reset_step_personalization:
+      - reset_step_personalization
+      tool_run_deliverability_audit:
+      - run_deliverability_audit
+      tool_run_inbox_placement_test:
+      - run_inbox_placement_test
+      tool_save_ai_variable_as_template:
+      - save_ai_variable_as_template
+      tool_save_business_context:
+      - save_business_context
+      tool_save_memory:
+      - save_memory
+      tool_save_people_db_search:
+      - save_people_db_search
+      tool_search_campaign_leads:
+      - search_campaign_leads
+      tool_search_companies:
+      - search_companies
+      tool_search_contacts:
+      - search_contacts
+      tool_search_domains:
+      - search_domains
+      tool_search_help_center:
+      - search_help_center
+      tool_send_task:
+      - send_task
+      tool_set_ab_variant:
+      - set_ab_variant
+      tool_set_campaign_dynamic_sender_exclusions:
+      - set_campaign_dynamic_sender_exclusions
+      tool_set_campaign_sender_strategy:
+      - set_campaign_sender_strategy
+      tool_set_campaign_state:
+      - set_campaign_state
+      tool_set_sequence_step_sender:
+      - set_sequence_step_sender
+      tool_set_team_dynamic_sender_exclusions:
+      - set_team_dynamic_sender_exclusions
+      tool_set_team_exclusion_lists:
+      - set_team_exclusion_lists
+      tool_set_view_tabs:
+      - set_view_tabs
+      tool_skip_step_for_everyone:
+      - skip_step_for_everyone
+      tool_skip_step_for_lead:
+      - skip_step_for_lead
+      tool_sync_sender_picture:
+      - sync_sender_picture
+      tool_test_email_account:
+      - test_email_account
+      tool_transfer_campaign_leads_to_list:
+      - transfer_campaign_leads_to_list
+      tool_update_ai_variable_prompt:
+      - update_ai_variable_prompt
+      tool_update_call_status:
+      - update_call_status
+      tool_update_enrichment_waterfalls:
+      - update_enrichment_waterfalls
+      tool_update_lead:
+      - update_lead
+      tool_update_lead_variables:
+      - update_lead_variables
+      tool_update_mailbox:
+      - update_mailbox
+      tool_update_saved_search:
+      - update_saved_search
+      tool_update_self_recovery_config:
+      - update_self_recovery_config
+      tool_update_sequence_step:
+      - update_sequence_step
+      tool_update_settings:
+      - update_settings
+      tool_update_task:
+      - update_task
+      tool_update_task_content:
+      - update_task_content
+      tool_update_view:
+      - update_view
+      tool_update_watch_list_signals:
+      - update_watch_list_signals
+      tool_validate_campaign_readiness:
+      - validate_campaign_readiness
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_campaign_senders:
+        label: Add campaign senders
+        approval_policy: fresh_consent_only
+      tool_add_companies_to_list:
+        label: Add companies to a CRM list
+        approval_policy: fresh_consent_only
+      tool_add_contacts_to_list:
+        label: Add contacts to a CRM list
+        approval_policy: fresh_consent_only
+      tool_add_unsubscribe:
+        label: Add entries to the unsubscribe blocklist
+        approval_policy: fresh_consent_only
+      tool_add_watch_list_trigger_to_campaign:
+        label: Add a watch list trigger to a campaign
+        approval_policy: fresh_consent_only
+      tool_associate_crm_list_to_watch_list:
+        label: Link a CRM list to a watch list
+        approval_policy: fresh_consent_only
+      tool_clear_sequence_step_sender:
+        label: Clear a sequence step's sender
+        approval_policy: fresh_consent_only
+      tool_configure_domain_dns:
+        label: Replace all DNS records or add DKIM
+        approval_policy: fresh_consent_only
+      tool_copy_campaign_leads:
+        label: Copy leads from a campaign
+        approval_policy: fresh_consent_only
+      tool_create_ai_variable_prompt:
+        label: Create a prompt for an AI variable
+        approval_policy: fresh_consent_only
+      tool_create_campaign_folder:
+        label: Create a campaign folder
+        approval_policy: fresh_consent_only
+      tool_create_campaign_with_sequence:
+        label: Create a campaign with outreach steps
+        approval_policy: fresh_consent_only
+      tool_create_company_list:
+        label: Create a company list
+        approval_policy: fresh_consent_only
+      tool_create_contact_list:
+        label: Create a contact list
+        approval_policy: fresh_consent_only
+      tool_create_enrichment_waterfalls:
+        label: Create enrichment waterfalls
+        approval_policy: fresh_consent_only
+      tool_create_in_crm:
+        label: Create CRM contacts or companies
+        approval_policy: fresh_consent_only
+      tool_create_or_update_company:
+        label: Create or update a company
+        approval_policy: fresh_consent_only
+      tool_create_or_update_contact:
+        label: Create or update a contact
+        approval_policy: fresh_consent_only
+      tool_create_people_database_persona:
+        label: Create a People Database persona
+        approval_policy: fresh_consent_only
+      tool_create_tasks:
+        label: Create tasks
+        approval_policy: fresh_consent_only
+      tool_create_upload_url:
+        label: Create a file upload URL
+        approval_policy: fresh_consent_only
+      tool_create_view:
+        label: Create a saved CRM view
+        approval_policy: fresh_consent_only
+      tool_create_watch_list:
+        label: Draft or start a paid watch list
+        approval_phrase: create a free watch-list draft or activate paid signal monitoring
+        approval_policy: fresh_consent_only
+      tool_create_webhook:
+        label: Create a webhook
+        approval_policy: fresh_consent_only
+      tool_crm_search_and_connect:
+        label: Find and link matching CRM records
+        approval_policy: fresh_consent_only
+      tool_delete_campaign_folder:
+        label: Delete a campaign folder
+        approval_policy: fresh_consent_only
+      tool_delete_campaign_leads:
+        label: Delete campaign leads permanently
+        approval_policy: fresh_consent_only
+      tool_delete_company:
+        label: Delete a company
+        approval_policy: fresh_consent_only
+      tool_delete_contact:
+        label: Delete a contact and linked records
+        approval_phrase: delete the lemlist contact and its linked leads, conversations and activity
+        approval_policy: fresh_consent_only
+      tool_delete_enrichment_waterfalls:
+        label: Delete enrichment waterfalls
+        approval_policy: fresh_consent_only
+      tool_delete_memory:
+        label: Delete saved information
+        approval_policy: fresh_consent_only
+      tool_delete_people_database_persona:
+        label: Erase a People Database persona
+        approval_phrase: delete the team's saved People Database persona permanently
+        approval_policy: fresh_consent_only
+      tool_delete_saved_search:
+        label: Delete a saved search permanently
+        approval_policy: fresh_consent_only
+      tool_delete_sequence_step:
+        label: Delete a sequence step
+        approval_policy: fresh_consent_only
+      tool_delete_unsubscribe:
+        label: Remove unsubscribe list entries
+        approval_policy: fresh_consent_only
+      tool_delete_view:
+        label: Delete a saved CRM view
+        approval_policy: fresh_consent_only
+      tool_delete_watch_list:
+        label: Delete a watch list
+        approval_policy: fresh_consent_only
+      tool_delete_webhook:
+        label: Delete a webhook
+        approval_policy: fresh_consent_only
+      tool_disable_campaign_sender_channels:
+        label: Disable a campaign sender’s channels
+        approval_policy: fresh_consent_only
+      tool_disconnect_email_account:
+        label: Disconnect an email account permanently
+        approval_policy: fresh_consent_only
+      tool_disconnect_enrichment_provider:
+        label: Disconnect an enrichment provider
+        approval_policy: fresh_consent_only
+      tool_duplicate_campaign:
+        label: Duplicate a campaign
+        approval_policy: fresh_consent_only
+      tool_duplicate_view:
+        label: Duplicate a saved CRM view
+        approval_policy: fresh_consent_only
+      tool_enable_campaign_sender_channels:
+        label: Enable a campaign sender’s channels
+        approval_policy: fresh_consent_only
+      tool_get_inbox_conversation:
+        label: View a contact’s inbox conversation
+        approval_policy: fresh_consent_only
+        response_guard: verification_codes
+      tool_import_companies_from_csv:
+        label: Import companies from CSV
+        approval_policy: fresh_consent_only
+      tool_import_contacts_from_csv:
+        label: Import contacts from CSV
+        approval_policy: fresh_consent_only
+      tool_launch_campaign:
+        label: Start sending a campaign
+        approval_policy: fresh_consent_only
+      tool_merge_companies:
+        label: Merge companies
+        approval_policy: fresh_consent_only
+      tool_merge_contacts:
+        label: Merge contacts
+        approval_policy: fresh_consent_only
+      tool_move_campaign_folder:
+        label: Move a campaign folder
+        approval_policy: fresh_consent_only
+      tool_move_campaigns_to_folder:
+        label: Move campaigns into or out of a folder
+        approval_policy: fresh_consent_only
+      tool_optimize_watch_lists:
+        label: Suggest improvements to watch lists
+        approval_policy: fresh_consent_only
+      tool_personalize_step_for_lead:
+        label: Personalize a campaign step for a lead
+        approval_policy: fresh_consent_only
+      tool_propose_sequence:
+        label: Propose an outreach sequence
+        approval_policy: fresh_consent_only
+      tool_provision_mailboxes:
+        label: Order paid team mailboxes
+        approval_policy: fresh_consent_only
+      tool_purchase_domain:
+        label: Buy or transfer a domain for a fee
+        approval_policy: fresh_consent_only
+      tool_push_companies_from_people_database:
+        label: Add People Database companies to CRM
+        approval_policy: fresh_consent_only
+      tool_remove_campaign_senders:
+        label: Remove campaign senders
+        approval_policy: fresh_consent_only
+      tool_remove_companies_from_list:
+        label: Remove companies from a CRM list
+        approval_policy: fresh_consent_only
+      tool_remove_contacts_from_list:
+        label: Remove contacts from a CRM list
+        approval_policy: fresh_consent_only
+      tool_remove_watch_list_trigger_from_campaign:
+        label: Remove a campaign's watch-list trigger
+        approval_policy: fresh_consent_only
+      tool_rename_campaign_folder:
+        label: Rename or recolor a campaign folder
+        approval_policy: fresh_consent_only
+      tool_replace_campaign_senders:
+        label: Replace all senders for a campaign
+        approval_policy: fresh_consent_only
+      tool_report_unsupported_case:
+        label: Report an unsupported request to lemlist
+        approval_policy: fresh_consent_only
+      tool_reset_enrichment_waterfalls:
+        label: Reset enrichment waterfalls
+        approval_policy: fresh_consent_only
+      tool_reset_step_personalization:
+        label: Reset step personalization
+        approval_policy: fresh_consent_only
+      tool_run_inbox_placement_test:
+        label: Send an inbox placement test email
+        approval_policy: fresh_consent_only
+      tool_save_ai_variable_as_template:
+        label: Save an AI variable as a template
+        approval_policy: fresh_consent_only
+      tool_save_business_context:
+        label: Save business context
+        approval_policy: fresh_consent_only
+      tool_save_memory:
+        label: Save information for future chats
+        approval_policy: fresh_consent_only
+      tool_save_people_db_search:
+        label: Save a People Database search
+        approval_policy: fresh_consent_only
+      tool_send_task:
+        label: Send a message or finish a campaign task
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_set_ab_variant:
+        label: Set an A/B test variant
+        approval_policy: fresh_consent_only
+      tool_set_campaign_dynamic_sender_exclusions:
+        label: Set campaign dynamic sender exclusions
+        approval_policy: fresh_consent_only
+      tool_set_campaign_sender_strategy:
+        label: Set a campaign's sender strategy
+        approval_policy: fresh_consent_only
+      tool_set_campaign_state:
+        label: Resume, pause or archive campaigns
+        approval_phrase: resume, pause, archive or restore the selected campaigns
+        approval_policy: fresh_consent_only
+      tool_set_sequence_step_sender:
+        label: Assign a sender to a sequence step
+        approval_policy: fresh_consent_only
+      tool_set_team_dynamic_sender_exclusions:
+        label: Set team dynamic sender exclusions
+        approval_policy: fresh_consent_only
+      tool_set_team_exclusion_lists:
+        label: Set team exclusion lists
+        approval_policy: fresh_consent_only
+      tool_set_view_tabs:
+        label: Set the tabs shown in a view
+        approval_policy: fresh_consent_only
+      tool_skip_step_for_everyone:
+        label: Skip a step for all leads permanently
+        approval_phrase: skip the step permanently for every current and future campaign lead
+        approval_policy: fresh_consent_only
+      tool_skip_step_for_lead:
+        label: Skip a campaign step for selected leads
+        approval_policy: fresh_consent_only
+      tool_sync_sender_picture:
+        label: Sync sender photos to mailboxes
+        approval_policy: fresh_consent_only
+      tool_transfer_campaign_leads_to_list:
+        label: Add all campaign leads to a list
+        approval_policy: fresh_consent_only
+      tool_update_ai_variable_prompt:
+        label: Update the prompt for an AI variable
+        approval_policy: fresh_consent_only
+      tool_update_call_status:
+        label: Update a call’s status
+        approval_policy: fresh_consent_only
+      tool_update_enrichment_waterfalls:
+        label: Update enrichment waterfalls
+        approval_policy: fresh_consent_only
+      tool_update_lead:
+        label: Update a lead
+        approval_policy: fresh_consent_only
+      tool_update_lead_variables:
+        label: Update lead variables
+        approval_policy: fresh_consent_only
+      tool_update_mailbox:
+        label: Update a mailbox
+        approval_policy: fresh_consent_only
+      tool_update_saved_search:
+        label: Update a saved search
+        approval_policy: fresh_consent_only
+      tool_update_self_recovery_config:
+        label: Update automatic recovery settings
+        approval_policy: fresh_consent_only
+      tool_update_sequence_step:
+        label: Edit a campaign step or its recipients
+        approval_phrase: change the step's future messages, CC recipients or webhook address, even on a running campaign
+        approval_policy: fresh_consent_only
+      tool_update_settings:
+        label: Change sending and sharing settings
+        approval_phrase: change campaign or mailbox settings, including a public sequence share link, auto-launch and warmup sending
+        approval_policy: fresh_consent_only
+      tool_update_task:
+        label: Update tasks or post a LinkedIn comment
+        approval_phrase: update the selected tasks, posting the approved LinkedIn comment if its task is marked done
+        approval_policy: fresh_consent_only
+      tool_update_task_content:
+        label: Update task content
+        approval_policy: fresh_consent_only
+      tool_update_view:
+        label: Update a saved CRM view
+        approval_policy: fresh_consent_only
+      tool_update_watch_list_signals:
+        label: Update watch list signals
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_calculate_infrastructure:
+        label: Estimate mailbox capacity for a campaign
+      tool_check_domain_health:
+        label: Check domain health
+        approval_policy: fresh_consent_only
+      tool_find_watch_list_linkedin_urls:
+        label: Find watch list LinkedIn URLs
+        approval_policy: fresh_consent_only
+      tool_get_ai_variable_prompts:
+        label: View AI variable prompts
+      tool_get_business_context:
+        label: View business context
+      tool_get_call_activities:
+        label: View call activities
+        response_guard: disabled
+      tool_get_call_details:
+        label: View call details
+        response_guard: disabled
+      tool_get_call_statuses:
+        label: View call statuses
+      tool_get_campaign_details:
+        label: View campaign details
+      tool_get_campaign_senders:
+        label: View campaign senders
+      tool_get_campaign_sequences:
+        label: View campaign sequences
+      tool_get_campaigns:
+        label: View campaigns
+      tool_get_campaigns_reports:
+        label: View lifetime reports for campaigns
+      tool_get_campaigns_stats:
+        label: View campaign statistics
+      tool_get_company_contact_suggestions:
+        label: View company contact suggestions
+      tool_get_company_lists:
+        label: View company lists
+      tool_get_condition_field_options:
+        label: View condition field options
+      tool_get_contact_fields_schema:
+        label: View contact field definitions
+      tool_get_contact_lists:
+        label: View contact lists
+      tool_get_crm_import_filters:
+        label: View CRM import filters
+      tool_get_deliverability_incidents:
+        label: View deliverability incidents
+      tool_get_domain_dns:
+        label: View a domain’s DNS records
+      tool_get_dynamic_sender_exclusions:
+        label: View dynamic sender exclusions
+      tool_get_inbox_conversations:
+        label: View inbox conversations
+        response_guard: verification_codes
+      tool_get_inbox_placement_result:
+        label: View inbox placement test results
+      tool_get_lemleads_filters:
+        label: View People Database search filters
+      tool_get_message_template:
+        label: View a message template
+      tool_get_self_recovery_config:
+        label: View automatic recovery settings
+      tool_get_self_recovery_history:
+        label: View automatic recovery history
+      tool_get_sender_picture_status:
+        label: View sender picture status
+      tool_get_senders:
+        label: View senders
+      tool_get_sequence_step_sender:
+        label: View a sequence step's sender
+      tool_get_settings:
+        label: View campaign or mailbox settings
+      tool_get_snippet:
+        label: View a saved snippet
+      tool_get_statistics:
+        label: View mailbox warmup statistics
+      tool_get_task_content:
+        label: View task content
+      tool_get_tasks:
+        label: View tasks
+      tool_get_team_exclusion_lists:
+        label: View team exclusion lists
+      tool_get_team_info:
+        label: View team information
+      tool_get_team_overview:
+        label: Count team campaigns by status
+      tool_get_team_rules_of_engagement:
+        label: View team rules of engagement
+      tool_get_unsubscribes:
+        label: View the unsubscribe blocklist
+      tool_get_user_channels:
+        label: View user channels
+      tool_get_users:
+        label: View users
+      tool_get_view_fields:
+        label: List the fields available in a CRM view
+      tool_get_views:
+        label: List saved CRM views
+      tool_get_warmup_errors:
+        label: View warmup errors
+      tool_get_watch_list_filter_value:
+        label: View available watch list filter values
+      tool_get_webhooks:
+        label: View webhooks
+      tool_list_campaign_folders:
+        label: List campaign folders
+      tool_list_domains:
+        label: List domains
+      tool_list_enrichment_providers:
+        label: List enrichment providers
+      tool_list_enrichment_waterfalls:
+        label: List enrichment waterfalls
+      tool_list_linkedin_profile_views_members:
+        label: List members with LinkedIn view tracking
+      tool_list_mailboxes:
+        label: List mailboxes
+      tool_list_message_template_tags:
+        label: List message template tags
+      tool_list_message_templates:
+        label: List message templates
+      tool_list_people_database_personas:
+        label: List people database personas
+      tool_list_saved_searches:
+        label: List saved searches
+      tool_list_snippets:
+        label: List snippets
+      tool_list_voice_profiles:
+        label: List LinkedIn voice note profiles
+      tool_list_watch_list_filters:
+        label: List watch list filters
+      tool_list_watch_list_library:
+        label: Browse the watch list library
+      tool_list_watch_list_signals:
+        label: List watch list signals
+      tool_list_watch_lists:
+        label: List watch lists
+      tool_load_saved_search:
+        label: Load a saved search
+      tool_load_skill:
+        label: View lemlist workflow instructions
+      tool_people_database_search_count:
+        label: Count matching leads or companies
+      tool_preview_email:
+        label: Preview an email
+      tool_preview_sequence_update:
+        label: Preview changes to a campaign sequence
+      tool_read_help_center_article:
+        label: Read a help center article
+      tool_recall_memory:
+        label: Recall information from earlier chats
+      tool_run_deliverability_audit:
+        label: Run a deliverability audit
+      tool_search_campaign_leads:
+        label: Search campaign leads
+        response_guard: disabled
+      tool_search_companies:
+        label: Search companies
+      tool_search_contacts:
+        label: Search contacts
+      tool_search_domains:
+        label: Search domains
+      tool_search_help_center:
+        label: Search the help center
+      tool_test_email_account:
+        label: Test an email account connection
+        approval_policy: fresh_consent_only
+      tool_validate_campaign_readiness:
+        label: Check if a campaign can launch
+surrogation:
+  name: lemlist
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - app.lemlist.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with lemlist
+    text: Muse will access things like campaign reply rates, leads who replied and sending-domain deliverability,
+      and can launch campaigns and buy sending domains billed to your lemlist account.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve
+      AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+      united_kingdom:
+        omit: true
+      country_br:
+        omit: true
+      country_au:
+        omit: true
+  - Muse will exchange info with lemlist. To learn more, view their [terms](https://www.lemlist.com/legal/terms)
+    and [privacy policy](https://www.lemlist.com/legal/privacy-policy).

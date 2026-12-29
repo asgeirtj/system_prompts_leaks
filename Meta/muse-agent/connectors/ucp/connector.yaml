@@ -1,0 +1,23 @@
+id: ucp
+wire_id: shopify-ucp
+title: "UCP"
+description: "Find, price and buy eligible UCP products from Meta Catalog through direct checkout and optional carts, paid with a connected wallet, track the order, and cancel an open checkout."
+aliases: [shopify_ucp, shopify-ucp]
+include_in_prompt: true
+features:
+  # Every Poppy use of UCP: the browser's store check and its route to the
+  # Poppy agent, ucp.catalog and the store capture its reads make for
+  # checkout by BrowserTask, and the PAP Session on UCP requests.
+  # Confidential VMs refuse all of it in code.
+  poppy-ucp:
+    gk: hatch_poppy_ucp
+    methods: []
+  # A Poppy agent building a UCP cart at the store it read (ucp.cart) and
+  # handing it to Muse's checkout (ucp.checkout). Needs poppy-ucp too; off,
+  # Poppy only reads the catalog and Muse handles the purchase as before.
+  poppy-cart:
+    gk: hatch_poppy_cart
+    methods: []
+require_auth: false
+availability:
+  confidential_vm: true

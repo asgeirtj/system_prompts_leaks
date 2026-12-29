@@ -1,0 +1,186 @@
+connector: secondpage
+icon: secondpage
+version: 1
+display_name: SecondPage
+description: Publish pages, slide decks, and live-data dashboards from your SecondPage organization
+cli:
+  binary: secondpage-connector-cli
+  skill: secondpage
+auth:
+  provider: secondpage
+  required: true
+  mcp:
+    endpoint: https://mcp.secondpage.cc/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://clerk.secondpage.cc/oauth/authorize
+      token_url: https://clerk.secondpage.cc/oauth/token
+      token_endpoint_auth_method: none
+      scope: offline_access openid
+      registration_url: https://clerk.secondpage.cc/oauth/register
+      resource: https://mcp.secondpage.cc/mcp
+    tool_names:
+      tool_add_comment:
+      - add_comment
+      tool_add_page_people:
+      - add_page_people
+      tool_change_page_roles:
+      - change_page_roles
+      tool_complete_media_upload:
+      - complete_media_upload
+      tool_configure_connection_data:
+      - configure_connection_data
+      tool_create_media_upload:
+      - create_media_upload
+      tool_create_page:
+      - create_page
+      tool_delete_page:
+      - delete_page
+      tool_export_page:
+      - export_page
+      tool_get_connection_schema:
+      - get_connection_schema
+      tool_get_organization_context:
+      - get_organization_context
+      tool_list_agents:
+      - list_agents
+      tool_list_connections:
+      - list_connections
+      tool_list_pages:
+      - list_pages
+      tool_load_secondpage_skill:
+      - load_secondpage_skill
+      tool_prepare_deck:
+      - prepare_deck
+      tool_preview_connection_render:
+      - preview_connection_render
+      tool_read_comments:
+      - read_comments
+      tool_read_page:
+      - read_page
+      tool_read_page_access:
+      - read_page_access
+      tool_read_page_analytics:
+      - read_page_analytics
+      tool_remove_page_people:
+      - remove_page_people
+      tool_request_organization_switch:
+      - request_organization_switch
+      tool_set_page_link:
+      - set_page_link
+      tool_set_page_visibility:
+      - set_page_visibility
+      tool_update_page:
+      - update_page
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_comment:
+        label: Add Comment
+        approval_policy: fresh_consent_only
+      tool_add_page_people:
+        label: Add Page People
+        approval_policy: fresh_consent_only
+      tool_change_page_roles:
+        label: Change Page Roles
+        approval_policy: fresh_consent_only
+      tool_complete_media_upload:
+        label: Complete Media Upload
+        approval_policy: fresh_consent_only
+      tool_configure_connection_data:
+        label: Configure Connection Data
+        approval_policy: fresh_consent_only
+      tool_create_media_upload:
+        label: Create Media Upload
+        approval_policy: fresh_consent_only
+      tool_create_page:
+        label: Create Page
+        approval_policy: fresh_consent_only
+      tool_delete_page:
+        label: Delete Page
+        approval_policy: fresh_consent_only
+      tool_load_secondpage_skill:
+        label: Load SecondPage Authoring Contract
+        approval_policy: fresh_consent_only
+      tool_remove_page_people:
+        label: Remove Page People
+        approval_policy: fresh_consent_only
+      tool_set_page_link:
+        label: Set Page Link
+        approval_policy: fresh_consent_only
+      tool_set_page_visibility:
+        label: Set Page Visibility
+        approval_policy: fresh_consent_only
+      tool_update_page:
+        label: Update Page
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_export_page:
+        label: Export Page
+      tool_get_connection_schema:
+        label: Get Connection Schema
+      tool_get_organization_context:
+        label: Get Organization Context
+      tool_list_agents:
+        label: List Agents
+      tool_list_connections:
+        label: List Connections
+      tool_list_pages:
+        label: List Pages
+      tool_prepare_deck:
+        label: Prepare Deck
+      tool_preview_connection_render:
+        label: Preview Connection Render
+      tool_read_comments:
+        label: Read Comments
+      tool_read_page:
+        label: Read Page
+      tool_read_page_access:
+        label: Read Page Access
+      tool_read_page_analytics:
+        label: Read Page Analytics
+      tool_request_organization_switch:
+        label: Request Organization Switch
+surrogation:
+  name: secondpage
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - clerk.secondpage.cc
+  - mcp.secondpage.cc
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with SecondPage
+    text: Muse will access things like your SecondPage pages, comments, media, data sources and analytics,
+      and can create, update, delete and share pages and manage who can view them.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with SecondPage. To learn more, view their [terms](https://secondpage.cc/terms)
+    and [privacy policy](https://secondpage.cc/privacy).

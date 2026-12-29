@@ -1,0 +1,10 @@
+id: litehost
+title: "Litehost"
+description: "Litehost lets you publish shareable links directly from the assistant. Turn any HTML, Markdown, or image into a live web page, upload a PDF or deck for a client-ready link, protect pages with a password, update content while keeping the same URL, generate a QR code for print, and check when and where a link was opened. A free Litehost account is required; some features need a paid plan."
+aliases: [litehost-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

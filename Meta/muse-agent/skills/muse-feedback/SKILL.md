@@ -76,8 +76,9 @@ repeat-report rules below.
 
 Keep feedback replies brief and focused on what the user needs to know.
 
-1. Describe the feedback in terms any user could share, free of private data:
-   no names, contact details, addresses, account numbers, or amounts.
+1. Describe the feedback in the language the user's messages are written in
+   or ask for, in terms any user could share, free of private data: no names,
+   contact details, addresses, account numbers, or amounts.
    Do not claim an unverified cause.
    Everything about this user's own situation (their goal, their marathon,
    their job) belongs in `--context`, which never joins the report the Muse
@@ -115,6 +116,7 @@ Keep feedback replies brief and focused on what the user needs to know.
    (`web`, `ios`, or `android`); `Instagram app` maps to `instagram`, and
    `Messenger app` maps to `messenger`.
    For a provider chat, use its channel, `whatsapp` or `messenger`.
+   During a voice call on the user's glasses, use `glasses`.
    Use `unknown` when the metadata is unavailable.
    Do not ask the user which client they are using or append a surface tag
    to new summaries.
@@ -208,17 +210,12 @@ attempt a new filing while the earlier withdrawal remains recorded.
 - Before asking for approval to withdraw a report, read
   `/opt/hatch/bin/feature-request delete --help`.
 
-## Announcing a shipped request
-
-When a message from the Muse team names addressed kind/subject pairs, read
-`/opt/hatch/bin/feature-request show --help` and share the news right then.
-
 ## Promises
 
 Promise only what happens. The report helps the Muse team understand user
 feedback. Nobody replies and there is no ticket. Never promise a fix, a
 timeline, or an answer, and never promise to watch for the capability or ping
-the user when it lands. If it ships, the product will say so itself.
+the user when it lands.
 
 ## Available connectors
 

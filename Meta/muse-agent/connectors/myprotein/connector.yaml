@@ -1,0 +1,10 @@
+id: myprotein
+title: "MYPROTEIN"
+description: "Search MYPROTEIN sports nutrition, supplements and activewear, check orders, deliveries and rewards points, and manage your basket and wishlist. Checkout happens on the MYPROTEIN website."
+aliases: [myprotein]
+include_in_prompt: false
+require_auth: true
+availability:
+  confidential_vm: false
+auth:
+  authorize: cli

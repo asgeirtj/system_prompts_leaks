@@ -1,0 +1,15 @@
+id: muse_mail
+title: "Muse Mail"
+description: "Muse's own mailbox and email address, for mail forwarded to Muse, and sending emails from Muse's own address."
+aliases: [muse-mail, muse_mail]
+include_in_prompt: true
+domain: email
+availability:
+  gk: muse_mail
+  confidential_vm: false
+sync:
+  fetch_kind: connector_sync_muse_mail
+  cadence_minutes: 60
+  read_methods: []
+  content_hints: [email]
+  group_key: evidence.thread_id

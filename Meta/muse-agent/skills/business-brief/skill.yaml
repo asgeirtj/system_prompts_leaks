@@ -1,0 +1,7 @@
+name: business_brief
+title: "Business Brief"
+description: "A short brief on what needs attention for one business: one dated finding from its Page, Instagram, ads or connected apps, and one next step. Use it when an owner with a Facebook Page, Instagram professional account or Meta Business account that's connected or mentioned in chat asks what is going on with their business, wants a morning update or a daily summary for their shop, or asks for a daily or weekly brief; it can also set up a recurring brief once the owner approves a schedule. On a schedule the business must already be in context; in a chat the skill asks which business to use."
+category: "Business"
+include_in_prompt: false
+availability:
+  confidential_vm: false

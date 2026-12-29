@@ -1,0 +1,10 @@
+id: prophecy_ai
+title: "Prophecy AI"
+description: "Prophecy AI connects your Muse conversations to schedules, standings, lineups, team and player stats, and box scores across MLB, NFL, NBA, and NHL. Ask about a player's recent hitting form, check which teams are climbing the standings, dig into last night's box score, or look up batter-vs-pitcher matchups — all through natural conversation. A Prophecy AI membership and sign-in are required."
+aliases: [prophecy-ai-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,107 @@
+connector: cutwrap
+icon: cutwrap
+version: 1
+display_name: CutWrap
+description: Review content waiting for approval and prepare ads in CutWrap.
+cli:
+  binary: cutwrap-connector-cli
+  skill: cutwrap
+auth:
+  provider: cutwrap
+  required: true
+  mcp:
+    endpoint: https://lessons.cutwrap.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://lessons.cutwrap.com/authorize
+      token_url: https://lessons.cutwrap.com/token
+      token_endpoint_auth_method: none
+      scope: cutwrap
+      registration_url: https://lessons.cutwrap.com/register
+      resource: https://lessons.cutwrap.com/mcp
+    tool_names:
+      tool_add_to_board:
+      - add_to_board
+      tool_ads_draft:
+      - ads_draft
+      tool_ads_list:
+      - ads_list
+      tool_get_workspace:
+      - get_workspace
+      tool_inbox_accounts:
+      - inbox_accounts
+      tool_inbox_add:
+      - inbox_add
+      tool_list_boards:
+      - list_boards
+      tool_posts_waiting:
+      - posts_waiting
+      tool_read_board:
+      - read_board
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_to_board:
+        label: Add a card to a board
+        approval_policy: fresh_consent_only
+      tool_ads_draft:
+        label: Draft an ad for approval
+        approval_policy: fresh_consent_only
+      tool_inbox_add:
+        label: Add social messages to the inbox
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_ads_list:
+        label: List ads and their results
+      tool_get_workspace:
+        label: Read the CutWrap workspace overview
+      tool_inbox_accounts:
+        label: List social accounts and weekly views
+      tool_list_boards:
+        label: List boards
+      tool_posts_waiting:
+        label: List posts awaiting approval
+      tool_read_board:
+        label: Read a board
+surrogation:
+  name: cutwrap
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - lessons.cutwrap.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with CutWrap
+    text: Muse will access things like your workspace, boards, ads and posts awaiting approval, and can
+      add ideas to boards, add inbox entries and draft ads.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with CutWrap. To learn more, view their [terms](https://cutwrap.com/terms)
+    and [privacy policy](https://cutwrap.com/privacy).

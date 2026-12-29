@@ -1,0 +1,10 @@
+id: workouter
+title: "Workouter"
+description: "Workouter lets you build and manage structured workouts and deliver them to your Apple Watch. You can list your saved workouts, create single-goal workouts (time, distance, energy, or open) or interval workouts with warm-up and cooldown steps across a wide range of activities, and check your weekly creation quota. Workouts can be pushed to a registered Apple Watch, sent to a linked Garmin device, or retrieved as a link you can open in the Workouter iPhone app. Requires a Workouter Pro account."
+aliases: [workouter-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

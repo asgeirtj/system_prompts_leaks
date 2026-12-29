@@ -1,0 +1,10 @@
+id: chavruti
+title: "Chavruti • חַבְרוּתִי"
+description: "Study Jewish texts and Hebrew with Chavruti. Muse can read Tanakh, Mishnah, Talmud, Rashi and the siddur with you word by word, track what you know, and run spaced review. You can follow daily cycles, learn the aleph-bet, check the Hebrew calendar and set reminders. You can also start, join or leave study groups, get invite codes, and leave notes and replies for group members."
+aliases: [chavruti-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

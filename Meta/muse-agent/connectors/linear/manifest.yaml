@@ -1,0 +1,198 @@
+version: 1
+metadata:
+  visible_in_settings: true
+auth:
+  provider: linear
+  required: true
+  mcp:
+    endpoint: https://mcp.linear.app/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.linear.app/authorize
+      token_url: https://mcp.linear.app/token
+      registration_url: https://mcp.linear.app/register
+      revoke_url: https://mcp.linear.app/token
+      scope: read
+      resource: https://mcp.linear.app/mcp
+    # Keep the provider-owned catalogue fail closed. New tools must be reviewed
+    # before they can inherit a Sentinel permission. The `save_*` tools create
+    # under the method listed here and update under the matching `.manage`
+    # method when the call carries an `id`; the hosted provider selects it.
+    tool_names:
+      issues.read: [list_issues, get_issue, list_comments]
+      projects.read: [list_projects, get_project]
+      documents.read: [list_documents, get_document, search_documentation]
+      workspace.read: [list_teams, get_team, list_users, get_user, list_cycles, list_issue_labels, list_issue_statuses, get_issue_status, list_project_labels]
+      issues.create: [save_issue]
+      projects.create: [save_project]
+      comments.create: [save_comment]
+      # Linear still advertises the deprecated create-only alias.
+      labels.create: [save_issue_label, create_issue_label]
+    cli:
+      about: Use Linear's official remote MCP server
+      display_name: Linear
+      list_tools_method: workspace.read
+      commands:
+        status: {about: Check OAuth state or whether the grant covers one command, for_command: true}
+        authorize-url: {about: Generate an OAuth authorization URL}
+        exchange-code: {about: Exchange an OAuth authorization code for tokens}
+        refresh: {about: Refresh the stored access token}
+        disconnect: {about: Delete the stored OAuth connection}
+        list-tools: {about: "List the live MCP tools, schemas, and reviewed capabilities needing access"}
+        call-tool: {about: Call a reviewed tool from the official MCP server}
+      authorize:
+        send_scope: true
+        registration_scope: read write
+      tool_errors: verdict
+      approval:
+        actions:
+          create_issue_label: Create a Linear issue label
+        labels:
+          id: ID
+          issueid: Issue
+          projectid: Project
+          teamid: Team
+          assigneeid: Assignee
+          parentid: Parent issue
+          duedate: Due date
+          description: Content
+          body: Content
+          comment: Content
+        semantic:
+          title: title
+          name: title
+          description: body
+          body: body
+          comment: body
+          text: body
+          assignee: recipient
+          assigneeid: recipient
+          state: status
+          status: status
+          priority: status
+        priority:
+          id: 0
+          issueid: 0
+          projectid: 0
+          teamid: 0
+          assigneeid: 0
+          parentid: 0
+          title: 1
+          name: 1
+          description: 3
+          body: 3
+          comment: 3
+          text: 3
+        named_keys: [issueid, parentid, projectid, teamid, assigneeid, id]
+        enrich:
+          lookups:
+            - {keys: [issueid, parentid], tool: get_issue, param: id}
+            - {keys: [projectid], tool: get_project, param: query}
+            - {keys: [teamid], tool: get_team, param: query}
+            - {keys: [assigneeid], tool: get_user, param: query}
+          name_match:
+            id_keys: [id, identifier]
+            name_keys: [name, title, displayName, email]
+          share_session: true
+connector: linear
+category: business
+display_name: Linear
+description: Plan, build and manage projects
+icon: linear
+request_quota:
+  mode: shadow
+  workers: [linear]
+  queries_per_minute: 50
+  burst: 10
+cli:
+  binary: linear
+  skill: linear
+  service: linear
+declarable_scopes: &all_scopes
+  - read
+  - write
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    methods:
+      workspace.read:
+        label: Read workspace metadata
+        approval_phrase: read workspace metadata in Linear
+        requires_scopes: &read_access
+          - read
+      issues.read:
+        label: Read issues and comments
+        approval_phrase: read issues and comments in Linear
+        requires_scopes: *read_access
+      projects.read:
+        label: Read projects
+        approval_phrase: read projects in Linear
+        requires_scopes: *read_access
+      documents.read:
+        label: Read documents and documentation
+        approval_phrase: read documents in Linear
+        requires_scopes: *read_access
+  write:
+    default: ask
+    label: Write permissions
+    methods:
+      issues.create:
+        label: Create issues
+        approval_phrase: create issues in Linear
+        requires_scopes: &write_access
+          - read write
+      issues.manage:
+        label: Update issues
+        approval_phrase: update issues in Linear
+        requires_scopes: *write_access
+      projects.create:
+        label: Create projects
+        approval_phrase: create projects in Linear
+        requires_scopes: *write_access
+      projects.manage:
+        label: Update projects
+        approval_phrase: update projects in Linear
+        requires_scopes: *write_access
+      comments.create:
+        label: Post comments
+        approval_phrase: post comments in Linear
+        requires_scopes: *write_access
+      comments.manage:
+        label: Update comments
+        approval_phrase: update comments in Linear
+        requires_scopes: *write_access
+      labels.create:
+        label: Create issue labels
+        approval_phrase: create issue labels in Linear
+        requires_scopes: *write_access
+      labels.manage:
+        label: Update issue labels
+        approval_phrase: update issue labels in Linear
+        requires_scopes: *write_access
+commands:
+  status: null
+  authorize-url: null
+  exchange-code: null
+  refresh: null
+  disconnect: null
+  list-tools: workspace.read
+  # Each reviewed provider tool selects its own method at runtime.
+  call-tool: null
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Linear"
+      text: "Muse will access things like projects, issues, comments and member info."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "The first connection requests read-only access. You can add write access in Settings when you want Muse to create or update Linear work; those actions still require approval."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Linear. To learn more, view their [terms](https://linear.app/terms) and [privacy policy](https://linear.app/privacy)."

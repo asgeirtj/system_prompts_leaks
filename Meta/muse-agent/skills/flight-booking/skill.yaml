@@ -1,0 +1,26 @@
+name: flight_booking
+title: "Flight Booking"
+description: "Find and book the best complete flight for the requested cabin: search available connected flight inventory first, use Google Flights when no flight connector is available, coverage is incomplete or the user asks, and book through a connector or the airline site on verified total price and travel time."
+category: "Travel and local plans"
+include_in_prompt: true
+availability:
+  confidential_vm: true
+cli:
+  binary: flights
+foreground_waits:
+  # `flights recheck` ends the second-look command `flights merge` prints: up
+  # to three `duffel search` runs at once, each under `timeout 25` (which
+  # hides them from Duffel's own `search` wait), then the routing, which
+  # takes well under a second. The flight list waits for it, so the default
+  # yield would detach it and push the list into a later turn.
+  recheck: 40
+  # `flights search` runs every flight connector of a trip at once and stops
+  # whatever is still running at 75 seconds (gflights' `SEARCH_DEADLINE`), so
+  # it waits that long and a moment more for the merge. The binary ships on
+  # every VM.
+  search: 80
+  # `flights awards` runs its seats.aero searches one after another and stops
+  # at 75 seconds (gflights' `SEARCH_DEADLINE`), so it waits that long and a
+  # moment more for the comparison, which goes in the same reply as the flight
+  # list.
+  awards: 80

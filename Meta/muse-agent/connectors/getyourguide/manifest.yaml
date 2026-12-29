@@ -1,0 +1,63 @@
+version: 1
+connector: getyourguide
+display_name: GetYourGuide
+icon: getyourguide
+description: Search GetYourGuide activities, check availability and prices, and get booking links.
+metadata:
+  visible_in_settings: false
+auth:
+  provider: getyourguide
+  required: false
+  mcp:
+    protocol_version: "2025-11-25"
+    persistent_session: false
+    stateless: true
+    cagi:
+      path: /apis/mcp-muse
+    tool_names:
+      travel.read:
+        - search_activities
+        - get_availability
+        - get_price_breakdown
+        - get_booking_link
+cli:
+  binary: getyourguide
+  skill: getyourguide
+# Partner-confirmed 100 req/min on the Muse endpoint. Each tool call costs
+# one admitted request, so burst 12 covers three full search, availability,
+# price, booking-link flows.
+request_quota:
+  mode: enforce
+  workers: [getyourguide]
+  queries_per_minute: 15
+  burst: 12
+  queries_per_hour: 90
+actions:
+  read:
+    default: allow
+    label: Read
+    methods:
+      travel.read:
+        label: Search activities, check prices and get booking links
+        approval_phrase: search GetYourGuide activities, check prices and get booking links
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Find experiences with GetYourGuide"
+      text: "Muse can search tours, tickets and activities, and check availability and prices."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Confirm important details"
+      text: "Availability, prices and cancellation terms can change. Confirm them on GetYourGuide before you book."
+  callout_title: "Non-confidential connector"
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        confidential_vm:
+          text: "GetYourGuide works by connecting through Meta, which means the info exchanged is visible to Meta. [Learn more](https://muse.ai/privacy)"
+          placement: callout
+        european_region:
+          omit: true
+    - "Muse will exchange info with GetYourGuide. To learn more, view their [terms](https://www.getyourguide.com/c/general-terms-and-conditions) and [privacy policy](https://www.getyourguide.com/c/privacy-policy)."

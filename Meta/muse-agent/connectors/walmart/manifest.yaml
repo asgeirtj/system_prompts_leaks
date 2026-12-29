@@ -1,0 +1,172 @@
+version: 1
+gating:
+  allowed_countries: [US]
+metadata:
+  visible_in_settings: true
+connector: walmart
+display_name: Walmart
+icon: walmart
+description: Search Walmart, ask Sparky, build a Walmart cart and place orders you approve
+shopping:
+  website: https://www.walmart.com
+  product_details: true
+  cart: true
+  checkout: agentic
+  cart_checkout: true
+  add_to_cart_variants: true
+  edit_cart: true
+# Per-account limits: Sentinel enforces `orders`
+# (hatch-sentinel/docs/checkout-handoff.md) and authd `linked_accounts`
+# (hatch-engine/crates/hatch-authd/docs/connector-oauth.md). Normal buyers rarely exceed either.
+connector_limits:
+  orders:
+    per_hour: 5
+    per_day: 10
+  linked_accounts:
+    per_hour: 3
+    per_day: 5
+request_quota:
+  mode: shadow
+  workers: [walmart]
+  # Walmart allows 30 requests per minute per MCP session.
+  queries_per_minute: 30
+  burst: 10
+cli:
+  binary: walmart
+  skill: walmart
+auth:
+  provider: walmart
+  required: true
+  # Walmart's signed-in client (`muse-registered-client`). Public; CAGI holds
+  # the secret and the same id as HATCH_WALMART_PROD_OAUTH_CLIENT_ID.
+  client_id: "3750541f-f3a3-4987-a39d-322c36381c16"
+  mcp:
+    # Guests go through CAGI's walmart_prod connector, which injects a
+    # per-instance client_credentials token.
+    endpoint: https://sparky-mcp.walmart.com
+    protocol_version: "2025-06-18"
+    # The cart and Sparky's conversation live on the MCP session, so each user
+    # keeps one.
+    persistent_session: true
+    headers:
+      # Walmart discloses search_products and get_product_details only to
+      # clients that send this. CAGI forwards it on guest calls.
+      ENABLE_SEARCH_PRODUCTS: "true"
+    guest:
+      cagi:
+        connector: walmart_prod
+        path: /
+    instance_ref:
+      header: X-Personal-Agent-Id
+    oauth:
+      type: oauth
+      authorization_url: https://sparky-mcp.walmart.com/oauth/authorize
+      token_url: https://sparky-mcp.walmart.com/oauth/token
+      resource: https://sparky-mcp.walmart.com
+      # The scopes Walmart registered for the signed-in client.
+      scope: openid offline_access email
+      # Local PKCE only: CAGI's walmart_prod surface exchanges and refreshes
+      # with the client secret (HTTP Basic), adding the instance and resource.
+      token_endpoint_auth_method: none
+      cagi_broker: walmart_prod
+    tool_names:
+      # Walmart confirms Sparky only answers: it changes no cart or order.
+      shopping.read:
+        - search_products
+        - get_product_details
+        - get_cart
+        - get_mandate
+        - ask_sparky
+      cart.prepare:
+        - update_cart
+        - remove_item_from_cart
+      # Not read-only: each call can replace Walmart's cached slots and its
+      # pending quote, but none charges the user.
+      checkout.prepare:
+        - get_fulfillment_methods
+        - get_fulfillment_slots
+        - request_checkout
+        - update_tipping
+      # Places Walmart's pending quote; the card shows the last quote
+      # request_checkout returned (hatch-mcp-connector/src/checkout.rs).
+      order.place:
+        - complete_checkout
+surrogation:
+  name: walmart
+  schema: oauth
+  mode: direct_oauth
+  privsep: true
+  hosts:
+    - sparky-mcp.walmart.com
+  token_proxy:
+    - field: credentials.access_token
+      placement: bearer_header
+  stripped:
+    - credentials.refresh_token
+  token_refresh:
+    - path: /oauth/token
+actions:
+  read:
+    default: allow
+    label: Read permissions
+    response_guard: disabled
+    methods:
+      shopping.read:
+        label: Search products and view your cart
+        approval_phrase: search Walmart and view your cart
+  write:
+    default: ask
+    label: Write permissions
+    response_guard: disabled
+    methods:
+      cart.prepare:
+        default: allow
+        label: Edit your Walmart cart
+        approval_phrase: edit your Walmart cart
+        approval_buttons:
+          allow_once: "Update cart"
+          deny: "Don't update"
+          deny.task: "Don't update"
+      checkout.prepare:
+        default: allow
+        label: Get delivery options and checkout quotes without placing orders
+        approval_phrase: get Walmart delivery options or a checkout quote without placing an order
+      order.place:
+        purchase: merchant_saved
+        approval_policy: fresh_consent_only
+        label: Place Walmart orders
+        approval_phrase: place the Walmart order below, charging the total shown
+commands:
+  status: null
+  authorize-url: null
+  exchange-code: null
+  refresh: null
+  disconnect: null
+  list-tools: null
+  call-tool: null
+  place-preapproved: order.place
+  shipping-quote: checkout.prepare
+  cart-snapshot: shopping.read
+  # The runtime runs Add to cart through this command, under the lock the
+  # agent's own cart writes take.
+  add-to-cart: cart.prepare
+  # The runtime runs Checkout through this command: the cart, its fulfillment
+  # methods and, when the user has nothing to choose, the quote.
+  cart-quote: checkout.prepare
+consent_screen:
+  bullets:
+    - icon: data_types
+      title: "Level up with Walmart"
+      text: "Muse will access things like Walmart account information to shop for items and complete transactions."
+    - icon: info
+      title: "You choose what Muse can do"
+      text: "By default, Muse will ask before taking actions it thinks need review. Disconnect at any time in Settings."
+    - icon: caution
+      title: "Keep an eye on things"
+      text: "Muse may take unexpected actions. Monitor it carefully."
+  footer_paragraphs:
+    - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+      variants:
+        european_region:
+          omit: true
+    - "Muse will exchange info with Walmart. To learn more, view their [terms](https://www.walmart.com/help/article/walmart-com-terms-of-use/3b75080af40340d6bbd596f116fae5a0) and [privacy policy](https://corporate.walmart.com/privacy-security/walmart-privacy-notice)."

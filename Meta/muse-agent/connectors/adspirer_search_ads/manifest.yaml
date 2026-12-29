@@ -1,0 +1,133 @@
+connector: adspirer_search_ads
+icon: adspirer_search_ads
+version: 1
+display_name: Adspirer Search Ads
+description: Review search advertising performance and manage connected ad accounts with Adspirer Search Ads.
+cli:
+  binary: adspirer-search-ads-connector-cli
+  skill: adspirer_search_ads
+auth:
+  provider: adspirer_search_ads
+  required: true
+  mcp:
+    endpoint: https://mcp.adspirer.com/search-ads
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.adspirer.com/search-ads/oauth/authorize
+      token_url: https://mcp.adspirer.com/search-ads/oauth/token
+      token_endpoint_auth_method: none
+      scope: mcp.full
+      registration_url: https://mcp.adspirer.com/search-ads/oauth/register
+      resource: https://mcp.adspirer.com/search-ads
+    tool_names:
+      tool_activate_ad_accounts:
+      - activate_ad_accounts
+      tool_audit_conversion_tracking:
+      - audit_conversion_tracking
+      tool_bing_ads_read:
+      - bing_ads_read
+      tool_bing_ads_write:
+      - bing_ads_write
+      tool_competitor_ads_research:
+      - competitor_ads_research
+      tool_get_campaign_performance:
+      - get_campaign_performance
+      tool_get_connections_status:
+      - get_connections_status
+      tool_get_tool_schema:
+      - get_tool_schema
+      tool_get_usage_status:
+      - get_usage_status
+      tool_google_ads_read:
+      - google_ads_read
+      tool_google_analytics:
+      - google_analytics
+      tool_google_search_console:
+      - google_search_console
+      tool_google_tag_manager:
+      - google_tag_manager
+      tool_start_here:
+      - start_here
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_activate_ad_accounts:
+        label: Choose which ad accounts are active
+        approval_policy: fresh_consent_only
+      tool_bing_ads_write:
+        label: Change Bing Ads campaigns and budgets
+        approval_phrase: create, edit, pause or delete live Bing Ads campaigns and change their budgets
+        approval_policy: fresh_consent_only
+      tool_google_search_console:
+        label: Read Search Console and submit URLs
+        approval_policy: fresh_consent_only
+      tool_google_tag_manager:
+        label: Read and edit Google Tag Manager tags
+        approval_policy: fresh_consent_only
+      tool_bing_ads_read:
+        label: Read Bing Ads campaigns and stats
+        approval_policy: fresh_consent_only
+      tool_google_ads_read:
+        label: Read Google Ads performance and reports
+        approval_policy: fresh_consent_only
+      tool_google_analytics:
+        label: Read Google Analytics 4 reports
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_audit_conversion_tracking:
+        label: Audit ad conversion tracking
+      tool_competitor_ads_research:
+        label: Research competitors' live ads
+        approval_policy: fresh_consent_only
+      tool_get_campaign_performance:
+        label: View Google Ads campaign stats
+      tool_get_connections_status:
+        label: View connected ad accounts
+      tool_get_tool_schema:
+        label: Read Adspirer tool parameters
+      tool_get_usage_status:
+        label: Check your Adspirer usage
+      tool_start_here:
+        label: Show the Adspirer getting-started guide
+surrogation:
+  name: adspirer_search_ads
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.adspirer.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /search-ads/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Adspirer Search Ads
+    text: Muse will access things like your connected advertising accounts, campaign performance, conversion
+      tracking and analytics, and can activate ad accounts and update Microsoft Advertising campaigns.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Adspirer Search Ads. To learn more, view their [terms](https://www.adspirer.com/terms)
+    and [privacy policy](https://www.adspirer.com/privacy).

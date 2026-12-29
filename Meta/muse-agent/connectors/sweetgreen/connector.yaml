@@ -1,0 +1,9 @@
+id: sweetgreen
+title: "Sweetgreen"
+description: "Find US Sweetgreen restaurants and menus, build a bag and get a checkout link."
+aliases: [sweetgreen]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

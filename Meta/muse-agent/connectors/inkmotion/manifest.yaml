@@ -1,0 +1,114 @@
+connector: inkmotion
+version: 1
+display_name: InkMotion
+icon: inkmotion
+description: "Prepare and render videos from documents, inspect renders, edit scenes and check remaining balance."
+cli:
+  binary: inkmotion
+  skill: inkmotion
+auth:
+  provider: inkmotion
+  required: true
+  mcp:
+    endpoint: https://mcp.inkmotion.app/mcp/
+    oauth:
+      type: oauth
+      authorization_url: https://uafffmfuzcnclxjgohib.supabase.co/auth/v1/oauth/authorize
+      token_url: https://uafffmfuzcnclxjgohib.supabase.co/auth/v1/oauth/token
+      token_endpoint_auth_method: none
+      scope: offline_access
+      registration_url: https://uafffmfuzcnclxjgohib.supabase.co/auth/v1/oauth/clients/register
+      resource: https://mcp.inkmotion.app/mcp
+    tool_names:
+      tool_analyze_document:
+      - analyze_document
+      tool_check_render:
+      - check_render
+      tool_create_document_upload:
+      - create_document_upload
+      tool_edit_scene:
+      - edit_scene
+      tool_get_balance:
+      - get_balance
+      tool_list_scenes:
+      - list_scenes
+      tool_list_videos:
+      - list_videos
+      tool_list_voices:
+      - list_voices
+      tool_revert_scene:
+      - revert_scene
+      tool_start_render:
+      - start_render
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_analyze_document:
+        label: Analyse an uploaded document
+        approval_policy: fresh_consent_only
+      tool_create_document_upload:
+        label: Start a document upload
+        approval_policy: fresh_consent_only
+      tool_edit_scene:
+        label: Edit and re-render one scene
+        approval_policy: fresh_consent_only
+      tool_revert_scene:
+        label: Undo a scene edit
+        approval_policy: fresh_consent_only
+      tool_start_render:
+        label: Generate an InkMotion video
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_check_render:
+        label: Check video render status
+      tool_get_balance:
+        label: Get plan tier and remaining video minutes
+      tool_list_scenes:
+        label: List a video's scenes
+      tool_list_videos:
+        label: List the user's videos
+      tool_list_voices:
+        label: List available narration voices
+surrogation:
+  name: inkmotion
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.inkmotion.app
+  - uafffmfuzcnclxjgohib.supabase.co
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /auth/v1/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with InkMotion
+    text: Muse will access things like your InkMotion plan, voices, shared documents and past videos,
+      and can create, edit, and render videos; supports payments through InkMotion.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with InkMotion. To learn more, view their [terms](https://inkmotion.app/terms)
+    and [privacy policy](https://inkmotion.app/privacy).

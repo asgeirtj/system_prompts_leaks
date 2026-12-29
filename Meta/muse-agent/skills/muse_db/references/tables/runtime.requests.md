@@ -12,11 +12,11 @@ Request ancestry, origin, transcript surface and work classification.
 
 - `root_request_id` uses `text` and is nullable.
 
-  FK → `runtime.requests.request_id`
+  Soft local reference → `runtime.requests.request_id`.
 
 - `parent_request_id` uses `text` and is nullable.
 
-  FK → `runtime.requests.request_id`
+  Soft local reference → `runtime.requests.request_id`.
 
 - `request_origin` uses `text` and is required.
 
@@ -29,9 +29,5 @@ Request ancestry, origin, transcript surface and work classification.
   Default: `now()`.
 
 ## Keys and relationships
-
-- FOREIGN KEY `requests_parent_request_id_fkey` covers `parent_request_id`. References [runtime.requests](/opt/muse/skills/muse_db/references/tables/runtime.requests.md), columns `request_id`.
-
-- FOREIGN KEY `requests_root_request_id_fkey` covers `root_request_id`. References [runtime.requests](/opt/muse/skills/muse_db/references/tables/runtime.requests.md), columns `request_id`.
 
 - PRIMARY KEY `requests_pkey` covers `request_id`.

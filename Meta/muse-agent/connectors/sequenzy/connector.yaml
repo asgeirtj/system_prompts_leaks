@@ -1,0 +1,10 @@
+id: sequenzy
+title: "Sequenzy"
+description: "Sequenzy lets you manage your email marketing directly from Muse. You can create and schedule campaigns, build AI-generated onboarding or re-engagement sequences, add and update subscribers, check campaign and sequence performance stats, pause or cancel campaigns, manage subscriber lists and tags, and send transactional emails. Actions are limited to what your connected Sequenzy account and workspace role permit."
+aliases: [sequenzy-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

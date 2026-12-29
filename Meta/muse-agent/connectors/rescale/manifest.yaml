@@ -1,0 +1,509 @@
+connector: rescale
+icon: rescale
+version: 1
+display_name: ReScale
+description: Manage real estate leads and workspace records with ReScale.
+cli:
+  binary: rescale-connector-cli
+  skill: rescale
+auth:
+  provider: rescale
+  required: true
+  mcp:
+    endpoint: https://mcp.rescalecrm.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://vmbbsflzgrxgbsxhtfkw.supabase.co/auth/v1/oauth/authorize
+      token_url: https://vmbbsflzgrxgbsxhtfkw.supabase.co/auth/v1/oauth/token
+      token_endpoint_auth_method: none
+      scope: email offline_access openid profile
+      registration_url: https://vmbbsflzgrxgbsxhtfkw.supabase.co/auth/v1/oauth/clients/register
+      resource: https://mcp.rescalecrm.com/mcp
+    tool_names:
+      tool_add_deal_buyers:
+      - add_deal_buyers
+      tool_add_lead_contact:
+      - add_lead_contact
+      tool_add_note:
+      - add_note
+      tool_add_to_call_list:
+      - add_to_call_list
+      tool_add_to_dashboard:
+      - add_to_dashboard
+      tool_assign_leads:
+      - assign_leads
+      tool_book_appointment:
+      - book_appointment
+      tool_calculate_offer:
+      - calculate_offer
+      tool_complete_tasks:
+      - complete_tasks
+      tool_create_acq_campaign_draft:
+      - create_acq_campaign_draft
+      tool_create_blast_draft:
+      - create_blast_draft
+      tool_create_buyers:
+      - create_buyers
+      tool_create_lead:
+      - create_lead
+      tool_create_listing_draft:
+      - create_listing_draft
+      tool_create_marketing_campaign_draft:
+      - create_marketing_campaign_draft
+      tool_create_task:
+      - create_task
+      tool_create_transaction_tasks:
+      - create_transaction_tasks
+      tool_create_vendor:
+      - create_vendor
+      tool_describe_data:
+      - describe_data
+      tool_describe_report_data:
+      - describe_report_data
+      tool_draft_buyer_texts:
+      - draft_buyer_texts
+      tool_draft_deal_sheet:
+      - draft_deal_sheet
+      tool_draft_seller_text:
+      - draft_seller_text
+      tool_find_blast_interested_quiet:
+      - find_blast_interested_quiet
+      tool_find_funnel_attention:
+      - find_funnel_attention
+      tool_find_needs_reply:
+      - find_needs_reply
+      tool_find_pipeline_attention:
+      - find_pipeline_attention
+      tool_find_vendors:
+      - find_vendors
+      tool_get_call_activity:
+      - get_call_activity
+      tool_get_call_list:
+      - get_call_list
+      tool_get_call_transcript:
+      - get_call_transcript
+      tool_get_deal:
+      - get_deal
+      tool_get_funnel_summary:
+      - get_funnel_summary
+      tool_get_kpis:
+      - get_kpis
+      tool_get_lead:
+      - get_lead
+      tool_get_lead_funnel:
+      - get_lead_funnel
+      tool_get_lead_notes:
+      - get_lead_notes
+      tool_get_lead_timeline:
+      - get_lead_timeline
+      tool_get_pipeline_summary:
+      - get_pipeline_summary
+      tool_get_pipeline_totals:
+      - get_pipeline_totals
+      tool_get_saved_comps:
+      - get_saved_comps
+      tool_get_saved_property_analysis:
+      - get_saved_property_analysis
+      tool_get_seller_profile:
+      - get_seller_profile
+      tool_get_team:
+      - get_team
+      tool_get_transaction:
+      - get_transaction
+      tool_link_property:
+      - link_property
+      tool_list_acq_campaigns:
+      - list_acq_campaigns
+      tool_list_appointments:
+      - list_appointments
+      tool_list_calls:
+      - list_calls
+      tool_list_deals_missing_profit:
+      - list_deals_missing_profit
+      tool_list_drip_campaigns:
+      - list_drip_campaigns
+      tool_list_inbox_threads:
+      - list_inbox_threads
+      tool_list_marketing_lists:
+      - list_marketing_lists
+      tool_list_my_call_list_history:
+      - list_my_call_list_history
+      tool_list_phone_numbers:
+      - list_phone_numbers
+      tool_list_reports:
+      - list_reports
+      tool_list_tags:
+      - list_tags
+      tool_list_tasks:
+      - list_tasks
+      tool_list_texts_we_sent:
+      - list_texts_we_sent
+      tool_log_buyer_offer:
+      - log_buyer_offer
+      tool_lookup_product_knowledge:
+      - lookup_product_knowledge
+      tool_lookup_wholesaling_playbook:
+      - lookup_wholesaling_playbook
+      tool_manage_phone_number:
+      - manage_phone_number
+      tool_mark_dead:
+      - mark_dead
+      tool_marketing_message_presets:
+      - marketing_message_presets
+      tool_message_teammate:
+      - message_teammate
+      tool_move_deal_buyer_stage:
+      - move_deal_buyer_stage
+      tool_move_stage:
+      - move_stage
+      tool_move_to_nurture:
+      - move_to_nurture
+      tool_move_transaction_stage:
+      - move_transaction_stage
+      tool_open_transaction:
+      - open_transaction
+      tool_put_under_contract:
+      - put_under_contract
+      tool_qualify_lead:
+      - qualify_lead
+      tool_query_data:
+      - query_data
+      tool_record_appointment_outcome:
+      - record_appointment_outcome
+      tool_report_rows:
+      - report_rows
+      tool_request_drip_enrollment:
+      - request_drip_enrollment
+      tool_request_vendor_drip_enrollment:
+      - request_vendor_drip_enrollment
+      tool_run_report:
+      - run_report
+      tool_save_report:
+      - save_report
+      tool_search_buyers:
+      - search_buyers
+      tool_search_deals:
+      - search_deals
+      tool_search_leads:
+      - search_leads
+      tool_search_notes:
+      - search_notes
+      tool_snooze_tasks:
+      - snooze_tasks
+      tool_tag_leads:
+      - tag_leads
+      tool_undo_action:
+      - undo_action
+      tool_update_buyer:
+      - update_buyer
+      tool_update_deal_fields:
+      - update_deal_fields
+      tool_update_lead_fields:
+      - update_lead_fields
+      tool_update_transaction:
+      - update_transaction
+      tool_update_vendor:
+      - update_vendor
+      tool_whoami:
+      - whoami
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_deal_buyers:
+        label: Add buyers to a deal
+        approval_policy: fresh_consent_only
+      tool_add_lead_contact:
+        label: Add a contact to a lead
+        approval_policy: fresh_consent_only
+      tool_add_note:
+        label: Add a note to a lead
+        approval_policy: fresh_consent_only
+      tool_add_to_call_list:
+        label: Add leads to a call list
+        approval_policy: fresh_consent_only
+      tool_add_to_dashboard:
+        label: Add a tile to a dashboard
+        approval_policy: fresh_consent_only
+      tool_assign_leads:
+        label: Assign leads
+        approval_policy: fresh_consent_only
+      tool_book_appointment:
+        label: Book an appointment
+        approval_policy: fresh_consent_only
+      tool_complete_tasks:
+        label: Complete tasks
+        approval_policy: fresh_consent_only
+      tool_create_acq_campaign_draft:
+        label: Draft an acquisitions campaign
+        approval_policy: fresh_consent_only
+      tool_create_blast_draft:
+        label: Draft a message to multiple buyers
+        approval_policy: fresh_consent_only
+      tool_create_buyers:
+        label: Add buyers
+        approval_policy: fresh_consent_only
+      tool_create_lead:
+        label: Create a lead
+        approval_policy: fresh_consent_only
+      tool_create_listing_draft:
+        label: Draft a listing
+        approval_policy: fresh_consent_only
+      tool_create_marketing_campaign_draft:
+        label: Draft a marketing campaign
+        approval_policy: fresh_consent_only
+      tool_create_task:
+        label: Create a task
+        approval_policy: fresh_consent_only
+      tool_create_transaction_tasks:
+        label: Add tasks to a deal's transaction
+        approval_policy: fresh_consent_only
+      tool_create_vendor:
+        label: Add a vendor
+        approval_policy: fresh_consent_only
+      tool_draft_buyer_texts:
+        label: Prepare texts to buyers
+        approval_policy: fresh_consent_only
+      tool_draft_deal_sheet:
+        label: Prepare a deal sheet for buyers
+        approval_policy: fresh_consent_only
+      tool_draft_seller_text:
+        label: Prepare a text to a seller
+        approval_policy: fresh_consent_only
+      tool_link_property:
+        label: Add a property to a lead
+        approval_policy: fresh_consent_only
+      tool_log_buyer_offer:
+        label: Log a buyer's offer
+        approval_policy: fresh_consent_only
+      tool_manage_phone_number:
+        label: Park or release a phone number
+        approval_phrase: park a workspace phone number or release it permanently
+        approval_policy: fresh_consent_only
+      tool_mark_dead:
+        label: Mark leads as no longer viable
+        approval_policy: fresh_consent_only
+      tool_message_teammate:
+        label: Message a teammate on Slack
+        approval_policy: fresh_consent_only
+        consent_policy:
+        - eu_approve_each_send
+      tool_move_deal_buyer_stage:
+        label: Move a deal's buyers to a stage
+        approval_policy: fresh_consent_only
+      tool_move_stage:
+        label: Move leads to a stage
+        approval_policy: fresh_consent_only
+      tool_move_to_nurture:
+        label: Move leads to Nurture
+        approval_policy: fresh_consent_only
+      tool_move_transaction_stage:
+        label: Move a transaction to a stage
+        approval_policy: fresh_consent_only
+      tool_open_transaction:
+        label: Open a transaction
+        approval_policy: fresh_consent_only
+      tool_put_under_contract:
+        label: Put a lead under contract
+        approval_policy: fresh_consent_only
+      tool_qualify_lead:
+        label: Qualify a lead
+        approval_policy: fresh_consent_only
+      tool_record_appointment_outcome:
+        label: Record an appointment outcome
+        approval_policy: fresh_consent_only
+      tool_request_drip_enrollment:
+        label: Request lead campaign enrollment
+        approval_policy: fresh_consent_only
+      tool_request_vendor_drip_enrollment:
+        label: Request vendor campaign enrollment
+        approval_policy: fresh_consent_only
+      tool_save_report:
+        label: Save a report
+        approval_policy: fresh_consent_only
+      tool_snooze_tasks:
+        label: Snooze tasks
+        approval_policy: fresh_consent_only
+      tool_tag_leads:
+        label: Tag or untag leads
+        approval_policy: fresh_consent_only
+      tool_undo_action:
+        label: Undo a connector change
+        approval_policy: fresh_consent_only
+      tool_update_buyer:
+        label: Update a buyer
+        approval_policy: fresh_consent_only
+      tool_update_deal_fields:
+        label: Update deal fields
+        approval_policy: fresh_consent_only
+      tool_update_lead_fields:
+        label: Update lead fields
+        approval_policy: fresh_consent_only
+      tool_update_transaction:
+        label: Update a transaction
+        approval_policy: fresh_consent_only
+      tool_update_vendor:
+        label: Update a vendor
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_calculate_offer:
+        label: Calculate an offer
+      tool_describe_data:
+        label: List CRM tables and fields
+      tool_describe_report_data:
+        label: Describe report objects and fields
+      tool_find_blast_interested_quiet:
+        label: Find interested buyers who went quiet
+        response_guard: disabled
+      tool_find_funnel_attention:
+        label: Find funnel leads that need attention
+        response_guard: disabled
+      tool_find_needs_reply:
+        label: Find conversations that need a reply
+        response_guard: disabled
+      tool_find_pipeline_attention:
+        label: Find pipeline leads that need attention
+      tool_find_vendors:
+        label: Find vendors
+      tool_get_call_activity:
+        label: Get call activity
+      tool_get_call_list:
+        label: Get a call list
+      tool_get_call_transcript:
+        label: Get a call transcript
+        response_guard: disabled
+      tool_get_deal:
+        label: View a deal's details
+        response_guard: disabled
+      tool_get_funnel_summary:
+        label: Get the sales funnel summary
+      tool_get_kpis:
+        label: View sales performance indicators
+      tool_get_lead:
+        label: View a lead's details
+      tool_get_lead_funnel:
+        label: Get a lead's funnel position
+      tool_get_lead_notes:
+        label: Get a lead's notes
+      tool_get_lead_timeline:
+        label: Get a lead's timeline
+        response_guard: verification_codes
+      tool_get_pipeline_summary:
+        label: Get the pipeline board
+      tool_get_pipeline_totals:
+        label: Get pipeline totals
+      tool_get_saved_comps:
+        label: View comparable sales saved for a lead
+      tool_get_saved_property_analysis:
+        label: Get a lead's saved valuation
+      tool_get_seller_profile:
+        label: Get a seller profile
+        response_guard: verification_codes
+      tool_get_team:
+        label: Get the team
+      tool_get_transaction:
+        label: Get a transaction
+      tool_list_acq_campaigns:
+        label: List acquisitions campaigns
+        response_guard: disabled
+      tool_list_appointments:
+        label: List appointments
+      tool_list_calls:
+        label: List calls
+      tool_list_deals_missing_profit:
+        label: Find deals missing profit data
+      tool_list_drip_campaigns:
+        label: List drip campaigns
+      tool_list_inbox_threads:
+        label: List inbox threads
+        response_guard: verification_codes
+      tool_list_marketing_lists:
+        label: List marketing contact lists
+      tool_list_my_call_list_history:
+        label: View the history of a call list
+      tool_list_phone_numbers:
+        label: List phone numbers
+      tool_list_reports:
+        label: List saved reports and dashboards
+      tool_list_tags:
+        label: List tags
+      tool_list_tasks:
+        label: List tasks
+      tool_list_texts_we_sent:
+        label: List text messages sent by your team
+        response_guard: verification_codes
+      tool_lookup_product_knowledge:
+        label: Look up how ReScale works
+      tool_lookup_wholesaling_playbook:
+        label: Look up the wholesaling playbook
+      tool_marketing_message_presets:
+        label: List marketing message templates
+      tool_query_data:
+        label: Query CRM data
+        approval_policy: fresh_consent_only
+        response_guard: verification_codes
+      tool_report_rows:
+        label: View the records behind a report total
+        response_guard: verification_codes
+      tool_run_report:
+        label: Run a report
+      tool_search_buyers:
+        label: Search buyers
+      tool_search_deals:
+        label: Search deals
+      tool_search_leads:
+        label: Search leads
+      tool_search_notes:
+        label: Search notes and texts
+        response_guard: verification_codes
+      tool_whoami:
+        label: Check your ReScale account and workspace
+surrogation:
+  name: rescale
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.rescalecrm.com
+  - vmbbsflzgrxgbsxhtfkw.supabase.co
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /auth/v1/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with ReScale
+    text: Muse will access things like leads, pipeline, tasks, deals, buyers, prices and messages, update
+      records, add notes, create tasks, and save draft texts, deal sheets and drips.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: The info used for your tasks is part of your interactions with Muse, which we may use to improve
+      AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)
+    variants:
+      european_region:
+        omit: true
+      united_kingdom:
+        omit: true
+      country_br:
+        omit: true
+      country_au:
+        omit: true
+  - Muse will exchange info with ReScale. To learn more, view their [terms](https://rescalecrm.com/terms)
+    and [privacy policy](https://rescalecrm.com/privacy).

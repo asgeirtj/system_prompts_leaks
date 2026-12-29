@@ -1,0 +1,10 @@
+id: help_me_find_jobs
+title: "Help Me Find Jobs"
+description: "Connect your HelpMeFindJobs account to search US job listings by keyword, location, pay, workplace mode, and employment type; view full job details; save or remove bookmarks; check your saved jobs list; review your profile and resume readiness; preview and submit applications using your stored profile; and track the status of your recent applications—all without leaving your conversation."
+aliases: [help-me-find-jobs-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

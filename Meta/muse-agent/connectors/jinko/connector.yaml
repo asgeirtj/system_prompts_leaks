@@ -1,0 +1,141 @@
+id: jinko
+title: "Jinko"
+description: "Search flights on Jinko. Compare fares across flexible dates and find the cheapest places to fly from your airport. Book and pay for trips and look up your bookings."
+aliases: [jinko-connector-cli]
+include_in_prompt: false
+require_auth: false
+auth:
+  hidden: true
+features:
+  jinko-agent-payment:
+    gk: hatch_jinko_agent_payment
+    methods: [tool_submit_agent_payment]
+  jinko-traveler-profiles:
+    gk: hatch_traveler_profiles
+  jinko-traveler-masking:
+    gk: hatch_traveler_profiles
+flights:
+  # Jinko's live fares from many airlines, in the flight-offers shape; a trip
+  # books in chat with the `book` command behind the payment approval.
+  output: offers
+  booking: in_chat
+  search:
+    command: [flight_search]
+    timeout_seconds: 60
+    arguments_json: --arguments-json
+    output_flag: --json-output-file
+    notes: [provider_message]
+    sweep_limit:
+      dates: 5
+      destinations: 5
+      window_minutes: 15
+    args:
+      origins:
+        to: search.origin
+        list: first
+      destinations:
+        to: search.destination
+        list: first
+      departure_date: search.departure_date
+      return_date: search.return_date
+      adults: traveler_counts.adults
+      children: traveler_counts.children
+      infants: traveler_counts.infants
+      cabin:
+        to: search.cabin_class
+        values:
+          economy: economy
+          premium_economy: premium_economy
+          business: business
+          first: first
+      currency: currency
+      max_stops: search.max_stops
+    # Cached one-adult fares for each date of a window, for `flights dates`.
+    dates:
+      command: [flight_calendar]
+      timeout_seconds: 30
+      arguments_json: --arguments-json
+      output_flag: --json-output-file
+      args:
+        origins:
+          to: origin
+          list: first
+          cities: true
+        destinations:
+          to: destination
+          list: first
+          cities: true
+        trip_type:
+          to: trip_type
+          values:
+            one_way: oneway
+            round_trip: roundtrip
+        departure_dates: departure_dates
+        return_dates: return_dates
+        stay_days: stay_days
+        cabin:
+          to: cabin_class
+          values:
+            economy: economy
+            premium_economy: premium_economy
+            business: business
+            first: first
+        currency: currency
+        limit:
+          to: limit
+          max: 100
+      answer:
+        rows: structuredContent.flights
+        departure_date: slices.0.segments.0.depart.time_local
+        return_date: slices.1.segments.0.depart.time_local
+        price: total_amount.value
+        price_decimals: total_amount.decimal_places
+        currency: total_amount.currency
+        airline: slices.0.marketing_carrier_info.name
+        empty: structuredContent.empty_reason
+    # Cached one-adult fares by destination from the traveler's airports, for
+    # `flights destinations`.
+    destinations:
+      command: [find_destination]
+      timeout_seconds: 30
+      arguments_json: --arguments-json
+      output_flag: --json-output-file
+      args:
+        origins:
+          to: origins
+          cities: true
+        destinations:
+          to: destinations
+          cities: true
+        trip_type:
+          to: trip_type
+          values:
+            one_way: oneway
+            round_trip: roundtrip
+        departure_dates: departure_dates
+        return_dates: return_dates
+        stay_days: stay_days
+        cabin:
+          to: cabin_class
+          values:
+            economy: economy
+            premium_economy: premium_economy
+            business: business
+            first: first
+        currency: currency
+        limit:
+          to: limit
+          max: 100
+      answer:
+        rows: structuredContent.destinations
+        destination: destination_code
+        destination_name: destination_name
+        price: min_price
+        currency: currency
+        empty: structuredContent.empty_reason
+foreground_waits:
+  checkout: 60
+  book: 120
+availability:
+  gk: hatch_connector_jinko_enabled
+  confidential_vm: true

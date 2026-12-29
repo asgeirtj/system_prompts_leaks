@@ -1,0 +1,10 @@
+id: brix
+title: "Brix"
+description: "Manage and monitor your Brix digital signage."
+aliases: [brix-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

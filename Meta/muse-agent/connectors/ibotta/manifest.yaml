@@ -1,0 +1,127 @@
+connector: ibotta
+icon: ibotta
+version: 1
+display_name: Ibotta
+description: Explore Ibotta offers, earnings, and your referral link.
+cli:
+  binary: ibotta-connector-cli
+  skill: ibotta
+auth:
+  provider: ibotta
+  required: true
+  mcp:
+    endpoint: https://mcp.ibotta.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://authenticate.ibotta.com/authorize
+      token_url: https://authenticate.ibotta.com/oauth/token
+      token_endpoint_auth_method: none
+      scope: com.ibotta.account.history:read com.ibotta.account.profile:read com.ibotta.offers.promotions:manage
+        com.ibotta.offers.promotions:read offline_access
+      resource: https://mcp.ibotta.com/mcp
+    tool_names:
+      tool_browse_offers:
+      - browse_offers
+      tool_clip_offer:
+      - clip_offer
+      tool_find_offers:
+      - find_offers
+      tool_get_my_bonuses:
+      - get_my_bonuses
+      tool_get_my_clipped_offers:
+      - get_my_clipped_offers
+      tool_get_my_earnings:
+      - get_my_earnings
+      tool_get_my_profile:
+      - get_my_profile
+      tool_get_offer:
+      - get_offer
+      tool_get_offers_by_category:
+      - get_offers_by_category
+      tool_get_referral_link:
+      - get_referral_link
+      tool_list_offer_categories:
+      - list_offer_categories
+      tool_list_retailers:
+      - list_retailers
+      tool_show_offer_cards:
+      - show_offer_cards
+      tool_suggest_offers_for_bonus:
+      - suggest_offers_for_bonus
+    protocol_version: '2025-11-25'
+  client_id: tpc_eHswq8EmFkYhqrSuivcks2
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_browse_offers:
+        label: Browse a retailer's offers
+      tool_find_offers:
+        label: Find offers
+      tool_get_my_bonuses:
+        label: View your Ibotta bonuses
+      tool_get_my_clipped_offers:
+        label: View your clipped offers
+      tool_get_my_earnings:
+        label: View your cashback earnings
+      tool_get_my_profile:
+        label: View your Ibotta profile
+      tool_get_offer:
+        label: View an offer's details
+      tool_get_offers_by_category:
+        label: Get offers by category
+      tool_get_referral_link:
+        label: Get your Ibotta invite link
+      tool_list_offer_categories:
+        label: List offer categories
+      tool_list_retailers:
+        label: List retailers
+      tool_show_offer_cards:
+        label: Show offer cards
+      tool_suggest_offers_for_bonus:
+        label: Suggest offers for a bonus
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_clip_offer:
+        label: Clip a cashback offer
+        approval_policy: fresh_consent_only
+surrogation:
+  name: ibotta
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - authenticate.ibotta.com
+  - mcp.ibotta.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Ibotta
+    text: Muse will access things like available offers, your unlocked Ibotta offers, your earnings so
+      far, and your Ibotta referral link.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Ibotta. To learn more, view their [terms](https://legal.ibotta.com/policies?name=ibotta-terms-of-use)
+    and [privacy policy](https://legal.ibotta.com/policies?name=ibotta-privacy-policy).

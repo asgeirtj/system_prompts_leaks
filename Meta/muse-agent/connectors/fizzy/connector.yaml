@@ -1,0 +1,10 @@
+id: fizzy
+title: "Fizzy"
+description: "Connect Fizzy to Muse to read and manage your boards, cards, and notifications through conversation. You can browse boards and columns, search and filter cards by assignee, tag, or activity, create cards with checklists, triage or postpone cards, add comments and reactions, assign cards to yourself or teammates, pin cards for quick access, and check your notification tray — all without leaving Muse. Requires a Fizzy account."
+aliases: [fizzy-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

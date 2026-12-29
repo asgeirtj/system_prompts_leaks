@@ -1,0 +1,11 @@
+id: starbucks
+title: "Starbucks"
+description: "Recommend Starbucks items, price and place pickup orders, and reload saved Starbucks Cards."
+aliases: [starbucks]
+search_terms: [coffee]
+include_in_prompt: false
+require_auth: false
+availability:
+  confidential_vm: true
+auth:
+  authorize: cli

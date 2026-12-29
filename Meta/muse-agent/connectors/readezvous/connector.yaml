@@ -1,0 +1,10 @@
+id: readezvous
+title: "Readezvous"
+description: "Readezvous connects your book club to Muse so you can check the shelf, follow polls, and manage meetings in conversation. Ask what books are waiting, see who has voted and what is leading, check RSVPs and what people are bringing, add a book from a title or a forwarded recommendation, open a book or date poll, create or update a meeting, and submit your own RSVP. Organizers can make changes; members can read club info and vote or RSVP."
+aliases: [readezvous-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

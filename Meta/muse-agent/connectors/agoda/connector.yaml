@@ -1,0 +1,85 @@
+id: agoda
+title: "Agoda"
+description: "Search Agoda for hotels and other places to stay, flights, tours, tickets, experiences and airport transfers, compare prices and guest reviews, and share Agoda links to book there."
+aliases: [agoda]
+search_terms: [hotels, stays, flights, airline tickets, tours, activities, things to do, airport transfers, travel]
+include_in_prompt: false
+require_auth: false
+proactivity_reads: false
+features:
+  agoda-flight-offers:
+    gk: hatch_agoda_flight_offers
+    # Agoda's flight search as a `flights merge` source: the saved file's
+    # offers join Flight Booking's one list and book on agoda.com. The file
+    # carries the offers either way; the gate selects the skill text that
+    # merges them.
+availability:
+  confidential_vm: false
+flights:
+  # Fares from many airlines that Agoda sells on agoda.com, in the
+  # flight-offers shape while `agoda-flight-offers` is open; closed, the
+  # search answers in text leads and `flights search` leaves it out.
+  output: offers
+  booking: site
+  site_hosts: [agoda.com]
+  feature: agoda-flight-offers
+  search:
+    # One request in words, with the party and the currency as flags so the
+    # saved file's offers price the party.
+    command: [search]
+    timeout_seconds: 75
+    fixed: [--type, flight]
+    args:
+      query: --query
+      currency: --currency
+      adults: --adults
+      child_ages:
+        to: --child-ages
+        list: comma
+      infants: --infants
+hotels:
+  # Agoda's search file holds list rows, which the runtime upgrades to cards
+  # for a stay they can show. Agoda can't be asked again about one hotel, so
+  # details and See all serve the copy saved with the cards. Some photos come
+  # from Booking.com's image host. The saved window is hours, not Duffel's
+  # 30-minute rate expiry, and past it details are shown marked stale: Book
+  # opens Agoda's link for the stay, and agoda.com prices it again before the
+  # user pays.
+  output: agoda_rows
+  cards: hotel_results_v2
+  named_on_cards: true
+  image_hosts: [agoda.net, bstatic.com]
+  booking: site
+  site_hosts: [agoda.com]
+  reads: saved
+  saved_window_minutes: 360
+  merge_rank: 20
+  short_room_names: true
+  search:
+    # How `hotels search` runs Agoda's stay search
+    # (hatch-skills/docs/hotel-connectors.md, "The `search` block"). Agoda's
+    # assistant reads the stay as a request, so the dates, rooms, guests and
+    # preferences go in the query; the destination and children's ages also go
+    # on their own flags, which the saved rows carry for the cards.
+    command: [search]
+    timeout_seconds: 75
+    text_only:
+      # Hotels without a whole-stay price (`other_hotels`), which go in
+      # text with their price basis and tax coverage.
+      list: result.other_hotels
+      name: name
+      id: hotel_id
+      amount: price.amount
+      currency: price.currency
+      terms: [price.basis, price.taxes]
+    fixed: [--type, accommodation]
+    named_hotel: place
+    args:
+      area: --location
+      query: --query
+      child_ages: --child-ages
+      currency: --currency
+foreground_waits:
+  # `agoda search` waits on Agoda's travel assistant, which usually answers
+  # after 10 to 20 seconds and which the CLI abandons after 90.
+  search: 95

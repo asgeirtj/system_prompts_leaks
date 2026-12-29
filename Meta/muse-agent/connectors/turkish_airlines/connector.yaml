@@ -1,0 +1,17 @@
+id: turkish_airlines
+title: "Turkish Airlines"
+description: "Search Turkish Airlines flights, check flight status and look up your bookings."
+aliases: [turkish-airlines-connector-cli]
+search_terms: [flights, airline tickets, flight status, THY, travel]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true
+  gk: hatch_connector_turkish_airlines_enabled
+flights:
+  # Turkish Airlines' own fares, answered in text: no file for the merge.
+  output: text
+  booking: airline
+  airlines: [TK]

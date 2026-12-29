@@ -1,0 +1,166 @@
+connector: arketa
+icon: arketa
+version: 1
+display_name: Arketa
+description: View studio clients, schedules, sales and reports from Arketa.
+cli:
+  binary: arketa-connector-cli
+  skill: arketa
+auth:
+  provider: arketa
+  required: true
+  mcp:
+    endpoint: https://reporting-mcp.arketa.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://api.arketa.com/authorize
+      token_url: https://api.arketa.com/token
+      token_endpoint_auth_method: none
+      scope: offline_access studio:reporting
+      registration_url: https://api.arketa.com/register
+      resource: https://reporting-mcp.arketa.com/mcp
+    tool_names:
+      tool_client_overview:
+      - client_overview
+      tool_clients_at_risk:
+      - clients_at_risk
+      tool_describe_report:
+      - describe_report
+      tool_find_payment:
+      - find_payment
+      tool_get_class:
+      - get_class
+      tool_get_client:
+      - get_client
+      tool_get_client_forms:
+      - get_client_forms
+      tool_get_client_purchases:
+      - get_client_purchases
+      tool_get_client_reservations:
+      - get_client_reservations
+      tool_get_clients:
+      - get_clients
+      tool_get_family_accounts:
+      - get_family_accounts
+      tool_get_schedule:
+      - get_schedule
+      tool_get_studio_context:
+      - get_studio_context
+      tool_list_form_responses:
+      - list_form_responses
+      tool_list_forms:
+      - list_forms
+      tool_list_offerings:
+      - list_offerings
+      tool_list_reports:
+      - list_reports
+      tool_list_services:
+      - list_services
+      tool_request_capability:
+      - request_capability
+      tool_run_report:
+      - run_report
+      tool_sales_summary:
+      - sales_summary
+      tool_schedule_attention:
+      - schedule_attention
+      tool_search_clients:
+      - search_clients
+      tool_studio_brief:
+      - studio_brief
+      tool_studio_kpis:
+      - studio_kpis
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_client_overview:
+        label: Get a client overview
+      tool_clients_at_risk:
+        label: List clients at risk
+      tool_describe_report:
+        label: Describe a report
+      tool_find_payment:
+        label: Find a payment by identifier
+      tool_get_class:
+        label: Get a class
+      tool_get_client:
+        label: Get a client
+      tool_get_client_forms:
+        label: Get a client's submitted forms
+      tool_get_client_purchases:
+        label: Get a client's purchases
+      tool_get_client_reservations:
+        label: Get a client's reservations
+      tool_get_clients:
+        label: Get clients
+      tool_get_family_accounts:
+        label: Get a client's family account links
+      tool_get_schedule:
+        label: Get the class schedule
+      tool_get_studio_context:
+        label: Get studio context
+      tool_list_form_responses:
+        label: List form responses
+      tool_list_forms:
+        label: List forms (form catalog)
+      tool_list_offerings:
+        label: List offerings (pricing catalog)
+      tool_list_reports:
+        label: List available reports
+      tool_list_services:
+        label: List services (class types)
+      tool_request_capability:
+        label: Request a capability
+        approval_policy: fresh_consent_only
+      tool_run_report:
+        label: Run a report
+      tool_sales_summary:
+        label: Summarize sales
+      tool_schedule_attention:
+        label: Find classes that need attention
+      tool_search_clients:
+        label: Search clients
+      tool_studio_brief:
+        label: Get the studio brief
+      tool_studio_kpis:
+        label: Get the studio scorecard
+surrogation:
+  name: arketa
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - api.arketa.com
+  - reporting-mcp.arketa.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Arketa
+    text: Muse will access things like studio clients and profiles, family accounts, purchases and payments,
+      reservations, class schedules, offerings, client forms and responses, and sales figures, and can
+      run studio reports.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - Learn more about how we use this info in our [Privacy Policy](https://muse.ai/privacy) and [Health
+    Policy](https://www.facebook.com/privacy/policies/health/).
+  - Muse will exchange info with Arketa. To learn more, view their [terms](https://www.arketa.com/legal/terms-of-service)
+    and [privacy policy](https://www.arketa.com/legal/privacy).

@@ -1,0 +1,137 @@
+connector: shelvio
+icon: shelvio
+version: 1
+display_name: Shelvio
+description: Create and manage resale listings with Shelvio.
+cli:
+  binary: shelvio-connector-cli
+  skill: shelvio
+auth:
+  provider: shelvio
+  required: true
+  mcp:
+    endpoint: https://api.shelvio.ai/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://clerk.shelvio.ai/oauth/authorize
+      token_url: https://clerk.shelvio.ai/oauth/token
+      token_endpoint_auth_method: none
+      scope: offline_access shelvio:read shelvio:write
+      cimd: true
+      resource: https://api.shelvio.ai/mcp
+    tool_names:
+      tool_check_ebay_readiness:
+      - check_ebay_readiness
+      tool_create_listing:
+      - create_listing
+      tool_edit_item_with_ai:
+      - edit_item_with_ai
+      tool_end_ebay_listing:
+      - end_ebay_listing
+      tool_find_items:
+      - find_items
+      tool_get_account_status:
+      - get_account_status
+      tool_get_item:
+      - get_item
+      tool_get_listing_copy:
+      - get_listing_copy
+      tool_list_batches:
+      - list_batches
+      tool_mark_listed:
+      - mark_listed
+      tool_set_ebay_category:
+      - set_ebay_category
+      tool_set_ebay_item_specifics:
+      - set_ebay_item_specifics
+      tool_set_ebay_price:
+      - set_ebay_price
+      tool_update_item:
+      - update_item
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_check_ebay_readiness:
+        label: Check eBay readiness
+        approval_policy: fresh_consent_only
+      tool_create_listing:
+        label: Create a listing from photos
+        approval_policy: fresh_consent_only
+      tool_edit_item_with_ai:
+        label: Edit an item with AI
+        approval_policy: fresh_consent_only
+      tool_end_ebay_listing:
+        label: End an eBay listing
+        approval_policy: fresh_consent_only
+      tool_get_listing_copy:
+        label: Get listing text for a marketplace
+        approval_policy: fresh_consent_only
+      tool_mark_listed:
+        label: Mark listed
+        approval_policy: fresh_consent_only
+      tool_set_ebay_category:
+        label: Set eBay category
+        approval_policy: fresh_consent_only
+      tool_set_ebay_item_specifics:
+        label: Set eBay item specifics
+        approval_policy: fresh_consent_only
+      tool_set_ebay_price:
+        label: Change an eBay listing's price
+        approval_policy: fresh_consent_only
+      tool_update_item:
+        label: Update an item
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_find_items:
+        label: Find items
+      tool_get_account_status:
+        label: Check account status
+      tool_get_item:
+        label: Get an item's listing
+      tool_list_batches:
+        label: List batches
+surrogation:
+  name: shelvio
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - api.shelvio.ai
+  - clerk.shelvio.ai
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Shelvio
+    text: Muse will access things like Shelvio items, listings, photos, listing copy, batches, account
+      status, and can create, edit and delete items, publish or end eBay listings, and update sale status.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Shelvio. To learn more, view their [terms](https://shelvio.ai/terms-of-service/)
+    and [privacy policy](https://shelvio.ai/privacy-policy/).

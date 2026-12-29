@@ -1,0 +1,79 @@
+connector: car_rental_brain
+icon: car_rental_brain
+version: 1
+display_name: Car Rental Brain
+description: Compare airport car rental costs, supplier terms and desk hours.
+cli:
+  binary: car-rental-brain-connector-cli
+  skill: car_rental_brain
+auth:
+  provider: car_rental_brain
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://app.carrentalbrain.com/mcp
+    tool_names:
+      tool_airport_costs:
+      - airport_costs
+      tool_build_search_link:
+      - build_search_link
+      tool_compare_airports:
+      - compare_airports
+      tool_desks_open:
+      - desks_open
+      tool_get_capabilities:
+      - get_capabilities
+      tool_list_airports:
+      - list_airports
+      tool_recommend_rental:
+      - recommend_rental
+      tool_search_rentals:
+      - search_rentals
+      tool_supplier_terms:
+      - supplier_terms
+    protocol_version: '2025-06-18'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_airport_costs:
+        label: Compare car rental costs at an airport
+      tool_build_search_link:
+        label: Create a link to live car rental offers
+      tool_compare_airports:
+        label: Compare airport car rentals
+      tool_desks_open:
+        label: Find rental desks open at arrival
+      tool_get_capabilities:
+        label: Check rental data coverage and freshness
+      tool_list_airports:
+        label: List airports
+      tool_recommend_rental:
+        label: Recommend a car rental at an airport
+      tool_search_rentals:
+        label: Search rentals
+      tool_supplier_terms:
+        label: Check an airport rental supplier’s terms
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Car Rental Brain
+    text: Muse will access things like car rental costs, deposits, debit-card acceptance and rental desk
+      hours to compare airport rental options and their total costs.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Car Rental Brain. To learn more, view their [terms](https://app.carrentalbrain.com/terms)
+    and [privacy policy](https://app.carrentalbrain.com/privacy).

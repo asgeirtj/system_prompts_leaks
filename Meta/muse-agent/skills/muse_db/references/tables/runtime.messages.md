@@ -4,6 +4,10 @@ Stored message roles, text and event references.
 
 - Return to the [table index](/opt/muse/skills/muse_db/references/schema.md) or [query rules](/opt/muse/skills/muse_db/references/querying.md).
 
+## Read restrictions
+
+Redacted. Messages require a parent event visible to inspection, and bodies containing credential invitation fragments (pc1.) are withheld. Queries against this table run against the security-barrier view `inspection.messages`, which projects the columns listed below.
+
 ## Columns
 
 - `message_id` uses `text` and is required.

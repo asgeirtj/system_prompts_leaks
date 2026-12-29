@@ -1,0 +1,10 @@
+id: introwise
+title: "Introwise"
+description: "Connect your Introwise expert account to view and manage your coaching or consulting business by conversation. You can check upcoming sessions, reschedule appointments, block time off, look up clients, review recent payments and revenue, manage your services and packages, create discount codes, and update your public booking page. Sign in with your existing Introwise account via OAuth — no API key needed."
+aliases: [introwise-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

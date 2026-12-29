@@ -1,0 +1,552 @@
+connector: wavelength
+version: 1
+display_name: Wavelength
+icon: wavelength
+description: "Turn notes and transcripts into process diagrams, edit and review flows, answer questions about them, and share them for approval."
+cli:
+  binary: wavelength-connector-cli
+  skill: wavelength
+auth:
+  provider: wavelength
+  required: true
+  mcp:
+    endpoint: https://wavelengthflow.com/api/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.wavelengthflow.com/authorize
+      token_url: https://mcp.wavelengthflow.com/token
+      token_endpoint_auth_method: none
+      scope: flows
+      cimd: true
+      resource: https://wavelengthflow.com/api/mcp
+    tool_names:
+      tool_add_collaborator:
+      - add_collaborator
+      tool_add_edges:
+      - add_edges
+      tool_add_nodes:
+      - add_nodes
+      tool_add_team_member:
+      - add_team_member
+      tool_add_to_flow:
+      - add_to_flow
+      tool_ask_flow:
+      - ask_flow
+      tool_attach_flow_to_crm:
+      - attach_flow_to_crm
+      tool_compare_versions:
+      - compare_versions
+      tool_create_flow_from_graph:
+      - create_flow_from_graph
+      tool_create_flow_from_text:
+      - create_flow_from_text
+      tool_create_folder:
+      - create_folder
+      tool_create_loop:
+      - create_loop
+      tool_create_organization:
+      - create_organization
+      tool_create_organization_team:
+      - create_organization_team
+      tool_crm_status:
+      - crm_status
+      tool_decide_approval:
+      - decide_approval
+      tool_delete_flow:
+      - delete_flow
+      tool_delete_folder:
+      - delete_folder
+      tool_delete_loop:
+      - delete_loop
+      tool_delete_organization:
+      - delete_organization
+      tool_delete_portal:
+      - delete_portal
+      tool_duplicate_flow:
+      - duplicate_flow
+      tool_edit_flow:
+      - edit_flow
+      tool_export_flow:
+      - export_flow
+      tool_find_confluence_targets:
+      - find_confluence_targets
+      tool_find_jira_targets:
+      - find_jira_targets
+      tool_find_notion_pages:
+      - find_notion_pages
+      tool_find_salesforce_records:
+      - find_salesforce_records
+      tool_find_servicenow_records:
+      - find_servicenow_records
+      tool_format_flow:
+      - format_flow
+      tool_get_account:
+      - get_account
+      tool_get_checkin_status:
+      - get_checkin_status
+      tool_get_flow:
+      - get_flow
+      tool_get_inbox:
+      - get_inbox
+      tool_get_insights:
+      - get_insights
+      tool_get_org_audit_log:
+      - get_org_audit_log
+      tool_get_org_security:
+      - get_org_security
+      tool_get_org_usage:
+      - get_org_usage
+      tool_get_organization:
+      - get_organization
+      tool_get_share_status:
+      - get_share_status
+      tool_group_notes:
+      - group_notes
+      tool_import_dbt_lineage:
+      - import_dbt_lineage
+      tool_import_diagram:
+      - import_diagram
+      tool_import_from_google_drive:
+      - import_from_google_drive
+      tool_import_from_n8n:
+      - import_from_n8n
+      tool_import_snowflake_lineage:
+      - import_snowflake_lineage
+      tool_invite_member:
+      - invite_member
+      tool_leave_organization:
+      - leave_organization
+      tool_list_approvals:
+      - list_approvals
+      tool_list_channels:
+      - list_channels
+      tool_list_collaborators:
+      - list_collaborators
+      tool_list_connections:
+      - list_connections
+      tool_list_dbt_jobs:
+      - list_dbt_jobs
+      tool_list_flows:
+      - list_flows
+      tool_list_folders:
+      - list_folders
+      tool_list_loops:
+      - list_loops
+      tool_list_n8n_workflows:
+      - list_n8n_workflows
+      tool_list_organizations:
+      - list_organizations
+      tool_list_portals:
+      - list_portals
+      tool_list_snowflake_databases:
+      - list_snowflake_databases
+      tool_list_teams:
+      - list_teams
+      tool_list_versions:
+      - list_versions
+      tool_list_walkthroughs:
+      - list_walkthroughs
+      tool_move_flow_to_folder:
+      - move_flow_to_folder
+      tool_move_flow_to_organization:
+      - move_flow_to_organization
+      tool_move_flow_to_team:
+      - move_flow_to_team
+      tool_notes_to_flow:
+      - notes_to_flow
+      tool_prepare_live_session:
+      - prepare_live_session
+      tool_query_flows:
+      - query_flows
+      tool_remove_collaborator:
+      - remove_collaborator
+      tool_remove_edges:
+      - remove_edges
+      tool_remove_external_collaborators:
+      - remove_external_collaborators
+      tool_remove_member:
+      - remove_member
+      tool_remove_nodes:
+      - remove_nodes
+      tool_remove_team_member:
+      - remove_team_member
+      tool_rename_flow:
+      - rename_flow
+      tool_rename_folder:
+      - rename_folder
+      tool_request_approval:
+      - request_approval
+      tool_restore_version:
+      - restore_version
+      tool_review_flow:
+      - review_flow
+      tool_revoke_invite:
+      - revoke_invite
+      tool_revoke_org_api_key:
+      - revoke_org_api_key
+      tool_save_flow_to_drive:
+      - save_flow_to_drive
+      tool_save_portal:
+      - save_portal
+      tool_search_crm_deals:
+      - search_crm_deals
+      tool_search_flows:
+      - search_flows
+      tool_send_flow_to_channel:
+      - send_flow_to_channel
+      tool_send_flow_to_confluence:
+      - send_flow_to_confluence
+      tool_send_flow_to_jira:
+      - send_flow_to_jira
+      tool_send_flow_to_notion:
+      - send_flow_to_notion
+      tool_send_flow_to_salesforce:
+      - send_flow_to_salesforce
+      tool_send_flow_to_servicenow:
+      - send_flow_to_servicenow
+      tool_set_member_role:
+      - set_member_role
+      tool_set_team_member_role:
+      - set_team_member_role
+      tool_share_flow:
+      - share_flow
+      tool_suggest_followups:
+      - suggest_followups
+      tool_summarize_flow:
+      - summarize_flow
+      tool_unshare_flow:
+      - unshare_flow
+      tool_update_checkin:
+      - update_checkin
+      tool_update_edges:
+      - update_edges
+      tool_update_nodes:
+      - update_nodes
+      tool_update_org_security:
+      - update_org_security
+      tool_update_organization:
+      - update_organization
+      tool_write_recaps:
+      - write_recaps
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_add_collaborator:
+        label: Add collaborator
+        approval_policy: fresh_consent_only
+      tool_add_edges:
+        label: Add edges
+        approval_policy: fresh_consent_only
+      tool_add_nodes:
+        label: Add nodes
+        approval_policy: fresh_consent_only
+      tool_add_team_member:
+        label: Add team member
+        approval_policy: fresh_consent_only
+      tool_add_to_flow:
+        label: Add to flow
+        approval_policy: fresh_consent_only
+      tool_attach_flow_to_crm:
+        label: Attach flow to CRM
+        approval_policy: fresh_consent_only
+      tool_create_flow_from_graph:
+        label: Create flow from graph
+        approval_policy: fresh_consent_only
+      tool_create_flow_from_text:
+        label: Create flow from text
+        approval_policy: fresh_consent_only
+      tool_create_folder:
+        label: Create folder
+        approval_policy: fresh_consent_only
+      tool_create_loop:
+        label: Schedule recurring flow report
+        approval_policy: fresh_consent_only
+      tool_create_organization:
+        label: Create organization
+        approval_policy: fresh_consent_only
+      tool_create_organization_team:
+        label: Create an organization team
+        approval_policy: fresh_consent_only
+      tool_decide_approval:
+        label: Approve or ask for changes
+        approval_policy: fresh_consent_only
+      tool_delete_flow:
+        label: Delete flow
+        approval_policy: fresh_consent_only
+      tool_delete_folder:
+        label: Delete folder
+        approval_policy: fresh_consent_only
+      tool_delete_loop:
+        label: Delete loop
+        approval_policy: fresh_consent_only
+      tool_delete_organization:
+        label: Delete organization
+        approval_policy: fresh_consent_only
+      tool_delete_portal:
+        label: Delete a client portal
+        approval_policy: fresh_consent_only
+      tool_duplicate_flow:
+        label: Duplicate flow
+        approval_policy: fresh_consent_only
+      tool_edit_flow:
+        label: Edit flow
+        approval_policy: fresh_consent_only
+      tool_format_flow:
+        label: Color steps by a rule
+        approval_policy: fresh_consent_only
+      tool_import_dbt_lineage:
+        label: Import dbt lineage
+        approval_policy: fresh_consent_only
+      tool_import_diagram:
+        label: Import diagram
+        approval_policy: fresh_consent_only
+      tool_import_from_google_drive:
+        label: Import from Google Drive
+        approval_policy: fresh_consent_only
+      tool_import_from_n8n:
+        label: Import from n8n
+        approval_policy: fresh_consent_only
+      tool_import_snowflake_lineage:
+        label: Import Snowflake lineage
+        approval_policy: fresh_consent_only
+      tool_invite_member:
+        label: Invite member to organization
+        approval_policy: fresh_consent_only
+      tool_leave_organization:
+        label: Leave organization
+        approval_policy: fresh_consent_only
+      tool_move_flow_to_folder:
+        label: Move flow to folder
+        approval_policy: fresh_consent_only
+      tool_move_flow_to_organization:
+        label: Move a flow into or out of an organization
+        approval_policy: fresh_consent_only
+      tool_move_flow_to_team:
+        label: Move flow to team
+        approval_policy: fresh_consent_only
+      tool_notes_to_flow:
+        label: Turn notes into a flow
+        approval_policy: fresh_consent_only
+      tool_remove_collaborator:
+        label: Remove collaborator
+        approval_policy: fresh_consent_only
+      tool_remove_edges:
+        label: Remove edges
+        approval_policy: fresh_consent_only
+      tool_remove_external_collaborators:
+        label: Remove outside collaborators
+        approval_policy: fresh_consent_only
+      tool_remove_member:
+        label: Remove member
+        approval_policy: fresh_consent_only
+      tool_remove_nodes:
+        label: Remove nodes
+        approval_policy: fresh_consent_only
+      tool_remove_team_member:
+        label: Remove team member
+        approval_policy: fresh_consent_only
+      tool_rename_flow:
+        label: Rename flow
+        approval_policy: fresh_consent_only
+      tool_rename_folder:
+        label: Rename folder
+        approval_policy: fresh_consent_only
+      tool_request_approval:
+        label: Request approval
+        approval_policy: fresh_consent_only
+      tool_restore_version:
+        label: Restore version
+        approval_policy: fresh_consent_only
+      tool_revoke_invite:
+        label: Cancel invitation
+        approval_policy: fresh_consent_only
+      tool_revoke_org_api_key:
+        label: Revoke organization API key
+        approval_policy: fresh_consent_only
+      tool_save_flow_to_drive:
+        label: Save flow to Google Drive
+        approval_policy: fresh_consent_only
+      tool_save_portal:
+        label: Create or update a client portal
+        approval_policy: fresh_consent_only
+      tool_send_flow_to_channel:
+        label: Send flow to a channel
+        approval_policy: fresh_consent_only
+      tool_send_flow_to_confluence:
+        label: Send flow to Confluence
+        approval_policy: fresh_consent_only
+      tool_send_flow_to_jira:
+        label: Send flow to Jira
+        approval_policy: fresh_consent_only
+      tool_send_flow_to_notion:
+        label: Send flow to Notion
+        approval_policy: fresh_consent_only
+      tool_send_flow_to_salesforce:
+        label: Send flow to Salesforce
+        approval_policy: fresh_consent_only
+      tool_send_flow_to_servicenow:
+        label: Send flow to ServiceNow
+        approval_policy: fresh_consent_only
+      tool_set_member_role:
+        label: Change member role
+        approval_policy: fresh_consent_only
+      tool_set_team_member_role:
+        label: Set team member role
+        approval_policy: fresh_consent_only
+      tool_share_flow:
+        label: Share flow
+        approval_policy: fresh_consent_only
+      tool_unshare_flow:
+        label: Unshare flow
+        approval_policy: fresh_consent_only
+      tool_update_checkin:
+        label: Update check-in
+        approval_policy: fresh_consent_only
+      tool_update_edges:
+        label: Update edges
+        approval_policy: fresh_consent_only
+      tool_update_nodes:
+        label: Update nodes
+        approval_policy: fresh_consent_only
+      tool_update_org_security:
+        label: Update organization security settings
+        approval_policy: fresh_consent_only
+      tool_update_organization:
+        label: Update organization
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_ask_flow:
+        label: Ask about a flow
+        approval_policy: fresh_consent_only
+      tool_compare_versions:
+        label: Compare versions
+      tool_crm_status:
+        label: Check CRM status
+      tool_export_flow:
+        label: Export flow
+      tool_find_confluence_targets:
+        label: Find Confluence spaces and pages
+      tool_find_jira_targets:
+        label: Find Jira projects and issues
+      tool_find_notion_pages:
+        label: Find Notion pages
+      tool_find_salesforce_records:
+        label: Find Salesforce records
+      tool_find_servicenow_records:
+        label: Find ServiceNow records
+      tool_get_account:
+        label: Get account
+      tool_get_checkin_status:
+        label: Get check-in status
+      tool_get_flow:
+        label: Get flow
+      tool_get_inbox:
+        label: Get inbox
+      tool_get_insights:
+        label: Get insights across flows
+        approval_policy: fresh_consent_only
+      tool_get_org_audit_log:
+        label: Get organization audit log
+      tool_get_org_security:
+        label: Get organization security settings
+      tool_get_org_usage:
+        label: Get organization usage
+      tool_get_organization:
+        label: Get organization
+      tool_get_share_status:
+        label: Get share status
+      tool_group_notes:
+        label: Group notes by theme
+        approval_policy: fresh_consent_only
+      tool_list_approvals:
+        label: List approvals
+      tool_list_channels:
+        label: List chat channels
+      tool_list_collaborators:
+        label: List collaborators
+      tool_list_connections:
+        label: List connected apps
+      tool_list_dbt_jobs:
+        label: List dbt environments and jobs
+      tool_list_flows:
+        label: List flows
+      tool_list_folders:
+        label: List folders
+      tool_list_loops:
+        label: List loops
+      tool_list_n8n_workflows:
+        label: List n8n workflows
+      tool_list_organizations:
+        label: List organizations
+      tool_list_portals:
+        label: List client portals
+      tool_list_snowflake_databases:
+        label: List Snowflake databases
+      tool_list_teams:
+        label: List teams
+      tool_list_versions:
+        label: List versions
+      tool_list_walkthroughs:
+        label: List walkthroughs
+      tool_prepare_live_session:
+        label: Prepare live session
+      tool_query_flows:
+        label: Query flows
+      tool_review_flow:
+        label: Review flow
+      tool_search_crm_deals:
+        label: Search CRM deals
+      tool_search_flows:
+        label: Search flows
+      tool_suggest_followups:
+        label: Suggest follow-up questions
+        approval_policy: fresh_consent_only
+      tool_summarize_flow:
+        label: Summarize flow
+        approval_policy: fresh_consent_only
+      tool_write_recaps:
+        label: Write recaps for three readers
+        approval_policy: fresh_consent_only
+surrogation:
+  name: wavelength
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.wavelengthflow.com
+  - wavelengthflow.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Wavelength
+    text: Muse can read, edit, publish, or delete flows, manage collaborators, change organization settings,
+      or permanently delete an organization.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Wavelength. To learn more, view their [terms](https://wavelengthflow.com/terms)
+    and [privacy policy](https://wavelengthflow.com/privacy.html).

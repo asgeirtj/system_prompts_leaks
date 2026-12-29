@@ -1,0 +1,10 @@
+id: wigoo
+title: "Wigoo"
+description: "Wigoo lets you browse and compare travel eSIM plans for countries and regions worldwide without signing in or creating an account. Ask about available destinations, compare fixed-data and unlimited day-pass plans, check data sizes, validity periods, top-up availability, and prices in your preferred currency. When you're ready, get a direct link to purchase on getwigoo.com — no account needed, just an email address."
+aliases: [wigoo-connector-cli]
+search_terms: [travel eSIM, mobile data, roaming]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

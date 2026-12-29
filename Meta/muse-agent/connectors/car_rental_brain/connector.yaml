@@ -1,0 +1,10 @@
+id: car_rental_brain
+title: "Car Rental Brain"
+description: "Compare airport car rental costs, supplier terms and desk hours."
+aliases: [car-rental-brain-connector-cli]
+search_terms: [car rental, rental cars, rent a car, travel]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

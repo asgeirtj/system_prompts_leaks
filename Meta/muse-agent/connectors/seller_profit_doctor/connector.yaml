@@ -1,0 +1,9 @@
+id: seller_profit_doctor
+title: "Seller Profit Doctor"
+description: "Seller Profit Doctor by Gomorra Labs LLC."
+aliases: [seller-profit-doctor-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

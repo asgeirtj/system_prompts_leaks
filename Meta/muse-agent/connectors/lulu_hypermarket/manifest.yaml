@@ -1,0 +1,129 @@
+connector: lulu_hypermarket
+icon: lulu_hypermarket
+version: 1
+display_name: Lulu Hypermarket
+description: Explore Lulu Hypermarket products, check loyalty points and prepare your basket.
+cli:
+  binary: lulu-hypermarket-connector-cli
+  skill: lulu_hypermarket
+shopping:
+  website: https://gcc.luluhypermarket.com/
+  product_details: true
+  cart: true
+  add_to_cart_quantity: true
+  add_to_cart_configuration: true
+  # Lulu checks out on its website: `start_checkout` returns the link the browser completes.
+  checkout: handoff
+  cart_checkout: true
+commands:
+  add-to-cart: null
+gating:
+  allowed_countries:
+    default: [AE, BH, KW, OM, QA, SA]
+    exempt_vm_channels: [prod, quail, canary, internal-test]
+auth:
+  provider: lulu_hypermarket
+  required: true
+  # Lulu's confidential client for Muse. CAGI holds its secret: exchange and
+  # refresh go through CAGI (`brokers_provider` in hatch-authd), and the VM
+  # runs only the PKCE authorize step with this public client ID.
+  client_id: meta-muse
+  mcp:
+    endpoint: https://gcc.luluhypermarket.com/api/mcp
+    protocol_version: '2025-11-25'
+    oauth:
+      type: oauth
+      authorization_url: https://gcc.luluhypermarket.com/o/authorize/
+      token_url: https://gcc.luluhypermarket.com/o/token/
+      # Local PKCE configuration only; CAGI authenticates the exchange and
+      # refresh with the client secret.
+      token_endpoint_auth_method: none
+      scope: basket.read basket.write catalog.read checkout.handoff loyalty.read orders.read profile.addresses.read
+        profile.addresses.write
+      resource: https://gcc.luluhypermarket.com/api/mcp
+    tool_names:
+      catalog.read:
+      - search_products
+      - get_price_stock
+      - get_delivery_context
+      account.read:
+      - list_addresses
+      - list_orders
+      - get_order
+      - get_loyalty_balance
+      basket.read:
+      - get_basket
+      basket.manage:
+      - set_basket_item_quantity
+      checkout.start:
+      - start_checkout
+      addresses.write:
+      - add_address
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: allow
+    methods:
+      catalog.read:
+        label: Find stores and search products, prices and stock
+        approval_phrase: search Lulu Hypermarket stores, products, prices and stock
+      account.read:
+        label: View your saved addresses, orders and Lulu Happiness points
+        approval_phrase: view your Lulu Hypermarket addresses, orders and Happiness points
+      basket.read:
+        label: View your basket
+        approval_phrase: view your Lulu Hypermarket basket
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      basket.manage:
+        default: allow
+        label: Add, change or remove items in your basket
+        approval_phrase: change your Lulu Hypermarket basket
+      checkout.start:
+        # Approving starts the browser checkout, so each checkout asks.
+        label: Check out your basket on Lulu's website
+        approval_phrase: check out your Lulu Hypermarket basket on Lulu's website
+        approval_policy: fresh_consent_only
+      addresses.write:
+        label: Save new delivery addresses to your Lulu account
+        approval_phrase: save a new address to your Lulu Hypermarket account
+        approval_policy: fresh_consent_only
+surrogation:
+  name: lulu_hypermarket
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - gcc.luluhypermarket.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Lulu Hypermarket
+    text: Muse will access things like products, prices and stock at the Lulu stores that deliver to you,
+      your saved address labels, basket, orders and Lulu Happiness points, and can change your basket
+      and save new addresses. You need a Lulu account with a mobile number from the UAE, Saudi Arabia,
+      Qatar, Kuwait, Bahrain or Oman, and Lulu Hypermarket is available on Muse in those countries only.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse asks before saving an address or starting a checkout. Muse checks out on Lulu's
+      website in its browser only when you ask, signed in to your Lulu account, and asks you to approve
+      the payment first. Disconnect at any time in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Lulu Hypermarket. To learn more, view their [terms](https://gcc.luluhypermarket.com/en-ae/termsAndConditions)
+    and [privacy policy](https://gcc.luluhypermarket.com/en-ae/privacy-policy).

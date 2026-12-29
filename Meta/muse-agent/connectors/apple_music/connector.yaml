@@ -1,0 +1,7 @@
+id: apple_music
+title: "Apple Music"
+description: "Apple Music on the user's iPhone: listening history, recommendations, library and playlists, catalog search and playback."
+aliases: [apple-music, apple_music]
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,136 @@
+connector: magalu_commerce
+icon: magalu_commerce
+version: 1
+shopping:
+  cart: true
+  edit_cart: true
+  checkout: agentic
+  cart_checkout: true
+gating:
+  allowed_countries:
+    default: [BR]
+    exempt_vm_channels: [internal-test]
+display_name: Magalu
+description: 'Shop Magazine Luiza: search products, manage your cart, and complete purchases.'
+cli:
+  binary: magalu-commerce-connector-cli
+  skill: magalu_commerce
+auth:
+  provider: magalu_commerce
+  required: true
+  mcp:
+    endpoint: https://mcp.magalu.com/commerce
+    oauth:
+      type: oauth
+      authorization_url: https://mcp.magalu.com/authorize
+      token_url: https://mcp.magalu.com/token
+      token_endpoint_auth_method: none
+      scope: open:commerce-address-buyer:read open:commerce-carts-buyer:read open:commerce-carts-buyer:write
+        open:commerce-navigations-buyer:read open:commerce-order-buyer:read open:commerce-order-buyer:write
+      registration_url: https://mcp.magalu.com/register
+      resource: https://mcp.magalu.com/commerce
+    tool_names:
+      tool_cancel_cart:
+      - cancel_cart
+      tool_complete_checkout:
+      - complete_checkout
+      tool_create_cart:
+      - create_cart
+      tool_get_cart:
+      - get_cart
+      tool_get_checkout:
+      - get_checkout
+      tool_get_order:
+      - get_order
+      tool_get_product:
+      - get_product
+      tool_magalu_list_modules:
+      - magalu_list_modules
+      tool_quote_shipping:
+      - quote_shipping
+      tool_search_catalog:
+      - search_catalog
+      tool_update_cart:
+      - update_cart
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_cancel_cart:
+        label: Discard cart
+        approval_policy: fresh_consent_only
+      tool_complete_checkout:
+        label: Place order with PIX
+        approval_policy: fresh_consent_always
+      tool_create_cart:
+        label: Create cart
+        default: allow
+        approval_policy: default
+      tool_update_cart:
+        label: Update cart
+        default: allow
+        approval_policy: default
+  read:
+    label: Read permissions
+    default: allow
+    methods:
+      tool_get_cart:
+        label: View cart
+        approval_policy: default
+      tool_get_checkout:
+        label: Preview order
+        approval_policy: default
+      tool_get_order:
+        label: View order
+        approval_policy: default
+      tool_get_product:
+        label: View product details
+        approval_policy: default
+      tool_magalu_list_modules:
+        label: List available modules
+        approval_policy: default
+      tool_quote_shipping:
+        label: Get shipping quote by postal code
+        approval_policy: default
+      tool_search_catalog:
+        label: Search products
+        approval_policy: default
+surrogation:
+  name: magalu_commerce
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.magalu.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Magalu
+    text: Muse will access things like your Magalu catalog searches, product details, shipping quotes,
+      cart contents, and order information, and can create, update, and cancel carts and complete purchases
+      on Magalu on your behalf.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Magalu. To learn more, view their [terms](https://developers.magalu.com/docs/legal/mcp-compras-termos-de-uso)
+    and [privacy policy](https://especiais.magazineluiza.com.br/politica-de-privacidade/).

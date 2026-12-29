@@ -1,0 +1,10 @@
+id: mempipe
+title: "Mempipe"
+description: "Mempipe connects your Mempipe Spaces to the assistant so you can search, read, and work with your stored documents in conversation. You can ask questions across your files and get answers with cited source passages, read PDFs and Markdown documents with references back to the original pages, browse and find files by name or content, run SQL queries over CSV data, and—with optional write access—save new files, create or update Markdown notes, and delete files you no longer need."
+aliases: [mempipe-connector-cli]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

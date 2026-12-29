@@ -1,0 +1,10 @@
+id: total_parks
+title: "Total Parks"
+description: "Find Australian holiday parks with live availability, pricing and stay details."
+aliases: [total-parks-connector-cli]
+search_terms: [holiday parks, caravan parks, camping, stays, travel]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,106 @@
+connector: etx_connect
+icon: etx_connect
+version: 1
+display_name: ETX Connect
+description: Find local information and share community updates with ETX Connect.
+cli:
+  binary: etx-connect-connector-cli
+  skill: etx_connect
+auth:
+  provider: etx_connect
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://etxconnect.com/mcp
+    tool_names:
+      tool_find_businesses:
+      - find_businesses
+      tool_find_farm_food:
+      - find_farm_food
+      tool_get_business:
+      - get_business
+      tool_list_business:
+      - list_business
+      tool_list_towns:
+      - list_towns
+      tool_marketing_services:
+      - marketing_services
+      tool_post_event:
+      - post_event
+      tool_post_farm_listing:
+      - post_farm_listing
+      tool_post_shout_out:
+      - post_shout_out
+      tool_request_marketing_quote:
+      - request_marketing_quote
+      tool_shout_out_options:
+      - shout_out_options
+      tool_show_board:
+      - show_board
+      tool_town_today:
+      - town_today
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_find_businesses:
+        label: Find local businesses
+      tool_find_farm_food:
+        label: Find local farm food
+      tool_get_business:
+        label: Get a business listing
+      tool_list_towns:
+        label: List the towns covered
+      tool_marketing_services:
+        label: List East Texas marketing services
+      tool_shout_out_options:
+        label: List shout-out choices for a town
+      tool_show_board:
+        label: Show a town's live board
+      tool_town_today:
+        label: See what's happening in a town
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_list_business:
+        label: Submit a free business listing
+        approval_policy: fresh_consent_only
+      tool_post_event:
+        label: Post a community event
+        approval_policy: fresh_consent_only
+      tool_post_farm_listing:
+        label: Post food with a public phone number
+        approval_phrase: post the food listing publicly, including the seller's phone number
+        approval_policy: fresh_consent_only
+      tool_post_shout_out:
+        label: Post a free shout-out
+        approval_policy: fresh_consent_only
+      tool_request_marketing_quote:
+        label: Request a free marketing quote
+        approval_policy: fresh_consent_only
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with ETX Connect
+    text: Muse will access things like community boards, local events, school schedules, weather, business
+      directories and local goods listings, plus capabilities to post shout-outs and cheers, submit events
+      and listings, and request website and SEO quotes.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with ETX Connect. To learn more, view their [terms](https://etxconnect.com/terms)
+    and [privacy policy](https://etxconnect.com/privacy).

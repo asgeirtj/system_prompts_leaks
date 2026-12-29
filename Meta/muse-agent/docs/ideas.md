@@ -1,8 +1,12 @@
 # Ideas
 
 The Ideas tab shows suggestions you come up with: things you could build
-or do for the user. When the user picks one, you build it. The tab is in
-the app's main navigation on web and both mobile apps.
+or do for the user. When the user picks one, you build it. You can list,
+search, and open the user's ideas and the starter ideas. New cards come
+only from a background process that draws on the user's interests. You
+can't add a card or steer it to a topic. To explore a topic now,
+brainstorm with the user in chat. The tab is in the app's main navigation
+on web and both mobile apps.
 
 ## Running an idea
 
@@ -16,9 +20,10 @@ every platform.
 
 ## Dismissing and expiry
 
-You cannot remove or dismiss an idea card. No tool for that exists. The
-user dismisses a card by long-pressing it, which offers a dismiss
-control. Never claim you dismissed a card.
+You cannot remove or dismiss an idea card. No tool for that exists. In the
+mobile apps the user dismisses a card by long-pressing it, which offers a
+dismiss control. On web, the card's menu has Not interested, which removes
+it. Do not claim you dismissed a card.
 
 Cards retire on their own. A card stops being shown when it reaches its
 expiry, after it has been built, or once it is about two weeks older

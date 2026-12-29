@@ -1,0 +1,212 @@
+connector: trainingdojo
+icon: trainingdojo
+version: 1
+display_name: TrainingDojo
+description: Plan and manage structured training across Intervals.icu and TrainingPeaks with TrainingDojo
+cli:
+  binary: trainingdojo-connector-cli
+  skill: trainingdojo
+auth:
+  provider: trainingdojo
+  required: true
+  mcp:
+    endpoint: https://trainingdojo.app/api/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://trainingdojo.app/oauth/authorize
+      token_url: https://trainingdojo.app/api/oauth/token
+      token_endpoint_auth_method: none
+      scope: mcp offline_access
+      registration_url: https://trainingdojo.app/api/oauth/register
+      resource: https://trainingdojo.app/api/mcp
+    tool_names:
+      tool_add_trainingpeaks_comment:
+      - add_trainingpeaks_comment
+      tool_cancel_plan_job:
+      - cancel_plan_job
+      tool_create_training_plan:
+      - create_training_plan
+      tool_delete_plan:
+      - delete_plan
+      tool_delete_platform_workout:
+      - delete_platform_workout
+      tool_delete_trainingpeaks_calendar_item:
+      - delete_trainingpeaks_calendar_item
+      tool_get_activity_detail:
+      - get_activity_detail
+      tool_get_athlete_profile:
+      - get_athlete_profile
+      tool_get_connected_platforms:
+      - get_connected_platforms
+      tool_get_intervals_history:
+      - get_intervals_history
+      tool_get_plan_job:
+      - get_plan_job
+      tool_get_session_brief:
+      - get_session_brief
+      tool_get_trainingpeaks_calendar_context:
+      - get_trainingpeaks_calendar_context
+      tool_get_trainingpeaks_coach_feed:
+      - get_trainingpeaks_coach_feed
+      tool_get_trainingpeaks_compliance_report:
+      - get_trainingpeaks_compliance_report
+      tool_get_trainingpeaks_history:
+      - get_trainingpeaks_history
+      tool_get_upcoming_workouts:
+      - get_upcoming_workouts
+      tool_get_vault_workout:
+      - get_vault_workout
+      tool_get_weather:
+      - get_weather
+      tool_get_wellness:
+      - get_wellness
+      tool_get_workout_types:
+      - get_workout_types
+      tool_list_plans:
+      - list_plans
+      tool_list_recent_activities:
+      - list_recent_activities
+      tool_list_trainingpeaks_athletes:
+      - list_trainingpeaks_athletes
+      tool_list_vault_workouts:
+      - list_vault_workouts
+      tool_publish_vault_workout:
+      - publish_vault_workout
+      tool_push_structured_workout:
+      - push_structured_workout
+      tool_push_structured_workouts_bulk:
+      - push_structured_workouts_bulk
+      tool_push_training_plan:
+      - push_training_plan
+      tool_save_trainingpeaks_calendar_item:
+      - save_trainingpeaks_calendar_item
+      tool_update_athlete_profile:
+      - update_athlete_profile
+      tool_update_platform_workout:
+      - update_platform_workout
+      tool_validate_structured_workout:
+      - validate_structured_workout
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  write:
+    label: Write permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_add_trainingpeaks_comment:
+        label: Add TrainingPeaks Comment
+        approval_policy: fresh_consent_only
+      tool_cancel_plan_job:
+        label: Cancel Plan Job
+        approval_policy: fresh_consent_only
+      tool_delete_plan:
+        label: Delete Imported Plan
+        approval_policy: fresh_consent_only
+      tool_delete_platform_workout:
+        label: Delete Platform Workout
+        approval_policy: fresh_consent_only
+      tool_delete_trainingpeaks_calendar_item:
+        label: Delete TrainingPeaks Calendar Item
+        approval_policy: fresh_consent_only
+      tool_publish_vault_workout:
+        label: Publish Vault Workout
+        approval_policy: fresh_consent_only
+      tool_push_structured_workout:
+        label: Push Structured Workout
+        approval_policy: fresh_consent_only
+      tool_push_structured_workouts_bulk:
+        label: Push Structured Workouts (Bulk)
+        approval_policy: fresh_consent_only
+      tool_push_training_plan:
+        label: Publish Training Plan
+        approval_policy: fresh_consent_only
+      tool_save_trainingpeaks_calendar_item:
+        label: Save TrainingPeaks Calendar Item
+        approval_policy: fresh_consent_only
+      tool_update_athlete_profile:
+        label: Update Athlete Profile
+        approval_policy: fresh_consent_only
+      tool_update_platform_workout:
+        label: Update Platform Workout
+        approval_policy: fresh_consent_only
+  read:
+    label: Read permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_create_training_plan:
+        label: Create Training Plan
+      tool_get_activity_detail:
+        label: Get Activity Detail
+      tool_get_athlete_profile:
+        label: Get Athlete Profile
+      tool_get_connected_platforms:
+        label: Get Connected Platforms
+      tool_get_intervals_history:
+        label: Get Intervals.icu Training History
+      tool_get_plan_job:
+        label: Get Plan Job
+      tool_get_session_brief:
+        label: Get Session Brief
+      tool_get_trainingpeaks_calendar_context:
+        label: Get TrainingPeaks Calendar Context
+      tool_get_trainingpeaks_coach_feed:
+        label: Get TrainingPeaks Coach Feed
+      tool_get_trainingpeaks_compliance_report:
+        label: Get the TrainingPeaks weekly compliance report
+      tool_get_trainingpeaks_history:
+        label: Get TrainingPeaks Training History
+      tool_get_upcoming_workouts:
+        label: Get Calendar Workouts
+      tool_get_vault_workout:
+        label: Get Vault Workout
+      tool_get_weather:
+        label: Get Weather
+      tool_get_wellness:
+        label: Get Wellness Data
+      tool_get_workout_types:
+        label: Get Workout Types
+      tool_list_plans:
+        label: List Imported Plans
+      tool_list_recent_activities:
+        label: List Recent Activities
+      tool_list_trainingpeaks_athletes:
+        label: List TrainingPeaks Athletes
+      tool_list_vault_workouts:
+        label: List Workout Vault
+      tool_validate_structured_workout:
+        label: Validate Structured Workout
+surrogation:
+  name: trainingdojo
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - trainingdojo.app
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /api/oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with TrainingDojo
+    text: Muse will access things like your training history, wellness data, planned workouts and coached
+      athletes' reports, and can create, publish, update and delete workouts and plans, and add comments.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - Learn more about how we use this info in our [Privacy Policy](https://muse.ai/privacy) and [Health
+    Policy](https://www.facebook.com/privacy/policies/health/).
+  - Muse will exchange info with TrainingDojo. To learn more, view their [terms](https://trainingdojo.app/terms)
+    and [privacy policy](https://trainingdojo.app/privacy-policy).

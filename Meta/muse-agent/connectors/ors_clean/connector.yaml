@@ -1,0 +1,9 @@
+id: ors_clean
+title: "ORS Clean"
+description: "Explore ORS Clean exterior-cleaning services and request quotes."
+aliases: [ors-clean-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

@@ -1,0 +1,325 @@
+connector: chavruti
+icon: chavruti
+version: 1
+display_name: Chavruti • חַבְרוּתִי
+description: A study partner for Jewish texts and Hebrew
+cli:
+  binary: chavruti-connector-cli
+  skill: chavruti
+auth:
+  provider: chavruti
+  required: true
+  mcp:
+    endpoint: https://api.chavruti.ai/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://app.chavruti.ai/oauth/authorize
+      token_url: https://app.chavruti.ai/oauth/token
+      token_endpoint_auth_method: none
+      scope: mcp
+      registration_url: https://app.chavruti.ai/oauth/register
+      resource: https://api.chavruti.ai/mcp
+    tool_names:
+      tool_check_chavruta_invite:
+      - check_chavruta_invite
+      tool_enroll:
+      - enroll
+      tool_find_lemmas:
+      - find_lemmas
+      tool_find_text:
+      - find_text
+      tool_get_bookshelf:
+      - get_bookshelf
+      tool_get_brief:
+      - get_brief
+      tool_get_calendar:
+      - get_calendar
+      tool_get_calendar_feed:
+      - get_calendar_feed
+      tool_get_chavruta_notes:
+      - get_chavruta_notes
+      tool_get_cycles:
+      - get_cycles
+      tool_get_guide:
+      - get_guide
+      tool_get_learner:
+      - get_learner
+      tool_get_library:
+      - get_library
+      tool_get_mussar:
+      - get_mussar
+      tool_get_my_corrections:
+      - get_my_corrections
+      tool_get_path:
+      - get_path
+      tool_get_primer:
+      - get_primer
+      tool_get_progress:
+      - get_progress
+      tool_get_reminders:
+      - get_reminders
+      tool_get_review:
+      - get_review
+      tool_get_settings:
+      - get_settings
+      tool_get_setup:
+      - get_setup
+      tool_get_text:
+      - get_text
+      tool_get_today:
+      - get_today
+      tool_get_together:
+      - get_together
+      tool_get_word:
+      - get_word
+      tool_invite_to_chavruta:
+      - invite_to_chavruta
+      tool_join_chavruta:
+      - join_chavruta
+      tool_join_cycle:
+      - join_cycle
+      tool_leave_chavruta:
+      - leave_chavruta
+      tool_leave_cycle:
+      - leave_cycle
+      tool_leave_note_for_chavruta:
+      - leave_note_for_chavruta
+      tool_list_cycles:
+      - list_cycles
+      tool_list_traditions:
+      - list_traditions
+      tool_make_reader:
+      - make_reader
+      tool_mark_chavruta_notes_read:
+      - mark_chavruta_notes_read
+      tool_mark_cycle_portion:
+      - mark_cycle_portion
+      tool_mark_known:
+      - mark_known
+      tool_mark_milestone:
+      - mark_milestone
+      tool_not_now:
+      - not_now
+      tool_record_checkin:
+      - record_checkin
+      tool_record_learning:
+      - record_learning
+      tool_record_review:
+      - record_review
+      tool_rejoin_cycle:
+      - rejoin_cycle
+      tool_reply_to_chavruta_note:
+      - reply_to_chavruta_note
+      tool_rotate_calendar_feed:
+      - rotate_calendar_feed
+      tool_save_session:
+      - save_session
+      tool_set_mussar_program:
+      - set_mussar_program
+      tool_set_name:
+      - set_name
+      tool_set_position:
+      - set_position
+      tool_set_reminders:
+      - set_reminders
+      tool_settle_chavruta_note:
+      - settle_chavruta_note
+      tool_start_chavruta:
+      - start_chavruta
+      tool_suggest_correction:
+      - suggest_correction
+      tool_update_chavruta:
+      - update_chavruta
+      tool_update_settings:
+      - update_settings
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_check_chavruta_invite:
+        label: Check an invite code
+      tool_find_lemmas:
+        label: Find dictionary entries
+      tool_find_text:
+        label: Find a text
+      tool_get_bookshelf:
+        label: Get your bookshelf
+      tool_get_brief:
+        label: "Get today's brief"
+      tool_get_calendar:
+        label: Get the Hebrew calendar
+      tool_get_chavruta_notes:
+        label: Read notes from your chavruta
+      tool_get_cycles:
+        label: Get your daily cycles
+      tool_get_guide:
+        label: Get the guide
+      tool_get_learner:
+        label: Get your learner record and settings
+      tool_get_library:
+        label: Browse the library
+      tool_get_mussar:
+        label: Get your mussar track
+      tool_get_my_corrections:
+        label: List your suggested corrections
+      tool_get_path:
+        label: Get your learning path
+      tool_get_primer:
+        label: Get the aleph-bet primer
+      tool_get_progress:
+        label: Get your progress maps
+      tool_get_reminders:
+        label: Get your reminders
+      tool_get_review:
+        label: Get items due for review
+      tool_get_settings:
+        label: Get your settings
+      tool_get_setup:
+        label: Get your setup steps
+      tool_get_text:
+        label: Read a text
+      tool_get_today:
+        label: "Get today's learning"
+      tool_get_together:
+        label: Get your study groups
+      tool_get_word:
+        label: Look up a word
+      tool_list_cycles:
+        label: List daily cycles on offer
+      tool_list_traditions:
+        label: List pronunciation traditions
+  write:
+    label: Write permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_enroll:
+        label: Enroll in a track
+        approval_policy: fresh_consent_only
+      tool_get_calendar_feed:
+        label: Create a private calendar link
+        approval_policy: fresh_consent_only
+      tool_invite_to_chavruta:
+        label: Invite to a chavruta
+        approval_policy: fresh_consent_only
+      tool_join_chavruta:
+        label: Join a chavruta
+        approval_policy: fresh_consent_only
+      tool_join_cycle:
+        label: Join a daily cycle
+        approval_policy: fresh_consent_only
+      tool_leave_chavruta:
+        label: Leave a chavruta
+        approval_policy: fresh_consent_only
+      tool_leave_cycle:
+        label: Leave or pause a cycle
+        approval_policy: fresh_consent_only
+      tool_leave_note_for_chavruta:
+        label: Leave a note for your chavruta
+        approval_policy: fresh_consent_only
+      tool_make_reader:
+        label: Make a graded reader
+        approval_policy: fresh_consent_only
+      tool_mark_chavruta_notes_read:
+        label: Mark chavruta notes as read
+        approval_policy: fresh_consent_only
+      tool_mark_cycle_portion:
+        label: Mark a cycle portion learned
+        approval_policy: fresh_consent_only
+      tool_mark_known:
+        label: Mark known / set aside
+        approval_policy: fresh_consent_only
+      tool_mark_milestone:
+        label: Mark a milestone
+        approval_policy: fresh_consent_only
+      tool_not_now:
+        label: Stop offering a suggestion
+        approval_policy: fresh_consent_only
+      tool_record_checkin:
+        label: Record a mussar check-in
+        approval_policy: fresh_consent_only
+      tool_record_learning:
+        label: Record learning
+        approval_policy: fresh_consent_only
+      tool_record_review:
+        label: Record review
+        approval_policy: fresh_consent_only
+      tool_rejoin_cycle:
+        label: Rejoin today's portion
+        approval_policy: fresh_consent_only
+      tool_reply_to_chavruta_note:
+        label: Reply to a chavruta note
+        approval_policy: fresh_consent_only
+      tool_rotate_calendar_feed:
+        label: Replace your calendar link
+        approval_policy: fresh_consent_only
+      tool_save_session:
+        label: Save session note
+        approval_policy: fresh_consent_only
+      tool_set_mussar_program:
+        label: Choose a mussar program
+        approval_policy: fresh_consent_only
+      tool_set_name:
+        label: Set name
+        approval_policy: fresh_consent_only
+      tool_set_position:
+        label: Move to a passage
+        approval_policy: fresh_consent_only
+      tool_set_reminders:
+        label: Set reminders
+        approval_policy: fresh_consent_only
+      tool_settle_chavruta_note:
+        label: Settle a chavruta note
+        approval_policy: fresh_consent_only
+      tool_start_chavruta:
+        label: Start a chavruta
+        approval_policy: fresh_consent_only
+      tool_suggest_correction:
+        label: Send a correction to Chavruti staff
+        approval_policy: fresh_consent_only
+      tool_update_chavruta:
+        label: Change a chavruta
+        approval_policy: fresh_consent_only
+      tool_update_settings:
+        label: Update settings
+        approval_policy: fresh_consent_only
+surrogation:
+  name: chavruti
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - api.chavruti.ai
+  - app.chavruti.ai
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Chavruti • חַבְרוּתִי
+    text: Muse will access things like Jewish texts, your study progress, reviews, settings and study-partner
+      notes, and can record learning, change settings, join or leave groups, and send invites or notes.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Chavruti • חַבְרוּתִי. To learn more, view their [terms](https://chavruti.ai/terms)
+    and [privacy policy](https://chavruti.ai/privacy).

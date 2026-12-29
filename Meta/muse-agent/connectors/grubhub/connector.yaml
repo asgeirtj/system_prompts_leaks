@@ -1,0 +1,45 @@
+id: grubhub
+title: Grubhub
+description: "Find nearby restaurants by cuisine or dish, browse current menus, and order food for delivery or pickup."
+aliases: []
+search_terms: [takeout, carryout, breakfast, lunch, dinner]
+sites: [grubhub.com]
+include_in_prompt: false
+require_auth: false
+features:
+  grubhub-scheduling:
+    gk: hatch_grubhub_scheduling
+    methods: [order.change]
+    # Orders for a later time: `order-times` and `set-time`, the hold that lets
+    # dishes be added while a restaurant is closed, and checkout of a cart
+    # whose time the user chose. The worker checks the gate at each of those.
+  grubhub-address-changes:
+    gk: hatch_grubhub_addresses_and_balances
+    # Saving, changing and removing the delivery addresses in the user's
+    # Grubhub account: `add-address`, `update-address` and `remove-address`.
+    # The worker checks the gate at each of those. `addresses` lists the
+    # saved addresses whatever the gate says.
+  grubhub-offers:
+    gk: hatch_grubhub_offers
+    # A restaurant's offers, such as "$4 off $20+", and campaigns: search
+    # output and `offers` list them, the bill and checkout put the offers
+    # Grubhub recommends for the cart on it, and `apply-offer` and
+    # `remove-offer` change that. The worker checks the gate at each of those.
+  grubhub-balances:
+    gk: hatch_grubhub_addresses_and_balances
+    # Paying with what the diner already has at Grubhub: Grubhub credit and
+    # gift cards. The worker checks the gate at `account-credit`,
+    # `use-account-credit`, `add-gift-card` and checkout.
+    # `remove-account-credit` runs without it, so a cart left with a balance
+    # can still be paid by card.
+  grubhub-credit-line:
+    gk: hatch_grubhub_credit_line
+    # Paying with a company credit line (`CORPORATE_LINE_OF_CREDIT`). The
+    # worker checks the gate at `credit-lines`, `use-credit-line`, each time
+    # the cart is priced and at checkout. `remove-credit-line` runs without
+    # it, so a cart left with a credit line can still be paid by card.
+auth:
+  authorize: "{bin} authorize-url"
+  disconnect: cli
+availability:
+  confidential_vm: true

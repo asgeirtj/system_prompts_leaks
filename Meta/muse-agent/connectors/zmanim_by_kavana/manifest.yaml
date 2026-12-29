@@ -1,0 +1,79 @@
+connector: zmanim_by_kavana
+icon: zmanim_by_kavana
+version: 1
+display_name: Zmanim by Kavaná
+description: Jewish prayer times, Shabbat times, and Hebrew calendar dates.
+cli:
+  binary: zmanim-by-kavan-connector-cli
+  skill: zmanim_by_kavana
+auth:
+  provider: zmanim_by_kavana
+  required: true
+  mcp:
+    unauthenticated:
+      endpoint: https://zmanim.kavana-ai.workers.dev/mcp
+    tool_names:
+      tool_convert_hebrew_date:
+      - convert_hebrew_date
+      tool_find_blessing:
+      - find_blessing
+      tool_get_hebrew_date:
+      - get_hebrew_date
+      tool_get_prayer:
+      - get_prayer
+      tool_get_psalm:
+      - get_psalm
+      tool_get_service:
+      - get_service
+      tool_get_shabbat_times:
+      - get_shabbat_times
+      tool_get_zmanim:
+      - get_zmanim
+      tool_list_prayers:
+      - list_prayers
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_convert_hebrew_date:
+        label: Convert a Hebrew date to a civil date
+      tool_find_blessing:
+        label: Find the blessing for a food or drink
+      tool_get_hebrew_date:
+        label: Look up Hebrew dates and observances
+      tool_get_prayer:
+        label: Read a prayer from the siddur
+      tool_get_psalm:
+        label: Read a Psalm
+      tool_get_service:
+        label: View service prayers for a date
+      tool_get_shabbat_times:
+        label: Find Shabbat and Havdalah times
+      tool_get_zmanim:
+        label: Look up halachic times for a day
+      tool_list_prayers:
+        label: List prayers in the siddur
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Zmanim by Kavaná
+    text: Muse will access things like Jewish prayer and Shabbat times, Hebrew dates and prayer texts, and
+      can share the city or coordinates you give with Zmanim by Kavaná.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Zmanim by Kavaná. To learn more, view their [terms](https://kavana.jonyy.com/terms/)
+    and [privacy policy](https://kavana.jonyy.com/privacy/#mcp).

@@ -1,0 +1,320 @@
+connector: connily
+icon: connily
+version: 1
+display_name: Connily
+description: Manage social media posts and track their performance for your e-commerce brand.
+cli:
+  binary: connily-connector-cli
+  skill: connily
+auth:
+  provider: connily
+  required: true
+  mcp:
+    endpoint: https://app.connily.com/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://app.connily.com/oauth/authorize
+      token_url: https://app.connily.com/oauth/token
+      token_endpoint_auth_method: none
+      scope: connily.content connily.publish connily.read offline_access
+      cimd: true
+      resource: https://app.connily.com/mcp
+    tool_names:
+      tool_connily_account_history:
+      - connily_account_history
+      tool_connily_account_status:
+      - connily_account_status
+      tool_connily_activity:
+      - connily_activity
+      tool_connily_analytics_get:
+      - connily_analytics_get
+      tool_connily_brand_deck_apply:
+      - connily_brand_deck_apply
+      tool_connily_brand_deck_review:
+      - connily_brand_deck_review
+      tool_connily_brand_get:
+      - connily_brand_get
+      tool_connily_brand_scan:
+      - connily_brand_scan
+      tool_connily_brand_update:
+      - connily_brand_update
+      tool_connily_campaign_create:
+      - connily_campaign_create
+      tool_connily_campaign_list:
+      - connily_campaign_list
+      tool_connily_connect_ad_account_select:
+      - connily_connect_ad_account_select
+      tool_connily_connect_ad_accounts:
+      - connily_connect_ad_accounts
+      tool_connily_connect_check:
+      - connily_connect_check
+      tool_connily_connect_page_select:
+      - connily_connect_page_select
+      tool_connily_connect_pages:
+      - connily_connect_pages
+      tool_connily_connect_start:
+      - connily_connect_start
+      tool_connily_connections:
+      - connily_connections
+      tool_connily_content_calendar:
+      - connily_content_calendar
+      tool_connily_costs_close:
+      - connily_costs_close
+      tool_connily_costs_confirm:
+      - connily_costs_confirm
+      tool_connily_costs_context:
+      - connily_costs_context
+      tool_connily_costs_get:
+      - connily_costs_get
+      tool_connily_costs_propose:
+      - connily_costs_propose
+      tool_connily_costs_reverse:
+      - connily_costs_reverse
+      tool_connily_disconnect:
+      - connily_disconnect
+      tool_connily_guide:
+      - connily_guide
+      tool_connily_plan_get:
+      - connily_plan_get
+      tool_connily_post_add_platform:
+      - connily_post_add_platform
+      tool_connily_post_create:
+      - connily_post_create
+      tool_connily_post_dismiss:
+      - connily_post_dismiss
+      tool_connily_post_download:
+      - connily_post_download
+      tool_connily_post_edit_image:
+      - connily_post_edit_image
+      tool_connily_post_find:
+      - connily_post_find
+      tool_connily_post_list:
+      - connily_post_list
+      tool_connily_post_performance:
+      - connily_post_performance
+      tool_connily_post_preview:
+      - connily_post_preview
+      tool_connily_post_remake:
+      - connily_post_remake
+      tool_connily_post_review:
+      - connily_post_review
+      tool_connily_post_schedule:
+      - connily_post_schedule
+      tool_connily_product_activate:
+      - connily_product_activate
+      tool_connily_product_image_remove:
+      - connily_product_image_remove
+      tool_connily_product_image_set_main:
+      - connily_product_image_set_main
+      tool_connily_product_images:
+      - connily_product_images
+      tool_connily_product_import:
+      - connily_product_import
+      tool_connily_product_import_template:
+      - connily_product_import_template
+      tool_connily_product_list:
+      - connily_product_list
+      tool_connily_product_remove:
+      - connily_product_remove
+      tool_connily_product_save:
+      - connily_product_save
+      tool_connily_product_sync:
+      - connily_product_sync
+      tool_connily_report_get:
+      - connily_report_get
+      tool_connily_settings_get:
+      - connily_settings_get
+      tool_connily_settings_update:
+      - connily_settings_update
+      tool_connily_setup_status:
+      - connily_setup_status
+      tool_connily_store_products:
+      - connily_store_products
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_connily_account_history:
+        label: View the brand's history with Connily
+      tool_connily_account_status:
+        label: Check the Connily account status
+      tool_connily_activity:
+        label: View recent Connily account activity
+      tool_connily_analytics_get:
+        label: View Instagram and Facebook analytics
+      tool_connily_brand_deck_review:
+        label: Review proposed brand-profile changes
+      tool_connily_brand_get:
+        label: View the brand profile
+      tool_connily_campaign_list:
+        label: List campaigns
+      tool_connily_connect_ad_accounts:
+        label: List Meta ad accounts
+      tool_connily_connect_pages:
+        label: List Facebook pages
+      tool_connily_connections:
+        label: Manage store and social accounts
+        approval_policy: fresh_consent_only
+      tool_connily_content_calendar:
+        label: View scheduled and published posts
+      tool_connily_costs_context:
+        label: Review posts and costs for a month
+      tool_connily_costs_get:
+        label: View monthly social media costs
+      tool_connily_costs_propose:
+        label: Preview costs before saving
+      tool_connily_guide:
+        label: Read the Connily guide
+      tool_connily_plan_get:
+        label: View the posting plan and calendar
+      tool_connily_post_find:
+        label: Find posts
+      tool_connily_post_list:
+        label: List posts
+      tool_connily_post_performance:
+        label: View a post's performance
+      tool_connily_product_images:
+        label: View product photo ratings
+      tool_connily_product_import_template:
+        label: Get the product import template
+      tool_connily_product_list:
+        label: List products
+      tool_connily_report_get:
+        label: View store and social results
+      tool_connily_settings_get:
+        label: View Connily's Delegate Settings
+      tool_connily_setup_status:
+        label: Check progress on Connily setup
+      tool_connily_store_products:
+        label: View products on your site
+        approval_policy: fresh_consent_only
+  write:
+    label: Write permissions
+    default: ask
+    methods:
+      tool_connily_brand_deck_apply:
+        label: Apply brand profile updates
+        approval_policy: fresh_consent_only
+      tool_connily_brand_scan:
+        label: Rescan and update your brand profile
+        approval_policy: fresh_consent_only
+      tool_connily_brand_update:
+        label: Edit the brand profile
+        approval_policy: fresh_consent_only
+      tool_connily_campaign_create:
+        label: Create a campaign
+        approval_policy: fresh_consent_only
+      tool_connily_connect_ad_account_select:
+        label: Choose the Meta ad account
+        approval_policy: fresh_consent_only
+      tool_connily_connect_check:
+        label: Check a connection
+        approval_policy: fresh_consent_only
+      tool_connily_connect_page_select:
+        label: Choose the Facebook page
+        approval_policy: fresh_consent_only
+      tool_connily_connect_start:
+        label: Connect a store or social account
+        approval_policy: fresh_consent_only
+      tool_connily_costs_close:
+        label: Close the month's social media costs
+        approval_policy: fresh_consent_only
+      tool_connily_costs_confirm:
+        label: Save the reviewed social media costs
+        approval_policy: fresh_consent_only
+      tool_connily_costs_reverse:
+        label: Reverse a saved cost
+        approval_policy: fresh_consent_only
+      tool_connily_disconnect:
+        label: Disconnect a store or social account
+        approval_policy: fresh_consent_only
+      tool_connily_post_add_platform:
+        label: Add a platform to a post
+        approval_policy: fresh_consent_only
+      tool_connily_post_create:
+        label: Create posts with Connily
+        approval_policy: fresh_consent_only
+      tool_connily_post_dismiss:
+        label: Hide a post from scheduling
+        approval_policy: fresh_consent_only
+      tool_connily_post_download:
+        label: Download a post's image
+        approval_policy: fresh_consent_only
+      tool_connily_post_edit_image:
+        label: Edit a post's image
+        approval_policy: fresh_consent_only
+      tool_connily_post_preview:
+        label: Preview Connily's brief
+        approval_policy: fresh_consent_only
+      tool_connily_post_remake:
+        label: Remake a post
+        approval_policy: fresh_consent_only
+      tool_connily_post_review:
+        label: Approve, reject or edit a post
+        approval_policy: fresh_consent_only
+      tool_connily_post_schedule:
+        label: Schedule a post
+        approval_policy: fresh_consent_only
+      tool_connily_product_activate:
+        label: Choose products for social posts
+        approval_policy: fresh_consent_only
+      tool_connily_product_image_remove:
+        label: Remove a product image
+        approval_policy: fresh_consent_only
+      tool_connily_product_image_set_main:
+        label: Set a product's main image
+        approval_policy: fresh_consent_only
+      tool_connily_product_import:
+        label: Import products
+        approval_policy: fresh_consent_only
+      tool_connily_product_remove:
+        label: Remove products
+        approval_policy: fresh_consent_only
+      tool_connily_product_save:
+        label: Add or edit a product
+        approval_policy: fresh_consent_only
+      tool_connily_product_sync:
+        label: Sync products from the store
+        approval_policy: fresh_consent_only
+      tool_connily_settings_update:
+        label: Change Connily's Delegate Settings
+        approval_policy: fresh_consent_only
+surrogation:
+  name: connily
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - app.connily.com
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Connily
+    text: Muse will access things like product catalogues, social media posts awaiting approval, post
+      creation, approval and scheduling, product and brand settings management, and post results, costs
+      and earnings.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Connily. To learn more, view their [terms](https://www.connily.com/terms-of-service)
+    and [privacy policy](https://www.connily.com/privacy-policy).

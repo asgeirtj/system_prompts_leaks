@@ -1,0 +1,9 @@
+id: zmanim_by_kavana
+title: "Zmanim by Kavaná"
+description: "Zmanim by Kavaná provides halachic times and Jewish calendar information for any location worldwide. Ask for candle-lighting and Havdalah times, zmanim such as latest Shema by Magen Avraham or Chabad dawn, today's Hebrew date, upcoming holidays, or the civil date of a yahrzeit or birthday. No account, sign-in, or API key is needed."
+aliases: [zmanim-by-kavan-connector-cli]
+auth:
+  connect: managed_consent
+include_in_prompt: false
+availability:
+  confidential_vm: true

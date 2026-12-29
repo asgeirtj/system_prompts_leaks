@@ -1,0 +1,193 @@
+connector: instaport
+icon: instaport
+version: 1
+display_name: Instaport
+description: Read-only access to your Instaport Pro portfolio, holdings, and market research data
+cli:
+  binary: instaport-connector-cli
+  skill: instaport
+auth:
+  provider: instaport
+  required: true
+  mcp:
+    endpoint: https://mcp.instaport.ai/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://auth-mcp.instaport.ai/realms/instaport-mcp/protocol/openid-connect/auth
+      token_url: https://auth-mcp.instaport.ai/realms/instaport-mcp/protocol/openid-connect/token
+      token_endpoint_auth_method: none
+      scope: calendar:earnings:read calendar:economic:read congress:read crypto:read funds:read investors:read
+        market:read news:read portfolio:performance:read portfolio:read portfolio:values:read social:read
+        watchlists:read
+      registration_url: https://auth-mcp.instaport.ai/realms/instaport-mcp/mcp-register
+      resource: https://mcp.instaport.ai/mcp
+    tool_names:
+      tool_get_congress_positions:
+      - get_congress_positions
+      tool_get_congress_transactions:
+      - get_congress_transactions
+      tool_get_crypto_data:
+      - get_crypto_data
+      tool_get_earnings_calendar:
+      - get_earnings_calendar
+      tool_get_fund_data:
+      - get_fund_data
+      tool_get_fund_holdings:
+      - get_fund_holdings
+      tool_get_holdings:
+      - get_holdings
+      tool_get_investor_changes:
+      - get_investor_changes
+      tool_get_investor_holdings:
+      - get_investor_holdings
+      tool_get_market_context:
+      - get_market_context
+      tool_get_news_item:
+      - get_news_item
+      tool_get_options_data:
+      - get_options_data
+      tool_get_portfolio_metrics:
+      - get_portfolio_metrics
+      tool_get_portfolio_performance:
+      - get_portfolio_performance
+      tool_get_portfolio_summary:
+      - get_portfolio_summary
+      tool_get_price_history:
+      - get_price_history
+      tool_get_security_congress_trades:
+      - get_security_congress_trades
+      tool_get_security_investor_changes:
+      - get_security_investor_changes
+      tool_get_social_feed:
+      - get_social_feed
+      tool_get_social_rankings:
+      - get_social_rankings
+      tool_get_social_signals:
+      - get_social_signals
+      tool_get_social_thread:
+      - get_social_thread
+      tool_get_stock_data:
+      - get_stock_data
+      tool_get_us_economic_calendar:
+      - get_us_economic_calendar
+      tool_get_watchlists:
+      - get_watchlists
+      tool_list_portfolios:
+      - list_portfolios
+      tool_search_congress_members:
+      - search_congress_members
+      tool_search_news:
+      - search_news
+      tool_search_securities:
+      - search_securities
+      tool_search_social_posts:
+      - search_social_posts
+      tool_search_super_investors:
+      - search_super_investors
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+gating:
+  denied_regions: [KR]
+actions:
+  read:
+    label: Read permissions
+    default: ask
+    methods:
+      tool_get_congress_positions:
+        label: Get congress positions
+      tool_get_congress_transactions:
+        label: Get congress transactions
+      tool_get_crypto_data:
+        label: Get crypto data
+      tool_get_earnings_calendar:
+        label: Get earnings calendar
+      tool_get_fund_data:
+        label: Get fund data
+      tool_get_fund_holdings:
+        label: Get fund holdings
+      tool_get_holdings:
+        label: Get holdings
+      tool_get_investor_changes:
+        label: Get investor changes
+      tool_get_investor_holdings:
+        label: Get investor holdings
+      tool_get_market_context:
+        label: Get market context
+      tool_get_news_item:
+        label: Get news item
+      tool_get_options_data:
+        label: Get options data
+      tool_get_portfolio_metrics:
+        label: Get portfolio metrics
+      tool_get_portfolio_performance:
+        label: Get portfolio performance
+      tool_get_portfolio_summary:
+        label: Get portfolio summary
+      tool_get_price_history:
+        label: Get price history
+      tool_get_security_congress_trades:
+        label: Get Congress buying and selling for a stock
+      tool_get_security_investor_changes:
+        label: Get top-fund buying and selling for a security
+      tool_get_social_feed:
+        label: Get social feed
+      tool_get_social_rankings:
+        label: Get social rankings
+      tool_get_social_signals:
+        label: Get social signals
+      tool_get_social_thread:
+        label: Get social thread
+      tool_get_stock_data:
+        label: Get stock data
+      tool_get_us_economic_calendar:
+        label: Get US economic calendar
+      tool_get_watchlists:
+        label: Get watchlists
+      tool_list_portfolios:
+        label: List portfolios
+      tool_search_congress_members:
+        label: Search congress members
+      tool_search_news:
+        label: Search news
+      tool_search_securities:
+        label: Search securities
+      tool_search_social_posts:
+        label: Search social posts
+      tool_search_super_investors:
+        label: Search super investors
+surrogation:
+  name: instaport
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - auth-mcp.instaport.ai
+  - mcp.instaport.ai
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /realms/instaport-mcp/protocol/openid-connect/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Instaport
+    text: Muse will access things like your portfolio, holdings and performance, watchlists, market and
+      fund data, earnings and economic calendars, investor and congressional trades, news and social signals.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Instaport. To learn more, view their [terms](https://instaport.ai/terms)
+    and [privacy policy](https://instaport.ai/privacy).

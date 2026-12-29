@@ -1,0 +1,201 @@
+connector: wendy
+icon: wendy
+version: 1
+display_name: Wendy
+description: Technical and options market analysis from Wendy.
+cli:
+  binary: wendy-connector-cli
+  skill: wendy
+auth:
+  provider: wendy
+  required: true
+  mcp:
+    endpoint: https://mcp.wendy.trade/mcp
+    oauth:
+      type: oauth
+      authorization_url: https://thrilling-hawk-85.authkit.app/oauth2/authorize
+      token_url: https://thrilling-hawk-85.authkit.app/oauth2/token
+      token_endpoint_auth_method: none
+      scope: email offline_access openid profile
+      cimd: true
+      resource: https://mcp.wendy.trade/mcp
+    tool_names:
+      tool_calculate_adx:
+      - calculate_adx
+      tool_calculate_anchored_vwap:
+      - calculate_anchored_vwap
+      tool_calculate_atr:
+      - calculate_atr
+      tool_calculate_atr_state:
+      - calculate_atr_state
+      tool_calculate_bollinger_bands:
+      - calculate_bollinger_bands
+      tool_calculate_cci:
+      - calculate_cci
+      tool_calculate_ema:
+      - calculate_ema
+      tool_calculate_fibonacci_retracement:
+      - calculate_fibonacci_retracement
+      tool_calculate_ichimoku:
+      - calculate_ichimoku
+      tool_calculate_macd:
+      - calculate_macd
+      tool_calculate_mfi:
+      - calculate_mfi
+      tool_calculate_moving_average_crossover:
+      - calculate_moving_average_crossover
+      tool_calculate_obv:
+      - calculate_obv
+      tool_calculate_parabolic_sar:
+      - calculate_parabolic_sar
+      tool_calculate_realized_volatility:
+      - calculate_realized_volatility
+      tool_calculate_reference_levels:
+      - calculate_reference_levels
+      tool_calculate_relative_strength:
+      - calculate_relative_strength
+      tool_calculate_rsi:
+      - calculate_rsi
+      tool_calculate_sma:
+      - calculate_sma
+      tool_calculate_squeeze_momentum:
+      - calculate_squeeze_momentum
+      tool_calculate_stoch_rsi:
+      - calculate_stoch_rsi
+      tool_calculate_stochastic:
+      - calculate_stochastic
+      tool_calculate_volume_profile:
+      - calculate_volume_profile
+      tool_calculate_williams_r:
+      - calculate_williams_r
+      tool_expected_range:
+      - expected_range
+      tool_find_historical_gaps:
+      - find_historical_gaps
+      tool_gamma_exposure:
+      - gamma_exposure
+      tool_market_regime:
+      - market_regime
+      tool_price_action:
+      - price_action
+      tool_set_preferences:
+      - set_preferences
+      tool_strike_comparison:
+      - strike_comparison
+      tool_support_resistance:
+      - support_resistance
+    protocol_version: '2025-11-25'
+metadata:
+  visible_in_settings: true
+actions:
+  read:
+    label: Read permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_calculate_adx:
+        label: Calculate ADX
+      tool_calculate_anchored_vwap:
+        label: Calculate Anchored VWAP
+      tool_calculate_atr:
+        label: Calculate ATR
+      tool_calculate_atr_state:
+        label: Calculate ATR State
+      tool_calculate_bollinger_bands:
+        label: Calculate Bollinger Bands
+      tool_calculate_cci:
+        label: Calculate CCI
+      tool_calculate_ema:
+        label: Calculate EMA
+      tool_calculate_fibonacci_retracement:
+        label: Calculate Fibonacci Retracement
+      tool_calculate_ichimoku:
+        label: Calculate Ichimoku
+      tool_calculate_macd:
+        label: Calculate MACD
+      tool_calculate_mfi:
+        label: Calculate MFI
+      tool_calculate_moving_average_crossover:
+        label: Calculate Moving-Average Crossover
+      tool_calculate_obv:
+        label: Calculate OBV
+      tool_calculate_parabolic_sar:
+        label: Calculate Parabolic SAR
+      tool_calculate_realized_volatility:
+        label: Calculate Realized Volatility
+      tool_calculate_reference_levels:
+        label: Calculate Reference Levels
+      tool_calculate_relative_strength:
+        label: Calculate Relative Strength
+      tool_calculate_rsi:
+        label: Calculate RSI
+      tool_calculate_sma:
+        label: Calculate SMA
+      tool_calculate_squeeze_momentum:
+        label: Calculate Squeeze Momentum
+      tool_calculate_stoch_rsi:
+        label: Calculate StochRSI
+      tool_calculate_stochastic:
+        label: Calculate Stochastic
+      tool_calculate_volume_profile:
+        label: Calculate Volume Profile
+      tool_calculate_williams_r:
+        label: Calculate Williams %R
+      tool_expected_range:
+        label: Get the expected range
+      tool_find_historical_gaps:
+        label: Find Historical Gaps
+      tool_gamma_exposure:
+        label: Get gamma exposure
+      tool_market_regime:
+        label: Market Regime
+      tool_price_action:
+        label: Price Action
+      tool_strike_comparison:
+        label: Compare strikes
+      tool_support_resistance:
+        label: Get support and resistance levels
+  write:
+    label: Write permissions
+    response_guard: disabled
+    default: ask
+    methods:
+      tool_set_preferences:
+        label: Set Preferences
+        approval_policy: fresh_consent_only
+surrogation:
+  name: wendy
+  mode: direct_oauth
+  privsep: true
+  schema: oauth
+  hosts:
+  - mcp.wendy.trade
+  - thrilling-hawk-85.authkit.app
+  stripped:
+  - credentials.refresh_token
+  token_proxy:
+  - field: credentials.access_token
+    placement: bearer_header
+  token_refresh:
+  - path: /oauth2/token
+consent_screen:
+  bullets:
+  - icon: data_types
+    title: Level up with Wendy MCP
+    text: Muse will access things like market prices, technical indicators, options and volatility metrics,
+      and support and resistance levels, can change your settings, and supports payments through Wendy
+      MCP.
+  - icon: info
+    title: You choose what Muse can do
+    text: By default, Muse will ask before taking actions it thinks need review. Disconnect at any time
+      in Settings.
+  - icon: caution
+    title: Keep an eye on things
+    text: Muse may take unexpected actions. Monitor it carefully.
+  footer_paragraphs:
+  - text: "The info used for your tasks is part of your interactions with Muse, which we may use to improve AI at Meta. You can manage this in Settings. [Learn more](https://muse.ai/privacy)"
+    variants:
+      european_region:
+        omit: true
+  - Muse will exchange info with Wendy MCP. To learn more, view their [terms](https://wendy.trade/terms)
+    and [privacy policy](https://wendy.trade/privacy).

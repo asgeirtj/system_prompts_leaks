@@ -1,0 +1,11 @@
+id: swiggy
+title: "Swiggy"
+description: "Swiggy lets you order food for delivery from nearby restaurants, shop for groceries via Instamart, book a table at restaurants for dine-in, and discover and book tickets for local events and shows. You can search menus, manage your cart, apply coupons, track active orders, save delivery addresses, and pay using UPI or cash on delivery."
+aliases: [swiggy-connector-cli]
+search_terms: ["Swiggy Instamart", "Swiggy Dineout", "Swiggy Scenes"]
+auth:
+  authorize: cli
+require_auth: true
+include_in_prompt: false
+availability:
+  confidential_vm: true

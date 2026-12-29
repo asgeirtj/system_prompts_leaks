@@ -1,0 +1,10 @@
+id: cult_beauty
+title: "CULT BEAUTY"
+description: "Search CULT BEAUTY skincare, makeup, fragrance and haircare, check orders, deliveries and rewards points, and manage your basket and wishlist. Checkout happens on the CULT BEAUTY website."
+aliases: [cult-beauty]
+include_in_prompt: false
+require_auth: true
+availability:
+  confidential_vm: false
+auth:
+  authorize: cli

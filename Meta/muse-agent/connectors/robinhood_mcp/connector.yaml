@@ -1,0 +1,11 @@
+id: robinhood_mcp
+title: "Robinhood"
+description: "Read Robinhood accounts, positions, orders, market data and research, manage watchlists and alerts, and place or cancel stock, options and crypto orders when the user asks."
+aliases: [robinhood-mcp]
+search_terms: [stocks, investing, brokerage]
+include_in_prompt: false
+require_auth: false
+availability:
+  confidential_vm: true
+auth:
+  authorize: cli

@@ -1,0 +1,2039 @@
+#!/usr/bin/env python3
+"""Install, run and set up the Home Assistant that Muse ships.
+
+Usage: home-assistant {status|install|start|stop|setup|rollback|step-text|put-file config/<path>}
+
+Every command prints one JSON object on stdout and exits 0 when "ok" is true.
+step-text reads a config flow reply on stdin and adds Home Assistant's own
+text for it, which the HTTP API leaves out.
+The install lives in ~/homeassistant (HOME_ASSISTANT_ROOT overrides it):
+venv/ (the pinned release), config/ (Home Assistant's configuration),
+install.json (what is installed), enabled (keep the service running),
+installing (held while install or rollback changes venv/; the service and
+its ensure timer stay off), previous/ (the last release and a copy of its
+database, for rollback). Muse provides home-assistant.service; never write
+or edit unit files.
+
+Home Assistant runs as its own unprivileged user and sees only
+~/homeassistant. Run as root, this command hands the tree to that user and
+runs the command as that user in a child that sees only ~/homeassistant, so
+code Home Assistant could have changed never runs as root. Root's own work
+(systemctl and journalctl for the service, the scan for other installs)
+happens before the child starts or after it exits, chosen by the command's
+name and a few checked fields of its result; the child never asks root for
+anything.
+"""
+
+import errno
+import fcntl
+import hashlib
+import json
+import os
+import platform
+import pwd
+import re
+import select
+import shutil
+import signal
+import stat
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+ASSETS = Path(__file__).resolve().parent
+PINS = json.loads((ASSETS / "pins.json").read_text())
+LOCK = ASSETS / "requirements.lock"
+ADAPTER = ASSETS / "muse_link_route.py"
+SERVICE = "home-assistant.service"
+TIMER = "home-assistant-ensure.timer"
+UPGRADE_TIMER = "home-assistant-security-upgrade.timer"
+BASE = "http://127.0.0.1:8123"
+CLIENT_ID = f"{BASE}/"
+REDIRECT = f"{BASE}/?auth_callback=1"
+# Created with Home Assistant itself rather than by the user.
+SYSTEM_ENTRY_SOURCES = {"onboarding", "system", "hassio", "import"}
+
+ROOT = Path(os.environ.get("HOME_ASSISTANT_ROOT") or Path.home() / "homeassistant")
+VENV = ROOT / "venv"
+HASS = VENV / "bin" / "hass"
+PYTHON = VENV / "bin" / "python"
+CONFIG = ROOT / "config"
+MANIFEST = ROOT / "install.json"
+ENABLED = ROOT / "enabled"
+INSTALLING = ROOT / "installing"
+PREVIOUS = ROOT / "previous"
+CREDENTIALS = CONFIG / "muse_owner.json"
+LOG = ROOT / "install.log"
+JOURNAL = ROOT / "transaction.json"
+CHANGE_LOCK = ROOT / ".lock"
+STAGED = ROOT / "previous.new"
+UNDO = ROOT / "rollback.undo"
+DATABASE_FILES = ("home-assistant_v2.db", "home-assistant_v2.db-wal", "home-assistant_v2.db-shm")
+# Sentinel dials a host's addresses one at a time before uv's TLS handshake
+# completes, so uv must wait past a slow first address. uv caps the connect
+# timeout at UV_HTTP_TIMEOUT, which therefore moves with it. A file that can
+# never connect takes up to 6 attempts of 60s before the install fails.
+UV_NETWORK = {
+    "UV_CONCURRENT_DOWNLOADS": "8",
+    "UV_HTTP_CONNECT_TIMEOUT": "60",
+    "UV_HTTP_TIMEOUT": "60",
+    "UV_HTTP_RETRIES": "5",
+}
+
+# Fixed, so files on the persistent home keep their owner when the runtime
+# cell's root filesystem is rebuilt. Any uid in the cell's window maps to an
+# unused host uid.
+HA_USER = "homeassistant"
+HA_UID = 8123
+SYSUSERS_LINE = f'u {HA_USER} {HA_UID} "Home Assistant" {ROOT} /usr/sbin/nologin'
+CHILD_FLAG = "--as-home-assistant"
+# The systemd facts `status` needs, which root gathers for the child.
+FACTS_ENV = "HOME_ASSISTANT_SYSTEMD_FACTS"
+
+
+class Failure(Exception):
+    def __init__(self, error, **fields):
+        super().__init__(error)
+        self.fields = fields
+
+
+class Interrupted(Failure):
+    """A SIGTERM in the child: the change must be undone, never committed."""
+
+
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def read_json(path):
+    try:
+        return json.loads(Path(path).read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def write_json(path, data, mode=0o644):
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    fd = os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, mode)
+    with os.fdopen(fd, "w") as f:
+        json.dump(data, f, indent=2)
+    os.replace(tmp, path)
+
+
+def pinned():
+    return {
+        "home_assistant": PINS["home_assistant"],
+        "python": PINS["python"],
+        "lock_sha256": sha256(LOCK),
+        "adapter_sha256": sha256(ADAPTER),
+    }
+
+
+def release_tuple(version):
+    """A Home Assistant release (YYYY.M.P) as a comparable tuple, or None."""
+    match = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", version or "")
+    return tuple(int(part) for part in match.groups()) if match else None
+
+
+# --- systemd -----------------------------------------------------------------
+
+
+def systemctl(*args, check=False):
+    result = subprocess.run(["systemctl", *args], capture_output=True, text=True)
+    if check and result.returncode != 0:
+        raise Failure(f"systemctl {' '.join(args)} failed: {result.stderr.strip()}")
+    return result
+
+
+def service_state():
+    if systemctl("cat", SERVICE).returncode != 0:
+        return "missing"
+    return systemctl("is-active", SERVICE).stdout.strip() or "unknown"
+
+
+def require_unit():
+    if service_state() == "missing":
+        raise Failure(
+            f"{SERVICE}, which Muse provides, is missing; it returns when the runtime "
+            "restarts. Do not write a replacement."
+        )
+
+
+def recovery_mode_in_journal():
+    invocation = systemctl("show", "-p", "InvocationID", "--value", SERVICE).stdout.strip()
+    if not invocation:
+        return False
+    log = subprocess.run(
+        ["journalctl", "-q", "-o", "cat", f"_SYSTEMD_INVOCATION_ID={invocation}"],
+        capture_output=True, text=True,
+    ).stdout
+    return "Activating recovery mode" in log
+
+
+def service_routes_link():
+    env = systemctl("show", "-p", "Environment", SERVICE).stdout
+    return "MUSE_LINK_PROXY=" in env
+
+
+def systemd_facts():
+    """What `status` needs from systemd. The journal is read only while the
+    service is active (or reloading: the security upgrade's download), the one
+    case `status` consults it in."""
+    service = service_state()
+    active = service in ACTIVE_STATES
+    return {
+        "service": service,
+        "routes_link": active and service_routes_link(),
+        "recovery_mode": active and recovery_mode_in_journal(),
+        "auto_upgrade": auto_upgrade_report(service),
+    }
+
+
+def auto_upgrade_report(service):
+    """What `status` says about automatic security upgrades: a download
+    running now (the unit is `reloading`: its ExecReload, `prefetch`, may have
+    raised Home Assistant's PyPI approval card), the last upgrade, one still
+    to be verified, a failed one being retried, and a release the user rolled
+    back."""
+    state = read_json(SECURITY_STATE)
+    report = {}
+    if isinstance(state, dict):
+        report = {
+            key: state[key] for key in ("last_upgrade", "pending", "failed", "held") if isinstance(state.get(key), dict)
+        }
+    if service == "reloading":
+        report["downloading"] = {"to": PINS["home_assistant"]}
+    return report or None
+
+
+def facts_from_environment():
+    try:
+        facts = json.loads(os.environ.get(FACTS_ENV) or "null")
+    except ValueError:
+        return None
+    if (
+        not isinstance(facts, dict)
+        or not isinstance(facts.get("service"), str)
+        or not all(isinstance(facts.get(key), bool) for key in ("routes_link", "recovery_mode"))
+    ):
+        return None
+    return facts
+
+
+FACTS = None
+# Whether the service was running when `before` stopped it for a change.
+RUNNING_BEFORE = False
+# Root's hold over a change: while a process holds this lock, the ensure timer
+# leaves the service alone. The kernel drops it when root and the child it is
+# passed to are gone, so a change killed with its activity never leaves the
+# service or the timer stopped.
+HOLD_LOCK = Path(os.environ.get("HOME_ASSISTANT_HOLD_LOCK") or "/run/home-assistant-command/hold.lock")
+HOLD_FD = None
+# Set by root's SIGTERM handler for the whole command, so a stop that arrives
+# before the child exists still keeps the change from starting.
+CANCELLED = []
+SECURITY_STATE = Path(
+    os.environ.get("HOME_ASSISTANT_SECURITY_STATE")
+    or ROOT.parent / ".home-assistant-command" / "security-upgrade.json"
+)
+READY_TIMEOUT = 15 * 60
+READY_POLL = 15
+RETRY_BACKOFF = (6 * 3600, 24 * 3600, 7 * 24 * 3600)
+MAX_FAILURES = 3
+GIVE_UP_AFTER = 7 * 24 * 3600
+ACTIVE_STATES = ("active", "reloading")
+PREFETCH = ROOT / ".cache" / "home-assistant-upgrade"
+UV_CACHE = ROOT / ".cache" / "uv"
+AUTOMATIC_ENV = "HOME_ASSISTANT_AUTOMATIC"
+REPLACED_PREFIXES = ("replaced", "replaced-automatic")
+AUTOMATIC = False
+STOP = []
+DISCOVERY_INTEGRATIONS = {
+    "bluetooth": ("bluetooth",),
+    "dhcp": ("dhcp",),
+    "mqtt": ("mqtt",),
+    "ssdp": ("ssdp",),
+    "usb": ("usb",),
+    "zeroconf": ("zeroconf", "homekit"),
+}
+STARTUP_INTEGRATIONS = (
+    "default_config", "homeassistant", "persistent_notification", "logger",
+    "http", "frontend", "recorder", "system_log", "network", "backup",
+)
+
+
+# --- Home Assistant's HTTP API ---------------------------------------------------
+
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Home Assistant's API answers without redirects; root, which polls it,
+    never follows one elsewhere."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}), _NoRedirect)
+API_MAX_BYTES = 4 << 20
+
+
+def api(path, token=None, timeout=5):
+    request = urllib.request.Request(f"{BASE}{path}")
+    if token:
+        request.add_header("Authorization", f"Bearer {token}")
+    with _OPENER.open(request, timeout=timeout) as response:
+        return json.loads(response.read(API_MAX_BYTES) or b"null")
+
+
+def http_up():
+    try:
+        api("/api/", timeout=3)
+    except urllib.error.HTTPError as err:
+        return err.code == 401
+    except (OSError, ValueError, urllib.error.URLError):
+        return False
+    return True
+
+
+def onboarding_steps():
+    """Step -> done, or None when unknown. Once onboarding is finished, Home
+    Assistant stops serving /api/onboarding after its next start."""
+    try:
+        return {s["step"]: s["done"] for s in api("/api/onboarding", timeout=3)}
+    except urllib.error.HTTPError as err:
+        if err.code == 404:
+            return {"user": True, "core_config": True, "analytics": True, "integration": True}
+        return None
+    except (OSError, ValueError, urllib.error.URLError):
+        return None
+
+
+def stored_token():
+    creds = read_json(CREDENTIALS) or {}
+    return creds.get("token")
+
+
+def credentials_state(token):
+    if not token:
+        return "missing"
+    try:
+        api("/api/", token)
+        return "valid"
+    except urllib.error.HTTPError as err:
+        return "invalid" if err.code in (401, 403) else "unknown"
+    except (OSError, urllib.error.URLError):
+        return "unknown"
+
+
+def integrations(token):
+    entries = api("/api/config/config_entries/entry", token)
+    return [
+        {
+            "domain": e["domain"],
+            "title": e.get("title"),
+            "state": e.get("state"),
+            "connected": e.get("state") == "loaded",
+        }
+        for e in entries
+        if e.get("source") not in SYSTEM_ENTRY_SOURCES
+    ]
+
+
+# --- installs made another way ----------------------------------------------------
+
+
+def _walk(top, max_depth, skip):
+    top = Path(top)
+    for dirpath, dirnames, filenames in os.walk(top, onerror=lambda e: None):
+        here = Path(dirpath)
+        depth = len(here.relative_to(top).parts)
+        dirnames[:] = [
+            d for d in dirnames
+            if depth < max_depth and here / d != skip and not (here / d).is_symlink()
+        ]
+        yield here, filenames
+
+
+def other_installs():
+    found = set()
+    home = Path.home()
+    if (home / ".homeassistant").is_dir():
+        found.add(str(home / ".homeassistant"))
+    on_path = shutil.which("hass")
+    if on_path and not Path(on_path).resolve().is_relative_to(ROOT):
+        found.add(on_path)
+    for here, files in _walk(home, 5, ROOT):
+        if "hass" in files and here.name == "bin":
+            found.add(str(here / "hass"))
+        if "home-assistant_v2.db" in files:
+            found.add(str(here))
+    for proc in Path("/proc").glob("[0-9]*"):
+        try:
+            argv = (proc / "cmdline").read_bytes().split(b"\0")
+        except OSError:
+            continue
+        args = [a.decode(errors="replace") for a in argv if a]
+        if any(Path(a).name == "hass" for a in args) and not any(str(VENV) in a for a in args):
+            found.add("process: " + " ".join(args)[:200])
+    return sorted(found)
+
+
+def change_in_progress():
+    """True while an install or rollback process holds the lock."""
+    try:
+        fd = os.open(CHANGE_LOCK, os.O_RDONLY)
+    except FileNotFoundError:
+        return False
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except BlockingIOError:
+        return True
+    finally:
+        os.close(fd)
+    return False
+
+
+def install_interrupted():
+    """The installing marker remains but no process holds the lock: a change
+    died partway and must be settled before the service may start."""
+    return INSTALLING.exists() and not change_in_progress()
+
+
+# --- status --------------------------------------------------------------------------
+
+
+def status():
+    facts = FACTS if FACTS is not None else systemd_facts()
+    manifest = read_json(MANIFEST)
+    pins = pinned()
+    installed = HASS.exists() and os.access(HASS, os.X_OK)
+    adapter_current = False
+    if installed and PYTHON.exists():
+        installed_adapter = site_packages() / "muse_link_route.py"
+        adapter_current = installed_adapter.exists() and sha256(installed_adapter) == pins["adapter_sha256"]
+    service = facts["service"]
+    answering = service in ACTIVE_STATES and http_up()
+    token = stored_token()
+    creds = credentials_state(token) if answering else ("missing" if not token else "unknown")
+    recovery = False
+    if answering:
+        # Home Assistant falls back to recovery mode when its first-start
+        # downloads fail, e.g. before the user approved them.
+        try:
+            recovery = bool(api("/api/config", token).get("recovery_mode")) if creds == "valid" else facts["recovery_mode"]
+        except (OSError, ValueError, urllib.error.URLError):
+            recovery = facts["recovery_mode"]
+    ready = answering and not recovery
+    steps = onboarding_steps() if ready else None
+    release = release_tuple((manifest or {}).get("home_assistant"))
+    floor = release_tuple(PINS.get("security_floor"))
+    report = {
+        "ok": True,
+        "installed": installed,
+        "install": manifest,
+        "pinned": pins,
+        # An install without install.json predates this command; its
+        # contents are unknown, so `install` should rebuild it.
+        "update_available": bool(
+            installed and not newer_than_pin(release) and (manifest is None or any(
+                manifest.get(k) != pins[k] for k in ("home_assistant", "python", "lock_sha256")
+            ))
+        ),
+        "below_security_floor": bool(installed and release and floor and release < floor),
+        "installing": INSTALLING.exists() and change_in_progress(),
+        "install_interrupted": install_interrupted(),
+        "enabled": ENABLED.exists(),
+        "service": service,
+        "running": service in ACTIVE_STATES,
+        "ready": ready,
+        "recovery_mode": recovery,
+        "onboarded": all(steps.values()) if steps else None,
+        "credentials": creds,
+        "link_routing": bool(installed and service in ACTIVE_STATES and adapter_current and facts["routes_link"]),
+        "rollback_available": (PREVIOUS / "install.json").exists(),
+        "auto_upgrade": facts.get("auto_upgrade") if isinstance(facts.get("auto_upgrade"), dict) else None,
+        "integrations": None,
+        # Root fills this in after the command (`after`): the scan reads the
+        # whole home and other users' processes, which the child cannot see.
+        "other_installs": [] if installed else None,
+    }
+    if creds == "valid":
+        try:
+            report["integrations"] = integrations(token)
+        except (OSError, ValueError, urllib.error.URLError):
+            pass
+    return report
+
+
+# --- install, rollback ------------------------------------------------------------
+
+
+def newer_than_pin(release):
+    """A release newer than the pin (the bundle went back) is no update:
+    installing the pin would run an older release on a database migrated
+    forward."""
+    pin = release_tuple(PINS["home_assistant"])
+    return bool(release and pin and release > pin)
+
+
+def site_packages(venv=None):
+    found = sorted((venv or VENV).glob("lib/python3.*/site-packages"))
+    if not found:
+        raise Failure("The Home Assistant environment has no site-packages.")
+    return found[-1]
+
+
+def install_adapter():
+    target = site_packages()
+    shutil.copyfile(ADAPTER, target / "muse_link_route.py")
+    (target / "muse_link_route.pth").write_text("import muse_link_route\n")
+
+
+class Hold:
+    """Exclusive change to ~/homeassistant: the installing marker keeps the
+    service and its ensure timer off while held. Root stops both before an
+    install or rollback starts and starts them after it ends (`before`,
+    `after`), so nothing restarts the service before the marker exists.
+
+    A change records its phase in transaction.json. Leaving the hold with an
+    exception, or taking over a hold whose process died, first finishes a
+    committed change or undoes an unfinished one, so the environment, the
+    database and install.json match again before the marker goes and the
+    service may start. If that recovery fails, the marker stays and the
+    service stays off."""
+
+    def __enter__(self):
+        ROOT.mkdir(parents=True, exist_ok=True)
+        self.lock = os.open(CHANGE_LOCK, os.O_RDWR | os.O_CREAT, 0o644)
+        try:
+            fcntl.flock(self.lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            os.close(self.lock)
+            raise Failure("Another install or rollback is running.") from None
+        try:
+            INSTALLING.write_text(str(os.getpid()))
+            settle_transaction()
+        except BaseException:
+            os.close(self.lock)
+            raise
+        return self
+
+    def __exit__(self, exc_type, *exc):
+        try:
+            if exc_type is not None:
+                previous = signal.signal(signal.SIGTERM, signal.SIG_IGN)
+                try:
+                    settle_transaction()
+                finally:
+                    signal.signal(signal.SIGTERM, previous)
+            INSTALLING.unlink(missing_ok=True)
+        finally:
+            os.close(self.lock)
+        return False
+
+
+def begin(op, phase, **fields):
+    write_json(JOURNAL, {"op": op, "phase": phase, **fields})
+
+
+def settle_transaction():
+    """Finish a committed change or undo an unfinished one; idempotent."""
+    journal = read_json(JOURNAL)
+    if journal is None:
+        shutil.rmtree(STAGED, ignore_errors=True)
+        shutil.rmtree(UNDO, ignore_errors=True)
+        return
+    op, phase = journal.get("op"), journal.get("phase")
+    if phase == "undone":
+        # The undo already restored everything; only its copies remain.
+        pass
+    elif op == "install" and phase == "committed":
+        if STAGED.exists():
+            shutil.rmtree(PREVIOUS, ignore_errors=True)
+            STAGED.rename(PREVIOUS)
+    elif op == "install":
+        # The new environment never passed its checks: put the old one back,
+        # or, on a first install, remove the partial one.
+        if (STAGED / "venv").is_dir():
+            shutil.rmtree(VENV, ignore_errors=True)
+            (STAGED / "venv").rename(VENV)
+        elif not journal.get("had_venv", True):
+            shutil.rmtree(VENV, ignore_errors=True)
+        if (STAGED / "install.json").exists():
+            shutil.copyfile(STAGED / "install.json", MANIFEST)
+        elif not journal.get("had_manifest", True):
+            MANIFEST.unlink(missing_ok=True)
+        begin(op, "undone")
+    elif op == "rollback" and phase == "committed":
+        prefix = journal.get("prefix") if journal.get("prefix") in REPLACED_PREFIXES else "replaced"
+        if (UNDO / "config").is_dir():
+            (UNDO / "config").rename(unused_path(ROOT / f"{prefix}-{journal.get('started', int(time.time()))}"))
+        shutil.rmtree(PREVIOUS, ignore_errors=True)
+    elif op == "rollback":
+        # Put back what the rollback replaced, and keep previous/ for a retry.
+        if (UNDO / "venv").is_dir():
+            if VENV.is_dir():
+                if (PREVIOUS / "venv").exists():
+                    shutil.rmtree(VENV)
+                else:
+                    VENV.rename(PREVIOUS / "venv")
+            (UNDO / "venv").rename(VENV)
+        if (UNDO / "config").is_dir():
+            copy_database(UNDO / "config", CONFIG)
+        if (UNDO / "install.json").exists():
+            shutil.copyfile(UNDO / "install.json", MANIFEST)
+        # Record the restore before deleting its source: an interruption
+        # while deleting must not make a retry restore from a partial copy.
+        begin(op, "undone")
+    shutil.rmtree(STAGED, ignore_errors=True)
+    shutil.rmtree(UNDO, ignore_errors=True)
+    JOURNAL.unlink(missing_ok=True)
+
+
+def unused_path(path):
+    candidate, n = path, 1
+    while candidate.exists():
+        candidate = path.with_name(f"{path.name}-{n}")
+        n += 1
+    return candidate
+
+
+def recover_interrupted():
+    """Settle a change whose process died before anything reads the install."""
+    if install_interrupted():
+        with Hold():
+            pass
+
+
+def run_logged(cmd, env=None):
+    with open(LOG, "a") as log:
+        log.write(f"$ {' '.join(map(str, cmd))}\n")
+        log.flush()
+        result = subprocess.run(list(map(str, cmd)), stdout=log, stderr=subprocess.STDOUT, env=env)
+    if result.returncode != 0:
+        tail = LOG.read_text(errors="replace").splitlines()[-15:]
+        raise Failure(f"{Path(str(cmd[0])).name} failed", log_tail=tail)
+
+
+def automatic_change():
+    """Whether this install or rollback is `security-upgrade`'s: in its own
+    process, or in the sandboxed child root starts for it."""
+    return AUTOMATIC or os.environ.get(AUTOMATIC_ENV) == "1"
+
+
+def ensure_uv():
+    uv_pin = PINS["uv"]
+    uv = ROOT / "uv" / uv_pin["version"] / "uv"
+    if uv.exists():
+        return uv
+    if automatic_change():
+        raise Failure("The pinned uv is not installed, and an automatic install downloads nothing.")
+    arch = platform.machine()
+    digest = uv_pin["sha256"].get(arch)
+    if not digest:
+        raise Failure(f"No pinned uv build for {arch}.")
+    with tempfile.TemporaryDirectory() as tmp:
+        archive = Path(tmp) / "uv.tar.gz"
+        url = (
+            "https://github.com/astral-sh/uv/releases/download/"
+            f"{uv_pin['version']}/uv-{arch}-unknown-linux-gnu.tar.gz"
+        )
+        run_logged(["curl", "-fsSL", "-o", archive, url])
+        if sha256(archive) != digest:
+            raise Failure("The uv download does not match its pinned checksum.")
+        run_logged(["tar", "-xzf", archive, "-C", tmp])
+        uv.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(Path(tmp) / f"uv-{arch}-unknown-linux-gnu" / "uv", uv)
+        uv.chmod(0o755)
+    return uv
+
+
+def integration_manifest(domain, venv=None):
+    """An integration's manifest, a custom one first, as Home Assistant's
+    loader picks it; None when there is no such integration."""
+    if not re.fullmatch(r"[a-z0-9_]+", domain):
+        return None
+    for base in (CONFIG / "custom_components", site_packages(venv) / "homeassistant" / "components"):
+        manifest = read_json(base / domain / "manifest.json")
+        if isinstance(manifest, dict):
+            return manifest
+    return None
+
+
+def entity_platforms(venv=None):
+    """The entity platforms (light, sensor, infrared and the rest). Home
+    Assistant sets up nearly all of them on every start whatever the
+    configuration says. Their manifests declare `"integration_type": "entity"`."""
+    domains = set()
+    for path in (site_packages(venv) / "homeassistant" / "components").glob("*/manifest.json"):
+        manifest = read_json(path)
+        if isinstance(manifest, dict) and manifest.get("integration_type") == "entity":
+            domains.add(path.parent.name)
+    return domains
+
+
+def configured_domains(venv=None):
+    """The integrations Home Assistant sets up at startup: the ones it always
+    does, and the ones the configuration names: config entries, and the
+    top-level keys of configuration.yaml (read without a YAML parser; a key
+    that names no integration is ignored)."""
+    domains = set(STARTUP_INTEGRATIONS) | entity_platforms(venv)
+    entries = read_json(CONFIG / ".storage" / "core.config_entries")
+    for entry in ((entries or {}).get("data") or {}).get("entries") or []:
+        if isinstance(entry, dict) and isinstance(entry.get("domain"), str):
+            domains.add(entry["domain"])
+    try:
+        text = (CONFIG / "configuration.yaml").read_text(errors="replace")
+    except OSError:
+        text = ""
+    domains.update(re.findall(r"^([a-z0-9_]+):", text, flags=re.MULTILINE))
+    return domains
+
+
+def runtime_requirements(domains, venv=None):
+    """The packages Home Assistant installs when it sets these integrations up:
+    their requirements and those of their dependencies, after-dependencies and
+    the discovery integrations their manifests imply (DISCOVERY_INTEGRATIONS,
+    as in homeassistant/requirements.py and bootstrap.py). Only plain requirement
+    strings, starting with a name and holding no "@", "/", ":" or "\\": a
+    custom integration's manifest must not pass uv an option, a URL or a
+    local path."""
+    requirements, done, queue = set(), set(), list(domains)
+    while queue:
+        domain = queue.pop()
+        if domain in done:
+            continue
+        done.add(domain)
+        manifest = integration_manifest(domain, venv)
+        if manifest is None:
+            continue
+        requirements.update(
+            r for r in manifest.get("requirements") or []
+            if isinstance(r, str) and r[:1].isalnum() and not any(c in r for c in "@/:\\")
+        )
+        queue.extend(d for d in (manifest.get("dependencies") or []) + (manifest.get("after_dependencies") or [])
+                     if isinstance(d, str))
+        queue.extend(d for d, keys in DISCOVERY_INTEGRATIONS.items() if any(k in manifest for k in keys))
+    return sorted(requirements)
+
+
+def auth_requirements(venv=None):
+    """The packages of Home Assistant's auth providers and MFA modules, which
+    it installs at startup like an integration's (the default TOTP module
+    needs pyotp). They declare them as a module-level REQUIREMENTS list."""
+    requirements = set()
+    for path in sorted((site_packages(venv) / "homeassistant" / "auth").glob("*/*.py")):
+        match = re.search(r"^REQUIREMENTS\s*=\s*\[([^\]]*)\]", path.read_text(errors="replace"), flags=re.MULTILINE)
+        if match:
+            requirements.update(re.findall(r"[\"']([^\"']+)[\"']", match.group(1)))
+    return requirements
+
+
+def install_runtime_requirements(uv, env, venv=None):
+    """Install what Home Assistant would download on its first start into
+    venv (the installed one by default), so the release starts without
+    downloads. Best-effort for an install the user asked for: Home Assistant
+    retries what is missing when it starts."""
+    try:
+        requirements = sorted(set(runtime_requirements(configured_domains(venv), venv)) | auth_requirements(venv))
+    except Interrupted:
+        raise
+    except (OSError, Failure) as err:
+        return {"ok": False, "count": 0, "error": str(err)}
+    if not requirements:
+        return {"ok": True, "count": 0}
+    constraints = site_packages(venv) / "homeassistant" / "package_constraints.txt"
+    cmd = [uv, "pip", "install", "--python", (venv or VENV) / "bin" / "python"]
+    if constraints.exists():
+        cmd += ["--constraint", constraints]
+    try:
+        run_logged(cmd + requirements, env=env)
+    except Interrupted:
+        raise
+    except Failure as err:
+        return {"ok": False, "count": len(requirements), "error": str(err)}
+    return {"ok": True, "count": len(requirements)}
+
+
+def copy_database(src, dest):
+    """Make dest's database files and .storage exactly src's."""
+    dest.mkdir(parents=True, exist_ok=True)
+    for name in DATABASE_FILES:
+        (dest / name).unlink(missing_ok=True)
+        if (src / name).exists():
+            shutil.copy2(src / name, dest / name)
+    shutil.rmtree(dest / ".storage", ignore_errors=True)
+    if (src / ".storage").is_dir():
+        shutil.copytree(src / ".storage", dest / ".storage")
+
+
+def install():
+    recover_interrupted()
+    pins = pinned()
+    manifest = read_json(MANIFEST)
+    current = (
+        HASS.exists()
+        and manifest
+        and all(manifest.get(k) == pins[k] for k in ("home_assistant", "python", "lock_sha256"))
+    )
+    if current:
+        install_adapter()
+        write_json(MANIFEST, {**manifest, "adapter_sha256": pins["adapter_sha256"]})
+        CONFIG.mkdir(exist_ok=True)
+        ENABLED.touch()
+        return {"ok": True, "changed": False, "installed": pins, "service": "starting"}
+    if HASS.exists() and newer_than_pin(release_tuple((manifest or {}).get("home_assistant"))):
+        raise Failure(
+            f"Home Assistant {manifest['home_assistant']} is newer than the pinned {pins['home_assistant']}; "
+            "installing the pin would run it on a database migrated forward."
+        )
+
+    with Hold():
+        LOG.write_text("")
+        uv = ensure_uv()
+        env = {
+            **UV_NETWORK,
+            **os.environ,
+            "UV_PYTHON_INSTALL_DIR": str(ROOT / "python"),
+            "UV_CACHE_DIR": str(UV_CACHE),
+        }
+        if automatic_change():
+            env["UV_OFFLINE"] = "1"
+        run_logged([uv, "python", "install", pins["python"]], env=env)
+        upgrade = HASS.exists()
+        STAGED.mkdir()
+        if manifest:
+            write_json(STAGED / "install.json", manifest)
+        if upgrade and CONFIG.exists():
+            copy_database(CONFIG, STAGED / "config")
+        begin("install", "building", had_venv=VENV.exists(), had_manifest=MANIFEST.exists())
+        if VENV.exists():
+            VENV.rename(STAGED / "venv")
+        run_logged([uv, "venv", "--managed-python", "--python", pins["python"], VENV], env=env)
+        run_logged(
+            [uv, "pip", "install", "--python", PYTHON, "--require-hashes", "-r", LOCK], env=env
+        )
+        version = subprocess.run([str(HASS), "--version"], capture_output=True, text=True).stdout.strip()
+        if version != pins["home_assistant"]:
+            raise Failure(f"Installed Home Assistant {version}, expected {pins['home_assistant']}.")
+        runtime = install_runtime_requirements(uv, env)
+        install_adapter()
+        CONFIG.mkdir(exist_ok=True)
+        write_json(MANIFEST, {**pins, "uv": PINS["uv"]["version"], "installed_at": int(time.time())})
+        if not upgrade:
+            shutil.rmtree(STAGED / "venv", ignore_errors=True)
+        begin("install", "committed")
+        if upgrade:
+            settle_transaction()
+        else:
+            shutil.rmtree(STAGED, ignore_errors=True)
+            JOURNAL.unlink(missing_ok=True)
+    ENABLED.touch()
+    return {
+        "ok": True,
+        "changed": True,
+        "installed": pins,
+        "previous": (manifest or {}).get("home_assistant") if upgrade else None,
+        "runtime_requirements": runtime,
+        "service": "starting",
+    }
+
+
+def rollback():
+    """Put previous/ back. The database the replaced release used is kept in
+    replaced-<time>/; an automatic rollback keeps only its newest copy
+    (replaced-automatic-<time>/), so a release that fails again and again
+    does not fill the disk."""
+    recover_interrupted()
+    previous_manifest = read_json(PREVIOUS / "install.json")
+    if not previous_manifest or not (PREVIOUS / "venv").is_dir():
+        raise Failure("No previous release to roll back to.")
+    started = int(time.time())
+    prefix = REPLACED_PREFIXES[1] if automatic_change() else REPLACED_PREFIXES[0]
+    with Hold():
+        UNDO.mkdir()
+        copy_database(CONFIG, UNDO / "config")
+        if MANIFEST.exists():
+            shutil.copyfile(MANIFEST, UNDO / "install.json")
+        begin("rollback", "swapping", started=started, prefix=prefix)
+        VENV.rename(UNDO / "venv")
+        (PREVIOUS / "venv").rename(VENV)
+        if (PREVIOUS / "config").is_dir():
+            copy_database(PREVIOUS / "config", CONFIG)
+        write_json(MANIFEST, previous_manifest)
+        begin("rollback", "committed", started=started, prefix=prefix)
+        settle_transaction()
+    ENABLED.touch()
+    kept = sorted(ROOT.glob(f"{prefix}-{started}*"), key=lambda p: p.stat().st_mtime)
+    if prefix == REPLACED_PREFIXES[1] and kept:
+        for older in ROOT.glob(f"{prefix}-*"):
+            if older != kept[-1] and older.is_dir() and not older.is_symlink():
+                shutil.rmtree(older)
+    return {
+        "ok": True,
+        "installed": previous_manifest,
+        "replaced_database": str(kept[-1]) if kept else None,
+        "service": "starting",
+    }
+
+
+def prefetch():
+    """Run by home-assistant.service's ExecReload, so as Home Assistant itself
+    and in its cgroup, which Sentinel names `runtime.home_assistant`: download
+    what installing the pinned release needs into uv's cache, while the running
+    release keeps serving. Those PyPI requests are Home Assistant's own, allowed
+    by what the user chose on Home Assistant's approval cards, and the
+    automatic install then reads the cache with no network. Builds a scratch
+    environment under .cache and removes it again."""
+    if os.geteuid() == 0:
+        raise Failure("prefetch runs in Home Assistant's service: systemctl reload home-assistant.service")
+    try:
+        Path("/proc/self/oom_score_adj").write_text("1000")
+    except OSError:
+        pass
+    pins = pinned()
+    uv = ROOT / "uv" / PINS["uv"]["version"] / "uv"
+    if not uv.exists():
+        raise Failure("The pinned uv is not installed.")
+    env = {
+        **UV_NETWORK,
+        **os.environ,
+        "UV_PYTHON_INSTALL_DIR": str(ROOT / "python"),
+        "UV_PYTHON_DOWNLOADS": "never",
+        "UV_CACHE_DIR": str(UV_CACHE),
+    }
+    venv = PREFETCH / "venv"
+    shutil.rmtree(PREFETCH, ignore_errors=True)
+    PREFETCH.mkdir(parents=True)
+    try:
+        run_logged([uv, "venv", "--managed-python", "--python", pins["python"], venv], env=env)
+        run_logged([uv, "pip", "install", "--python", venv / "bin" / "python", "--require-hashes", "-r", LOCK], env=env)
+        runtime = install_runtime_requirements(uv, env, venv)
+    finally:
+        shutil.rmtree(PREFETCH, ignore_errors=True)
+    if runtime.get("ok") is not True:
+        raise Failure("Could not download the integrations' packages.", runtime_requirements=runtime)
+    return {"ok": True, "release": pins["home_assistant"], "runtime_requirements": runtime}
+
+
+def sync_adapter():
+    """Run by the service before each start: bring the routing module to the shipped one."""
+    if not PYTHON.exists():
+        return {"ok": True, "changed": False}
+    target = site_packages() / "muse_link_route.py"
+    if target.exists() and sha256(target) == sha256(ADAPTER):
+        return {"ok": True, "changed": False}
+    install_adapter()
+    manifest = read_json(MANIFEST)
+    if manifest:
+        write_json(MANIFEST, {**manifest, "adapter_sha256": sha256(ADAPTER)})
+    return {"ok": True, "changed": True}
+
+
+def start():
+    recover_interrupted()
+    if not HASS.exists():
+        raise Failure("Home Assistant is not installed; run `home-assistant install`.")
+    ENABLED.touch()
+    return {"ok": True, "service": "starting"}
+
+
+def stop():
+    ENABLED.unlink(missing_ok=True)
+    return {"ok": True}
+
+
+# --- setup (onboarding) -------------------------------------------------------------
+
+
+def setup():
+    if not PYTHON.exists():
+        raise Failure("Home Assistant is not installed; run `home-assistant install`.")
+    if Path(sys.prefix).resolve() != VENV.resolve():
+        if RESULT_FD is not None:
+            os.dup2(RESULT_FD, 1)  # the exec'd command writes the result
+        os.execv(str(PYTHON), [str(PYTHON), "-I", str(Path(__file__).resolve()), *sys.argv[1:]])
+    import asyncio
+
+    return asyncio.run(_setup())
+
+
+async def _setup():
+    import secrets
+
+    import aiohttp
+
+    async def post(http, path, **kwargs):
+        async with http.post(f"{BASE}{path}", **kwargs) as response:
+            response.raise_for_status()
+            return await response.json()
+
+    creds = read_json(CREDENTIALS)
+    done = onboarding_steps()
+    if done is None:
+        raise Failure("Home Assistant is not answering yet; check `home-assistant status`.")
+    if creds and all(done.values()) and credentials_state(creds.get("token")) == "valid":
+        return {"ok": True, "onboarded": True, "credentials": "valid", "credentials_file": str(CREDENTIALS)}
+    async with aiohttp.ClientSession() as http:
+        if done.get("user") and creds is None:
+            raise Failure(
+                "An owner exists without stored credentials; ask the user how they want to sign in."
+            )
+        if creds is None:
+            creds = {"username": "muse", "password": secrets.token_urlsafe(24)}
+            write_json(CREDENTIALS, creds, mode=0o600)
+        if not done.get("user"):
+            user = {"client_id": CLIENT_ID, "name": "Muse", "language": "en",
+                    "username": creds["username"], "password": creds["password"]}
+            code = (await post(http, "/api/onboarding/users", json=user))["auth_code"]
+        else:
+            flow = await post(http, "/auth/login_flow", json={
+                "client_id": CLIENT_ID, "redirect_uri": REDIRECT, "handler": ["homeassistant", None]})
+            step = await post(http, f"/auth/login_flow/{flow['flow_id']}", json={
+                "client_id": CLIENT_ID, "username": creds["username"], "password": creds["password"]})
+            if step.get("type") != "create_entry":
+                raise Failure("Signing in with the stored credentials failed.")
+            code = step["result"]
+        grant = {"grant_type": "authorization_code", "code": code, "client_id": CLIENT_ID}
+        access = (await post(http, "/auth/token", data=grant))["access_token"]
+        auth = {"Authorization": f"Bearer {access}"}
+        for name, body in (("core_config", None), ("analytics", None),
+                           ("integration", {"client_id": CLIENT_ID, "redirect_uri": REDIRECT})):
+            if not done.get(name):
+                await post(http, f"/api/onboarding/{name}", headers=auth, json=body)
+        if credentials_state(creds.get("token")) != "valid":
+            async with http.ws_connect(f"{BASE}/api/websocket") as ws:
+                await ws.receive_json()
+                await ws.send_json({"type": "auth", "access_token": access})
+                if (await ws.receive_json())["type"] != "auth_ok":
+                    raise Failure("WebSocket authentication failed.")
+                await ws.send_json({"id": 1, "type": "auth/long_lived_access_token",
+                                    "client_name": "Muse", "lifespan": 3650})
+                reply = await ws.receive_json()
+                if not reply.get("success"):
+                    raise Failure(f"Token creation failed: {reply.get('error')}")
+            creds["token"] = reply["result"]
+            write_json(CREDENTIALS, creds, mode=0o600)
+    return {"ok": True, "onboarded": True, "credentials": "valid", "credentials_file": str(CREDENTIALS)}
+
+
+# --- config flow step text ------------------------------------------------------------
+
+
+def flow_strings(handler):
+    """Home Assistant's English config-flow strings for one integration.
+
+    The flow API returns only a step's id, fields and placeholders; the words a
+    user would see (press the button on the bridge, enter the code on the TV)
+    live in the integration's translations. A custom integration replaces a
+    core one of the same domain, as Home Assistant's loader does.
+    """
+    if not PYTHON.exists():
+        raise Failure("Home Assistant is not installed.")
+    custom = CONFIG / "custom_components" / handler
+    base = custom if (custom / "manifest.json").is_file() else (
+        site_packages() / "homeassistant" / "components" / handler
+    )
+    strings = read_json(base / "translations" / "en.json")
+    return (strings.get("config") or {}) if isinstance(strings, dict) else {}
+
+
+def fill(text, placeholders):
+    return re.sub(
+        r"\{(\w+)\}",
+        lambda match: str(placeholders.get(match[1], match[0])),
+        text,
+    )
+
+
+def describe_fields(schema, data, help_texts, sections, placeholders):
+    fields = []
+    for field in schema or []:
+        if not isinstance(field, dict):
+            continue
+        name = field.get("name")
+        described = {
+            **{key: value for key, value in field.items() if key != "schema"},
+            "label": data.get(name, name),
+            "help": fill(help_texts.get(name, ""), placeholders),
+        }
+        if isinstance(field.get("schema"), list):
+            section = sections.get(name, {})
+            described["label"] = section.get("name", name)
+            described["fields"] = describe_fields(
+                field["schema"],
+                section.get("data", {}),
+                section.get("data_description", {}),
+                {},
+                placeholders,
+            )
+        fields.append(described)
+    return fields
+
+
+def step_text():
+    reply = read_stdin_json()
+    handler = reply.get("handler")
+    if not isinstance(handler, str) or not re.fullmatch(r"[a-z0-9_]+", handler):
+        # Home Assistant's own refusals ({"message": ...}) pass through.
+        raise Failure(reply.get("message") or "Not a config flow reply.")
+    strings = flow_strings(handler)
+    placeholders = reply.get("description_placeholders") or {}
+    kind = reply.get("type")
+    result = {
+        "ok": True,
+        "handler": handler,
+        "flow_id": reply.get("flow_id"),
+        "type": kind,
+        "text_found": bool(strings),
+    }
+    if kind == "abort":
+        reason = reply.get("reason") or ""
+        result["reason"] = fill(strings.get("abort", {}).get(reason, reason), placeholders)
+        return result
+    if kind == "create_entry":
+        result["title"] = reply.get("title")
+        return result
+    step_id = reply.get("step_id") or ""
+    step = strings.get("step", {}).get(step_id, {})
+    result["step_id"] = step_id
+    result["title"] = fill(step.get("title", ""), placeholders)
+    result["instructions"] = fill(step.get("description", ""), placeholders)
+    result["fields"] = describe_fields(
+        reply.get("data_schema"),
+        step.get("data", {}),
+        step.get("data_description", {}),
+        step.get("sections", {}),
+        placeholders,
+    )
+    result["errors"] = {
+        field: fill(strings.get("error", {}).get(code, code), placeholders)
+        for field, code in (reply.get("errors") or {}).items()
+    }
+    if kind == "menu":
+        offered = reply.get("menu_options") or []
+        labels = offered if isinstance(offered, dict) else {}
+        translated = step.get("menu_options", {})
+        result["menu"] = {
+            option: translated.get(option) or labels.get(option) or option for option in offered
+        }
+    if kind == "progress":
+        action = reply.get("progress_action") or ""
+        result["progress"] = fill(strings.get("progress", {}).get(action, ""), placeholders)
+    if kind == "external":
+        result["url"] = reply.get("url")
+    return result
+
+
+# Input for `step-text` and `put-file`, from the caller's stdin (run as root,
+# the child's stdin is the caller's).
+MAX_INPUT_BYTES = 4 << 20
+
+
+def read_input():
+    data = sys.stdin.buffer.read(MAX_INPUT_BYTES + 1)
+    if len(data) > MAX_INPUT_BYTES:
+        raise Failure(f"Input is larger than {MAX_INPUT_BYTES} bytes.")
+    return data
+
+
+def read_stdin_json():
+    body = read_input().decode("utf-8", "replace")
+    try:
+        reply = json.loads(body)
+    except ValueError:
+        reply = None
+    if not isinstance(reply, dict):
+        raise Failure(f"Not a config flow reply: {body.strip()[:300]}")
+    return reply
+
+
+# --- running as root: the parent ------------------------------------------------------
+
+
+def put_file(target):
+    """Write stdin to config/<path> as Home Assistant's user.
+
+    Every directory is opened relative to the last without following a link, so
+    a tree Home Assistant can change cannot redirect the write; run as root, it
+    runs in the child, which sees no other home anyway."""
+    parts = target.split("/")
+    if len(parts) < 2 or parts[0] != "config" or any(part in ("", ".", "..") for part in parts):
+        raise Failure("put-file takes a relative path under config/, such as config/blueprints/x.yaml.")
+    data = read_input()
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    try:
+        dir_fd = os.open(CONFIG, flags)
+    except FileNotFoundError:
+        raise Failure("Home Assistant is not set up yet (no config/).") from None
+    except OSError as err:
+        raise Failure(f"config/ is not a plain directory: {err.strerror}") from None
+    try:
+        for part in parts[1:-1]:
+            try:
+                os.mkdir(part, 0o770, dir_fd=dir_fd)
+            except FileExistsError:
+                pass
+            try:
+                next_fd = os.open(part, flags, dir_fd=dir_fd)
+            except OSError as err:
+                raise Failure(f"{part} is not a plain directory: {err.strerror}") from None
+            os.close(dir_fd)
+            dir_fd = next_fd
+        name = parts[-1]
+        try:
+            if stat.S_ISLNK(os.stat(name, dir_fd=dir_fd, follow_symlinks=False).st_mode):
+                raise Failure(f"{target} is a link; refusing to write through it.")
+        except FileNotFoundError:
+            pass
+        temp = f".{name}.{os.urandom(4).hex()}.new"
+        fd = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o660, dir_fd=dir_fd)
+        try:
+            try:
+                view = memoryview(data)
+                while view:
+                    view = view[os.write(fd, view):]
+                os.fsync(fd)
+            finally:
+                os.close(fd)
+            os.rename(temp, name, src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
+        except BaseException:
+            try:
+                os.unlink(temp, dir_fd=dir_fd)
+            except OSError:
+                pass
+            raise
+    finally:
+        os.close(dir_fd)
+    return {"ok": True, "path": target, "bytes": len(data)}
+
+
+def ensure_user():
+    """Create Home Assistant's user and hand it ~/homeassistant.
+
+    Ownership is re-asserted on every run, so files the agent wrote there as
+    root stay usable. The walk holds directory descriptors and never follows a
+    symlink, so a tree Home Assistant can change cannot redirect it. Returns
+    the user's ids and the paths it could not hand over."""
+    try:
+        pwd.getpwnam(HA_USER)
+    except KeyError:
+        subprocess.run(["systemd-sysusers", "--inline", SYSUSERS_LINE], check=True, capture_output=True)
+    entry = pwd.getpwnam(HA_USER)
+    uid, gid = entry.pw_uid, entry.pw_gid
+    try:
+        os.mkdir(ROOT, 0o750)
+    except FileExistsError:
+        pass
+    if not os.path.isdir(ROOT) or os.path.islink(ROOT):
+        raise Failure(f"{ROOT} is not a directory.")
+    skipped = []
+    hand_over(ROOT, uid, gid, None, skipped, ".")
+    for here, dirnames, filenames, dirfd in os.fwalk(ROOT, follow_symlinks=False):
+        relative = os.path.relpath(here, ROOT)
+        for name in filenames:
+            if name.endswith(HANDOVER_SUFFIX):
+                remove_stale_copy(name, uid, dirfd)
+        for name in dirnames + filenames:
+            hand_over(name, uid, gid, dirfd, skipped, os.path.normpath(os.path.join(relative, name)))
+    return uid, gid, skipped
+
+
+HANDOVER_SUFFIX = ".ha-handover"
+# `.<name>.<16 hex>.ha-handover`, the name copy_in_place gives its copy.
+HANDOVER_COPY = re.compile(r"\.(?P<name>.+)\.[0-9a-f]{16}\.ha-handover")
+
+
+def hand_over(name, uid, gid, dir_fd, skipped, relative):
+    try:
+        st = os.stat(name, dir_fd=dir_fd, follow_symlinks=False)
+        if (st.st_uid, st.st_gid) == (uid, gid):
+            return
+        # A file with another link outside this tree (uv links packages
+        # from its cache) would change owner there too: give the tree its
+        # own copy instead.
+        if relative != "." and stat.S_ISREG(st.st_mode) and st.st_nlink > 1:
+            copy_in_place(name, st, uid, gid, dir_fd)
+            return
+        # Home files can carry a host group the cell does not map, which keeps
+        # even the cell's root from chown-ing them. As their owner it may still
+        # move them to its own group first.
+        if st.st_uid == os.geteuid() and st.st_gid != os.getegid():
+            os.chown(name, -1, os.getegid(), dir_fd=dir_fd, follow_symlinks=False)
+        os.chown(name, uid, gid, dir_fd=dir_fd, follow_symlinks=False)
+    except FileNotFoundError:
+        pass  # removed while we walked
+    except OSError as err:
+        skipped.append(f"{relative}: {err.strerror}")
+
+
+def copy_in_place(name, st, uid, gid, dir_fd):
+    src = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=dir_fd)
+    try:
+        opened = os.fstat(src)
+        if not stat.S_ISREG(opened.st_mode) or (opened.st_dev, opened.st_ino) != (st.st_dev, st.st_ino):
+            raise OSError(errno.EAGAIN, "changed while handing it over")
+        temp = f".{name}.{os.urandom(8).hex()}{HANDOVER_SUFFIX}"
+        dst = os.open(temp, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600, dir_fd=dir_fd)
+        try:
+            try:
+                while chunk := os.read(src, 1 << 20):
+                    view = memoryview(chunk)
+                    while view:
+                        view = view[os.write(dst, view):]
+                os.fchown(dst, uid, gid)
+                os.fchmod(dst, stat.S_IMODE(st.st_mode))
+                os.utime(dst, ns=(st.st_atime_ns, st.st_mtime_ns))
+            finally:
+                os.close(dst)
+            os.rename(temp, name, src_dir_fd=dir_fd, dst_dir_fd=dir_fd)
+        except BaseException:
+            try:
+                os.unlink(temp, dir_fd=dir_fd)
+            except OSError:
+                pass
+            raise
+    finally:
+        os.close(src)
+
+
+def remove_stale_copy(name, uid, dir_fd):
+    """A copy left by an interrupted hand-over. Only a name copy_in_place
+    makes, beside the file it copied, still root's, single-linked and private
+    (0600, as created) counts; anything else is left alone."""
+    match = HANDOVER_COPY.fullmatch(name)
+    if not match:
+        return
+    try:
+        st = os.stat(name, dir_fd=dir_fd, follow_symlinks=False)
+        os.stat(match["name"], dir_fd=dir_fd, follow_symlinks=False)
+        if (
+            stat.S_ISREG(st.st_mode)
+            and st.st_uid == os.geteuid()
+            and st.st_uid != uid
+            and st.st_nlink == 1
+            and stat.S_IMODE(st.st_mode) == 0o600
+        ):
+            os.unlink(name, dir_fd=dir_fd)
+    except OSError:
+        pass
+
+
+# Run by the root parent in a private mount namespace: hide every home and the
+# cell's host sockets, put back only ~/homeassistant and the egress CA, then
+# become Home Assistant's user with no capabilities.
+CHILD_NAMESPACE = r"""
+set -eu
+root=$1; uid=$2; gid=$3; shift 3
+stage=/run/home-assistant-command
+mount -t tmpfs -o mode=0700 tmpfs "$stage"
+mkdir "$stage/root" "$stage/tls"
+mount --bind "$root" "$stage/root"
+if [ -d /run/hatch/egress-tls ]; then mount --bind /run/hatch/egress-tls "$stage/tls"; fi
+mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs /home
+# The caller's umask (the agent's is 0007) must not make the path down to
+# $root untraversable for Home Assistant's user.
+(umask 022 && mkdir -p "$root")
+mount --move "$stage/root" "$root"
+if [ -d /run/hatch ]; then
+  mount -t tmpfs -o mode=0755,nosuid,nodev tmpfs /run/hatch
+  (umask 022 && mkdir /run/hatch/egress-tls)
+  mount --move "$stage/tls" /run/hatch/egress-tls
+fi
+mount -t proc -o hidepid=invisible,nosuid,nodev,noexec proc /proc
+for scratch in /tmp /var/tmp /dev/shm; do
+  if [ -d "$scratch" ]; then mount -t tmpfs -o mode=1777,size=2G,nosuid,nodev "tmpfs" "$scratch"; fi
+done
+cd "$root"
+exec setpriv --reuid="$uid" --regid="$gid" --clear-groups --no-new-privs \
+  --inh-caps=-all --ambient-caps=-all --bounding-set=-all -- "$@"
+"""
+
+
+# What the child keeps of the caller's environment: egress settings and the
+# locale. Everything else (the caller's XDG and cache dirs under the guest home,
+# PYTHON*) points outside what the child can see.
+CHILD_ENV_KEEP = (
+    "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY", "http_proxy", "https_proxy", "no_proxy",
+    "ALL_PROXY", "all_proxy", "SSL_CERT_FILE", "REQUESTS_CA_BUNDLE", "CURL_CA_BUNDLE",
+    "LANG", "LC_ALL", "TZ",
+)
+
+
+def child_environment():
+    env = {key: os.environ[key] for key in CHILD_ENV_KEEP if key in os.environ}
+    cache = ROOT / ".cache"
+    env.update(
+        PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        HOME=str(ROOT),
+        HOME_ASSISTANT_ROOT=str(ROOT),
+        XDG_CACHE_HOME=str(cache),
+        XDG_CONFIG_HOME=str(ROOT / ".config"),
+        XDG_DATA_HOME=str(ROOT / ".local" / "share"),
+        XDG_STATE_HOME=str(ROOT / ".local" / "state"),
+        UV_CACHE_DIR=str(UV_CACHE),
+        TMPDIR="/tmp",
+    )
+    if AUTOMATIC:
+        env[AUTOMATIC_ENV] = "1"
+    return env
+
+
+def child_network(command):
+    """`unshare` options for the child's network. `security-upgrade`'s steps
+    run in a network namespace of their own with nothing in it, so the
+    kernel, not uv's offline mode, keeps Home Assistant's code (its uv, its
+    manifests, its cache) from reaching the network outside Home Assistant's
+    own unit. Its `status` keeps the cell's network, for the port."""
+    return ["--net"] if AUTOMATIC and command != "status" else []
+
+
+def run_as_home_assistant(command, args, facts):
+    """Run the command as Home Assistant's user and return its result.
+
+    The child's stdin is the caller's for the commands that read input, and its
+    stdout carries only its one JSON result."""
+    uid, gid, skipped = ensure_user()
+    if CANCELLED:
+        return failure_result(Failure("Interrupted; the previous release is kept."))
+    os.makedirs("/run/home-assistant-command", mode=0o700, exist_ok=True)
+    env = child_environment()
+    # The child holds root's change lock too, so a parent killed alone does not
+    # free the ensure timer while the child is still changing the tree.
+    pass_fds = (HOLD_FD,) if HOLD_FD is not None else ()
+    if facts is not None:
+        env[FACTS_ENV] = json.dumps(facts)
+    # Stopping the activity: let the child settle its change rather than kill
+    # it mid-way. The child has its own process group, so this forward is the
+    # only SIGTERM it gets.
+    child = None
+
+    def forward(*_):
+        CANCELLED.append(True)
+        if child is not None:
+            child.send_signal(signal.SIGTERM)
+
+    signal.signal(signal.SIGTERM, forward)
+    child = subprocess.Popen(
+        ["unshare", "--mount", *child_network(command), "--propagation", "private", "--", "/bin/sh", "-c", CHILD_NAMESPACE,
+         "home-assistant", str(ROOT), str(uid), str(gid),
+         "/usr/bin/python3", "-I", str(Path(__file__).resolve()), CHILD_FLAG, command, *args],
+        stdin=None if command in READS_STDIN else subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        env=env,
+        process_group=0,
+        pass_fds=pass_fds,
+    )
+    if CANCELLED:  # stopped while the child was being started
+        child.send_signal(signal.SIGTERM)
+    try:
+        output = read_result(child)
+    finally:
+        child.stdout.close()
+        try:
+            child.wait(timeout=30)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            child.wait()
+    try:
+        result = json.loads(output)
+    except ValueError:
+        result = None
+    if not isinstance(result, dict):
+        result = {"ok": False, "error": f"The command stopped without a result (exit {child.returncode})."}
+    if skipped:
+        result["not_handed_over"] = skipped[:20]
+    return result
+
+
+def read_result(child):
+    """The child's stdout until it closes, or until the child has exited and the
+    pipe has gone quiet: a process the child left behind holding the pipe (pip,
+    uv) must not keep root waiting."""
+    fd = child.stdout.fileno()
+    chunks = []
+    while True:
+        ready, _, _ = select.select([fd], [], [], 1.0)
+        if ready:
+            data = os.read(fd, 65536)
+            if not data:
+                break
+            chunks.append(data)
+        elif child.poll() is not None:
+            break
+    return b"".join(chunks)
+
+
+def ensure():
+    """Run as root by home-assistant-ensure.service each minute: start an
+    enabled, installed Home Assistant that is plainly inactive, and once per
+    boot, as soon as an enabled install is there, the security upgrade's
+    timer (even when an interrupted change keeps the service off: the
+    upgrade settles that).
+
+    It holds the change lock from its checks until the start is queued, so a
+    change either finds the lock taken (and waits it out) or takes it first and
+    is skipped here; a change that takes it afterwards stops what this queued."""
+    HOLD_LOCK.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    fd = os.open(HOLD_LOCK, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+    try:
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return {"ok": True, "started": False, "reason": "an install or rollback holds the lock"}
+        if not ENABLED.exists():
+            return {"ok": True, "started": False}
+        start_upgrade_timer()
+        if INSTALLING.exists():
+            return {"ok": True, "started": False}
+        if service_state() != "inactive":
+            return {"ok": True, "started": False}
+        try:
+            systemctl("start", "--no-block", SERVICE, check=True)
+        except Failure as err:
+            # The unit discards stdout so quiet ticks log nothing; say why on
+            # stderr, which goes to the journal.
+            print(f"home-assistant ensure: {err}", file=sys.stderr)
+            raise
+        return {"ok": True, "started": True}
+    finally:
+        os.close(fd)
+
+
+def start_upgrade_timer():
+    """Start the security upgrade's timer once per boot; its marker lives in
+    /run, which each cell start empties."""
+    marker = HOLD_LOCK.parent / "upgrade-timer-started"
+    if marker.exists():
+        return
+    if systemctl("start", "--no-block", UPGRADE_TIMER).returncode == 0:
+        marker.touch()
+
+
+def security_upgrade():
+    """Run as root by home-assistant-security-upgrade.service, which its timer
+    starts 10 minutes after `ensure` first finds an enabled install in a boot,
+    then every six hours: upgrade an
+    enabled install older than PINS["security_floor"] to the pinned release
+    without asking, and roll back to the previous release if the new one is
+    not ready within READY_TIMEOUT.
+
+    It downloads nothing itself. The running service fetches the release
+    first (`prefetch`, its ExecReload), so a download that fails or waits on
+    the user's approval costs the running release nothing; the install then
+    runs offline from uv's cache. A release that also changes the pinned
+    Python or uv is left to the update the agent offers.
+
+    Root reads nothing under ~/homeassistant itself: each step is one of the
+    other commands, sandboxed as usual, and root decides from their results
+    (the release strings it keeps must parse as releases). Home Assistant can
+    therefore misreport its release and avoid an upgrade, which it could do by
+    breaking its own install anyway. Every outcome is a result with "ok": true,
+    so the unit only logs it."""
+    global AUTOMATIC
+    AUTOMATIC = True
+    try:
+        return upgrade_to_floor()
+    finally:
+        AUTOMATIC = False
+
+
+def upgrade_to_floor():
+    signal.signal(signal.SIGTERM, _stop)
+    floor = release_tuple(PINS.get("security_floor"))
+    target = PINS["home_assistant"]
+    state = security_state()
+
+    def skip(reason):
+        return {"ok": True, "upgraded": False, "reason": reason}
+
+    if floor is None:
+        return skip("no security floor")
+    if release_tuple(target) is None or release_tuple(target) < floor:
+        return skip("the pinned release is below the security floor")
+    if not ROOT.exists():
+        return skip("not installed by this command")
+    report = settle_interrupted_change(automatic("status"))
+    install = report.get("install") if isinstance(report.get("install"), dict) else {}
+    installed = release_tuple(install.get("home_assistant"))
+    if report.get("ok") is not True:
+        return skip(f"status failed: {str(report.get('error'))[:200]}")
+    if report.get("installed") is not True or installed is None:
+        return skip("not installed by this command")
+    if report.get("enabled") is not True:
+        if "pending" in state:
+            update_security_state(lambda st: st.pop("pending", None))
+        return skip("stopped; upgraded on a later run once it runs again")
+    if report.get("installing") is not False or report.get("install_interrupted") is not False:
+        return skip("an install or rollback is running or unfinished")
+    current = ".".join(map(str, installed))
+    pending = state.get("pending") if isinstance(state.get("pending"), dict) else {}
+    if installed >= floor:
+        if pending.get("to") == current:
+            return verify_upgrade(str(pending.get("from")), current)
+        if "failed" in state:
+            update_security_state(lambda st: st.pop("failed", None))
+        return skip("at or above the security floor")
+    held = state.get("held") if isinstance(state.get("held"), dict) else {}
+    if held.get("release") == target:
+        return skip("the user rolled this release back; it is installed only when they ask")
+    if install.get("python") != PINS["python"] or install.get("uv") != PINS["uv"]["version"]:
+        return skip("the pinned Python or uv changed, which needs downloads the user approves")
+    failed = state.get("failed") if isinstance(state.get("failed"), dict) else {}
+    if failed.get("target") == target:
+        if failed.get("gave_up") is True:
+            return skip(f"gave up on this release after {failed.get('failures')} failed attempts; the user's install retries it")
+        if time.time() < float(failed.get("retry_after") or 0):
+            return skip("waiting to retry after a failed upgrade")
+    if report.get("running") is not True:
+        return skip("waiting for Home Assistant to run: it downloads the release itself")
+    downloaded, detail = download_as_home_assistant()
+    if stopped():
+        return {"ok": True, "upgraded": False, "from": current, "to": target, "reason": "stopped"}
+    if not downloaded:
+        return upgrade_failed(current, target, f"Home Assistant could not download the release: {detail}")
+
+    update_security_state(lambda st: st.update(pending={"from": current, "to": target, "at": int(time.time())}))
+    result = automatic("install")
+    if stopped():
+        return {"ok": True, "upgraded": False, "from": current, "to": target, "reason": "stopped"}
+    if result.get("ok") is not True:
+        settle_interrupted_change(automatic("status"))
+        return upgrade_failed(current, target, f"install failed: {str(result.get('error'))[:200]}")
+    if (result.get("runtime_requirements") or {}).get("ok") is not True:
+        return roll_back(current, target, "could not install the integrations' packages")
+    if stopped_by_user(target):
+        automatic("stop")
+        return {"ok": True, "upgraded": True, "from": current, "to": target, "verified": False,
+                "reason": "the user stopped it during the upgrade"}
+    return verify_upgrade(current, target)
+
+
+def download_as_home_assistant():
+    """Have the running service download the release (`prefetch`, its
+    ExecReload), so the requests are Home Assistant's own. Returns whether it
+    did, and systemctl's first line of complaint when not (a failed download,
+    its timeout, or a stop that cancelled it)."""
+    result = systemctl("reload", SERVICE)
+    lines = (result.stderr or "").strip().splitlines()
+    return result.returncode == 0, (lines[0] if lines else f"exit {result.returncode}")[:200]
+
+
+def settle_interrupted_change(report):
+    """A change killed mid-way (the cell stopped, or the kernel took the
+    install under memory pressure) leaves its marker, which keeps an enabled
+    Home Assistant off. `start` finishes or undoes it, as it does for the
+    agent, and the status after it is the one to decide from. A stopped
+    install is left for the user's own `start`. Called before a run decides
+    anything, and after its own install or rollback did not report success."""
+    if (
+        report.get("ok") is True
+        and report.get("enabled") is True
+        and report.get("installing") is False
+        and report.get("install_interrupted") is True
+    ):
+        automatic("start")
+        return automatic("status")
+    return report
+
+
+def _stop(*_):
+    STOP.append(True)
+
+
+def stopped():
+    return bool(STOP or CANCELLED)
+
+
+def automatic(command):
+    """Run another command for `security-upgrade`, which has set AUTOMATIC:
+    root then records only the user's own changes, skips the scan for other
+    installs, and gives the sandboxed child no network. `run` replaces the
+    SIGTERM handler, so this one is put back after it."""
+    result = run(command, [])
+    signal.signal(signal.SIGTERM, _stop)
+    return result
+
+
+def verify_upgrade(previous, target):
+    """Wait for the upgraded release to be ready outside recovery mode, and
+    roll back if it is not within READY_TIMEOUT. Root polls the unit, the
+    journal and the port; only an answering release gets a sandboxed `status`,
+    which hands the whole tree over again. A rollback or install the user ran
+    meanwhile ends the check, and a release they stopped and left stopped is
+    not rolled back: their choice stands."""
+    deadline = time.monotonic() + READY_TIMEOUT
+    while not stopped():
+        if not still_pending(target):
+            break
+        facts = systemd_facts()
+        if facts["service"] == "active" and not facts["recovery_mode"] and http_up():
+            report = automatic("status")
+            install = report.get("install") if isinstance(report.get("install"), dict) else {}
+            if report.get("ok") is True:
+                if install.get("home_assistant") != target or not still_pending(target):
+                    return {"ok": True, "upgraded": False, "from": previous, "to": target,
+                            "reason": "the user changed the install during the check"}
+                if report.get("ready") is True and report.get("recovery_mode") is False:
+                    update_security_state(lambda state: upgrade_succeeded(state, previous, target))
+                    return {"ok": True, "upgraded": True, "from": previous, "to": target}
+        if time.monotonic() >= deadline:
+            break
+        time.sleep(READY_POLL)
+    if stopped():
+        return {"ok": True, "upgraded": True, "from": previous, "to": target, "verified": False}
+    if not still_pending(target):
+        return {"ok": True, "upgraded": False, "from": previous, "to": target,
+                "reason": "the user changed the install during the check"}
+    if stopped_by_user(target):
+        return {"ok": True, "upgraded": True, "from": previous, "to": target, "verified": False,
+                "reason": "the user stopped it during the check"}
+    return roll_back(previous, target, f"not ready within {READY_TIMEOUT // 60} minutes")
+
+
+def upgrade_succeeded(state, previous, target):
+    state.pop("pending", None)
+    state.pop("failed", None)
+    state["last_upgrade"] = {"from": previous, "to": target, "at": int(time.time())}
+
+
+def still_pending(target):
+    return (security_state().get("pending") or {}).get("to") == target
+
+
+def stopped_by_user(target):
+    pending = security_state().get("pending") or {}
+    return pending.get("to") == target and pending.get("stopped") is True
+
+
+def roll_back(previous, target, reason):
+    rolled_back = automatic("rollback").get("ok") is True
+    if stopped() and not rolled_back:
+        return {"ok": True, "upgraded": False, "from": previous, "to": target, "reason": "stopped"}
+    if not rolled_back:
+        settle_interrupted_change(automatic("status"))
+    return upgrade_failed(previous, target, reason, rolled_back)
+
+
+def upgrade_failed(previous, target, reason, rolled_back=None):
+    """Record a failed attempt and when to retry it. Each attempt is a
+    download, which may raise an approval card, and maybe an install that
+    stopped the service, so they are bounded: once MAX_FAILURES attempts at
+    one release have failed over at least GIVE_UP_AFTER (so an outage, a
+    suspended VM or a weekend's unanswered card does not end it), the
+    release waits for the user's own `install`."""
+    record = {}
+
+    def failed(state):
+        last = state.get("failed") if isinstance(state.get("failed"), dict) else {}
+        if last.get("target") != target:
+            last = {}
+        failures = int(last.get("failures") or 0) + 1
+        now = int(time.time())
+        first = int(last.get("first_at") or now)
+        state.pop("pending", None)
+        record.update(target=target, failures=failures, reason=reason, first_at=first, at=now)
+        if failures >= MAX_FAILURES and now - first >= GIVE_UP_AFTER:
+            record["gave_up"] = True
+        else:
+            record["retry_after"] = now + RETRY_BACKOFF[min(failures, len(RETRY_BACKOFF)) - 1]
+        state["failed"] = record
+
+    update_security_state(failed)
+    print(f"home-assistant security-upgrade: {previous} -> {target} failed: {reason}", file=sys.stderr)
+    return {"ok": True, "upgraded": False, "from": previous, "to": target, "reason": reason,
+            "rolled_back": rolled_back, "gave_up": record.get("gave_up", False)}
+
+
+def security_state():
+    """What `security-upgrade` remembers between runs: an upgrade still to be
+    verified, the last automatic upgrade, the backoff after a failed one, and
+    a release the user rolled back. Root-only, beside the tree Home Assistant
+    can write and never inside it. It lives in the guest home, which Home
+    Assistant's user cannot see, because the cell's root filesystem is rebuilt
+    with each new base image and does not follow the user to a replacement
+    VM."""
+    state = read_json(SECURITY_STATE)
+    return state if isinstance(state, dict) else {}
+
+
+def update_security_state(change):
+    """Change the state under its lock, re-read first: `security-upgrade` and
+    a command the user runs meanwhile each change only their own keys."""
+    SECURITY_STATE.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    fd = os.open(SECURITY_STATE.with_name(SECURITY_STATE.name + ".lock"), os.O_WRONLY | os.O_CREAT, 0o600)
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX)
+        state = security_state()
+        change(state)
+        write_json(SECURITY_STATE, state, mode=0o600)
+    finally:
+        os.close(fd)
+
+
+def prepare():
+    """Run as root by home-assistant-prepare.service before each start."""
+    signal.signal(signal.SIGTERM, signal.SIG_IGN)  # never leave a copy half done
+    _, _, skipped = ensure_user()
+    return {"ok": True, "not_handed_over": skipped[:20]}
+
+
+COMMANDS = {
+    "status": status,
+    "install": install,
+    "start": start,
+    "stop": stop,
+    "setup": setup,
+    "rollback": rollback,
+    "step-text": step_text,
+    "put-file": put_file,
+    "sync-adapter": sync_adapter,
+    "prefetch": prefetch,
+    "prepare": prepare,
+    "ensure": ensure,
+    "security-upgrade": security_upgrade,
+}
+
+
+def _interrupted(*_):
+    raise Interrupted("Interrupted; the previous release is kept.")
+
+
+UNSANDBOXED = ("prepare", "ensure", "security-upgrade")
+# Commands whose child gets the caller's stdin.
+READS_STDIN = ("step-text", "put-file")
+# Positional arguments per command; every other command takes none.
+ARGUMENTS = {"put-file": 1}
+# Commands that change the environment under the Hold.
+HOLD_COMMANDS = ("install", "rollback")
+# Commands that need the service's unit to exist.
+UNIT_COMMANDS = ("install", "rollback", "start")
+# Set in the child: the duplicate of its stdout that carries the result.
+RESULT_FD = None
+
+
+def failure_result(err):
+    if isinstance(err, Failure):
+        return {"ok": False, "error": str(err), **err.fields}
+    if isinstance(err, subprocess.CalledProcessError):
+        return {"ok": False, "error": f"{err.cmd[0]} failed with exit code {err.returncode}"}
+    return {"ok": False, "error": f"{type(err).__name__}: {err}"}
+
+
+def execute(command, args):
+    """Run the command in this process; every outcome becomes a result."""
+    try:
+        result = COMMANDS[command](*args)
+    except Exception as err:
+        result = failure_result(err)
+    if command in HOLD_COMMANDS:
+        # Whether a failed change should leave the service running (`after`).
+        result["enabled"] = ENABLED.exists()
+    return result
+
+
+def before(command):
+    """Root's systemd work before the command, chosen by its name alone.
+
+    Returns the systemd facts `status` needs, or None."""
+    if command in UNIT_COMMANDS:
+        require_unit()
+    if command in HOLD_COMMANDS:
+        # Nothing may start the service while the change writes its marker and
+        # replaces the environment: hold the lock the ensure timer checks, then
+        # stop the service. The timer itself keeps running, so if this process
+        # and the child are killed, the lock goes with them and the timer
+        # brings back an enabled Home Assistant that has no change marker. What
+        # was running is remembered for a change that fails without saying.
+        global RUNNING_BEFORE, HOLD_FD
+        HOLD_LOCK.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        fd = os.open(HOLD_LOCK, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+        # The ensure timer's own check takes the lock for an instant each
+        # minute; only a lock held for seconds is another change.
+        for attempt in range(40):
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if attempt == 39:
+                    os.close(fd)
+                    raise Failure("Another install or rollback is running.") from None
+                time.sleep(0.05)
+        HOLD_FD = fd
+        RUNNING_BEFORE = service_state() in ACTIVE_STATES
+        systemctl("stop", SERVICE)
+    if command == "status":
+        return systemd_facts()
+    return None
+
+
+def after(command, result):
+    """Root's systemd work after the command, chosen by its name and only the
+    result's boolean `ok`, `enabled` and `installed` fields."""
+    ok = result.get("ok") is True
+    if command in HOLD_COMMANDS and ok and not AUTOMATIC:
+        record_user_change(command)
+    if command in HOLD_COMMANDS:
+        enabled = result.get("enabled")
+        try:
+            if ok:
+                systemctl("reset-failed", SERVICE)
+                systemctl("start", "--no-block", SERVICE, check=True)
+            elif enabled is True or (not isinstance(enabled, bool) and RUNNING_BEFORE):
+                # The change failed and was undone, or it never reported back
+                # (cancelled): bring back what was running. A change cut off
+                # mid-way leaves its installing marker, so the unit's condition
+                # keeps the half-changed release from starting.
+                systemctl("start", "--no-block", SERVICE)
+        finally:
+            release_hold()
+    elif command == "start" and ok:
+        if not AUTOMATIC:
+            record_user_change(command)
+        systemctl("reset-failed", SERVICE)
+        systemctl("start", "--no-block", SERVICE, check=True)
+        systemctl("start", TIMER)
+    elif command == "stop" and ok:
+        if not AUTOMATIC:
+            record_user_change(command)
+        systemctl("stop", SERVICE)
+        result["service"] = service_state()
+    elif (
+        command == "status" and ok and not AUTOMATIC
+        and result.get("installed") is False and result.get("other_installs") is None
+    ):
+        result["other_installs"] = other_installs()
+    return result
+
+
+def record_user_change(command):
+    """A rollback the user asked for holds the pinned release back from
+    automatic upgrades; an install they asked for releases it and clears a
+    failed automatic upgrade's backoff. After either,
+    an automatic upgrade still waiting to be verified is no longer the one
+    installed. A stop is marked on such an upgrade, so its check leaves the
+    release stopped instead of rolling it back, and a start takes the mark
+    off: restarting a release that is slow to come up keeps its rollback."""
+    def change(state):
+        pending = state.get("pending")
+        if command == "stop":
+            if isinstance(pending, dict):
+                pending["stopped"] = True
+        elif command == "start":
+            if isinstance(pending, dict):
+                pending.pop("stopped", None)
+        else:
+            state.pop("pending", None)
+            if command == "rollback":
+                state["held"] = {"release": PINS["home_assistant"], "at": int(time.time())}
+            else:
+                state.pop("held", None)
+                state.pop("failed", None)
+
+    if command in ("stop", "start") and "pending" not in security_state():
+        return
+    try:
+        update_security_state(change)
+    except OSError as err:
+        print(f"home-assistant: could not record the {command}: {err}", file=sys.stderr)
+
+
+def release_hold():
+    global HOLD_FD
+    if HOLD_FD is not None:
+        os.close(HOLD_FD)
+        HOLD_FD = None
+
+
+def sandboxed(command):
+    """Whether root runs the command as Home Assistant's user. Not the
+    UNSANDBOXED ones: `prepare` is the root step that hands the tree over,
+    `ensure` only checks markers and starts units, and `security-upgrade`
+    only sequences other commands, each sandboxed on its own."""
+    # With nothing installed there is no tree Home Assistant could have
+    # changed, so `status` runs here and creates nothing.
+    return (
+        os.geteuid() == 0
+        and command not in UNSANDBOXED
+        and not (command == "status" and not ROOT.exists())
+    )
+
+
+def run(command, args):
+    """One command: root's work before it, the command itself (as Home
+    Assistant's user when root runs it), root's work after it. Once `before`
+    has stopped anything, `after` runs whatever the command did."""
+    global FACTS
+    CANCELLED.clear()
+    signal.signal(signal.SIGTERM, lambda *_: CANCELLED.append(True))
+    try:
+        facts = before(command)
+    except Failure as failure:
+        return failure_result(failure)
+    if CANCELLED:
+        result = failure_result(Failure("Interrupted; the previous release is kept."))
+    elif sandboxed(command):
+        try:
+            result = run_as_home_assistant(command, args, facts)
+        except Exception as err:
+            result = failure_result(err)
+    else:
+        FACTS = facts
+        signal.signal(signal.SIGTERM, _interrupted)
+        result = execute(command, args)
+    signal.signal(signal.SIGTERM, lambda *_: None)  # let root finish its own work
+    try:
+        return after(command, result)
+    except Failure as failure:
+        return {**result, **failure_result(failure)}
+
+
+def parse(args):
+    command, rest = (args[0], args[1:]) if args else (None, [])
+    if command not in COMMANDS or len(rest) != ARGUMENTS.get(command, 0):
+        return None
+    return command, rest
+
+
+def usage():
+    hidden = ("sync-adapter", "prefetch", "prepare", "ensure", "security-upgrade")
+    return {"ok": False, "error": f"usage: home-assistant {{{'|'.join(c for c in COMMANDS if c not in hidden)}}} (put-file config/<path>, content on stdin)"}
+
+
+def child_main(args):
+    """The sandboxed child: the command's file work, one JSON result."""
+    global FACTS, RESULT_FD
+    RESULT_FD = os.dup(1)
+    os.dup2(2, 1)  # stray output goes to stderr, not into the result
+    FACTS = facts_from_environment()
+    parsed = parse(args)
+    if parsed is None:
+        result = usage()
+    else:
+        # Stopping the activity: settle an unfinished change and report.
+        signal.signal(signal.SIGTERM, _interrupted)
+        result = execute(*parsed)
+    with os.fdopen(RESULT_FD, "w") as out:
+        json.dump(result, out)
+    return 0 if result.get("ok") else 1
+
+
+def main():
+    args = sys.argv[1:]
+    if args and args[0] == CHILD_FLAG:
+        return child_main(args[1:])
+    parsed = parse(args)
+    if parsed is None:
+        print(json.dumps(usage()))
+        return 2
+    result = run(*parsed)
+    print(json.dumps(result, indent=2))
+    return 0 if result.get("ok") else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

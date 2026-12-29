@@ -1,0 +1,12 @@
+{
+  "home_assistant": "2026.12.2",
+  "security_floor": "2026.12.2",
+  "python": "3.14.10",
+  "uv": {
+    "version": "0.13.6",
+    "sha256": {
+      "x86_64": "f29c3e94ffabd7e6f3ba521dba169a9b7ec12100bf3257087f0f24f6123f3645",
+      "aarch64": "229e194255c7958d86d56e8790d969a6f74736592133f0dfd0076f754c642c1d"
+    }
+  }
+}
